@@ -7,6 +7,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 */
 // SPDX-License-Identifier: 0BSD
 #pragma once
+#include "nullrpc.hpp"
 // SWEATER enhancement LINEN: RIP -> SNARL -> FURL.
 // X-FACTORAL is a project-local symbolic relation, not multiplication.
 namespace SWE::SPAROWS_SLABS {
@@ -81,3 +82,16 @@ static_assert(HEXADECIMAL::FOLD(0x01234567u,0x89ABCDEFu)==0x0123456789ABCDEFULL)
 static_assert(HEXADECIMAL::ADD32(0xFFFFFFFFu,1u)==0x100000000ULL);
 static_assert(X_FACTORAL::WIDTH_WITNESS && !X_FACTORAL::OPERATOR_DEFINED);
 }
+namespace SWE::SPAROWS_SLABS {
+struct LINEN_ORG final {};
+struct LINEN_INT final {
+    static constexpr bool VERIFY() noexcept {
+        return HEXACLADJIG::CLEAN_FOLD() &&
+            HEXADECIMAL::CLEAN_FOLD(0xFFFFFFFFu,0xFFFFFFFFu) &&
+            X_FACTORAL::WIDTH_WITNESS;
+    }
+};
+using LOCAL_LINEN=SWE::nullRPC<LINEN_ORG,LINEN,LINEN_INT>;
+static_assert(LOCAL_LINEN::VERIFY());
+}
+namespace SWE { namespace SPARROW_SLABS=SPAROWS_SLABS; }
