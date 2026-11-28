@@ -20,6 +20,7 @@
 
 | Project area | Source or engineering record | Scope |
 |:--|:--|:--|
+| **SDLC / BEST_EFFORT** | [Lifecycle and provenance](docs/SDLC_BEST_EFFORT_001.md), [C++20 source](shared/sdlc.hpp) | Exact rational spectrum, independent documentation axes, review-only safeguards; native verification pending |
 | **Physics laboratory** | [FORMULIUM guide](docs/PHYSICS_LAB_FORMULIUM.md), [geometry](shared/physics_lab_geometry.hpp), [discrete mathematics](shared/physics_lab_formulium.hpp) | FHERE, CREST, reversible transformations and exact-mask experiments; native verification pending |
 | **Original CORE** | [Five-input C++20 parity source](pentagonal_xor_cpp20.cpp) and [CMake](CMakeLists.txt) | Authoritative original implementation, unchanged by experimental modes |
 | **QuadDi** | [Four-lane workflow](.github/workflows/quaddi-ni-oracle-cpp20.yml) | C++20, Oracle JDK, XHTML Strict profile, C11 |
