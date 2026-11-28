@@ -25,11 +25,38 @@ struct Gates {
 // The Boolean specialization of the unchanged five-input parity kernel.
 constexpr Gates boolean_gates(std::uint8_t mask) noexcept {
     mask = static_cast<std::uint8_t>(mask & 31u);
-    bool odd = false;
-    for (unsigned bit=0; bit<5; ++bit)
-        odd = odd != ((mask & (1u << bit)) != 0u);
+    unsigned folded = mask;
+    folded ^= folded >> 4u;
+    folded ^= folded >> 2u;
+    folded ^= folded >> 1u;
+    const bool odd = (folded & 1u) != 0u;
     return {odd, mask != 0u, mask == 31u};
 }
+
+
+// CLEAN_FOLD: independent original loop, exhaustive full uint8_t domain.
+// NEAT_FOLD: three fixed XOR shifts replace five loop iterations.
+// This is a source-level simplification, not a native timing claim.
+namespace fold_audit {
+constexpr bool CLEAN_FOLD() noexcept {
+    for (unsigned input = 0u; input < 256u; ++input) {
+        const unsigned mask = input & 31u;
+        bool odd = false;
+        for (unsigned bit = 0u; bit < 5u; ++bit)
+            odd = odd != ((mask & (1u << bit)) != 0u);
+        const auto result = boolean_gates(static_cast<std::uint8_t>(input));
+        if (result.xor_value != odd ||
+            result.or_value != (mask != 0u) ||
+            result.and_value != (mask == 31u)) return false;
+    }
+    return true;
+}
+constexpr bool NEAT_FOLD() noexcept {
+    return CLEAN_FOLD() && (3u < 5u);
+}
+static_assert(CLEAN_FOLD());
+static_assert(NEAT_FOLD());
+} // namespace fold_audit
 
 // The original probabilistic source computes all three continuous scores.
 // These are meaningful as probabilities only with appropriate input modeling.
