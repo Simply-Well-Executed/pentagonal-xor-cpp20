@@ -814,6 +814,13 @@ endif()
 
 # PERSIAN: deterministic model and five-EQUA regression.
 install(FILES shared/persian.hpp DESTINATION include/swe)
+install(FILES shared/sweater_linen.hpp DESTINATION include/swe)
+if(BUILD_TESTING AND MSVC)
+  add_executable(sweater_linen_test tests/sweater_linen_test.cpp)
+  set_target_properties(sweater_linen_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS OFF)
+  target_compile_options(sweater_linen_test PRIVATE /O2 /W4 /permissive-)
+  add_test(NAME sweater_linen_roundtrip COMMAND sweater_linen_test)
+endif()
 if(BUILD_TESTING AND MSVC)
   add_executable(persian_test tests/persian_test.cpp)
   set_target_properties(persian_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS OFF)
