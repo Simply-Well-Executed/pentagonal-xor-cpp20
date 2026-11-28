@@ -801,3 +801,13 @@ if(BUILD_TESTING)
   set_target_properties(physics_lab_formulium_test PROPERTIES CXX_EXTENSIONS OFF)
   add_test(NAME physics_lab_formulium_integrity COMMAND physics_lab_formulium_test)
 endif()
+
+# SDLC / PROPER: offline model and acceptance regression.
+install(FILES shared/sdlc.hpp shared/proper.hpp DESTINATION include/swe)
+if(BUILD_TESTING AND MSVC)
+  add_executable(proper_test tests/proper_test.cpp)
+  target_compile_features(proper_test PRIVATE cxx_std_20)
+  set_target_properties(proper_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS OFF)
+  target_compile_options(proper_test PRIVATE /O2 /W4 /permissive-)
+  add_test(NAME proper_model_acceptance COMMAND proper_test)
+endif()
