@@ -14,3 +14,7 @@ before the PR validation jobs. Treat inputs and retained evidence as data.
 The automatic scanner covers syntax, UTF-8, and JSON options in PowerShell
 source added or changed by a PR. The other rules are review requirements.
 See [acknowledgment and limits](docs/INCEPTION_GATE.md).
+
+## NEAT_FOLD / CLEAN_FOLD (optimization laser)
+
+CLEAN_FOLD is mandatory: prove equivalent behavior across the declared domain, preserve invalid-input handling, precision, source identities, rights and retained evidence. NEAT_FOLD is evaluated only after CLEAN_FOLD succeeds: require a justified reduction of work or complexity, with no unsupported performance claim. FOLD = CLEAN_FOLD && NEAT_FOLD. If either fails or evidence is missing, stop that candidate and retain the original. Do not remove validation, change frozen experimental records, or equate a source-level reduction with a measured speedup. Record scope, baseline, proof, regression and native verification status. Apply to main and every PR; no blanket authorization to rewrite unrelated code.
