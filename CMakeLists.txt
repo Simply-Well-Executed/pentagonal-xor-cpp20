@@ -811,3 +811,12 @@ if(BUILD_TESTING AND MSVC)
   target_compile_options(proper_test PRIVATE /O2 /W4 /permissive-)
   add_test(NAME proper_model_acceptance COMMAND proper_test)
 endif()
+
+# PERSIAN: deterministic model and five-EQUA regression.
+install(FILES shared/persian.hpp DESTINATION include/swe)
+if(BUILD_TESTING AND MSVC)
+  add_executable(persian_test tests/persian_test.cpp)
+  set_target_properties(persian_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS OFF)
+  target_compile_options(persian_test PRIVATE /O2 /W4 /permissive-)
+  add_test(NAME persian_music_equivalence COMMAND persian_test)
+endif()
