@@ -845,3 +845,12 @@ if(BUILD_TESTING AND MSVC)
   target_compile_options(physics_lab_units_test PRIVATE /O2 /W4 /permissive-)
   add_test(NAME physics_lab_theoretical_units COMMAND physics_lab_units_test)
 endif()
+
+# SIMPLEX: bounded 12-bit reversible coordinate encoder.
+install(FILES shared/simplex_encoder.hpp DESTINATION include/swe)
+if(BUILD_TESTING AND MSVC)
+  add_executable(simplex_encoder_test tests/simplex_encoder_test.cpp)
+  set_target_properties(simplex_encoder_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS OFF)
+  target_compile_options(simplex_encoder_test PRIVATE /O2 /W4 /permissive-)
+  add_test(NAME simplex_encoder_exhaustive COMMAND simplex_encoder_test)
+endif()
