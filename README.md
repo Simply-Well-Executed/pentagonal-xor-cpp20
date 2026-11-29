@@ -104,6 +104,11 @@ The notice above is the requested first-party text already present in the root [
 
 The repository's **0BSD license remains a separate operative permission grant** for first-party works covered by that license, not ownership of all dependencies. Third-party files and product names require their own rights review. Read the [rights and marks note](docs/LICENSE_AND_MARKS.md), [local license ledger](LICENSES/README.md), [source-custody protocol](docs/LOCALITY_FIRST_SOURCE_CUSTODY.md), and [current dependency restrictions](docs/GNU_POSIX_ZERO_APPROVAL_POLICY.md). Oracle and Borland/Delphi products retain vendor-specific terms; no unverified binary is redistributed under 0BSD. Unknown/mixed terms remain **HOLD / REVIEW**.
 
+
+## DEKATONA: SIMPLEX and HAODA (PR #338)
+
+See the [DEKATONA review](docs/DEKATONA_SIMPLEX_HAODA_001.md), [SIMPLEX encoder](shared/simplex_encoder.hpp), and [theoretical units](shared/physics_lab_units.hpp). Native CTest targets are `simplex_encoder_exhaustive` and `physics_lab_theoretical_units`. The latter includes exhaustive ternary pole and matrix-cell regression. Native execution remains unverified; release HOLD. The 12-bit coordinate model is not a compression codec or a physical cache placement guarantee.
+
 ## 🗂️ Preserve the archive without promoting it
 
 The [pre-refactor 624-line README snapshot](docs/README_SNAPSHOT_PRE_CURRENT_MAP_20261123.md) retains earlier platform experiments, PR histories, Docker/Android, native build instructions, mathematical research, and dated claims. Nothing in that snapshot is deleted, but **older guidance is not automatically current policy**. Additional research can be found in [document review](docs/DOCUMENT_REVIEW_REGISTER.md), [NINZA/PING](docs/NINZA_PING_UNFORGE_UNTWIRL.md), [DOLPHIN](docs/DOLPHIN_SUBJECT_SEARCH.md), and [MINZA 3D](docs/MINZA_CENTRIX_NATIVE_DOM_V12.md).
