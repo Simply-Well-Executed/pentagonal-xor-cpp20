@@ -55,27 +55,96 @@ struct QUALITSUMS final {
 };
 struct QUALITY final { QUALITSUMS UI,UX,Q; };
 struct EXPERIENCE final { QUALITSUMS E; };
+// UNIDIALIZED: both poles use one ternary evidence domain; no numeric scores.
+struct CROSS_PRODUCT_MULTIPLY final {
+    static constexpr unsigned WIDTH=5u;
+    struct POLE { MEASUREMENT AXIS[WIDTH]; };
+    struct PRODUCT { MEASUREMENT CELL[WIDTH][WIDTH]; };
+    static constexpr POLE UNIDIALIZED(const QUALITSUMS& q) noexcept {
+        return {{q.ACCESSIBLE,q.UNDERSTANDABLE,q.RESPONSIVE,q.RELIABLE,q.RECOVERABLE}};
+    }
+    static constexpr MEASUREMENT MULTIPLY(MEASUREMENT a,MEASUREMENT b) noexcept {
+        const MEASUREMENT pair[]{a,b};
+        const auto result=NUANCES::YONG::EVALUATOR(pair);
+        return result==ALARM::CALIBRATED?MEASUREMENT::PASS:
+            result==ALARM::CORRECTION_REQUIRED?MEASUREMENT::FAIL:MEASUREMENT::UNKNOWN;
+    }
+    static constexpr PRODUCT CAST(const POLE& a,const POLE& b) noexcept {
+        PRODUCT out{};
+        for(unsigned i=0;i<WIDTH;++i)
+            for(unsigned j=0;j<WIDTH;++j)out.CELL[i][j]=MULTIPLY(a.AXIS[i],b.AXIS[j]);
+        return out;
+    }
+    static constexpr PRODUCT TRANSPOSE(const PRODUCT& p) noexcept {
+        PRODUCT out{};
+        for(unsigned i=0;i<WIDTH;++i)
+            for(unsigned j=0;j<WIDTH;++j)out.CELL[i][j]=p.CELL[j][i];
+        return out;
+    }
+    static constexpr ALARM EVALUATE(const PRODUCT& p) noexcept {
+        MEASUREMENT eyes[WIDTH*WIDTH]{};
+        for(unsigned i=0;i<WIDTH;++i)
+            for(unsigned j=0;j<WIDTH;++j)eyes[i*WIDTH+j]=p.CELL[i][j];
+        return NUANCES::YONG::EVALUATOR(eyes);
+    }
+    static constexpr bool VERIFY_TRANSPOSE(const PRODUCT& a,const PRODUCT& b) noexcept {
+        for(unsigned i=0;i<WIDTH;++i)
+            for(unsigned j=0;j<WIDTH;++j)if(a.CELL[i][j]!=b.CELL[j][i])return false;
+        return true;
+    }
+};
 struct QAIE final {
+    using IMP=CROSS_PRODUCT_MULTIPLY;
+    static constexpr IMP::PRODUCT CAST(const QUALITY& q,const EXPERIENCE& e) noexcept {
+        return IMP::CAST(IMP::UNIDIALIZED(q.Q),IMP::UNIDIALIZED(e.E));
+    }
     static constexpr ALARM EVALUATE(const QUALITY& q,const EXPERIENCE& e) noexcept {
-        const ALARM a[]{q.UI.EVALUATE(),q.UX.EVALUATE(),q.Q.EVALUATE(),e.E.EVALUATE()};
-        MEASUREMENT m[4]{};
-        for(unsigned i=0;i<4;++i)m[i]=a[i]==ALARM::CALIBRATED?MEASUREMENT::PASS:
+        const ALARM a[]{q.UI.EVALUATE(),q.UX.EVALUATE(),IMP::EVALUATE(CAST(q,e))};
+        MEASUREMENT m[3]{};
+        for(unsigned i=0;i<3;++i)m[i]=a[i]==ALARM::CALIBRATED?MEASUREMENT::PASS:
             a[i]==ALARM::CORRECTION_REQUIRED?MEASUREMENT::FAIL:MEASUREMENT::UNKNOWN;
         return NUANCES::YONG::EVALUATOR(m);
     }
 };
 struct EAIQ final {
-    struct REVIEW { QUALITY Q; EXPERIENCE E; ALARM STATUS; };
+    using IMP=CROSS_PRODUCT_MULTIPLY;
+    struct REVIEW { QUALITY Q; EXPERIENCE E; IMP::PRODUCT REVERSE; ALARM STATUS; };
     static constexpr REVIEW ADJUST(const QUALITY& q,const EXPERIENCE& e) noexcept {
-        return {q,e,QAIE::EVALUATE(q,e)};
+        const auto reverse=IMP::CAST(IMP::UNIDIALIZED(e.E),IMP::UNIDIALIZED(q.Q));
+        return {q,e,reverse,QAIE::EVALUATE(q,e)};
     }
 };
 struct HAODA final {
+    using IMP=CROSS_PRODUCT_MULTIPLY;
     const QUALITY Q;
     const EXPERIENCE E;
-    constexpr ALARM EVALUATE() const noexcept {return EAIQ::ADJUST(Q,E).STATUS;}
+    constexpr ALARM EVALUATE() const noexcept {
+        const auto forward=QAIE::CAST(Q,E);
+        const auto review=EAIQ::ADJUST(Q,E);
+        if(!IMP::VERIFY_TRANSPOSE(forward,review.REVERSE))return ALARM::CORRECTION_REQUIRED;
+        return review.STATUS;
+    }
     constexpr bool VERIFY() const noexcept {return EVALUATE()==ALARM::CALIBRATED;}
 };
+struct CROSS_PRODUCT_INT final {
+    static constexpr bool VERIFY() noexcept {
+        using I=CROSS_PRODUCT_MULTIPLY;
+        constexpr MEASUREMENT states[]{MEASUREMENT::UNKNOWN,MEASUREMENT::PASS,MEASUREMENT::FAIL};
+        for(auto a:states)for(auto b:states) {
+            const auto expected=a==MEASUREMENT::FAIL||b==MEASUREMENT::FAIL?MEASUREMENT::FAIL:
+                a==MEASUREMENT::PASS&&b==MEASUREMENT::PASS?MEASUREMENT::PASS:MEASUREMENT::UNKNOWN;
+            if(I::MULTIPLY(a,b)!=expected||I::MULTIPLY(b,a)!=expected)return false;
+        }
+        constexpr I::POLE q{{MEASUREMENT::PASS,MEASUREMENT::FAIL,MEASUREMENT::UNKNOWN,MEASUREMENT::PASS,MEASUREMENT::PASS}};
+        constexpr I::POLE e{{MEASUREMENT::PASS,MEASUREMENT::PASS,MEASUREMENT::PASS,MEASUREMENT::UNKNOWN,MEASUREMENT::PASS}};
+        const auto f=I::CAST(q,e),r=I::CAST(e,q);
+        return I::VERIFY_TRANSPOSE(f,r)&&f.CELL[1][3]==MEASUREMENT::FAIL&&
+            f.CELL[2][0]==MEASUREMENT::UNKNOWN&&f.CELL[0][0]==MEASUREMENT::PASS&&
+            I::EVALUATE(f)==ALARM::CORRECTION_REQUIRED;
+    }
+};
+using LOCAL_CROSS_PRODUCT=SWE::nullRPC<CALIBRATION_ORG,CROSS_PRODUCT_MULTIPLY,CROSS_PRODUCT_INT>;
+static_assert(LOCAL_CROSS_PRODUCT::VERIFY());
 struct HAODA_INT final {
     static constexpr bool VERIFY() noexcept {
         constexpr auto p=MEASUREMENT::PASS;
