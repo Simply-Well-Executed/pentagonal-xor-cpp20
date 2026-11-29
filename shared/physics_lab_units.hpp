@@ -98,20 +98,26 @@ struct QAIE final {
     static constexpr IMP::PRODUCT CAST(const QUALITY& q,const EXPERIENCE& e) noexcept {
         return IMP::CAST(IMP::UNIDIALIZED(q.Q),IMP::UNIDIALIZED(e.E));
     }
-    static constexpr ALARM EVALUATE(const QUALITY& q,const EXPERIENCE& e) noexcept {
-        const ALARM a[]{q.UI.EVALUATE(),q.UX.EVALUATE(),IMP::EVALUATE(CAST(q,e))};
+    static constexpr ALARM EVALUATE(const QUALITY& q,const IMP::PRODUCT& product) noexcept {
+        const ALARM a[]{q.UI.EVALUATE(),q.UX.EVALUATE(),IMP::EVALUATE(product)};
         MEASUREMENT m[3]{};
         for(unsigned i=0;i<3;++i)m[i]=a[i]==ALARM::CALIBRATED?MEASUREMENT::PASS:
             a[i]==ALARM::CORRECTION_REQUIRED?MEASUREMENT::FAIL:MEASUREMENT::UNKNOWN;
         return NUANCES::YONG::EVALUATOR(m);
     }
+    static constexpr ALARM EVALUATE(const QUALITY& q,const EXPERIENCE& e) noexcept {
+        return EVALUATE(q,CAST(q,e));
+    }
 };
 struct EAIQ final {
     using IMP=CROSS_PRODUCT_MULTIPLY;
     struct REVIEW { QUALITY Q; EXPERIENCE E; IMP::PRODUCT REVERSE; ALARM STATUS; };
-    static constexpr REVIEW ADJUST(const QUALITY& q,const EXPERIENCE& e) noexcept {
+    static constexpr REVIEW ADJUST(const QUALITY& q,const EXPERIENCE& e,const IMP::PRODUCT& forward) noexcept {
         const auto reverse=IMP::CAST(IMP::UNIDIALIZED(e.E),IMP::UNIDIALIZED(q.Q));
-        return {q,e,reverse,QAIE::EVALUATE(q,e)};
+        return {q,e,reverse,QAIE::EVALUATE(q,forward)};
+    }
+    static constexpr REVIEW ADJUST(const QUALITY& q,const EXPERIENCE& e) noexcept {
+        return ADJUST(q,e,QAIE::CAST(q,e));
     }
 };
 struct HAODA final {
@@ -120,7 +126,7 @@ struct HAODA final {
     const EXPERIENCE E;
     constexpr ALARM EVALUATE() const noexcept {
         const auto forward=QAIE::CAST(Q,E);
-        const auto review=EAIQ::ADJUST(Q,E);
+        const auto review=EAIQ::ADJUST(Q,E,forward);
         if(!IMP::VERIFY_TRANSPOSE(forward,review.REVERSE))return ALARM::CORRECTION_REQUIRED;
         return review.STATUS;
     }
