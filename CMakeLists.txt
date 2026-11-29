@@ -245,8 +245,13 @@ if(WIN32)
 endif()
 install(FILES shared/polarity.hpp shared/toolonga_positive.hpp shared/toolonga_negative.hpp
   shared/commonlaw_marriage.hpp shared/reforging.hpp shared/nullrpc.hpp DESTINATION include/swe)
+install(FILES shared/tsar.hpp DESTINATION include/swe)
 include(CTest)
 if(BUILD_TESTING)
+    add_executable(tsar_test tests/tsar_test.cpp)
+    target_compile_features(tsar_test PRIVATE cxx_std_20)
+    add_test(NAME tsar_signed_cancellation COMMAND tsar_test)
+
     add_executable(reforging_test tests/reforging_test.cpp)
     target_compile_features(reforging_test PRIVATE cxx_std_20)
     add_test(NAME reforging_kite_three_routes COMMAND reforging_test)
