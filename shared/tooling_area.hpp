@@ -48,6 +48,7 @@ struct AREA final {
         static constexpr u64 VALUE=WITNESS.VALUE;
     };
 };
+using INTEGRATEDAREAASONETINGLONG=AREA;
 struct AREA_INT final {
     static constexpr bool VERIFY() noexcept {
         constexpr AREA::u64 cube[]{16,16,16};
