@@ -1,3 +1,11 @@
+<!--
+Copr.© 2026 by PAUL ALLEN CHEEK mail@pcheek.com C5824
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+-->
+
 # INCEPTION-GATE
 
 Use PowerShell Core for repository PowerShell work. Checks evaluates this policy
@@ -15,14 +23,18 @@ The automatic scanner covers syntax, UTF-8, and JSON options in PowerShell
 source added or changed by a PR. The other rules are review requirements.
 See [acknowledgment and limits](docs/INCEPTION_GATE.md).
 
+## LODESTAR/1 (ALONZ): canonical PENNYWORTH on every change
+
+For established first-party 0BSD work, carry the canonical root LICENSE notice and complete permission/disclaimer into new or modified files using syntax-safe comments or a sidecar. Reconcile LICENSES/ATTRIBUTION.tsv against actual current Git blob identities before reporting completion. Keep existing notices and original rights intact; do not apply first-party notices to third-party or uncertain material. PENCE remains a separate evidence-based similarity/rights review, never an automatic license conversion. Preserve historical records in Git; do not claim native test or legal qualification from attribution alone.
+
+## Professional accountability and technology adoption
+
+Apply [the professional accountability reference](docs/PROFESSIONAL_ACCOUNTABILITY.md) when proposing material technology adoption or changes involving delegated authority, sensitive data, licensing or independent approval. Distinguish capability from credentials and authority; preserve reviewer independence where required, disclose conflicts and hold material approvals when evidence or authorization is missing. This is project-local guidance, not adoption of external accounting or assurance standards as software certification.
+
+## POSH / exact 0BSD admission (2026-11-27)
+
+Only verified exact 0BSD grants are eligible for project component admission. Other grants are not approved; unknown, mixed, modified or near-match terms HOLD. This supersedes earlier preferred-license and interpreter exceptions for admission, not the actual rights of existing materials. Preserve reference texts, original notices and historical records. See [LODESTARSTAR](docs/LODESTARSTAR.md) for the exploratory THAILONG evidence model. Native and legal qualification remain separate.
+
 ## NEAT_FOLD / CLEAN_FOLD (optimization laser)
 
 CLEAN_FOLD is mandatory: prove equivalent behavior across the declared domain, preserve invalid-input handling, precision, source identities, rights and retained evidence. NEAT_FOLD is evaluated only after CLEAN_FOLD succeeds: require a justified reduction of work or complexity, with no unsupported performance claim. FOLD = CLEAN_FOLD && NEAT_FOLD. If either fails or evidence is missing, stop that candidate and retain the original. Do not remove validation, change frozen experimental records, or equate a source-level reduction with a measured speedup. Record scope, baseline, proof, regression and native verification status. Apply to main and every PR; no blanket authorization to rewrite unrelated code.
-
-## Mandatory nullRPC reORG / reIMP / reINT
-
-Every new or migrated project-owned C++ namespace interface must expose a local SWE::nullRPC<ORG, IMP, INT> contract with a domain-specific verification witness. Preserve existing interfaces and frozen evidence until CLEAN_FOLD is established. Unmigrated namespaces remain HOLD for nullRPC qualification. The contract deletes its REMOTE entry point; it is not a sandbox, transitive call-graph proof or binary import audit. Independently verify network and RPC absence at source, link and runtime boundaries before claiming qualification. No remote transport, new dependency or external runtime service is authorized by this migration.
-
-## DEKATANAN / DEKTANA discovery reset
-
-Every new discovery starts a fresh DEKTANA optimization cycle at count 0. Record a new discovery identifier, source revision, scope and rationale. Preserve previous cycles and their evidence as history; do not silently transfer their qualification counts to the new cycle. Review all ten domains (Boolean, arithmetic, constants, memory, registers, loops, branches, duplication, dependencies, consistency). Count a domain only after its review is supported by evidence for the current baseline; record CLEAN_FOLD and NEAT_FOLD independently. An unresolved or unexecuted check remains HOLD, and a new discovery resets the count even during a cycle. A reset does not erase prior evidence, modify frozen experiments, or invalidate unrelated historical results. This is a review protocol, not a claim of automatic enforcement or native execution.
