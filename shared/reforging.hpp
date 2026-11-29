@@ -60,8 +60,11 @@ namespace PRISMSCRIBING::TOOLONG::PRODUCTS::FOLD {
 using REFORGING::WITNESS;
 using REFORGING::STATUS;
 constexpr bool TRALITAI(const WITNESS& w) {
-    return w.status == STATUS::verified &&
-        w.original == w.reforged && w.reforged == w.triangular;
+    const auto expected = REFORGING::KITE(w.x, w.y);
+    return w.status == STATUS::verified && expected.status == STATUS::verified &&
+        w.original == w.reforged && w.reforged == w.triangular &&
+        w.original == expected.original && w.reforged == expected.reforged &&
+        w.triangular == expected.triangular && w.negative == expected.negative;
 }
 constexpr bool EQUALATERALTRI(const WITNESS& w) {
     return TRALITAI(w);
