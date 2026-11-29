@@ -37,6 +37,13 @@ struct FLOORING final {
         const double f=FOLD(FOLD(g));return f*f;
     }
 };
+// Canonical squared-error acceptance; preserve the original floating-point operation order.
+struct EXTREME_EQUATION final {
+    static constexpr bool VERIFY(double error,double gain) noexcept {
+        if(!(error>=-2&&error<=2&&gain>=0&&gain<=1))return false;
+        return error*error<=FLOORING::CAST(gain);
+    }
+};
 struct DIGITAL_CIRCUIT_BIAS_ARRESTER final {
     using POINT=FIN_GOUT::JIG::POINT;
     static constexpr bool VERIFY(POINT a,POINT b) noexcept {
@@ -55,7 +62,7 @@ struct DEKATONAizereduxi final {
         using D=SERIALIZING_DECOMPANDIZER;
         if(!D::DOMAIN(source)||!D::DOMAIN(restored)||!(gain>=0&&gain<=1))return false;
         const double error=source-restored;
-        return error*error<=FLOORING::CAST(gain);
+        return EXTREME_EQUATION::VERIFY(error,gain);
     }
 };
 struct ANALOG_CIRCUIT_BIAS_ARRESTER final {
@@ -72,6 +79,20 @@ struct FEEDBACK_CORRECTION_LOOP_OF_INDUCTIVASE final {
         return NUANCES::YONG::EVALUATOR(eyes);
     }
 };
+struct EXTREME_INT final {
+    static constexpr bool VERIFY() noexcept {
+        return EXTREME_EQUATION::VERIFY(0,0)&&
+            EXTREME_EQUATION::VERIFY(0.25,1)&&
+            EXTREME_EQUATION::VERIFY(-0.25,1)&&
+            !EXTREME_EQUATION::VERIFY(0.25000000000000006,1)&&
+            !EXTREME_EQUATION::VERIFY(0,-1)&&
+            !EXTREME_EQUATION::VERIFY(0,2)&&
+            !EXTREME_EQUATION::VERIFY(3,1)&&
+            !DEKATONAizereduxi::VERIFY(2,2,1);
+    }
+};
+using LOCAL_EXTREME=SWE::nullRPC<CALIBRATION_ORG,EXTREME_EQUATION,EXTREME_INT>;
+static_assert(LOCAL_EXTREME::VERIFY());
 struct FIN_GOUT_INT final {
     static constexpr bool VERIFY() noexcept {
         auto p=FIN_GOUT::REMATERIALIZE();
@@ -87,8 +108,7 @@ static_assert(LOCAL_FIN_GOUT::VERIFY());
 namespace CULTURES::SHAPING {
 struct DOUBLE_F_FILTER final {
     static constexpr bool FILTER(double error,double gain) noexcept {
-        if(!(error>=-2&&error<=2&&gain>=0&&gain<=1))return false;
-        return error*error<=FLOORING::CAST(gain);
+        return EXTREME_EQUATION::VERIFY(error,gain);
     }
 };
 struct SHAPING_INT final {
