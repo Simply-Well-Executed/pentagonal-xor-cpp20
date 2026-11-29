@@ -836,3 +836,12 @@ if(BUILD_TESTING AND MSVC)
   target_compile_options(ci_test PRIVATE /O2 /W4 /permissive-)
   add_test(NAME ci_pipipipipi_calibration COMMAND ci_test)
 endif()
+
+# Theoretical UNITS and HAODA bidirectional witness regression.
+install(FILES shared/physics_lab_units.hpp shared/fin_gout.hpp shared/molecule.hpp DESTINATION include/swe)
+if(BUILD_TESTING AND MSVC)
+  add_executable(physics_lab_units_test tests/physics_lab_units_test.cpp)
+  set_target_properties(physics_lab_units_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS OFF)
+  target_compile_options(physics_lab_units_test PRIVATE /O2 /W4 /permissive-)
+  add_test(NAME physics_lab_theoretical_units COMMAND physics_lab_units_test)
+endif()
