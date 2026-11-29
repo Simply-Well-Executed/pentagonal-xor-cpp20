@@ -164,6 +164,11 @@ if(SWE_STD_FREE_CORE_ONLY)
     shared/coreo_stereo.hpp
     shared/stability10d.hpp
     shared/quantum_operand_lexicon.hpp
+    shared/recovery.hpp
+    shared/physicals_swimming.hpp
+    shared/spherroid.hpp
+    shared/physics_lab_geometry.hpp
+    shared/physics_lab_formulium.hpp
     DESTINATION include/swe)
   message(STATUS "IRON native STD-free Suite and canonical scalar audits: archive-only, no legacy targets")
   swe_watchguard_dependencies("${CMAKE_CURRENT_SOURCE_DIR}")
