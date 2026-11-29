@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
+#include "nullrpc.hpp"
 namespace PRISMSCRIBING::TOOLONG::PRODUCTS::REFORGING {
 using U64 = unsigned long long;
 static_assert(sizeof(U64) == 8);
@@ -54,6 +55,26 @@ static_assert(KITE(LIMIT,LIMIT).status==STATUS::verified);
 static_assert(KITE(LIMIT,0).status==STATUS::range_hold);
 }
 
+namespace PRISMSCRIBING::TOOLONG::PRODUCTS::REFORGING {
+struct ORG final { using INPUT = U64; };
+struct IMP final {
+    static constexpr WITNESS RUN(U64 x, U64 y) noexcept { return KITE(x,y); }
+};
+struct INT final {
+    static constexpr bool VERIFY() noexcept {
+        const auto a=IMP::RUN(10,8), b=IMP::RUN(8,10);
+        return a.status==STATUS::verified && b.status==STATUS::verified &&
+            a.original==34 && a.reforged==34 && a.triangular==34 &&
+            b.original==34 && b.reforged==34 && b.triangular==34 &&
+            !a.negative && b.negative &&
+            IMP::RUN(LIMIT,0).status==STATUS::range_hold;
+    }
+};
+using CONTRACT = SWE::nullRPC<ORG,IMP,INT>;
+static_assert(CONTRACT::VERIFY());
+static_assert(!CONTRACT::REMOTE_CALLS && !CONTRACT::NETWORK);
+}
+
 // FOLD consumes the existing REFORGING witness, retaining all three routes.
 // TRALITAI and EQUALATERALTRI name the same invariant, not separate algorithms.
 namespace PRISMSCRIBING::TOOLONG::PRODUCTS::FOLD {
@@ -72,4 +93,23 @@ constexpr bool EQUALATERALTRI(const WITNESS& w) {
 static_assert(TRALITAI(REFORGING::KITE(10,8)));
 static_assert(EQUALATERALTRI(REFORGING::KITE(8,10)));
 static_assert(!TRALITAI(REFORGING::KITE(REFORGING::LIMIT,0)));
+}
+
+namespace PRISMSCRIBING::TOOLONG::PRODUCTS::FOLD {
+struct ORG final { using INPUT = WITNESS; };
+struct IMP final {
+    static constexpr bool RUN(const WITNESS& w) noexcept { return TRALITAI(w); }
+};
+struct INT final {
+    static constexpr bool VERIFY() noexcept {
+        auto w=REFORGING::KITE(10,8);
+        if (!IMP::RUN(w)) return false;
+        w.original=w.reforged=w.triangular=36;
+        return !IMP::RUN(w) && IMP::RUN(REFORGING::KITE(8,10)) &&
+            !IMP::RUN(REFORGING::KITE(REFORGING::LIMIT,0));
+    }
+};
+using CONTRACT = SWE::nullRPC<ORG,IMP,INT>;
+static_assert(CONTRACT::VERIFY());
+static_assert(!CONTRACT::REMOTE_CALLS && !CONTRACT::NETWORK);
 }
