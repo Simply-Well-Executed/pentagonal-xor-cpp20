@@ -34,9 +34,18 @@ struct RAW_OF_INVERSE_VARIANT_SQUARES final {
             return ENCODE(axes,out)&&out==RAW;
         }
     };
-    using TRIANGULAR_VARIANT_EXPRESSION=VARIANT<6u>;
-    using QUADRATIC_VARIANT_EXPRESSION=VARIANT<4u>;
-    using CUBIC_FACILE_CREATIVE_EXPRESSION=VARIANT<3u>;
+    template<unsigned N> struct DIMENSIONAL_WIDTH final {
+        static_assert(N>0u && N<=BITS);
+        static_assert(N!=0u && BITS%N==0u);
+        static constexpr unsigned VALUE=BITS/N;
+    };
+    template<unsigned N> using DIMENSIONAL_VARIANT=VARIANT<DIMENSIONAL_WIDTH<N>::VALUE>;
+    using TRIANGULAR_VARIANT_EXPRESSION=DIMENSIONAL_VARIANT<2u>;
+    using QUADRATIC_VARIANT_EXPRESSION=DIMENSIONAL_VARIANT<3u>;
+    using CUBIC_FACILE_CREATIVE_EXPRESSION=DIMENSIONAL_VARIANT<4u>;
+    static_assert(TRIANGULAR_VARIANT_EXPRESSION::MASK==63u);
+    static_assert(QUADRATIC_VARIANT_EXPRESSION::MASK==15u);
+    static_assert(CUBIC_FACILE_CREATIVE_EXPRESSION::MASK==7u);
     static constexpr bool BOUNDED(unsigned offset,unsigned length) noexcept {
         return offset<=CAPACITY&&length<=CAPACITY-offset;
     }
