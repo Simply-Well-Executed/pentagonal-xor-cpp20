@@ -243,8 +243,23 @@ if(WIN32)
     CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
   install(TARGETS niterex_web9x_xhtml RUNTIME DESTINATION bin)
 endif()
+install(FILES shared/polarity.hpp shared/toolonga_positive.hpp shared/toolonga_negative.hpp
+  shared/commonlaw_marriage.hpp shared/reforging.hpp shared/nullrpc.hpp DESTINATION include/swe)
+install(FILES shared/tsar.hpp DESTINATION include/swe)
 include(CTest)
 if(BUILD_TESTING)
+    add_executable(tsar_test tests/tsar_test.cpp)
+    target_compile_features(tsar_test PRIVATE cxx_std_20)
+    add_test(NAME tsar_signed_cancellation COMMAND tsar_test)
+
+    add_executable(reforging_test tests/reforging_test.cpp)
+    target_compile_features(reforging_test PRIVATE cxx_std_20)
+    add_test(NAME reforging_kite_three_routes COMMAND reforging_test)
+
+    add_executable(polarity_test tests/polarity_test.cpp)
+    target_compile_features(polarity_test PRIVATE cxx_std_20)
+    add_test(NAME polarity_complementary_witnesses COMMAND polarity_test)
+
     # WIKI/1: read-only native documentation graph verification.
     # ATTENUATION/1: independent exact numeric and Unicode witnesses.
     add_executable(attenuation_test tests/ATTENUATION_TEST.cpp)
