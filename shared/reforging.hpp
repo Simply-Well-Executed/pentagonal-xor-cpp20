@@ -53,3 +53,20 @@ static_assert(KITE(0,1).status==STATUS::verified && !KITE(0,1).negative);
 static_assert(KITE(LIMIT,LIMIT).status==STATUS::verified);
 static_assert(KITE(LIMIT,0).status==STATUS::range_hold);
 }
+
+// FOLD consumes the existing REFORGING witness, retaining all three routes.
+// TRALITAI and EQUALATERALTRI name the same invariant, not separate algorithms.
+namespace PRISMSCRIBING::TOOLONG::PRODUCTS::FOLD {
+using REFORGING::WITNESS;
+using REFORGING::STATUS;
+constexpr bool TRALITAI(const WITNESS& w) {
+    return w.status == STATUS::verified &&
+        w.original == w.reforged && w.reforged == w.triangular;
+}
+constexpr bool EQUALATERALTRI(const WITNESS& w) {
+    return TRALITAI(w);
+}
+static_assert(TRALITAI(REFORGING::KITE(10,8)));
+static_assert(EQUALATERALTRI(REFORGING::KITE(8,10)));
+static_assert(!TRALITAI(REFORGING::KITE(REFORGING::LIMIT,0)));
+}
