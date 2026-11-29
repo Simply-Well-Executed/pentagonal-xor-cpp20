@@ -7,7 +7,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 */
 // SPDX-License-Identifier: 0BSD
 #pragma once
-#include "nullrpc.hpp"
+#include "tooling_length.hpp"
 namespace SWE::SIMPLEX {
 struct RAW_OF_INVERSE_VARIANT_SQUARES final {
     static constexpr unsigned BITS=12u,CAPACITY=1u<<BITS;
@@ -35,9 +35,7 @@ struct RAW_OF_INVERSE_VARIANT_SQUARES final {
         }
     };
     template<unsigned N> struct DIMENSIONAL_WIDTH final {
-        static_assert(N>0u && N<=BITS);
-        static_assert(N!=0u && BITS%N==0u);
-        static constexpr unsigned VALUE=BITS/N;
+        static constexpr unsigned VALUE=SWE::TOOLing::LENGTH::EXACT<BITS,N>::VALUE;
     };
     template<unsigned N> using DIMENSIONAL_VARIANT=VARIANT<DIMENSIONAL_WIDTH<N>::VALUE>;
     using TRIANGULAR_VARIANT_EXPRESSION=DIMENSIONAL_VARIANT<2u>;
