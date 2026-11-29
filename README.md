@@ -1,25 +1,43 @@
+<!--
+Copr.© 2026 by PAUL ALLEN CHEEK mail@pcheek.com C5824
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+-->
+
 <div align="center">
 
 # ⬟ PENTAGONAL XOR
 
-### Native C++20 parity · exact integers · compiler interoperability · continuous improvement
+### Native C++20 parity | exact integers | compiler interoperability | continuous improvement
 
-**Simply Well Executed** · **0BSD covered first-party code** · **Source-preserving research**
+**Simply Well Executed** | **0BSD covered first-party code** | **Source-preserving research**
 
 [![C++20](https://img.shields.io/badge/C%2B%2B-20-00599C?logo=cplusplus)](CMakeLists.txt) [![0BSD](https://img.shields.io/badge/license-0BSD-9cf)](LICENSE) [![PR 95 draft](https://img.shields.io/badge/PR%2095-draft-orange)](https://github.com/Simply-Well-Executed/pentagonal-xor-cpp20/pull/95) [![HOLD](https://img.shields.io/badge/RELEASE-HOLD-red)](docs/RELEASE_PREFLIGHT.md)
 
 **Copr.© 2026 by PAUL ALLEN CHEEK mail@pcheek.com C5824**
 
-[Live PR checks](https://github.com/Simply-Well-Executed/pentagonal-xor-cpp20/pull/95/checks) · [Core source](pentagonal_xor_cpp20.cpp) · [License](LICENSE) · [Security](SECURITY.md) · [Releases](https://github.com/Simply-Well-Executed/pentagonal-xor-cpp20/releases)
+[Live PR checks](https://github.com/Simply-Well-Executed/pentagonal-xor-cpp20/pull/95/checks) | [Core source](pentagonal_xor_cpp20.cpp) | [License](LICENSE) | [Security](SECURITY.md) | [Releases](https://github.com/Simply-Well-Executed/pentagonal-xor-cpp20/releases)
 
 </div>
 
-> **CURRENT roadmap for the draft PR #95 branch.** These additions are not automatically merged to the default branch. Every test result belongs to its exact commit. A failure remains evidence even after a corrected new run. **RELEASE=HOLD. Chosen, never assumed.**
+> **Recovery laboratory review: PR #338.** The PR #95 roadmap below is retained as historical project context; its check links are not current evidence for PR #338. These additions are not automatically merged to the default branch. Every test result belongs to its exact commit. A failure remains evidence even after a corrected new run. **RELEASE=HOLD. Chosen, never assumed.**
+
+## Attribution and documentation
+
+[File attribution inventory](LICENSES/ATTRIBUTION.tsv) | [Contribution requirements](CONTRIBUTING.md) | [License registry](LICENSES/README.md)
+
+## Accessibility and documentation
+
+[Accessibility statement](ACCESSIBILITY.md) | [Documentation index](.wiki/Index.md) | [Contribution guide](CONTRIBUTING.md)
 
 ## 🧭 Project map
 
 | Project area | Source or engineering record | Scope |
 |:--|:--|:--|
+| **SDLC / BEST_EFFORT** | [Lifecycle and provenance](docs/SDLC_BEST_EFFORT_001.md), [C++20 source](shared/sdlc.hpp) | Exact rational spectrum, independent documentation axes, review-only safeguards; native verification pending |
+| **Physics laboratory** | [FORMULIUM guide](docs/PHYSICS_LAB_FORMULIUM.md), [geometry](shared/physics_lab_geometry.hpp), [discrete mathematics](shared/physics_lab_formulium.hpp) | FHERE, CREST, reversible transformations and exact-mask experiments; native verification pending |
 | **Original CORE** | [Five-input C++20 parity source](pentagonal_xor_cpp20.cpp) and [CMake](CMakeLists.txt) | Authoritative original implementation, unchanged by experimental modes |
 | **QuadDi** | [Four-lane workflow](.github/workflows/quaddi-ni-oracle-cpp20.yml) | C++20, Oracle JDK, XHTML Strict profile, C11 |
 | **PentaDi** | [Dependent fifth-lane workflow](.github/workflows/pentadi-delphi7-asm.yml) | C11 assembly and branch record validation; Delphi 7 DCC32 remains HOLD |
@@ -31,11 +49,23 @@
 | **Rights and custody** | [LICENSE](LICENSE), [license registry](LICENSES/README.md), [rights and marks](docs/LICENSE_AND_MARKS.md) | Original code versus third-party rights and unknown terms |
 | **Historical README** | [Preserved 624-line prior README](docs/README_SNAPSHOT_PRE_CURRENT_MAP_20261123.md) | Historical documentation retained, not current instructions by default |
 
+## Physics laboratory | PR #338
+
+[Open the laboratory guide](docs/PHYSICS_LAB_FORMULIUM.md) · [Review PR #338](https://github.com/Simply-Well-Executed/pentagonal-xor-cpp20/pull/338) · [PR #338 checks](https://github.com/Simply-Well-Executed/pentagonal-xor-cpp20/pull/338/checks)
+
+| Protocol | Current research surface |
+|---|---|
+| FORMULIUM-1 | Fractional arithmetic, Boolean evidence masks, reversible positional sampling |
+| FHERE-1 | Source-preserving radial projection, crown containment, structural release and prescribed gravity |
+| CREST-1 | Quadratic variable isolation, nine crests, punched center, five-stage negation and reversible XOR |
+
+The canonical bias is MCLEAVE::ISOLATE. Historical aliases do not duplicate arithmetic. Experimental geometry and symbolic legal models are not validated physical or legal decision systems. Native verification and release approval remain outstanding; consult the guide for exact coverage and limitations.
+
 ## 🏁 Hulao Gate illustrated race circuit
 
 [![Hulao Gate fantasy racing pentagon, five engineering gates, and a distant fictional final sanctuary](docs/pentapi_hulao_gate.svg)](docs/PENTAPI_HULAO_GATE_255.md)
 
-**[Explore all 255 simulated chaos laps](docs/PENTAPI_HULAO_GATE_255.md)** · **[Open the scriptless 256-lap XHTML source](docs/PentaPi_Hulao_256.xhtml)** · **[View the SVG poster](docs/pentapi_hulao_gate.svg)**
+**[Explore all 255 simulated chaos laps](docs/PENTAPI_HULAO_GATE_255.md)** | **[Open the scriptless 256-lap XHTML source](docs/PentaPi_Hulao_256.xhtml)** | **[View the SVG poster](docs/pentapi_hulao_gate.svg)**
 
 <details>
 <summary>🔥 What happens during the 255 modeled Hulao laps?</summary>
@@ -54,11 +84,11 @@ The order is enforced by the [QuadDi workflow](.github/workflows/quaddi-ni-oracl
 
 | Lane | Required positive witness | Explicit boundary |
 |---|---|---|
-| **1 · C++20** | MSVC optimized native mathematical and guard checks | No unmeasured performance or repository-wide STL-free claim |
-| **2 · Oracle Java** | Pinned vendor, JDK archive digest and independent parity | Oracle vendor licensing is not covered by the project's 0BSD grant |
-| **3 · XHTML 1.0 Strict** | Strict DOCTYPE, XML namespace and bounded XML/profile checks | **Full external W3C DTD validation is not proven** |
-| **4 · C11** | Same MSVC toolchain, different language mode; positive/negative tests | C11 and C++20 are not identical programming languages |
-| **5 · PentaDi** | C11 compiler-generated raw assembly listing, guarded branch records and MASM reference | **Proprietary Delphi 7 compiler has not been independently executed** |
+| **1 | C++20** | MSVC optimized native mathematical and guard checks | No unmeasured performance or repository-wide STL-free claim |
+| **2 | Oracle Java** | Pinned vendor, JDK archive digest and independent parity | Oracle vendor licensing is not covered by the project's 0BSD grant |
+| **3 | XHTML 1.0 Strict** | Strict DOCTYPE, XML namespace and bounded XML/profile checks | **Full external W3C DTD validation is not proven** |
+| **4 | C11** | Same MSVC toolchain, different language mode; positive/negative tests | C11 and C++20 are not identical programming languages |
+| **5 | PentaDi** | C11 compiler-generated raw assembly listing, guarded branch records and MASM reference | **Proprietary Delphi 7 compiler has not been independently executed** |
 
 The fifth lane includes the [C11 source records](pentadi/PentaDiC11BranchRecords.c), [one canonical nine-record ledger](pentadi/PentaDiC11BranchRecords.reference.tsv), [Pascal branch-pin module](pentadi/BranchPinToTsht.pas), [pipe runner](pentadi/Delphi007PinPipe.dpr), and [verified source-custody script](pentadi/Invoke-PentaDiQualification.ps1). MSVC produces the assembly listing, **not** Delphi 7. The [hand-authored reference ASM](pentadi/PentaDiRel8_reference.asm) is independently identified.
 
@@ -90,6 +120,11 @@ The notice above is the requested first-party text already present in the root [
 
 The repository's **0BSD license remains a separate operative permission grant** for first-party works covered by that license, not ownership of all dependencies. Third-party files and product names require their own rights review. Read the [rights and marks note](docs/LICENSE_AND_MARKS.md), [local license ledger](LICENSES/README.md), [source-custody protocol](docs/LOCALITY_FIRST_SOURCE_CUSTODY.md), and [current dependency restrictions](docs/GNU_POSIX_ZERO_APPROVAL_POLICY.md). Oracle and Borland/Delphi products retain vendor-specific terms; no unverified binary is redistributed under 0BSD. Unknown/mixed terms remain **HOLD / REVIEW**.
 
+
+## DEKATONA: SIMPLEX and HAODA (PR #338)
+
+See the [DEKATONA review](docs/DEKATONA_SIMPLEX_HAODA_001.md), [SIMPLEX encoder](shared/simplex_encoder.hpp), and [theoretical units](shared/physics_lab_units.hpp). Native CTest targets are `simplex_encoder_exhaustive` and `physics_lab_theoretical_units`. The latter includes exhaustive ternary pole and matrix-cell regression. Native execution remains unverified; release HOLD. The 12-bit coordinate model is not a compression codec or a physical cache placement guarantee.
+
 ## 🗂️ Preserve the archive without promoting it
 
 The [pre-refactor 624-line README snapshot](docs/README_SNAPSHOT_PRE_CURRENT_MAP_20261123.md) retains earlier platform experiments, PR histories, Docker/Android, native build instructions, mathematical research, and dated claims. Nothing in that snapshot is deleted, but **older guidance is not automatically current policy**. Additional research can be found in [document review](docs/DOCUMENT_REVIEW_REGISTER.md), [NINZA/PING](docs/NINZA_PING_UNFORGE_UNTWIRL.md), [DOLPHIN](docs/DOLPHIN_SUBJECT_SEARCH.md), and [MINZA 3D](docs/MINZA_CENTRIX_NATIVE_DOM_V12.md).
@@ -100,6 +135,10 @@ The [pre-refactor 624-line README snapshot](docs/README_SNAPSHOT_PRE_CURRENT_MAP
 
 **Original source → route → witness → ledger → review.**
 
-**Draft PR #95 · RELEASE=HOLD · Chosen, never assumed.** 🏁
+**Draft PR #95 | RELEASE=HOLD | Chosen, never assumed.** 🏁
 
 </div>
+
+## AIRMAN exploration laboratory
+
+[3D-THAILONGA / AERIS / NULL0 HEX99 / D64-D97-D20 TRIFORCE](docs/AIRMAN.md) includes source-preserving geometry, signed Euler jig, orbital schematics, configuration and constellation witnesses, and the separate native `airman_viewer` target. RELEASE=HOLD pending native and accessibility qualification.
