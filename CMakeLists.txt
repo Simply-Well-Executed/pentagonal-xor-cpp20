@@ -104,6 +104,11 @@ if(SWE_STD_FREE_CORE_ONLY)
     shared/coreo_stereo.hpp
     shared/stability10d.hpp
     shared/quantum_operand_lexicon.hpp
+    shared/recovery.hpp
+    shared/physicals_swimming.hpp
+    shared/spherroid.hpp
+    shared/physics_lab_geometry.hpp
+    shared/physics_lab_formulium.hpp
     DESTINATION include/swe)
   message(STATUS "IRON native STD-free Suite and canonical scalar audits: archive-only, no legacy targets")
   return()
@@ -179,6 +184,10 @@ if(WIN32)
 endif()
 include(CTest)
 if(BUILD_TESTING)
+    add_executable(reforging_test tests/reforging_test.cpp)
+    target_compile_features(reforging_test PRIVATE cxx_std_20)
+    add_test(NAME reforging_kite_three_routes COMMAND reforging_test)
+
     add_executable(niterex_web9x_ninebit_test tests/niterex_web9x_ninebit_test.cpp)
     target_include_directories(niterex_web9x_ninebit_test PRIVATE
       ${CMAKE_CURRENT_SOURCE_DIR}/include)
@@ -758,8 +767,94 @@ endif()
 # The root native-MSVC and release HOLD policies remain authoritative.
 add_subdirectory(diaery)
 
+# RECOVERY: type-only topology and zero-work regression; no new runtime scheduler.
+install(FILES shared/recovery.hpp DESTINATION include/swe)
+if(BUILD_TESTING)
+  add_executable(recovery_test tests/recovery_test.cpp)
+  target_compile_features(recovery_test PRIVATE cxx_std_20)
+  add_test(NAME recovery_zero_work_and_identity COMMAND recovery_test)
+endif()
+
+# PHYSICALS: independent seeded swimming laboratory.
+install(FILES shared/physicals_swimming.hpp DESTINATION include/swe)
+if(BUILD_TESTING)
+  add_executable(physicals_swimming_test tests/physicals_swimming_test.cpp)
+  target_compile_features(physicals_swimming_test PRIVATE cxx_std_20)
+  add_test(NAME physicals_swimming_900_seconds COMMAND physicals_swimming_test)
+endif()
+
+# SPHERROID: independent source-preserving radial projection.
+install(FILES shared/spherroid.hpp DESTINATION include/swe)
+if(BUILD_TESTING)
+  add_executable(spherroid_test tests/spherroid_test.cpp)
+  target_compile_features(spherroid_test PRIVATE cxx_std_20)
+  add_test(NAME spherroid_radial_convergence COMMAND spherroid_test)
+endif()
+
 if(BUILD_TESTING)
   add_executable(inverse_square_profile_test tests/inverse_square_profile_test.cpp)
   target_compile_features(inverse_square_profile_test PRIVATE cxx_std_20)
   add_test(NAME inverse_square_profile_parity COMMAND inverse_square_profile_test)
+endif()
+
+# PHYSICS LAB: isolated numerical and discrete experimental formuliums.
+install(FILES shared/physics_lab_geometry.hpp shared/physics_lab_formulium.hpp DESTINATION include/swe)
+if(BUILD_TESTING)
+  add_executable(physics_lab_formulium_test tests/physics_lab_formulium_test.cpp)
+  target_compile_features(physics_lab_formulium_test PRIVATE cxx_std_20)
+  set_target_properties(physics_lab_formulium_test PROPERTIES CXX_EXTENSIONS OFF)
+  add_test(NAME physics_lab_formulium_integrity COMMAND physics_lab_formulium_test)
+endif()
+
+# SDLC / PROPER: offline model and acceptance regression.
+install(FILES shared/sdlc.hpp shared/proper.hpp DESTINATION include/swe)
+if(BUILD_TESTING AND MSVC)
+  add_executable(proper_test tests/proper_test.cpp)
+  target_compile_features(proper_test PRIVATE cxx_std_20)
+  set_target_properties(proper_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS OFF)
+  target_compile_options(proper_test PRIVATE /O2 /W4 /permissive-)
+  add_test(NAME proper_model_acceptance COMMAND proper_test)
+endif()
+
+# PERSIAN: deterministic model and five-EQUA regression.
+install(FILES shared/persian.hpp DESTINATION include/swe)
+install(FILES shared/sweater_linen.hpp shared/nullrpc.hpp DESTINATION include/swe)
+if(BUILD_TESTING AND MSVC)
+  add_executable(sweater_linen_test tests/sweater_linen_test.cpp)
+  set_target_properties(sweater_linen_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS OFF)
+  target_compile_options(sweater_linen_test PRIVATE /O2 /W4 /permissive-)
+  add_test(NAME sweater_linen_roundtrip COMMAND sweater_linen_test)
+endif()
+if(BUILD_TESTING AND MSVC)
+  add_executable(persian_test tests/persian_test.cpp)
+  set_target_properties(persian_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS OFF)
+  target_compile_options(persian_test PRIVATE /O2 /W4 /permissive-)
+  add_test(NAME persian_music_equivalence COMMAND persian_test)
+endif()
+
+# CI / PiPiPiPiPi: local calibration twirl, no remote runtime.
+install(FILES shared/calibrating.hpp shared/ci.hpp DESTINATION include/swe)
+if(BUILD_TESTING AND MSVC)
+  add_executable(ci_test tests/ci_test.cpp)
+  set_target_properties(ci_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS OFF)
+  target_compile_options(ci_test PRIVATE /O2 /W4 /permissive-)
+  add_test(NAME ci_pipipipipi_calibration COMMAND ci_test)
+endif()
+
+# Theoretical UNITS and HAODA bidirectional witness regression.
+install(FILES shared/physics_lab_units.hpp shared/fin_gout.hpp shared/molecule.hpp DESTINATION include/swe)
+if(BUILD_TESTING AND MSVC)
+  add_executable(physics_lab_units_test tests/physics_lab_units_test.cpp)
+  set_target_properties(physics_lab_units_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS OFF)
+  target_compile_options(physics_lab_units_test PRIVATE /O2 /W4 /permissive-)
+  add_test(NAME physics_lab_theoretical_units COMMAND physics_lab_units_test)
+endif()
+
+# SIMPLEX: bounded 12-bit reversible coordinate encoder.
+install(FILES shared/simplex_encoder.hpp shared/tooling_length.hpp shared/tooling_area.hpp DESTINATION include/swe)
+if(BUILD_TESTING AND MSVC)
+  add_executable(simplex_encoder_test tests/simplex_encoder_test.cpp)
+  set_target_properties(simplex_encoder_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS OFF)
+  target_compile_options(simplex_encoder_test PRIVATE /O2 /W4 /permissive-)
+  add_test(NAME simplex_encoder_exhaustive COMMAND simplex_encoder_test)
 endif()

@@ -1,0 +1,90 @@
+/*
+Copr.© 2026 by PAUL ALLEN CHEEK mail@pcheek.com C5824
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+*/
+// SPDX-License-Identifier: 0BSD
+#pragma once
+#include "fin_gout.hpp"
+namespace CULTURES::MOLECULE {
+enum class POLE { BASE,ENIGMATIC,ACIS,ACIDIZER };
+struct ACID_FORMATION final {
+    static constexpr bool VERIFY(unsigned a,unsigned b,POLE x,POLE y,bool contact) noexcept {
+        return a!=0&&b!=0&&a!=b&&x==POLE::ACIS&&y==POLE::ACIDIZER&&contact;
+    }
+};
+class AMINO_ACIDS final {
+public:
+    enum class SUBPROCESS { BEACHES,REDRUM,INDIA,COCKER,KLINE,BRICKHOUSE,BRICKTOP,BRICKY,BRECKI,BREADIE,BEEF,B };
+    struct BRICK final {
+        enum class ORIGIN { LEFT,RIGHT };
+        struct NEUTRAL { ORIGIN SOURCE; bool POSITIVE_ORIENTATION; };
+        static constexpr NEUTRAL RIGHT{ORIGIN::LEFT,true};
+    };
+};
+struct WASTE_MANAGEMENT final {
+    enum class DISPOSITION { RETAIN,RECYCLE,DISCARD,HOLD };
+    struct WITNESS { bool IDENTIFIED,USEFUL,RECYCLABLE,SAFE_TO_DISCARD; };
+    static constexpr DISPOSITION PROCESS(WITNESS w) noexcept {
+        if(!w.IDENTIFIED)return DISPOSITION::HOLD;
+        if(w.USEFUL)return DISPOSITION::RETAIN;
+        if(w.RECYCLABLE)return DISPOSITION::RECYCLE;
+        return w.SAFE_TO_DISCARD?DISPOSITION::DISCARD:DISPOSITION::HOLD;
+    }
+};
+struct UNTERMINATED_CERTIFIED_CABLE final {
+    struct PAIR {
+        unsigned YIN,YANG,TWIST_PITCH;
+        constexpr bool VERIFY() const noexcept {return YIN!=0&&YANG!=0&&YIN!=YANG&&TWIST_PITCH!=0;}
+        constexpr bool operator==(const PAIR&) const =default;
+    };
+    PAIR PRIMARY,SECONDARY;
+    constexpr bool operator==(const UNTERMINATED_CERTIFIED_CABLE&) const =default;
+    constexpr bool VERIFY() const noexcept {
+        return PRIMARY.VERIFY()&&SECONDARY.VERIFY()&&PRIMARY.TWIST_PITCH!=SECONDARY.TWIST_PITCH&&
+            PRIMARY.YIN!=SECONDARY.YIN&&PRIMARY.YIN!=SECONDARY.YANG&&
+            PRIMARY.YANG!=SECONDARY.YIN&&PRIMARY.YANG!=SECONDARY.YANG;
+    }
+};
+struct CERTIFIED_CABLE final {
+    UNTERMINATED_CERTIFIED_CABLE CORE;
+    unsigned SOURCE_ID,MEASUREMENT_ID;
+    MEASUREMENT HEAD,TAIL,WIREMAP,CONTINUITY,INSERTION_LOSS,RETURN_LOSS,CROSSTALK,DELAY_SKEW,ISOLATION;
+    constexpr ALARM EVALUATE() const noexcept {
+        const MEASUREMENT e[]{CORE.VERIFY()?MEASUREMENT::PASS:MEASUREMENT::FAIL,
+            SOURCE_ID&&MEASUREMENT_ID?MEASUREMENT::PASS:MEASUREMENT::UNKNOWN,
+            HEAD,TAIL,WIREMAP,CONTINUITY,INSERTION_LOSS,RETURN_LOSS,CROSSTALK,DELAY_SKEW,ISOLATION};
+        return NUANCES::YONG::EVALUATOR(e);
+    }
+};
+struct VAMPIRISM final {
+    struct SPLICE { MEASUREMENT AUTHORIZED,CONTACT,ISOLATION,BACKBONE_CONTINUITY,IMPEDANCE; };
+    static constexpr ALARM EVALUATE(const CERTIFIED_CABLE& before,const CERTIFIED_CABLE& after,SPLICE s) noexcept {
+        const auto m=[](ALARM a){return a==ALARM::CALIBRATED?MEASUREMENT::PASS:
+            a==ALARM::CORRECTION_REQUIRED?MEASUREMENT::FAIL:MEASUREMENT::UNKNOWN;};
+        const MEASUREMENT e[]{m(before.EVALUATE()),m(after.EVALUATE()),
+            before.SOURCE_ID==after.SOURCE_ID&&before.CORE==after.CORE?MEASUREMENT::PASS:MEASUREMENT::FAIL,
+            before.MEASUREMENT_ID!=after.MEASUREMENT_ID?MEASUREMENT::PASS:MEASUREMENT::UNKNOWN,
+            s.AUTHORIZED,s.CONTACT,s.ISOLATION,s.BACKBONE_CONTINUITY,s.IMPEDANCE};
+        return NUANCES::YONG::EVALUATOR(e);
+    }
+};
+struct MOLECULE_INT final {
+    static constexpr bool VERIFY() noexcept {
+        constexpr auto p=MEASUREMENT::PASS;
+        constexpr UNTERMINATED_CERTIFIED_CABLE core{{1,2,3},{4,5,6}};
+        constexpr CERTIFIED_CABLE a{core,1,1,p,p,p,p,p,p,p,p,p};
+        constexpr CERTIFIED_CABLE b{core,1,2,p,p,p,p,p,p,p,p,p};
+        constexpr VAMPIRISM::SPLICE s{p,p,p,p,p};
+        return ACID_FORMATION::VERIFY(1,2,POLE::ACIS,POLE::ACIDIZER,true)&&
+            !ACID_FORMATION::VERIFY(1,1,POLE::ACIS,POLE::ACIDIZER,true)&&
+            WASTE_MANAGEMENT::PROCESS({false,false,false,true})==WASTE_MANAGEMENT::DISPOSITION::HOLD&&
+            VAMPIRISM::EVALUATE(a,b,s)==ALARM::CALIBRATED&&
+            VAMPIRISM::EVALUATE(a,a,s)==ALARM::HOLD;
+    }
+};
+using LOCAL=SWE::nullRPC<CALIBRATION_ORG,VAMPIRISM,MOLECULE_INT>;
+static_assert(LOCAL::VERIFY());
+}
