@@ -7,13 +7,18 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 */
 // SPDX-License-Identifier: 0BSD
 #pragma once
-#include "tooling_length.hpp"
+#include "tooling_area.hpp"
 namespace SWE::SIMPLEX {
 struct RAW_OF_INVERSE_VARIANT_SQUARES final {
     static constexpr unsigned BITS=12u,CAPACITY=1u<<BITS;
     template<unsigned WIDTH> struct VARIANT final {
         static_assert(WIDTH>0u && WIDTH<=BITS && BITS%WIDTH==0u);
         static constexpr unsigned DIMENSIONS=BITS/WIDTH,MASK=(1u<<WIDTH)-1u;
+        static constexpr auto MEASURE() noexcept {
+            SWE::TOOLing::AREA::u64 axes[DIMENSIONS]{};
+            for(auto& axis:axes)axis=SWE::TOOLing::WIDTH::POSITIONS(WIDTH).VALUE;
+            return SWE::TOOLing::AREA::PRODUCT(axes);
+        }
         unsigned RAW;
         constexpr bool VALID() const noexcept {return RAW<CAPACITY;}
         constexpr bool READ(unsigned axis,unsigned& out) const noexcept {
@@ -41,6 +46,9 @@ struct RAW_OF_INVERSE_VARIANT_SQUARES final {
     using TRIANGULAR_VARIANT_EXPRESSION=DIMENSIONAL_VARIANT<2u>;
     using QUADRATIC_VARIANT_EXPRESSION=DIMENSIONAL_VARIANT<3u>;
     using CUBIC_FACILE_CREATIVE_EXPRESSION=DIMENSIONAL_VARIANT<4u>;
+    static_assert(TRIANGULAR_VARIANT_EXPRESSION::MEASURE().VALID && TRIANGULAR_VARIANT_EXPRESSION::MEASURE().VALUE==CAPACITY);
+    static_assert(QUADRATIC_VARIANT_EXPRESSION::MEASURE().VALID && QUADRATIC_VARIANT_EXPRESSION::MEASURE().VALUE==CAPACITY);
+    static_assert(CUBIC_FACILE_CREATIVE_EXPRESSION::MEASURE().VALID && CUBIC_FACILE_CREATIVE_EXPRESSION::MEASURE().VALUE==CAPACITY);
     static_assert(TRIANGULAR_VARIANT_EXPRESSION::MASK==63u);
     static_assert(QUADRATIC_VARIANT_EXPRESSION::MASK==15u);
     static_assert(CUBIC_FACILE_CREATIVE_EXPRESSION::MASK==7u);
