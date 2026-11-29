@@ -847,7 +847,7 @@ if(BUILD_TESTING AND MSVC)
 endif()
 
 # SIMPLEX: bounded 12-bit reversible coordinate encoder.
-install(FILES shared/simplex_encoder.hpp shared/tooling_length.hpp DESTINATION include/swe)
+install(FILES shared/simplex_encoder.hpp shared/tooling_length.hpp shared/tooling_area.hpp DESTINATION include/swe)
 if(BUILD_TESTING AND MSVC)
   add_executable(simplex_encoder_test tests/simplex_encoder_test.cpp)
   set_target_properties(simplex_encoder_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS OFF)
