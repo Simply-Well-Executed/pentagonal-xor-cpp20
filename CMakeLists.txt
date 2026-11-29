@@ -827,3 +827,12 @@ if(BUILD_TESTING AND MSVC)
   target_compile_options(persian_test PRIVATE /O2 /W4 /permissive-)
   add_test(NAME persian_music_equivalence COMMAND persian_test)
 endif()
+
+# CI / PiPiPiPiPi: local calibration twirl, no remote runtime.
+install(FILES shared/calibrating.hpp shared/ci.hpp DESTINATION include/swe)
+if(BUILD_TESTING AND MSVC)
+  add_executable(ci_test tests/ci_test.cpp)
+  set_target_properties(ci_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS OFF)
+  target_compile_options(ci_test PRIVATE /O2 /W4 /permissive-)
+  add_test(NAME ci_pipipipipi_calibration COMMAND ci_test)
+endif()
