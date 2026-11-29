@@ -245,6 +245,10 @@ if(WIN32)
 endif()
 include(CTest)
 if(BUILD_TESTING)
+    add_executable(reforging_test tests/reforging_test.cpp)
+    target_compile_features(reforging_test PRIVATE cxx_std_20)
+    add_test(NAME reforging_kite_three_routes COMMAND reforging_test)
+
     # WIKI/1: read-only native documentation graph verification.
     # ATTENUATION/1: independent exact numeric and Unicode witnesses.
     add_executable(attenuation_test tests/ATTENUATION_TEST.cpp)
