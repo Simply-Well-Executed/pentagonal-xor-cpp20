@@ -179,6 +179,10 @@ if(WIN32)
 endif()
 include(CTest)
 if(BUILD_TESTING)
+    add_executable(commonlaw_marriage_inverted_test tests/commonlaw_marriage_inverted_test.cpp)
+    target_compile_features(commonlaw_marriage_inverted_test PRIVATE cxx_std_20)
+    add_test(NAME commonlaw_marriage_inverted_test COMMAND commonlaw_marriage_inverted_test)
+
     add_executable(niterex_web9x_ninebit_test tests/niterex_web9x_ninebit_test.cpp)
     target_include_directories(niterex_web9x_ninebit_test PRIVATE
       ${CMAKE_CURRENT_SOURCE_DIR}/include)
