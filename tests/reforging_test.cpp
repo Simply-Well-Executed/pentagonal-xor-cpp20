@@ -16,4 +16,23 @@ constexpr bool verify_small() {
 }
 static_assert(verify_small());
 static_assert(SEAL[16]=='S' && SEAL[19]=='C');
-int main() { return verify_small()?0:1; }
+constexpr bool verify_fold() {
+    namespace F = PRISMSCRIBING::TOOLONG::PRODUCTS::FOLD;
+    auto w = KITE(10,8);
+    if (!F::TRALITAI(w)) return false;
+    w.original = w.reforged = w.triangular = 36;
+    if (F::TRALITAI(w)) return false;
+    w = KITE(10,8);
+    w.negative = true;
+    if (F::TRALITAI(w)) return false;
+    w = KITE(10,8);
+    w.x = 11;
+    if (F::TRALITAI(w)) return false;
+    w = KITE(10,8);
+    w.status = STATUS::range_hold;
+    return !F::TRALITAI(w) &&
+        F::EQUALATERALTRI(KITE(8,10));
+}
+static_assert(verify_fold());
+int main() { return verify_small() && verify_fold()?0:1; }
+
