@@ -16,3 +16,7 @@ Research leads for independent review: International Baccalaureate MYP personal 
 ## PRIDE and VALOR
 
 PRIDE retains a failed attempt and recognises a voluntary, documented renewed attempt with reflection and balance review. VALOR distinguishes independently demonstrated recovery from assisted or unknown recovery; PROVES/EARNED refer only to that narrow evidence claim. Assistance, rest and withdrawal remain valid choices and never diminish human dignity. SUBJECTS is an agency metaphor, BRITISH and GREAT are project labels, not nationality, status or human-worth judgements. JUGGALO records at least three completed work batches and continuity evidence, not simultaneous execution or physical hands. No numerical excess-pride threshold was specified; balance review remains evidence-based. Native execution and attribution ledger HOLD.
+
+## LOIAG
+
+Consolidate redundant review paths while retaining original commits, source PRs #368–371, evidence and qualification gates. EFFICIENT requires fewer nonzero review units and positive provenance, coverage and qualification evidence. This is a workflow model, not an assertion that the consolidated branch has passed native execution. Original PRs remain open for provenance. No personal or demographic classification is implied.
