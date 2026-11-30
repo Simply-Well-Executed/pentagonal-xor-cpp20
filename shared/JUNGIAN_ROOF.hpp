@@ -23,13 +23,12 @@ constexpr REGION CLASSIFY(POINT p) noexcept {
     if(a==0||b==0||c==0) return REGION::CROSSING;
     return REGION::INNER;
 }
-template<class CIVILIZATION,class LAWS,class REPUBLIC,class OTHERPEOPLE>
+template<class CIVILIZATION,class LAWS,class REPUBLIC,class SELFLESS>
 struct ROOF final {
     CIVILIZATION civilization;
     LAWS laws;
     REPUBLIC republic;
-    OTHERPEOPLE otherpeople;
-    signed int axis=0;
+    SELFLESS selfless;
     static constexpr signed int WEIGHT=1;
     static constexpr signed int TOTAL_WEIGHT=4;
 };
