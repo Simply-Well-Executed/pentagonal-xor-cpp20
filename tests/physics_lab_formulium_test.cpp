@@ -161,3 +161,9 @@ constexpr bool torque_regression() {
     return !coverage.complete&&coverage.supported[0]&&coverage.supported[1]&&coverage.falls_through[2];
 }
 static_assert(torque_regression());
+
+// Native aggregate input and free validation regression.
+constexpr P::VECTOR native_vector{{0},{9999},{0}};
+static_assert(P::VALIDATE(native_vector.y)==P::ERROR::NONE);
+static_assert(P::VALIDATE(P::NEWTON{-1})==P::ERROR::NEGATIVE_NEWTON);
+static_assert(P::BANDWIDTHING(P::LEVER{2,0,0},native_vector).torque.z==19998);
