@@ -22,6 +22,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 using swe::toolong;
 static void check(bool ok, const char* why) { if(!ok)throw std::runtime_error(why); }
 static bool vectoring_regression();
+static bool round_first_regression();
 int main() {
 try {
     static_assert(swe::toolong_q62::sigma_sigma_sigma());
@@ -133,6 +134,7 @@ try {
     const auto dark=swe::inspect_photon_counts(toolong{100},{zero,zero});
     check(!dark.fano_defined && dark.gain.str()=="0","zero mean");
     check(vectoring_regression(),"six-lane exact numeral vectoring");
+    check(round_first_regression(),"ROUND-FIRST exact residual and signed ties");
     std::cout<<"PASS toolong exact integer, Euclidean, rationals, binary and trial-count statistics\n";
 } catch(const std::exception& e){std::cerr<<"FAIL: "<<e.what()<<'\n';return 1;}
 return 0;
@@ -180,3 +182,22 @@ constexpr bool longa_transport_regression(){
     return back.status==L::W::Result::PASS;
 }
 static_assert(longa_transport_regression());
+
+static bool round_first_regression() {
+    const auto one=swe::round_first(V::NUMERAL{toolong{96},toolong{152}},toolong{100});
+    if(!one.valid||one.rounded!=toolong{63}||one.residual!=toolong{-3})return false;
+    for(int i=-9;i<=9;++i){
+        const auto w=swe::round_first(V::NUMERAL{toolong{i},toolong{2}},toolong{1});
+        const int mag=i<0?-i:i;
+        const int h=mag/2;
+        const int expected=h+((mag%2&&h%2==0)?1:0);
+        if(!w.valid||w.rounded!=toolong{i<0?-expected:expected}||
+           w.rounded*w.denominator-w.numerator!=w.residual)return false;
+    }
+    V::VECTOR a{};
+    a.lane[V::R]=V::NUMERAL{toolong{96},toolong{152}};
+    const auto rendered=V::RENDER(a,toolong{100});
+    if(!rendered.valid||rendered.lane[V::R].rounded!=toolong{63}||
+       !(rendered.source.lane[V::R]==a.lane[V::R]))return false;
+    return !V::RENDER(a,toolong{0}).valid;
+}

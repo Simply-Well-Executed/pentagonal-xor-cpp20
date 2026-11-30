@@ -53,6 +53,16 @@ inline RECEIPT APPLY(const VECTOR& a,const VECTOR& b,OPERATION op,
     }
     r.status=STATUS::PASS;return r;
 }
+// The only numeric rendering entry point for exact VECTOR numerals.
+struct RENDERED {VECTOR source;swe::rounded_toolong_ratio lane[COUNT];bool valid;};
+inline RENDERED RENDER(const VECTOR& source,const swe::toolong& scale) {
+    RENDERED r{source,{},true};
+    for(unsigned i=0;i<COUNT;++i){
+        r.lane[i]=swe::round_first(source.lane[i],scale);
+        if(!r.lane[i].valid)r.valid=false;
+    }
+    return r;
+}
 // Distinct source types: transport is not arithmetic.
 namespace LONGAS {
 using WORD=unsigned long long;
