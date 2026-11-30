@@ -38,3 +38,7 @@ Only verified exact 0BSD grants are eligible for project component admission. Ot
 ## NEAT_FOLD / CLEAN_FOLD (optimization laser)
 
 CLEAN_FOLD is mandatory: prove equivalent behavior across the declared domain, preserve invalid-input handling, precision, source identities, rights and retained evidence. NEAT_FOLD is evaluated only after CLEAN_FOLD succeeds: require a justified reduction of work or complexity, with no unsupported performance claim. FOLD = CLEAN_FOLD && NEAT_FOLD. If either fails or evidence is missing, stop that candidate and retain the original. Do not remove validation, change frozen experimental records, or equate a source-level reduction with a measured speedup. Record scope, baseline, proof, regression and native verification status. Apply to main and every PR; no blanket authorization to rewrite unrelated code.
+
+## STANDARD/1 (mandatory for future contributions)
+
+Apply [STANDARD/1](docs/STANDARD.md) to every contribution: declare scope, source revision, assumptions, counterpoint, invariants, regression evidence, native MSVC status, attribution/PENCE, accessibility and explicit approval. Missing or failed required evidence is HOLD; retain original records and disclose limitations. Exploratory models are not production or clinical claims. Existing stricter rules remain in force; this policy does not itself configure branch protection.

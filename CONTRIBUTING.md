@@ -71,3 +71,7 @@ See [GAMP4 Docker release protocol](docs/GAMP4_DOCKER_RELEASE.md).
 No GitHub-hosted CI or automatic release job is configured on the current native-only PR branch. Historical workflow definitions remain in Git history and may remain on `main` until the approved PR is merged. Manual-use historical Docker and Java sources are not called by the native entrypoint, but remain subject to separate audit.
 
 The project is licensed under [0BSD](LICENSE).
+
+## STANDARD/1 (mandatory for future contributions)
+
+Apply [STANDARD/1](docs/STANDARD.md) to every contribution: declare scope, source revision, assumptions, counterpoint, invariants, regression evidence, native MSVC status, attribution/PENCE, accessibility and explicit approval. Missing or failed required evidence is HOLD; retain original records and disclose limitations. Exploratory models are not production or clinical claims. Existing stricter rules remain in force; this policy does not itself configure branch protection.
