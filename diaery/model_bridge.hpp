@@ -28,6 +28,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 #include "strict_profile.hpp"
 #include "harmony.hpp"
 #include "../shared/APEX_CRYSTAL.hpp"
+#include "../shared/LIGHT.hpp"
 namespace swe::diaery::geometry {
 namespace form=swe::three_geometric_folds;
 namespace solid=swe::rectangloid_primitive;
@@ -39,6 +40,7 @@ namespace slide=swe::slidingtoolong;
 namespace harm=swe::diaery::harmony;
 namespace rigger=SWE::PHYSICS_LAB::ALONZ;
 namespace apex=SWE::PHYSICS_LAB::APEX_CRYSTAL;
+namespace light=SWE::PHYSICS_LAB::NICER;
 static_assert(rigger::VERIFY(rigger::SOLVE(rigger::REFERENCE,{})));
 static_assert(apex::SHARK{}.VERIFY()==apex::STATUS::HOLD);
 static_assert(slide::QUALIFIED());
