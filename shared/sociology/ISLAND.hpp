@@ -7,6 +7,9 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 */
 // SPDX-License-Identifier: 0BSD
 #pragma once
+// Geographic separation is distinct from chosen isolationism.
+// Remoteness does not establish consent, submissiveness, or lack of agency.
+// Preserve physical connectivity and political policy as independent axes.
 namespace SWE::sociology::island {
 // Geographic classification; no ideology inferred.
 // Source: https://en.wikipedia.org/wiki/Island_country
