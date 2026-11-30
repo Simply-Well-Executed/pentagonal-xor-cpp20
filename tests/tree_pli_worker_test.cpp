@@ -17,16 +17,16 @@ constexpr bool verify() {
     using E=A::EVIDENCE;using D=A::DECISION;
     A::VARIABLES v{oid('1'),oid('2'),oid('3'),oid('4'),0,2,true,false,true,
         E::qualified,E::qualified,E::qualified,E::qualified,E::qualified};
-    auto p=A::WORKER::TRANSPOSE(v);
+    auto p=A::WORKER::QUALIFICATION_TESTING(v);
     if(p.decision!=D::prune_review||!(p.source.root==v.root)||!(p.source.leaf==v.leaf))return false;
     v.regression=E::missing;
-    if(A::WORKER::TRANSPOSE(v).decision!=D::reconcile)return false;
+    if(A::WORKER::QUALIFICATION_TESTING(v).decision!=D::reconcile)return false;
     v.snapshot_stable=false;
-    if(A::WORKER::TRANSPOSE(v).decision!=D::hold)return false;
+    if(A::WORKER::QUALIFICATION_TESTING(v).decision!=D::hold)return false;
     v.snapshot_stable=true;v.ahead=1;
-    if(A::WORKER::TRANSPOSE(v).decision!=D::hold)return false;
+    if(A::WORKER::QUALIFICATION_TESTING(v).decision!=D::hold)return false;
     v.ancestor=false;v.leaf={};
-    return A::WORKER::TRANSPOSE(v).decision==D::reconcile;
+    return A::WORKER::QUALIFICATION_TESTING(v).decision==D::reconcile;
 }
 static_assert(verify());
 int main(){return verify()?0:1;}
