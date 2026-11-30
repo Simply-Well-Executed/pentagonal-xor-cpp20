@@ -438,3 +438,7 @@ constexpr COVERAGE_RECEIPT<N> BANDWIDTHING(const bool (&abstraction)[N],
     return out;
 }
 }
+
+// Reserved driver namespace. Populate only after DIPOLOASM review.
+namespace SWE::DRIVERS {
+}
