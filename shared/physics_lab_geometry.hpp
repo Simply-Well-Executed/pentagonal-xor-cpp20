@@ -346,25 +346,21 @@ namespace SWE::PHYSICS_LAB {
 using TORQUE_INTEGER=signed long long;
 enum class DIRECTION : signed int { POSITIVE, NEGATIVE };
 enum class ERROR : signed int { NONE, NEGATIVE_NEWTON, INVALID_DIRECTION, REPRESENTATION_OVERFLOW };
-struct NEWTON final {
+struct NEWTON {
     TORQUE_INTEGER magnitude=0;
     DIRECTION direction=DIRECTION::POSITIVE;
-    constexpr ERROR VALIDATE() const noexcept {
-        if(magnitude<0)return ERROR::NEGATIVE_NEWTON;
-        if(direction!=DIRECTION::POSITIVE&&direction!=DIRECTION::NEGATIVE)
-            return ERROR::INVALID_DIRECTION;
-        return ERROR::NONE;
-    }
 };
-// Distinct quantity tags preserve units while sharing one vector layout.
-struct FORCE_TAG final {};
-struct LEVER_TAG final {};
-struct TORQUE_TAG final {};
-template<class SCALAR,class QUANTITY=void>
-struct VECTOR final {SCALAR x,y,z;};
-using FORCE=VECTOR<NEWTON,FORCE_TAG>;
-using LEVER=VECTOR<TORQUE_INTEGER,LEVER_TAG>;
-using TORQUE=VECTOR<TORQUE_INTEGER,TORQUE_TAG>;
+constexpr ERROR VALIDATE(NEWTON n) noexcept {
+    if(n.magnitude<0)return ERROR::NEGATIVE_NEWTON;
+    if(n.direction!=DIRECTION::POSITIVE&&n.direction!=DIRECTION::NEGATIVE)
+        return ERROR::INVALID_DIRECTION;
+    return ERROR::NONE;
+}
+// Native aggregates, no generic scalar or quantity-tag classes.
+struct VECTOR {NEWTON x,y,z;};
+using FORCE=VECTOR;
+struct LEVER {TORQUE_INTEGER x,y,z;};
+struct TORQUE {TORQUE_INTEGER x,y,z;};
 struct EFFECTIVENESS final {
     LEVER lever;
     FORCE force;
@@ -398,7 +394,7 @@ constexpr bool component(I a,I b,I c,I d,I& out) noexcept {
 constexpr EFFECTIVENESS BANDWIDTHING(LEVER r,FORCE f) noexcept {
     const NEWTON components[]={f.x,f.y,f.z};
     for(const auto& n:components){
-        const auto error=n.VALIDATE();
+        const auto error=VALIDATE(n);
         if(error!=ERROR::NONE)return {r,f,{},false,error};
     }
     const auto directed=[](NEWTON n) constexpr noexcept {
