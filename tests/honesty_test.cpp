@@ -32,4 +32,12 @@ static_assert(!IMPROVED({complete,complete,4,1,"review units",nullptr}));
 static_assert(VALID(PAIN{"repeated work","fixture",RESPONSE::REVIEW}));
 static_assert(VALID(PAIN{"fatigue","fixture",RESPONSE::REST}));
 static_assert(!VALID(PAIN{"friction","fixture",RESPONSE::HOLD}));
+static_assert(!PUBLISHABLE(PRIVATE{},"rev","destination"));
+constexpr PRIVATE permission{"rev","destination",CONSENT::GRANTED,"authorization fixture"};
+static_assert(PUBLISHABLE(permission,"rev","destination"));
+static_assert(!PUBLISHABLE(permission,"other","destination"));
+static_assert(!PUBLISHABLE(permission,"rev","other"));
+static_assert(!PUBLISHABLE({"rev","destination",CONSENT::GRANTED,nullptr},"rev","destination"));
+static_assert(!PUBLISHABLE({"rev","destination",CONSENT::DENIED,"fixture"},"rev","destination"));
+static_assert(!PUBLISHABLE({"rev","destination",CONSENT::WITHDRAWN,"fixture"},"rev","destination"));
 int main(){return VERIFY({complete,STATUS::PASS})?0:1;}
