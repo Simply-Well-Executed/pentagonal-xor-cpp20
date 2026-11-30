@@ -8,7 +8,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 // SPDX-License-Identifier: 0BSD
 #pragma once
 namespace SWE::sociology::kingdom {
-// Realm with a king or queen; does not establish regime quality.
+// Realm with a monarch; does not establish regime quality.
 // Source: https://en.wikipedia.org/wiki/Monarchy
 // Project display color; not a universal ideological assignment.
 inline constexpr char AXIS[]="realm";
