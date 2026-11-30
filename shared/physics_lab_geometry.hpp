@@ -344,7 +344,19 @@ namespace SWE::PHYSICS_LAB {
 // TORQUE/1: integer meter and newton components; results in N*m.
 // No policy force ceiling. Representation overflow is a distinct HOLD.
 using TORQUE_INTEGER=signed long long;
-struct FORCE final {TORQUE_INTEGER x,y,z;};
+enum class DIRECTION : signed int { POSITIVE, NEGATIVE };
+enum class ERROR : signed int { NONE, NEGATIVE_NEWTON, INVALID_DIRECTION, REPRESENTATION_OVERFLOW };
+struct NEWTON final {
+    TORQUE_INTEGER magnitude=0;
+    DIRECTION direction=DIRECTION::POSITIVE;
+    constexpr ERROR VALIDATE() const noexcept {
+        if(magnitude<0)return ERROR::NEGATIVE_NEWTON;
+        if(direction!=DIRECTION::POSITIVE&&direction!=DIRECTION::NEGATIVE)
+            return ERROR::INVALID_DIRECTION;
+        return ERROR::NONE;
+    }
+};
+struct FORCE final {NEWTON x,y,z;};
 struct LEVER final {TORQUE_INTEGER x,y,z;};
 struct TORQUE final {TORQUE_INTEGER x,y,z;};
 struct EFFECTIVENESS final {
@@ -352,6 +364,7 @@ struct EFFECTIVENESS final {
     FORCE force;
     TORQUE torque;
     bool representable;
+    ERROR error;
 };
 namespace torque_detail {
 using I=TORQUE_INTEGER;
@@ -377,12 +390,21 @@ constexpr bool component(I a,I b,I c,I d,I& out) noexcept {
 }
 }
 constexpr EFFECTIVENESS BANDWIDTHING(LEVER r,FORCE f) noexcept {
+    const NEWTON components[]={f.x,f.y,f.z};
+    for(const auto& n:components){
+        const auto error=n.VALIDATE();
+        if(error!=ERROR::NONE)return {r,f,{},false,error};
+    }
+    const auto directed=[](NEWTON n) constexpr noexcept {
+        return n.direction==DIRECTION::NEGATIVE?-n.magnitude:n.magnitude;
+    };
+    const auto x=directed(f.x),y=directed(f.y),z=directed(f.z);
     TORQUE t{};
-    if(!torque_detail::component(r.y,f.z,r.z,f.y,t.x)||
-       !torque_detail::component(r.z,f.x,r.x,f.z,t.y)||
-       !torque_detail::component(r.x,f.y,r.y,f.x,t.z))
-        return {r,f,{},false};
-    return {r,f,t,true};
+    if(!torque_detail::component(r.y,z,r.z,y,t.x)||
+       !torque_detail::component(r.z,x,r.x,z,t.y)||
+       !torque_detail::component(r.x,y,r.y,x,t.z))
+        return {r,f,{},false,ERROR::REPRESENTATION_OVERFLOW};
+    return {r,f,t,true,ERROR::NONE};
 }
 // Discrete bridge coverage: keep separate EFFORT and CARE evidence.
 // Unsupported REALITY cells fall through; canonical cells remain recorded.
