@@ -18,11 +18,13 @@ constexpr bool control(){
  return b.route==T::ROUTE::HIT&&b.result==0x20456&&T::PING(t,b)&&t.hits==1&&t.misses==1;
 }
 constexpr bool hell(){
+ namespace H=A::HELLBOW;
+ H::WITNESS ledger[256]{};
  for(unsigned lap=0;lap<255;++lap){
   T::TLB t{};
   if(!T::INSTALL(t,2,{1,16,32,true}))return false;
   const auto ticket=t.ticket;
-  switch(lap%5){
+  switch(H::CLASSIFY(lap+1).fault_class){
    case 0: if(T::INSTALL(t,64,{1,16,32,true}))return false;break;
    case 1: if(T::INSTALL(t,3,{64,16,32,true}))return false;break;
    case 2: if(T::INSTALL(t,3,{1,16,32,true}))return false;break;
@@ -31,8 +33,12 @@ constexpr bool hell(){
   }
   if(t.ticket!=ticket||t.backing[2].pfn!=32)return false;
   if(!control())return false;
+  ledger[lap]={H::CLASSIFY(lap+1),H::STATUS::PASS};
  }
- return control();
+ ledger[255]={H::CLASSIFY(256),control()?H::STATUS::PASS:H::STATUS::FAIL};
+ if(!H::VERIFY(ledger))return false;
+ ledger[0].verdict=H::STATUS::HOLD;
+ return !H::VERIFY(ledger);
 }
 constexpr bool geometry(){
  for(A::u64 l=1;l<=256;++l)if(!A::VERIFY(A::OPTIMAL(l)))return false;
