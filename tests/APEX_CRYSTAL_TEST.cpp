@@ -36,4 +36,43 @@ constexpr bool pyramid_test(){
 }
 static_assert(rig_test());
 static_assert(pyramid_test());
-int main(){return rig_test()&&pyramid_test()?0:1;}
+constexpr bool fresh_models(){
+ constexpr P::PYRAMID1 one{P::STATUS::PASS};
+ constexpr P::PYRAMID2 two{one,one};
+ constexpr P::PYRAMID3 three{one,one,one};
+ constexpr P::PYRAMID4 four{two,two};
+ constexpr P::PYRAMID0 zero{one,two,three,four};
+ if(P::VERIFY(zero)!=P::STATUS::PASS||P::VERIFY(P::PYRAMID0{})!=P::STATUS::HOLD||
+ P::VERIFY(P::SHARK0{zero,P::STATUS::FAIL})!=P::STATUS::FAIL)return false;
+ if(P::VERIFY(P::PYRAMID1_PAIR{one,one})!=P::STATUS::PASS||
+ P::VERIFY(P::PYRAMID2_PAIR{two,two})!=P::STATUS::PASS||
+ P::VERIFY(P::PYRAMID3_PAIR{three,three})!=P::STATUS::PASS||
+ P::VERIFY(P::PYRAMID4_PAIR{four,four})!=P::STATUS::PASS)return false;
+ constexpr P::TING wide{{100,100},{{{50},{50}},P::BASE_FORM::SQUARE}};
+ constexpr P::TING narrow{{100,100},{{{25},{75}},P::BASE_FORM::SQUARE}};
+ if(!P::VERIFY(wide)||!P::VERIFY(narrow)||P::VERIFY(P::TING{}))return false;
+ if(P::VERIFY(P::PYRAMID1_TEMO{one,narrow})!=P::STATUS::PASS||
+ P::VERIFY(P::PYRAMID2_TEMO{two,narrow})!=P::STATUS::PASS||
+ P::VERIFY(P::PYRAMID3_TEMO{three,narrow})!=P::STATUS::PASS||
+ P::VERIFY(P::PYRAMID4_TEMO{four,narrow})!=P::STATUS::PASS)return false;
+ const auto best=P::OPTIMAL({wide,true},{narrow,true});
+ if(best.status!=P::STATUS::PASS||best.selected.geometry.complement.foundation.yang.width!=25||
+ P::OPTIMAL({wide,false},{narrow,false}).status!=P::STATUS::HOLD)return false;
+ const auto spot=A::SPOTLAMPING({0,0,0},{0,1,0},narrow);
+ if(!spot.valid||spot.direction.y!=1||A::SPOTLAMPING({0,0,0},{0,0,0},narrow).valid)return false;
+ const auto g=A::SPOTLAMPING({1,-1,0},{0,1,0});
+ if(!g.valid||g.reflected.x!=1||g.reflected.y!=1||
+ A::SPOTLAMPING({1,-1,0},{0,0,0}).valid)return false;
+ const auto s=A::PREPARE(g,0.5,{0.5});
+ if(!s.valid||A::SHADE(0.5,s)!=0.125||A::PREPARE(g,0.5,{2}).valid)return false;
+ auto forged=g;forged.reflected.y=0;
+ if(A::PREPARE(forged,0.5,{0.5}).valid)return false;
+ namespace S=SWE::SHADERS;
+ const auto optimal=S::OPTIMAL({20,15,true},{20,11,true});
+ return optimal.qualified&&S::GAIN(optimal.selected)==9&&
+ S::PENALIZER({20,21,true})==1&&!S::OPTIMAL({20,1,false},{20,2,false}).qualified&&
+ !S::OPTIMAL({20,1,true},{21,1,true}).qualified;
+}
+static_assert(fresh_models());
+int main(){return rig_test()&&pyramid_test()&&fresh_models()?0:1;}
+
