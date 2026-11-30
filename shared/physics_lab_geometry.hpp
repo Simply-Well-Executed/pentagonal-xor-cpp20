@@ -442,3 +442,49 @@ constexpr COVERAGE_RECEIPT<N> BANDWIDTHING(const bool (&abstraction)[N],
 // Reserved driver namespace. Populate only after DIPOLOASM review.
 namespace SWE::DRIVERS {
 }
+
+#include "ALLOY.hpp"
+
+// RADIATION/1: abstract animation state only, not a physical radiation model.
+namespace SWE::PHYSICS_LAB::RADIATION {
+namespace H=SWE::TOOLing::ALLOY::HELLBOW;
+namespace ALLOY=SWE::TOOLing::ALLOY;
+enum class POLARITY : int {NEGATIVE=-1,NEUTRAL=0,POSITIVE=1};
+enum class STATUS {HOLD,ADVANCED,INVALID};
+struct GAMMA {unsigned phase;unsigned enrichment;POLARITY polarity;};
+inline constexpr unsigned ENRICHMENT_LIMIT=7;
+struct CHAOS {
+ GAMMA gamma[4]{{0,0,POLARITY::POSITIVE},{1,0,POLARITY::NEGATIVE},
+                {2,0,POLARITY::POSITIVE},{3,0,POLARITY::NEGATIVE}};
+ H::CAESERS_ROLLER roller{};
+ bool active=false;
+};
+using GAMMAGAMMAGAMMAGAMMA=CHAOS;
+constexpr bool VALID(const CHAOS& c) noexcept {
+ if(c.roller.phase>=4)return false;
+ const int m=static_cast<int>(c.roller.memory);
+ if(m< -1||m>2)return false;
+ for(auto g:c.gamma){
+  const int p=static_cast<int>(g.polarity);
+  if(g.phase>=4||g.enrichment>ENRICHMENT_LIMIT||p< -1||p>1)return false;
+ }
+ return true;
+}
+// KINDLY: explicit caller permission, one bounded step, no background loop.
+constexpr STATUS STEP(CHAOS& c,bool permission) noexcept {
+ if(!VALID(c))return STATUS::INVALID;
+ if(!permission||!c.active)return STATUS::HOLD;
+ auto next=c;
+ for(auto& g:next.gamma){
+  g.phase=(g.phase+1u)&3u;
+  if(g.phase==0||g.phase==2){
+   g.polarity=g.phase==0?POLARITY::POSITIVE:POLARITY::NEGATIVE;
+   if(g.enrichment<ENRICHMENT_LIMIT)++g.enrichment;
+  }
+ }
+ // Symbolic turn selection; enrichment is a display score, not mass/energy.
+ const auto turn=next.gamma[0].enrichment>=4?H::TURN::UTURN:H::TURN::ROT;
+ if(!H::ROLL(next.roller,turn))return STATUS::INVALID;
+ c=next;return STATUS::ADVANCED;
+}
+}
