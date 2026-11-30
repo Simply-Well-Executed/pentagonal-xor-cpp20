@@ -37,5 +37,8 @@ static_assert(!EARNED({pride,RECOVERY::UNKNOWN,ok}));
 constexpr PRIDE pause{ok,{STATUS::FAIL,"failure"},ok,RETURN_STATUS::PAUSED,{},ok};
 static_assert(!REFLECTION(pause));
 static_assert(JUGGLED({3,ok})&&!JUGGLED({2,ok}));
+static_assert(EFFICIENT({4,1,ok,ok,ok}));
+static_assert(!EFFICIENT({4,1,ok,ok,{}}));
+static_assert(!EFFICIENT({4,0,ok,ok,ok}));
 int main(){return QUALIFIED(model,2)?0:1;}
 
