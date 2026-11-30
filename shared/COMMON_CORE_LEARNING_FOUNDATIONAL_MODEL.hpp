@@ -1,0 +1,92 @@
+/*
+Copr.© 2026 by PAUL ALLEN CHEEK mail@pcheek.com C5824
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+*/
+// SPDX-License-Identifier: 0BSD
+#pragma once
+namespace SWE::EDUCATION {
+enum class STATUS {HOLD,PASS,FAIL};
+enum class SKILL {DEVELOPING,LEARNED};
+struct EVIDENCE {STATUS status=STATUS::HOLD;const char* reference=nullptr;};
+constexpr bool PRESENT(const char* s){return s&&*s;}
+constexpr bool SAME(const char* a,const char* b){
+ if(!PRESENT(a)||!PRESENT(b))return false;
+ while(*a&&*a==*b){++a;++b;}return *a==*b;
+}
+constexpr bool VERIFIED(EVIDENCE e){return e.status==STATUS::PASS&&PRESENT(e.reference);}
+struct QUALIFICATION {
+ unsigned points,maximum;
+ const char* standard;
+ const char* notes;
+ EVIDENCE witness;
+};
+constexpr bool VALID(const QUALIFICATION& q){
+ return q.maximum&&q.points<=q.maximum&&PRESENT(q.standard)&&VERIFIED(q.witness);
+}
+struct FORMAL_EDUCATION {
+ EVIDENCE demonstration,correction,standard,continuity,coverage,effectiveness;
+ QUALIFICATION qualification;
+};
+constexpr bool QUALIFIED(const FORMAL_EDUCATION& f){
+ return VERIFIED(f.demonstration)&&VERIFIED(f.correction)&&VERIFIED(f.standard)&&
+ VERIFIED(f.continuity)&&VERIFIED(f.coverage)&&VERIFIED(f.effectiveness)&&VALID(f.qualification);
+}
+struct REQUALIFICATION {QUALIFICATION previous,current;};
+struct GROWTH_AND_DEVELOPMENT {bool comparable;unsigned improvement,regression;};
+constexpr GROWTH_AND_DEVELOPMENT GROWTH(const REQUALIFICATION& r){
+ const auto& p=r.previous;const auto& c=r.current;
+ if(!VALID(p)||!VALID(c)||p.maximum!=c.maximum||!SAME(p.standard,c.standard))return {};
+ return {true,c.points>p.points?c.points-p.points:0u,p.points>c.points?p.points-c.points:0u};
+}
+constexpr bool MASTERY(GROWTH_AND_DEVELOPMENT g){return g.comparable&&g.improvement>=1u;}
+struct PRACTUM {REQUALIFICATION record;EVIDENCE application,reflection;};
+constexpr bool CERTIFIED(const PRACTUM& p){
+ return VERIFIED(p.application)&&VERIFIED(p.reflection)&&MASTERY(GROWTH(p.record));
+}
+constexpr SKILL LEARNING(const PRACTUM& p){return CERTIFIED(p)?SKILL::LEARNED:SKILL::DEVELOPING;}
+struct RUNG {PRACTUM experience;};
+struct LADDER {RUNG rung;const LADDER* previous=nullptr;};
+constexpr bool MATCH(const QUALIFICATION& a,const QUALIFICATION& b){
+ return VALID(a)&&VALID(b)&&a.points==b.points&&a.maximum==b.maximum&&SAME(a.standard,b.standard)&&SAME(a.witness.reference,b.witness.reference);
+}
+// Borrowed immutable chain: bounded walk rejects cycles and excess depth.
+constexpr bool VERIFY_LADDER(const LADDER* l,const QUALIFICATION& origin,unsigned limit){
+ if(!l||!limit)return false;
+ while(l&&limit--){
+  const auto& p=l->rung.experience;
+  if(!CERTIFIED(p))return false;
+  if(!l->previous)return MATCH(p.record.previous,origin);
+  if(!MATCH(p.record.previous,l->previous->rung.experience.record.current))return false;
+  l=l->previous;
+ }
+ return false;
+}
+struct STORIED_EDUCATOR {const LADDER* ladder=nullptr;};
+struct PiPi {FORMAL_EDUCATION foundational;STORIED_EDUCATOR developmental;};
+struct BRACES {PiPi support;EVIDENCE structural_review;};
+struct EXMPLARS {const char* source;const char* relevance;};
+struct CAPSTONE {
+ EVIDENCE application,integration,skill,safety,independent_review;
+ const char* qualification_reference;
+};
+constexpr bool QUALIFIED(const CAPSTONE& c){
+ return VERIFIED(c.application)&&VERIFIED(c.integration)&&VERIFIED(c.skill)&&
+ VERIFIED(c.safety)&&VERIFIED(c.independent_review)&&PRESENT(c.qualification_reference);
+}
+struct COMMON_CORE_LEARNING_FOUNDATIONAL_MODEL {BRACES braces;CAPSTONE capstone;};
+constexpr bool QUALIFIED(const COMMON_CORE_LEARNING_FOUNDATIONAL_MODEL& m,unsigned limit){
+ const auto& p=m.braces.support;
+ return QUALIFIED(p.foundational)&&VERIFIED(m.braces.structural_review)&&
+ VERIFY_LADDER(p.developmental.ladder,p.foundational.qualification,limit)&&
+ QUALIFIED(m.capstone)&&SAME(m.capstone.qualification_reference,
+ p.developmental.ladder->rung.experience.record.current.witness.reference);
+}
+struct QUANGO {const COMMON_CORE_LEARNING_FOUNDATIONAL_MODEL* source;const char* presentation;};
+struct EDUCATOR {EVIDENCE facilitation;}; // Role evidence, not a personal credential.
+struct MERITOCRACY {bool role_competence, fair_assessment, access_to_opportunity;};
+constexpr bool ELIGIBLE(MERITOCRACY m){return m.role_competence&&m.fair_assessment;}
+constexpr bool ACCESSIBLE(MERITOCRACY m){return ELIGIBLE(m)&&m.access_to_opportunity;}
+}
