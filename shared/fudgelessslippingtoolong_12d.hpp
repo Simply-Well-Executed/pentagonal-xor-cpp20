@@ -15,6 +15,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 #ifndef SWE_SLIPSLIDINGTOOLONG_HPP
 #error "include slipslidingtoolong.hpp first"
 #endif
+#include "precision_rounding_policy_001.hpp"
 namespace swe::fudgelessslippingtoolong_12d {
 using u32 = unsigned int;
 using u64 = unsigned long long;
@@ -131,7 +132,7 @@ struct Rounded {
  const HeadTail ht=split9(n);
  if(!ht.valid)return {};
  const bool tie=(ht.tail==HALF9);
- const bool up=ht.tail>HALF9||(tie&&((ht.head.limb[0]&1u)==0u));
+ const bool up=swe::precision_rounding_policy_001::nearest_odd_up(ht.head.limb[0],ht.tail,RADIX9);
  Register result=ht.head;
  if(up){
   const Checked shifted=increment(result);

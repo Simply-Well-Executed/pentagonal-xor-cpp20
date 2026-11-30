@@ -1,3 +1,10 @@
+/*
+Copr.© 2026 by PAUL ALLEN CHEEK mail@pcheek.com C5824
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+*/
 // SPDX-License-Identifier: 0BSD
 #pragma once
 // PHYSICS-LAB/GEOMTRY-1. Bounded numerical experiments, not physical hardware.
@@ -331,4 +338,107 @@ struct CHAOTIC_LAWFUL_GOOD final {
         return {p.OUTPUT(v),CONTAIN(x,c),p.COMPLETE()};
     }
 };
+}
+
+namespace SWE::PHYSICS_LAB {
+// TORQUE/1: integer meter and newton components; results in N*m.
+// No policy force ceiling. Representation overflow is a distinct HOLD.
+using TORQUE_INTEGER=signed long long;
+enum class DIRECTION : signed int { POSITIVE, NEGATIVE };
+enum class ERROR : signed int { NONE, NEGATIVE_NEWTON, INVALID_DIRECTION, REPRESENTATION_OVERFLOW };
+struct NEWTON {
+    TORQUE_INTEGER magnitude=0;
+    DIRECTION direction=DIRECTION::POSITIVE;
+};
+constexpr ERROR VALIDATE(NEWTON n) noexcept {
+    if(n.magnitude<0)return ERROR::NEGATIVE_NEWTON;
+    if(n.direction!=DIRECTION::POSITIVE&&n.direction!=DIRECTION::NEGATIVE)
+        return ERROR::INVALID_DIRECTION;
+    return ERROR::NONE;
+}
+// Native aggregates, no generic scalar or quantity-tag classes.
+struct VECTOR {NEWTON x,y,z;};
+using FORCE=VECTOR;
+struct LEVER {TORQUE_INTEGER x,y,z;};
+struct TORQUE {TORQUE_INTEGER x,y,z;};
+struct EFFECTIVENESS final {
+    LEVER lever;
+    FORCE force;
+    TORQUE torque;
+    bool representable;
+    ERROR error;
+};
+namespace torque_detail {
+using I=TORQUE_INTEGER;
+inline constexpr I hi=9223372036854775807LL;
+inline constexpr I lo=-hi-1;
+constexpr bool product(I a,I b,I& out) noexcept {
+    if(a>0){
+        if(b>0&&a>hi/b)return false;
+        if(b<0&&b<lo/a)return false;
+    }else if(a<0){
+        if(b>0&&a<lo/b)return false;
+        if(b<0&&a<hi/b)return false;
+    }
+    out=a*b;return true;
+}
+constexpr bool difference(I a,I b,I& out) noexcept {
+    if((b>0&&a<lo+b)||(b<0&&a>hi+b))return false;
+    out=a-b;return true;
+}
+constexpr bool component(I a,I b,I c,I d,I& out) noexcept {
+    I l=0,r=0;
+    return product(a,b,l)&&product(c,d,r)&&difference(l,r,out);
+}
+}
+constexpr EFFECTIVENESS BANDWIDTHING(LEVER r,FORCE f) noexcept {
+    const NEWTON components[]={f.x,f.y,f.z};
+    for(const auto& n:components){
+        const auto error=VALIDATE(n);
+        if(error!=ERROR::NONE)return {r,f,{},false,error};
+    }
+    const auto directed=[](NEWTON n) constexpr noexcept {
+        return n.direction==DIRECTION::NEGATIVE?-n.magnitude:n.magnitude;
+    };
+    const auto x=directed(f.x),y=directed(f.y),z=directed(f.z);
+    TORQUE t{};
+    if(!torque_detail::component(r.y,z,r.z,y,t.x)||
+       !torque_detail::component(r.z,x,r.x,z,t.y)||
+       !torque_detail::component(r.x,y,r.y,x,t.z))
+        return {r,f,{},false,ERROR::REPRESENTATION_OVERFLOW};
+    return {r,f,t,true,ERROR::NONE};
+}
+// Discrete bridge coverage: keep separate EFFORT and CARE evidence.
+// Unsupported REALITY cells fall through; canonical cells remain recorded.
+template<signed int N> requires(N>0)
+struct BANDWIDTH final {
+    bool effort[N];
+    bool care[N];
+};
+template<signed int N> requires(N>0)
+struct COVERAGE_RECEIPT final {
+    bool abstraction[N];
+    bool reality[N];
+    BANDWIDTH<N> bandwidth;
+    bool supported[N];
+    bool falls_through[N];
+    bool complete;
+};
+template<signed int N> requires(N>0)
+constexpr COVERAGE_RECEIPT<N> BANDWIDTHING(const bool (&abstraction)[N],
+    const bool (&reality)[N],const BANDWIDTH<N>& bands) noexcept {
+    COVERAGE_RECEIPT<N> out{};
+    out.bandwidth=bands;out.complete=true;
+    for(signed int i=0;i<N;++i){
+        out.abstraction[i]=abstraction[i];out.reality[i]=reality[i];
+        out.supported[i]=reality[i]&&abstraction[i]&&(bands.effort[i]||bands.care[i]);
+        out.falls_through[i]=reality[i]&&!out.supported[i];
+        if(out.falls_through[i])out.complete=false;
+    }
+    return out;
+}
+}
+
+// Reserved driver namespace. Populate only after DIPOLOASM review.
+namespace SWE::DRIVERS {
 }
