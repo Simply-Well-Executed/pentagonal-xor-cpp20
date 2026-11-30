@@ -992,3 +992,5 @@ if(MSVC AND BUILD_TESTING)
   add_test(NAME perspective_exact_projection COMMAND perspective_test)
 endif()
 install(FILES shared/PERSPECTIVE.hpp DESTINATION include/swe)
+
+install(FILES shared/longa_vectoring.hpp DESTINATION include/swe)
