@@ -246,8 +246,13 @@ endif()
 install(FILES shared/polarity.hpp shared/toolonga_positive.hpp shared/toolonga_negative.hpp
   shared/commonlaw_marriage.hpp shared/reforging.hpp shared/nullrpc.hpp DESTINATION include/swe)
 install(FILES shared/tsar.hpp DESTINATION include/swe)
+install(FILES shared/INNOVATION.hpp DESTINATION include/swe)
 include(CTest)
 if(BUILD_TESTING)
+    add_executable(innovation_test tests/innovation_test.cpp)
+    target_compile_features(innovation_test PRIVATE cxx_std_20)
+    add_test(NAME innovation_flat_orb_reconciliation COMMAND innovation_test)
+
     add_executable(commonlaw_marriage_inverted_test tests/commonlaw_marriage_inverted_test.cpp)
     target_compile_features(commonlaw_marriage_inverted_test PRIVATE cxx_std_20)
     add_test(NAME commonlaw_marriage_inverted_test COMMAND commonlaw_marriage_inverted_test)
