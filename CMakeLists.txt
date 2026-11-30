@@ -261,6 +261,9 @@ if(BUILD_TESTING)
     add_executable(economy_test tests/economy_test.cpp)
     target_compile_features(economy_test PRIVATE cxx_std_20)
     add_test(NAME economy_source_preservation COMMAND economy_test)
+    add_executable(elitism_test tests/elitism_test.cpp)
+    target_compile_features(elitism_test PRIVATE cxx_std_20)
+    add_test(NAME elitism_no_waiver COMMAND elitism_test)
     add_executable(quantum_vision_test tests/quantum_vision_test.cpp)
     target_compile_features(quantum_vision_test PRIVATE cxx_std_20)
     add_test(NAME quantum_vision_pentapi COMMAND quantum_vision_test)
@@ -1021,6 +1024,8 @@ endif()
 install(FILES shared/PERSPECTIVE.hpp DESTINATION include/swe)
 
 install(FILES shared/ECONOMY.hpp DESTINATION include/swe)
+
+install(FILES shared/ELITISM.hpp DESTINATION include/swe)
 # APEX CRYSTAL: canonical geometry bridge and synthetic armature regression.
 if(MSVC AND BUILD_TESTING)
   add_executable(apex_crystal_test tests/APEX_CRYSTAL_TEST.cpp)
