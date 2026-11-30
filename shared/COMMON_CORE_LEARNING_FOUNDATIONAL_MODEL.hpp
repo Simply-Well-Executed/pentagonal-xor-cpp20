@@ -89,4 +89,31 @@ struct EDUCATOR {EVIDENCE facilitation;}; // Role evidence, not a personal crede
 struct MERITOCRACY {bool role_competence, fair_assessment, access_to_opportunity;};
 constexpr bool ELIGIBLE(MERITOCRACY m){return m.role_competence&&m.fair_assessment;}
 constexpr bool ACCESSIBLE(MERITOCRACY m){return ELIGIBLE(m)&&m.access_to_opportunity;}
+
+// PRIDE recognises a voluntary return after failure, not perfect scores.
+enum class RETURN_STATUS {HOLD,RETURNED,PAUSED,WITHDRAWN};
+struct PRIDE {
+ EVIDENCE attempt,failure,reflection;
+ RETURN_STATUS choice=RETURN_STATUS::HOLD;
+ EVIDENCE renewed_attempt,balance_review;
+};
+constexpr bool REFLECTION(const PRIDE& p){
+ return VERIFIED(p.attempt)&&p.failure.status==STATUS::FAIL&&
+ PRESENT(p.failure.reference)&&VERIFIED(p.reflection)&&
+ p.choice==RETURN_STATUS::RETURNED&&VERIFIED(p.renewed_attempt)&&
+ !SAME(p.attempt.reference,p.renewed_attempt.reference)&&VERIFIED(p.balance_review);
+}
+enum class RECOVERY {UNKNOWN,INDEPENDENT,ASSISTED};
+struct VALOR {PRIDE pride;RECOVERY recovery=RECOVERY::UNKNOWN;EVIDENCE recovery_witness;};
+constexpr bool PROVES(const VALOR& v){
+ return REFLECTION(v.pride)&&v.recovery==RECOVERY::INDEPENDENT&&VERIFIED(v.recovery_witness);
+}
+constexpr bool EARNED(const VALOR& v){return PROVES(v);}
+// Project metaphor: SUBJECTS retain agency regardless of outcome or support.
+struct SUBJECTS {const char* reference;};
+struct BRITISH {SUBJECTS subject;VALOR practice;}; // not nationality
+constexpr bool GREAT(const BRITISH& b){return PRESENT(b.subject.reference)&&EARNED(b.practice);}
+// JUGGALO is a work coordination witness, not an additional physical hand.
+struct JUGGALO {unsigned completed_hands;EVIDENCE continuity;};
+constexpr bool JUGGLED(const JUGGALO& j){return j.completed_hands>=3u&&VERIFIED(j.continuity);}
 }

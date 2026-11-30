@@ -29,5 +29,13 @@ static_assert(!QUALIFIED(unsafe,2));
 constexpr COMMON_CORE_LEARNING_FOUNDATIONAL_MODEL wrong{{{f,{&l2}},ok},{ok,ok,ok,ok,ok,"q1"}};
 static_assert(!QUALIFIED(wrong,2));
 static_assert(ELIGIBLE({true,true,false})&&!ACCESSIBLE({true,true,false}));
+constexpr PRIDE pride{ok,{STATUS::FAIL,"failure"},ok,RETURN_STATUS::RETURNED,{STATUS::PASS,"retry"},ok};
+static_assert(REFLECTION(pride));
+static_assert(EARNED({pride,RECOVERY::INDEPENDENT,ok}));
+static_assert(!EARNED({pride,RECOVERY::ASSISTED,ok}));
+static_assert(!EARNED({pride,RECOVERY::UNKNOWN,ok}));
+constexpr PRIDE pause{ok,{STATUS::FAIL,"failure"},ok,RETURN_STATUS::PAUSED,{},ok};
+static_assert(!REFLECTION(pause));
+static_assert(JUGGLED({3,ok})&&!JUGGLED({2,ok}));
 int main(){return QUALIFIED(model,2)?0:1;}
 
