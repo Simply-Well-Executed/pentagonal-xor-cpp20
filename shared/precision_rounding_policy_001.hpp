@@ -18,6 +18,12 @@ using u64 = unsigned long long;
 static_assert(sizeof(u64)==8);
 inline constexpr u64 Q62_DENOMINATOR = 1ULL << 62u;
 
+// Shared midpoint decision for nonnegative exact head/tail decomposition.
+// Caller verifies 0 <= tail < denominator and denominator > 0.
+[[nodiscard]] constexpr bool nearest_odd_up(u64 head,u64 tail,u64 denominator) noexcept {
+ return tail>denominator-tail ||
+        (tail==denominator-tail && (head&1ULL)==0ULL);
+}
 struct Product128 {u64 high,low;};
 [[nodiscard]] constexpr Product128 multiply_exact(u64 a,u64 b) noexcept {
  const u64 mask=0xffffffffULL;
@@ -64,7 +70,7 @@ struct RoundedQ62 {
  if(recon_low!=n.low||recon_high!=n.high)return {};
  const u64 half=Q62_DENOMINATOR>>1u;
  const bool tie=(tail==half);
- const bool up=(tail>half)||(tie&&((head&1ULL)==0ULL));
+ const bool up=nearest_odd_up(head,tail,Q62_DENOMINATOR);
  if(up&&head==~0ULL)return {};
  const u64 result=head+(up?1ULL:0ULL);
  // Exact signed residual: R*D-N, represented as sign + magnitude.
