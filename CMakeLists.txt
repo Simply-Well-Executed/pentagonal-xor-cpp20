@@ -994,3 +994,7 @@ endif()
 install(FILES shared/PERSPECTIVE.hpp DESTINATION include/swe)
 
 install(FILES shared/longa_vectoring.hpp DESTINATION include/swe)
+
+# PiPi educational qualification regression.
+add_executable(common_core_learning_test tests/common_core_learning_test.cpp)
+add_test(NAME common_core_learning_test COMMAND common_core_learning_test)
