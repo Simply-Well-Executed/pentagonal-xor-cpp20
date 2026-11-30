@@ -8,26 +8,19 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "nullrpc.hpp"
-namespace SWE::INNOVATION {
+namespace SWE {
+namespace innovation {
 enum class STATE : unsigned char { unknown, inferred, measured };
 enum class BIAS : unsigned char { unknown, flat, orb, balanced };
 enum class STATUS : unsigned char { hold, provisional, measured };
-struct AXIS final {
-    BIAS direction;
-    STATE evidence;
-};
-struct MODEL final {
-    AXIS presentation, proportions;
-    // Comparable loss samples on one explicitly identified metric.
-    // Smaller loss is better. Zero is a legitimate measurement.
-    struct LOSS final {
-        unsigned long long flat, orb;
-        unsigned long long metric_id, source_id;
-        bool available;
-    } loss;
+struct AXIS final { BIAS direction; STATE evidence; };
+struct LOSS final {
+    unsigned long long flat, orb, metric_id, source_id;
+    bool available;
 };
 struct RESULT final {
-    MODEL source;
+    AXIS presentation, proportions;
+    LOSS loss;
     BIAS bias;
     STATUS status;
 };
@@ -36,37 +29,43 @@ constexpr bool VALID(AXIS a) noexcept {
     if(a.evidence!=STATE::inferred&&a.evidence!=STATE::measured) return false;
     return a.direction==BIAS::flat||a.direction==BIAS::orb||a.direction==BIAS::balanced;
 }
-constexpr RESULT RECONCILE(const MODEL& m) noexcept {
-    if(!VALID(m.presentation)||!VALID(m.proportions))
-        return {m,BIAS::unknown,STATUS::hold};
-    if(m.loss.available) {
-        if(!m.loss.metric_id||!m.loss.source_id)
-            return {m,BIAS::unknown,STATUS::hold};
-        const auto b=m.loss.flat<m.loss.orb?BIAS::flat:
-            m.loss.orb<m.loss.flat?BIAS::orb:BIAS::balanced;
-        return {m,b,STATUS::measured};
-    }
-    if(m.presentation.evidence==STATE::unknown||
-       m.proportions.evidence==STATE::unknown)
-        return {m,BIAS::unknown,STATUS::hold};
-    // Qualitative compromise is not equality of measured distortions.
-    return {m,m.presentation.direction==m.proportions.direction?
-        m.presentation.direction:BIAS::unknown,STATUS::provisional};
 }
-struct ORG final {using INPUT=MODEL;};
+// Direct production function; inputs retained in every result, including HOLD.
+constexpr innovation::RESULT INNOVATION(
+    innovation::AXIS presentation, innovation::AXIS proportions,
+    innovation::LOSS loss={}) noexcept {
+    using namespace innovation;
+    RESULT r{presentation,proportions,loss,BIAS::unknown,STATUS::hold};
+    if(!VALID(presentation)||!VALID(proportions)) return r;
+    if(loss.available) {
+        if(!loss.metric_id||!loss.source_id) return r;
+        r.bias=loss.flat<loss.orb?BIAS::flat:
+               loss.orb<loss.flat?BIAS::orb:BIAS::balanced;
+        r.status=STATUS::measured;
+    } else if(presentation.evidence!=STATE::unknown&&
+              proportions.evidence!=STATE::unknown) {
+        if(presentation.direction==proportions.direction)
+            r.bias=presentation.direction;
+        r.status=STATUS::provisional;
+    }
+    return r;
+}
+namespace innovation {
+struct ORG final {using INPUT=AXIS;};
 struct IMP final {
-    static constexpr RESULT RUN(const MODEL& m) noexcept {return RECONCILE(m);}
+    static constexpr RESULT RUN(AXIS a,AXIS b,LOSS loss={}) noexcept {
+        return SWE::INNOVATION(a,b,loss);
+    }
 };
 struct INT final {
     static constexpr bool VERIFY() noexcept {
-        constexpr MODEL m{{BIAS::flat,STATE::inferred},
-            {BIAS::orb,STATE::inferred},{0,0,0,0,false}};
-        const auto r=IMP::RUN(m);
+        constexpr auto r=IMP::RUN({BIAS::flat,STATE::inferred},
+                                  {BIAS::orb,STATE::inferred});
         return r.status==STATUS::provisional&&r.bias==BIAS::unknown&&
-            r.source.presentation.direction==BIAS::flat&&
-            r.source.proportions.direction==BIAS::orb;
+            r.presentation.direction==BIAS::flat&&r.proportions.direction==BIAS::orb;
     }
 };
 using CONTRACT=SWE::nullRPC<ORG,IMP,INT>;
 static_assert(CONTRACT::VERIFY());
+}
 }
