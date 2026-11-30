@@ -1,3 +1,10 @@
+/*
+Copr.© 2026 by PAUL ALLEN CHEEK mail@pcheek.com C5824
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+*/
 // SPDX-License-Identifier: 0BSD
 #include "../shared/physics_lab_geometry.hpp"
 #include "../shared/physics_lab_formulium.hpp"
@@ -67,7 +74,8 @@ constexpr bool legal() {
 static_assert(masks());
 static_assert(permutations());
 // Full 4096-case check at runtime to avoid compiler constexpr step budgets.
-int main() { return masks()&&permutations()&&legal()?0:1; }
+constexpr bool torque_regression();
+int main() { return masks()&&permutations()&&legal()&&torque_regression()?0:1; }
 
 constexpr bool crown() {
     P::DANDY d({1,1,1});
@@ -132,3 +140,20 @@ static_assert(!P::CUNT::SELF_CONTAIN({1e101,1}).OUTPUT.VERIFY());
 static_assert(P::RELATED::NEXT(9)==9);
 static_assert(P::CHAOTIC_LAWFUL_GOOD::CONTAIN(~0ULL,{~0ULL}).RECASTED==~0ULL);
 static_assert(P::CHAOTIC_LAWFUL_GOOD::CONTAIN(42,{0}).CASTED==42);
+
+constexpr bool torque_regression() {
+    const auto high=P::BANDWIDTHING(P::LEVER{2,0,0},P::FORCE{0,9999,0});
+    if(!high.representable||high.torque.z!=19998)return false;
+    const auto parallel=P::BANDWIDTHING(P::LEVER{2,0,0},P::FORCE{9999,0,0});
+    if(!parallel.representable||parallel.torque.x||parallel.torque.y||parallel.torque.z)return false;
+    const auto reverse=P::BANDWIDTHING(P::LEVER{2,0,0},P::FORCE{0,-9999,0});
+    if(!reverse.representable||reverse.torque.z!=-19998)return false;
+    const auto overflow=P::BANDWIDTHING(P::LEVER{9223372036854775807LL,0,0},P::FORCE{0,2,0});
+    if(overflow.representable)return false;
+    constexpr bool a[]={true,true,true};
+    constexpr bool r[]={true,true,true};
+    constexpr P::BANDWIDTH<3> b{{true,false,false},{false,true,false}};
+    const auto coverage=P::BANDWIDTHING(a,r,b);
+    return !coverage.complete&&coverage.supported[0]&&coverage.supported[1]&&coverage.falls_through[2];
+}
+static_assert(torque_regression());
