@@ -1000,3 +1000,11 @@ endif()
 install(FILES shared/PERSPECTIVE.hpp DESTINATION include/swe)
 
 install(FILES shared/JUNGIAN_ROOF.hpp DESTINATION include/swe)
+
+if(MSVC AND BUILD_TESTING)
+  add_executable(psychology_thesis_test tests/psychology_thesis_test.cpp)
+  set_target_properties(psychology_thesis_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(psychology_thesis_test PRIVATE /O2 /W4 /permissive- /utf-8)
+  add_test(NAME psychology_thesis_standard COMMAND psychology_thesis_test)
+endif()
+install(FILES shared/STANDARD.hpp shared/PSYCHOLOGY_THESIS.hpp DESTINATION include/swe)
