@@ -11,6 +11,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 #ifndef SWE_TOOLONG_RATIO_HPP
 #define SWE_TOOLONG_RATIO_HPP
 #include "toolong.hpp"
+#include "precision_rounding_policy_001.hpp"
 #include <string>
 #include <utility>
 namespace swe {
@@ -68,5 +69,25 @@ public:
         return o << r.str();
     }
 };
+// Exact arbitrary-precision rendering. Source remains untouched.
+// Signed residual is rounded*denominator - exact scaled numerator.
+struct rounded_toolong_ratio {
+    toolong numerator,denominator,head,tail,rounded,residual;
+    bool valid,halfway;
+};
+[[nodiscard]] inline rounded_toolong_ratio round_first(
+    const toolong_ratio& source,const toolong& scale) {
+    if(scale<=toolong{0})return {};
+    const toolong n=source.numerator()*scale,d=source.denominator();
+    const auto qr=toolong::divmod(n.abs(),d);
+    const toolong h=qr.first,t=n.abs()-h*d;
+    if(t!=qr.second||t<toolong{0}||t>=d||h*d+t!=n.abs())return {};
+    const toolong other=d-t;
+    const bool tie=t==other;
+    const bool up=t>other||(tie&&(h%toolong{2}).is_zero());
+    toolong rounded=h+(up?toolong{1}:toolong{0});
+    if(n.negative())rounded=-rounded;
+    return {n,d,h,t,rounded,rounded*d-n,true,tie};
+}
 } // namespace swe
 #endif // SWE_TOOLONG_RATIO_HPP
