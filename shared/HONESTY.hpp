@@ -90,4 +90,19 @@ constexpr bool VALID(const PAIN& p){
  (p.chosen==RESPONSE::REVIEW||p.chosen==RESPONSE::RETRY||
  p.chosen==RESPONSE::REST||p.chosen==RESPONSE::STOP);
 }
+
+// PRIVATE: publication is a separate, explicitly authorised decision.
+// Metadata only: do not store confidential payloads in this record.
+enum class CONSENT {UNSPECIFIED,GRANTED,DENIED,WITHDRAWN};
+struct PRIVATE {
+ const char* revision=nullptr;
+ const char* destination=nullptr;
+ CONSENT consent=CONSENT::UNSPECIFIED;
+ const char* authorization_reference=nullptr;
+};
+constexpr bool PUBLISHABLE(const PRIVATE& p,const char* revision,const char* destination){
+ return p.consent==CONSENT::GRANTED&&
+ PRESENT(p.authorization_reference)&&SAME(p.revision,revision)&&
+ SAME(p.destination,destination);
+}
 }
