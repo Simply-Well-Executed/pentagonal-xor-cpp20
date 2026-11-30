@@ -116,4 +116,14 @@ constexpr bool GREAT(const BRITISH& b){return PRESENT(b.subject.reference)&&EARN
 // JUGGALO is a work coordination witness, not an additional physical hand.
 struct JUGGALO {unsigned completed_hands;EVIDENCE continuity;};
 constexpr bool JUGGLED(const JUGGALO& j){return j.completed_hands>=3u&&VERIFIED(j.continuity);}
+
+// LOIAG: consolidate review effort without waiving qualification.
+struct LOIAG {
+ unsigned original_reviews,consolidated_reviews;
+ EVIDENCE provenance,coverage,qualification;
+};
+constexpr bool EFFICIENT(const LOIAG& l){
+ return l.consolidated_reviews>0u&&l.consolidated_reviews<l.original_reviews&&
+ VERIFIED(l.provenance)&&VERIFIED(l.coverage)&&VERIFIED(l.qualification);
+}
 }
