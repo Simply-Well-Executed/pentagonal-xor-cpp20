@@ -1,3 +1,11 @@
+<!--
+Copr.© 2026 by PAUL ALLEN CHEEK mail@pcheek.com C5824
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+-->
+
 # Physics laboratory | FORMULIUM
 
 **Review branch:** [PR #338](https://github.com/Simply-Well-Executed/pentagonal-xor-cpp20/pull/338) · **Language:** C++20 · **First-party license:** 0BSD · **Status:** exploratory; native MSVC verification pending.
@@ -129,3 +137,7 @@ Main receives the previously staged zero-attenuation and reusable inverse-square
 ### PHYSICS-LAB/CREST-1
 
 MCLEAVE::ISOLATE is the single source of the quadratic bias; CLEAVE and CUNT delegate to it. CUNT exposes S, I=S*S, Y, B=I*Y and the mirrored bow. The selected symbols are U+1D54F and U+2716, stored as escaped Unicode scalar values, not C++ operators. REQUEST retains nine independently supplied crests at 40-degree intervals and a symbolic figure-eight center (180-degree twist metadata). RESPONSE and RELATION are aliases. RELATED factors out progression. RELTERING punches only the symbolic center, preserving all nine recasts; RELT abbreviates it. FONTANE/NEEDLE retains an immutable source and advances a positional index through nine turns. TIME_TO_KILL is a project-local geometric sequence name: four 40-degree index advances and a fifth coordinate sign negation, not a physical action. It starts from turn zero, rejects further steps after completion, and does not recalculate the bias. CHAOTIC_LAWFUL_GOOD uses caller-supplied CHAOS as a reversible XOR key, not cryptographic encryption or randomness. Its composition overload returns the geometric output and integer round-trip witness separately; it does not claim the key alters geometry. The prior MCLEAVE historical name remains provenance, not a separate operator. Native MSVC execution has not been observed.
+
+## TORQUE/1 and EFFECTIVENESS
+
+Canonical implementation is in the existing geometry header, not a duplicate laboratory. Integer meter/newton vectors use the cross product; 2 m perpendicular to 9999 N yields 19998 N*m. Signed force components represent direction. No artificial force ceiling; checked signed 64-bit intermediate overflow yields an unrepresentable receipt, not a zero-torque result. Wider arithmetic integration remains HOLD: TOOLONGA positive/negative are orientation contracts, SlidingToolongA is a decimal seed executable, not a reusable signed cross-product type. BANDWIDTHING uses discrete caller-supplied ABSTRACTION and REALITY masks, union of EFFORT/CARE, retaining unsupported cells. This is a proposed coverage analogy, not a physical force law. Heterozygote is a project metaphor for distinct contributions, not a genetic simulation. Native execution, graphical AIRMAN integration and attribution ledger reconciliation remain HOLD. EFFECTIVENESS retains inputs and representability; a receipt alone does not prove observed execution.
