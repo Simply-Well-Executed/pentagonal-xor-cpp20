@@ -144,4 +144,4 @@ Canonical implementation is in the existing geometry header, not a duplicate lab
 
 ### VECTOR refactoring
 
-FORCE, LEVER and TORQUE specialize one classical Cartesian VECTOR template. Distinct quantity tags prevent accidental interchange of length and torque. NEWTON validation and checked arithmetic remain unchanged. OPFOR, BLUFOR and RESENTMENT are proposed symbolic perspective labels, not physical quantities or combat simulation features.
+The earlier quantity-tagged VECTOR template is superseded by native VECTORing: a concrete aggregate VECTOR containing three NEWTON records, FORCE as its alias, and separate concrete LEVER and TORQUE aggregates to preserve units. No generic SCALAR parameter, tag classes, inheritance, or virtual dispatch. VALIDATE is a free constexpr function. C++ structs are technically class types; classlessness here means procedural aggregate-based design, not absence of all class types. NEWTON validation and checked arithmetic remain unchanged. OPFOR, BLUFOR and RESENTMENT are proposed symbolic perspective labels, not physical quantities or combat simulation features.
