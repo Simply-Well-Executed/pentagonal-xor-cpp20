@@ -10,16 +10,19 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 namespace K=SWE::EDUCATION::KUMATE;
 constexpr bool test(){
  auto s=K::START(2);
+ K::SUSPENSE self{1,K::MODE::NORMALCY};
+ const K::SUSPENSE other{2,K::MODE::NORMALCY};
+ const auto view=K::OTHER_VIEW(other);
  if(!K::LAUNCH(s,1)||!K::LAUNCH(s,2)||K::LAUNCH(s,3))return false;
- if(!K::ROLL(s,K::SUSPECT::MIRROR)||K::COUNT(s,K::PHASE::IN_FLIGHT)!=2||
+ if(!K::ROLL(self,s,K::MODE::MIRROR)||K::COUNT(s,K::PHASE::IN_FLIGHT)!=2||
  !K::CAPACITY(s,5))return false;
  for(unsigned i=3;i<=5;++i)if(!K::LAUNCH(s,i))return false;
- if(K::LAUNCH(s,6)||K::CAPACITY(s,2)||K::ROLL(s,static_cast<K::SUSPECT>(45)))return false;
+ if(K::LAUNCH(s,6)||K::CAPACITY(s,2)||K::ROLL(s,static_cast<K::MODE>(45)))return false;
  for(unsigned start=1;start<=15;start+=5){
   if(start>1)for(unsigned i=start;i<start+5;++i)if(!K::LAUNCH(s,i))return false;
   for(unsigned i=start;i<start+5;++i)if(!K::LAND(s,i,true))return false;
  }
- if(!K::PERFECT_JUGGLE(s)||K::LAND(s,1,true))return false;
+ if(self.identity!=1||self.mode!=K::MODE::MIRROR||view.identity!=2||view.mode!=K::MODE::NORMALCY||other.mode!=K::MODE::NORMALCY||!K::PERFECT_JUGGLE(s)||K::LAND(s,1,true))return false;
  auto f=K::START(5);K::LAUNCH(f,1);K::LAND(f,1,false);
  return !K::PERFECT_JUGGLE(f)&&K::COUNT(f,K::PHASE::FAILED)==1;
 }
