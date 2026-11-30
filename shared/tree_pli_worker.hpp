@@ -38,7 +38,7 @@ struct WORKER final {
         bool inventory, reconciliation, qualification;
         DECISION decision;
     };
-    static constexpr PROJECTION TRANSPOSE(const VARIABLES& v) noexcept {
+    static constexpr PROJECTION QUALIFICATION_TESTING(const VARIABLES& v) noexcept {
         const bool inventory=v.root.valid()&&v.branch.valid()&&v.trunk.valid()&&
             v.snapshot_stable&&(v.ancestor==(v.ahead==0));
         const bool reconciliation=inventory&&v.leaf.valid()&&
@@ -52,7 +52,7 @@ struct WORKER final {
     }
     struct ORG final { using INPUT=VARIABLES; };
     struct IMP final {
-        static constexpr PROJECTION RUN(const VARIABLES& v) noexcept {return TRANSPOSE(v);}
+        static constexpr PROJECTION RUN(const VARIABLES& v) noexcept {return QUALIFICATION_TESTING(v);}
     };
     struct INT final {
         static constexpr bool VERIFY() noexcept {
