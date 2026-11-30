@@ -7,7 +7,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 */
 // SPDX-License-Identifier: 0BSD
 #pragma once
-namespace SWE::sociology::union {
+namespace SWE::sociology::unions {
 // Voluntary association prototype; labor and political unions are distinct.
 // Source: https://en.wikipedia.org/wiki/Trade_union
 // Project display color; not a universal ideological assignment.
