@@ -105,4 +105,38 @@ constexpr bool PUBLISHABLE(const PRIVATE& p,const char* revision,const char* des
  PRESENT(p.authorization_reference)&&SAME(p.revision,revision)&&
  SAME(p.destination,destination);
 }
+
+// WHOLEISM: truthful reporting and chosen privacy are compatible.
+// A withheld claim is not a false claim; unknown is not deception.
+enum class DISCLOSURE {UNSPECIFIED,WITHHELD,SHARED};
+enum class REALITY {UNASSESSED,CONSISTENT,CONTRADICTED};
+struct WHOLEISM {
+ HONESTY report;
+ PRIVATE permission;
+ DISCLOSURE disclosure=DISCLOSURE::UNSPECIFIED;
+ const char* destination=nullptr;
+};
+constexpr STATUS GUARD(const WHOLEISM& w){
+ if(w.disclosure==DISCLOSURE::WITHHELD)return STATUS::PASS;
+ if(w.disclosure!=DISCLOSURE::SHARED)return STATUS::HOLD;
+ if(!PUBLISHABLE(w.permission,w.report.observation.source_revision,w.destination))
+  return STATUS::FAIL;
+ if(!VALID(w.report.observation))return STATUS::HOLD;
+ return VERIFY(w.report)?STATUS::PASS:STATUS::FAIL;
+}
+constexpr REALITY RECONCILE(const WHOLEISM& w){
+ if(w.disclosure!=DISCLOSURE::SHARED||
+ !PUBLISHABLE(w.permission,w.report.observation.source_revision,w.destination)||
+ !VALID(w.report.observation))return REALITY::UNASSESSED;
+ return VERIFY(w.report)?REALITY::CONSISTENT:REALITY::CONTRADICTED;
+}
+// LIE requires evidence of knowing deception, not merely contradiction.
+struct LIE {
+ REALITY comparison=REALITY::UNASSESSED;
+ const char* intent_witness=nullptr;
+ bool knowing_deception=false;
+};
+constexpr bool ESTABLISHED(const LIE& l){
+ return l.comparison==REALITY::CONTRADICTED&&l.knowing_deception&&PRESENT(l.intent_witness);
+}
 }
