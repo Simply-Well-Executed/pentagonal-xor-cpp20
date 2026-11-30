@@ -356,9 +356,15 @@ struct NEWTON final {
         return ERROR::NONE;
     }
 };
-struct FORCE final {NEWTON x,y,z;};
-struct LEVER final {TORQUE_INTEGER x,y,z;};
-struct TORQUE final {TORQUE_INTEGER x,y,z;};
+// Distinct quantity tags preserve units while sharing one vector layout.
+struct FORCE_TAG final {};
+struct LEVER_TAG final {};
+struct TORQUE_TAG final {};
+template<class SCALAR,class QUANTITY=void>
+struct VECTOR final {SCALAR x,y,z;};
+using FORCE=VECTOR<NEWTON,FORCE_TAG>;
+using LEVER=VECTOR<TORQUE_INTEGER,LEVER_TAG>;
+using TORQUE=VECTOR<TORQUE_INTEGER,TORQUE_TAG>;
 struct EFFECTIVENESS final {
     LEVER lever;
     FORCE force;
