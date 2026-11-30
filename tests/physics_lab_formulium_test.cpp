@@ -8,6 +8,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 // SPDX-License-Identifier: 0BSD
 #include "../shared/physics_lab_geometry.hpp"
 #include "../shared/physics_lab_formulium.hpp"
+#include "../shared/toolong_photon_model.hpp"
 namespace P=SWE::PHYSICS_LAB;
 namespace F=P::FORMULIUM;
 static_assert(P::INVERSESQUARELAW::LONG(100,2).value==25);
@@ -75,7 +76,28 @@ static_assert(masks());
 static_assert(permutations());
 // Full 4096-case check at runtime to avoid compiler constexpr step budgets.
 constexpr bool torque_regression();
-int main() { return masks()&&permutations()&&legal()&&torque_regression()?0:1; }
+namespace I=swe::iamkarate;
+static bool iamkarate_regression(){
+ const auto photon=I::OBSERVE(I::INTEGER(1));
+ if(!I::VERIFY(photon)||!(photon.photon.energy_j==I::H()))return false;
+ if(I::OBSERVE(I::INTEGER(0)).status!=I::STATUS::INVALID||
+    I::OBSERVE(I::INTEGER(-1)).status!=I::STATUS::INVALID)return false;
+ const auto route=I::PROPAGATE(photon,{I::INTEGER(1)});
+ if(route.status!=I::STATUS::PASS||!(route.distance_m==I::C())||!I::VERIFY(route.source))return false;
+ const auto view=I::RENDER_DISTANCE(route,swe::toolong{1});
+ if(!view.valid||view.rounded!=swe::toolong{299792458}||!view.residual.is_zero())return false;
+ const auto zero=I::PROPAGATE(photon,{I::INTEGER(0)});
+ if(zero.status!=I::STATUS::PASS||!(zero.distance_m==I::INTEGER(0)))return false;
+ if(I::PROPAGATE(photon,{I::INTEGER(-1)}).status!=I::STATUS::INVALID)return false;
+ auto forged=route;forged.distance_m=I::INTEGER(1);
+ if(I::RENDER_DISTANCE(forged,swe::toolong{1}).valid)return false;
+ const I::NUMBER half_distance_time{swe::toolong{1},swe::toolong{599584916}};
+ const auto half=I::PROPAGATE(photon,{half_distance_time});
+ const auto rounded=I::RENDER_DISTANCE(half,swe::toolong{1});
+ return rounded.valid&&rounded.halfway&&rounded.rounded==swe::toolong{1}&&
+        rounded.residual==swe::toolong{1}&&!I::RENDER_DISTANCE(half,swe::toolong{0}).valid;
+}
+int main() { return masks()&&permutations()&&legal()&&torque_regression()&&iamkarate_regression()?0:1; }
 
 constexpr bool crown() {
     P::DANDY d({1,1,1});
