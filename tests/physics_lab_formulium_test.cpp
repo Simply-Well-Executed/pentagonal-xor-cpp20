@@ -97,7 +97,8 @@ static bool iamkarate_regression(){
  return rounded.valid&&rounded.halfway&&rounded.rounded==swe::toolong{1}&&
         rounded.residual==swe::toolong{1}&&!I::RENDER_DISTANCE(half,swe::toolong{0}).valid;
 }
-int main() { return masks()&&permutations()&&legal()&&torque_regression()&&iamkarate_regression()?0:1; }
+constexpr bool radiation_regression();
+int main() { return radiation_regression()&&masks()&&permutations()&&legal()&&torque_regression()&&iamkarate_regression()?0:1; }
 
 constexpr bool crown() {
     P::DANDY d({1,1,1});
@@ -189,3 +190,21 @@ constexpr P::VECTOR native_vector{{0},{9999},{0}};
 static_assert(P::VALIDATE(native_vector.y)==P::ERROR::NONE);
 static_assert(P::VALIDATE(P::NEWTON{-1})==P::ERROR::NEGATIVE_NEWTON);
 static_assert(P::BANDWIDTHING(P::LEVER{2,0,0},native_vector).torque.z==19998);
+
+constexpr bool radiation_regression(){
+ namespace R=SWE::PHYSICS_LAB::RADIATION;
+ R::CHAOS c{};
+ if(R::STEP(c,true)!=R::STATUS::HOLD)return false;
+ c.active=true;
+ if(R::STEP(c,false)!=R::STATUS::HOLD||c.roller.phase!=0)return false;
+ for(unsigned i=0;i<256;++i){
+  if(R::STEP(c,true)!=R::STATUS::ADVANCED||!R::VALID(c))return false;
+ }
+ for(auto g:c.gamma)if(g.enrichment!=R::ENRICHMENT_LIMIT)return false;
+ if(c.roller.memory!=R::H::TURN::UTURN)return false;
+ c.active=false;
+ if(R::STEP(c,true)!=R::STATUS::HOLD)return false;
+ c.gamma[0].phase=4;
+ return R::STEP(c,true)==R::STATUS::INVALID&&c.gamma[0].phase==4;
+}
+static_assert(radiation_regression());
