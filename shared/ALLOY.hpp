@@ -125,3 +125,35 @@ constexpr bool VERIFY(const WITNESS (&w)[256]) noexcept {
 }
 inline constexpr BAND RECOVERY=BAND::INDIGO;
 }
+
+namespace SWE::TOOLing::ALLOY::HELLBOW {
+enum class TURN : int {NEGATIVE_ROT=-1,NONE=0,ROT=1,UTURN=2};
+struct CAESERS_ROLLER {unsigned phase=0;TURN memory=TURN::NONE;};
+constexpr bool ROLL(CAESERS_ROLLER& r,TURN t) noexcept {
+ const int d=static_cast<int>(t);
+ if(r.phase>=4||d< -1||d>2)return false;
+ r.phase=(r.phase+static_cast<unsigned>(d))&3u;
+ r.memory=t;return true;
+}
+// Borrowed immutable payload; rotation changes the view, not the number.
+// No allocation, copies, narrowing, sign conversion or bit rotation of payload.
+template<class T> struct ROLLED {
+ const T& source;
+ CAESERS_ROLLER orientation{};
+ constexpr bool ROLL(TURN t) noexcept {
+  return HELLBOW::ROLL(orientation,t);
+ }
+};
+// Four-position view of four explicit references to same-type objects.
+// Caller owns lifetimes. No implicit physical or numeric rotation.
+template<class T> struct QUAD_VIEW {
+ const T (&source)[4];
+ CAESERS_ROLLER orientation{};
+ constexpr bool ROLL(TURN t) noexcept {
+  return HELLBOW::ROLL(orientation,t);
+ }
+ constexpr const T* AT(unsigned i) const noexcept {
+  return i<4&&orientation.phase<4?&source[(i+orientation.phase)&3u]:nullptr;
+ }
+};
+}
