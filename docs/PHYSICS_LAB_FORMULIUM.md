@@ -145,3 +145,7 @@ Canonical implementation is in the existing geometry header, not a duplicate lab
 ### VECTOR refactoring
 
 The earlier quantity-tagged VECTOR template is superseded by native VECTORing: a concrete aggregate VECTOR containing three NEWTON records, FORCE as its alias, and separate concrete LEVER and TORQUE aggregates to preserve units. No generic SCALAR parameter, tag classes, inheritance, or virtual dispatch. VALIDATE is a free constexpr function. C++ structs are technically class types; classlessness here means procedural aggregate-based design, not absence of all class types. NEWTON validation and checked arithmetic remain unchanged. OPFOR, BLUFOR and RESENTMENT are proposed symbolic perspective labels, not physical quantities or combat simulation features.
+
+### DRIVERS reservation
+
+SWE::DRIVERS is intentionally empty pending review of DIPOLOASM (earlier spelling DIPOLAISM). Proposed symbolic relationships: ERROR drives CORRECTION; ERRATA drives INDIFFERENCE when the recipient leaves a correction unaddressed. These are project-local labels, not empirical causal laws. EFFORT parity between correction and learning is proposed; units and measurement remain undefined. Do not populate the namespace until the contract is reconciled.
