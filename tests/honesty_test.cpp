@@ -17,4 +17,19 @@ static_assert(REPORT({"license headers","rev","rev","fixture",5,5,5,1})==STATUS:
 static_assert(REPORT({"license headers","rev","rev","fixture",0,0,0,0})==STATUS::HOLD);
 static_assert(!VERIFY({complete,STATUS::HOLD}));
 static_assert(VERIFY({complete,STATUS::PASS}));
+static_assert(VALID(complete));
+constexpr OBSERVATION incomplete{"license headers","revision","revision","fixture",5,4,4,0};
+static_assert(VALID(incomplete)&&REPORT(incomplete)==STATUS::HOLD);
+static_assert(!VALID(OBSERVATION{"license headers","new","old","fixture",5,5,5,0}));
+static_assert(CLASSIFY({complete,complete,"method","method","inputs","inputs"})==REPEAT::REDUNDANT);
+static_assert(CLASSIFY({complete,complete,"method","different","inputs","inputs"})==REPEAT::DISTINCT);
+static_assert(CLASSIFY({complete,complete,"method","method","inputs","different"})==REPEAT::DISTINCT);
+static_assert(CLASSIFY({incomplete,complete,"method","method","inputs","inputs"})==REPEAT::HOLD);
+static_assert(IMPROVED({complete,complete,4,1,"review units","equivalence fixture"}));
+static_assert(!IMPROVED({complete,incomplete,4,1,"review units","equivalence fixture"}));
+static_assert(!IMPROVED({complete,complete,4,0,"review units","equivalence fixture"}));
+static_assert(!IMPROVED({complete,complete,4,1,"review units",nullptr}));
+static_assert(VALID(PAIN{"repeated work","fixture",RESPONSE::REVIEW}));
+static_assert(VALID(PAIN{"fatigue","fixture",RESPONSE::REST}));
+static_assert(!VALID(PAIN{"friction","fixture",RESPONSE::HOLD}));
 int main(){return VERIFY({complete,STATUS::PASS})?0:1;}
