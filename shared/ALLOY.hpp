@@ -102,3 +102,26 @@ constexpr bool VERIFY(const PYRAMID3& p) noexcept {
  return true;
 }
 }
+
+namespace SWE::TOOLing::ALLOY::HELLBOW {
+enum class BAND {RED,ORANGE,YELLOW,GREEN,BLUE,INDIGO,VIOLET,INVALID};
+struct LAP {unsigned number;BAND band;unsigned fault_class;bool sanctuary;};
+constexpr LAP CLASSIFY(unsigned n) noexcept {
+ if(n==256)return {n,BAND::VIOLET,5,true};
+ if(!n||n>255)return {n,BAND::INVALID,5,false};
+ return {n,static_cast<BAND>((n-1)%5),(n-1)%5,false};
+}
+enum class STATUS {HOLD,PASS,FAIL};
+struct WITNESS {LAP lap;STATUS verdict;};
+constexpr bool VERIFY(const WITNESS (&w)[256]) noexcept {
+ for(unsigned i=0;i<256;++i){
+  const auto e=CLASSIFY(i+1);
+  const auto r=w[i];
+  if(r.lap.number!=e.number||r.lap.band!=e.band||
+     r.lap.fault_class!=e.fault_class||r.lap.sanctuary!=e.sanctuary||
+     r.verdict!=STATUS::PASS)return false;
+ }
+ return true;
+}
+inline constexpr BAND RECOVERY=BAND::INDIGO;
+}
