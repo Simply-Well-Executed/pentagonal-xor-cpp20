@@ -1,3 +1,11 @@
+<!--
+Copr.© 2026 by PAUL ALLEN CHEEK mail@pcheek.com C5824
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+-->
+
 # Physics laboratory | FORMULIUM
 
 **Review branch:** [PR #338](https://github.com/Simply-Well-Executed/pentagonal-xor-cpp20/pull/338) · **Language:** C++20 · **First-party license:** 0BSD · **Status:** exploratory; native MSVC verification pending.
@@ -129,3 +137,19 @@ Main receives the previously staged zero-attenuation and reusable inverse-square
 ### PHYSICS-LAB/CREST-1
 
 MCLEAVE::ISOLATE is the single source of the quadratic bias; CLEAVE and CUNT delegate to it. CUNT exposes S, I=S*S, Y, B=I*Y and the mirrored bow. The selected symbols are U+1D54F and U+2716, stored as escaped Unicode scalar values, not C++ operators. REQUEST retains nine independently supplied crests at 40-degree intervals and a symbolic figure-eight center (180-degree twist metadata). RESPONSE and RELATION are aliases. RELATED factors out progression. RELTERING punches only the symbolic center, preserving all nine recasts; RELT abbreviates it. FONTANE/NEEDLE retains an immutable source and advances a positional index through nine turns. TIME_TO_KILL is a project-local geometric sequence name: four 40-degree index advances and a fifth coordinate sign negation, not a physical action. It starts from turn zero, rejects further steps after completion, and does not recalculate the bias. CHAOTIC_LAWFUL_GOOD uses caller-supplied CHAOS as a reversible XOR key, not cryptographic encryption or randomness. Its composition overload returns the geometric output and integer round-trip witness separately; it does not claim the key alters geometry. The prior MCLEAVE historical name remains provenance, not a separate operator. Native MSVC execution has not been observed.
+
+## TORQUE/1 and EFFECTIVENESS
+
+Canonical implementation is in the existing geometry header, not a duplicate laboratory. Integer meter/newton vectors use the cross product; 2 m perpendicular to 9999 N yields 19998 N*m. TORQUE/1 originally used signed force components. TORQUE/2 supersedes that input interface: each Cartesian component has a nonnegative NEWTON magnitude and separate DIRECTION. Negative magnitude returns ERROR::NEGATIVE_NEWTON before arithmetic; invalid direction and representation overflow have distinct errors. Opposing forces retain physically valid negative directed components internally. The original rejected input remains in EFFECTIVENESS. No artificial force ceiling; checked signed 64-bit intermediate overflow yields an unrepresentable receipt, not a zero-torque result. Wider arithmetic integration remains HOLD: TOOLONGA positive/negative are orientation contracts, SlidingToolongA is a decimal seed executable, not a reusable signed cross-product type. BANDWIDTHING uses discrete caller-supplied ABSTRACTION and REALITY masks, union of EFFORT/CARE, retaining unsupported cells. This is a proposed coverage analogy, not a physical force law. Heterozygote is a project metaphor for distinct contributions, not a genetic simulation. Native execution, graphical AIRMAN integration and attribution ledger reconciliation remain HOLD. EFFECTIVENESS retains inputs and representability; a receipt alone does not prove observed execution.
+
+### VECTOR refactoring
+
+The earlier quantity-tagged VECTOR template is superseded by native VECTORing: a concrete aggregate VECTOR containing three NEWTON records, FORCE as its alias, and separate concrete LEVER and TORQUE aggregates to preserve units. No generic SCALAR parameter, tag classes, inheritance, or virtual dispatch. VALIDATE is a free constexpr function. C++ structs are technically class types; classlessness here means procedural aggregate-based design, not absence of all class types. NEWTON validation and checked arithmetic remain unchanged. OPFOR, BLUFOR and RESENTMENT are proposed symbolic perspective labels, not physical quantities or combat simulation features.
+
+### DRIVERS reservation
+
+SWE::DRIVERS is intentionally empty pending review of DIPOLOASM (earlier spelling DIPOLAISM). Proposed symbolic relationships: ERROR drives CORRECTION; ERRATA drives INDIFFERENCE when the recipient leaves a correction unaddressed. These are project-local labels, not empirical causal laws. EFFORT parity between correction and learning is proposed; units and measurement remain undefined. Do not populate the namespace until the contract is reconciled.
+
+## IAMKARATE / HLD / LLD
+
+HLD: observe positive frequency, derive exact vacuum photon quantities, retain the source, advance a caller-selected nonnegative elapsed interval (DREAM), verify identities, and render only through ROUND-FIRST. LLD: swe::iamkarate in shared/toolong_photon_model.hpp reuses exact TOOLONG ratios; h = 662607015/10^42 J s and c = 299792458 m/s. E=h*f, p=E/c, wavelength=c/f, distance=c*t. Energy is unchanged in the ideal vacuum model. No direction vector, field dynamics, material interaction, device, hardware or photon-count conservation experiment is implemented. Existing photon-count statistics remain independent and unchanged. Existing BANDWIDTHING remains a coverage model; coupling to photon transport is not implemented. HLD is protocol metadata, not a proof of qualification. The private motivating text is not included. Tests extend the existing physics laboratory regression source. Native MSVC execution, confirmation of build target registration, full attribution ledger and broader LONGA migration remain HOLD. Exact rounding files are copied verbatim from PR #369 head f465c2be597834f844147a04284b69eeb27f6ed6; base is PR #367. No performance or empirical validation claim.

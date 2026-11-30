@@ -1,4 +1,10 @@
 # Copr.© 2026 by PAUL ALLEN CHEEK mail@pcheek.com C5824
+#
+# Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
+#
+# THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+# Copr.© 2026 by PAUL ALLEN CHEEK mail@pcheek.com C5824
 # 
 # Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
 # 
@@ -269,6 +275,12 @@ if(BUILD_TESTING)
     target_compile_features(sdlc_variable_best_practices_test PRIVATE cxx_std_20)
     add_test(NAME sdlc_user_type_casing_not_guessing COMMAND sdlc_variable_best_practices_test)
 
+    add_executable(jungian_roof_test tests/jungian_roof_test.cpp)
+    target_compile_features(jungian_roof_test PRIVATE cxx_std_20)
+    add_test(NAME jungian_roof_dutch_fold COMMAND jungian_roof_test)
+endif()
+
+if(BUILD_TESTING)
     add_executable(commonlaw_marriage_inverted_test tests/commonlaw_marriage_inverted_test.cpp)
     target_compile_features(commonlaw_marriage_inverted_test PRIVATE cxx_std_20)
     add_test(NAME commonlaw_marriage_inverted_test COMMAND commonlaw_marriage_inverted_test)
@@ -1019,3 +1031,36 @@ install(FILES shared/ECONOMY.hpp DESTINATION include/swe)
 install(FILES shared/ELITISM.hpp DESTINATION include/swe)
 
 install(FILES shared/COMMUNISM.hpp DESTINATION include/swe)
+# APEX CRYSTAL: canonical geometry bridge and synthetic armature regression.
+if(MSVC AND BUILD_TESTING)
+  add_executable(apex_crystal_test tests/APEX_CRYSTAL_TEST.cpp)
+  target_compile_features(apex_crystal_test PRIVATE cxx_std_20)
+  set_target_properties(apex_crystal_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(apex_crystal_test PRIVATE /W4 /permissive- /utf-8)
+  add_test(NAME apex_crystal_rigger_shark COMMAND apex_crystal_test)
+endif()
+install(FILES shared/APEX_CRYSTAL.hpp DESTINATION include/swe)
+
+# LIGHT: circular geometry and exact photon integration.
+if(MSVC AND BUILD_TESTING)
+  add_executable(light_test tests/LIGHT_TEST.cpp)
+  target_compile_features(light_test PRIVATE cxx_std_20)
+  set_target_properties(light_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(light_test PRIVATE /W4 /permissive- /utf-8)
+  add_test(NAME light_nicer_casting COMMAND light_test)
+  if(NOT TARGET physics_lab_formulium_test)
+    add_executable(physics_lab_formulium_test tests/physics_lab_formulium_test.cpp)
+    target_compile_features(physics_lab_formulium_test PRIVATE cxx_std_20)
+    add_test(NAME physics_lab_formulium_integrity COMMAND physics_lab_formulium_test)
+  endif()
+endif()
+install(FILES shared/LIGHT.hpp DESTINATION include/swe)
+install(FILES shared/longa_vectoring.hpp DESTINATION include/swe)
+
+# PiPi educational qualification regression.
+if(MSVC AND BUILD_TESTING)
+  add_executable(common_core_learning_test tests/common_core_learning_test.cpp)
+  add_test(NAME common_core_learning_test COMMAND common_core_learning_test)
+endif()
+install(FILES shared/COMMON_CORE_LEARNING_FOUNDATIONAL_MODEL.hpp DESTINATION include/swe)
+install(FILES shared/JUNGIAN_ROOF.hpp DESTINATION include/swe)
