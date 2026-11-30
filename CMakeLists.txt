@@ -248,6 +248,12 @@ install(FILES shared/polarity.hpp shared/toolonga_positive.hpp shared/toolonga_n
 install(FILES shared/tsar.hpp DESTINATION include/swe)
 include(CTest)
 if(BUILD_TESTING)
+    add_executable(jungian_roof_test tests/jungian_roof_test.cpp)
+    target_compile_features(jungian_roof_test PRIVATE cxx_std_20)
+    add_test(NAME jungian_roof_dutch_fold COMMAND jungian_roof_test)
+endif()
+
+if(BUILD_TESTING)
     add_executable(commonlaw_marriage_inverted_test tests/commonlaw_marriage_inverted_test.cpp)
     target_compile_features(commonlaw_marriage_inverted_test PRIVATE cxx_std_20)
     add_test(NAME commonlaw_marriage_inverted_test COMMAND commonlaw_marriage_inverted_test)
@@ -992,3 +998,5 @@ if(MSVC AND BUILD_TESTING)
   add_test(NAME perspective_exact_projection COMMAND perspective_test)
 endif()
 install(FILES shared/PERSPECTIVE.hpp DESTINATION include/swe)
+
+install(FILES shared/JUNGIAN_ROOF.hpp DESTINATION include/swe)
