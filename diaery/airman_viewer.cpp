@@ -14,7 +14,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 #include "../shared/NULL0_TOPOLOGY.hpp"
 #include "../shared/ATTENUATION.hpp"
 #include "../shared/INNOVATION.hpp"
-namespace I=SWE::INNOVATION;
+namespace I=SWE::innovation;
 using T=THAILONGA3D; using N=NULL0_TOPOLOGY; using A=ATTENUATION;
 enum : int {Mode=101,Config,Mask,X,Y,Z,Apply,Rotate,Fold,Pair,Sign,Status,Reset,Dim,Time,Solar};
 static HWND controls[16]{};
@@ -146,10 +146,9 @@ static void energyview(HDC dc,int w,int h){
  text(dc,16,h-27,L"90-minute cycle; 36-minute eclipse; not a spacecraft prediction",blue);
 }
 // Qualitative mapping example only; no geographic distortion measurement.
-static constexpr I::MODEL innovation_model{
+static constexpr auto innovation_result=SWE::INNOVATION(
  {I::BIAS::flat,I::STATE::inferred},
- {I::BIAS::orb,I::STATE::inferred},{0,0,0,0,false}};
-static constexpr auto innovation_result=I::RECONCILE(innovation_model);
+ {I::BIAS::orb,I::STATE::inferred});
 static_assert(innovation_result.status==I::STATUS::provisional);
 static_assert(innovation_result.bias==I::BIAS::unknown);
 static void innovationview(HDC dc,int w,int h){
