@@ -142,14 +142,18 @@ static_assert(P::CHAOTIC_LAWFUL_GOOD::CONTAIN(~0ULL,{~0ULL}).RECASTED==~0ULL);
 static_assert(P::CHAOTIC_LAWFUL_GOOD::CONTAIN(42,{0}).CASTED==42);
 
 constexpr bool torque_regression() {
-    const auto high=P::BANDWIDTHING(P::LEVER{2,0,0},P::FORCE{0,9999,0});
+    const auto high=P::BANDWIDTHING(P::LEVER{2,0,0},P::FORCE{{0},{9999},{0}});
     if(!high.representable||high.torque.z!=19998)return false;
-    const auto parallel=P::BANDWIDTHING(P::LEVER{2,0,0},P::FORCE{9999,0,0});
+    const auto parallel=P::BANDWIDTHING(P::LEVER{2,0,0},P::FORCE{{9999},{0},{0}});
     if(!parallel.representable||parallel.torque.x||parallel.torque.y||parallel.torque.z)return false;
-    const auto reverse=P::BANDWIDTHING(P::LEVER{2,0,0},P::FORCE{0,-9999,0});
+    const auto reverse=P::BANDWIDTHING(P::LEVER{2,0,0},P::FORCE{{0},{9999,P::DIRECTION::NEGATIVE},{0}});
     if(!reverse.representable||reverse.torque.z!=-19998)return false;
-    const auto overflow=P::BANDWIDTHING(P::LEVER{9223372036854775807LL,0,0},P::FORCE{0,2,0});
-    if(overflow.representable)return false;
+    const auto overflow=P::BANDWIDTHING(P::LEVER{9223372036854775807LL,0,0},P::FORCE{{0},{2},{0}});
+    if(overflow.representable||overflow.error!=P::ERROR::REPRESENTATION_OVERFLOW)return false;
+    const auto invalid=P::BANDWIDTHING(P::LEVER{2,0,0},P::FORCE{{0},{-9999},{0}});
+    if(invalid.representable||invalid.error!=P::ERROR::NEGATIVE_NEWTON||invalid.force.y.magnitude!=-9999)return false;
+    const auto bad_direction=P::BANDWIDTHING(P::LEVER{2,0,0},P::FORCE{{0},{9999,static_cast<P::DIRECTION>(99)},{0}});
+    if(bad_direction.representable||bad_direction.error!=P::ERROR::INVALID_DIRECTION)return false;
     constexpr bool a[]={true,true,true};
     constexpr bool r[]={true,true,true};
     constexpr P::BANDWIDTH<3> b{{true,false,false},{false,true,false}};
