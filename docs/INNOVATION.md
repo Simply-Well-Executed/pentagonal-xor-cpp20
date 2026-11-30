@@ -18,3 +18,24 @@ No runtime network dependency or external library. Existing PERSPECTIVE and OBJE
 ## DECOMPILE / RECONCILE / CLEAN_FOLD
 
 DECOMPILE is the project-local name for extracting explicit production operations from an exploratory MODEL; RECONCILE was the original decision function. This is source-level refactoring, not binary decompilation. The original implementation remains in Git history, and the test-only POC oracle independently retains its decision rules. The authored regression compares 28,800 representative combinations, including invalid enum values, missing evidence, zero and maximum loss values, and source identity fields. Native execution is not yet observed. No optimization speedup is asserted.
+
+## IN-FLIGHT / dynamic state, stable invariants
+
+Proposed project-local engineering principle: a fixed representation is not the mechanism that transforms it. A triangular symbol may denote an in-flight, continuously changing or volatile topology in this project's vocabulary. In mathematics, a triangle need not move, and a model can describe dynamic behavior; the symbol alone does not establish motion.
+
+| MODEL (exploration) | FUNCTION (production) |
+| --- | --- |
+| Represents a configuration | Performs an explicit transformation |
+| Describes a state | Processes changing states |
+| Explores a hypothesis | Implements specified behavior |
+| Proof of concept and regression oracle | Production operation |
+| Demonstrates relationships | Enforces declared invariants |
+
+The proposed lifecycle is MODEL -> DECOMPILE -> RECONCILE -> FUNCTION -> INVARIANT.
+MODEL belongs in proof-of-concept code and test-only witnesses. DECOMPILE extracts operations, RECONCILE establishes equivalence within the declared domain, FUNCTION makes the operations explicit, and INVARIANT verifies every relevant transition. Necessary value types, inputs and output records are not prohibited merely because they represent state.
+
+For an in-flight topology, retain the original source coordinates, transition order, bounds, invalid-input behavior and provenance. Re-evaluate evidence when inputs change. Do not substitute a fixed display, a stale result, or an inferred measurement for the current state. Dynamic behavior does not imply nondeterminism or license to change the invariants. Preserve exact arithmetic and distinguish a demonstrated reduction in work from a measured performance improvement.
+
+Apply CLEAN_FOLD before NEAT_FOLD. Keep the original implementation in Git history and preserve a test-only oracle. Missing qualification remains HOLD. AIRMAN is a renderer of the current evidence, not the authority for its mathematical meaning. INNOVATION remains a direct function of its explicit inputs, not an autonomous animation or a verified continuous-motion engine.
+
+As a leadership metaphor, adapt decisions to changing circumstances while retaining stable principles and individual agency. A geometric symbol, model or function confers no authority over people. This is a proposed engineering principle scoped to this PR, not a repository-wide policy or DOGMA amendment.
