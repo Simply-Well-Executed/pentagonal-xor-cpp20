@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
+#include "FOXLOXBOX.hpp"
 namespace swe {
 namespace routing {
 class ROUTE final {
