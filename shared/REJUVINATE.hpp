@@ -2,6 +2,7 @@
 #ifndef SWE_REJUVINATE_HPP
 #define SWE_REJUVINATE_HPP
 #include "coreao.hpp"
+#include "COMMON_LAW.hpp"
 #include "recovery.hpp"
 #include "QuadPiSigma.hpp"
 #include "REJOIYCE.hpp"
@@ -62,9 +63,7 @@ struct evidence {
     bool current_head_verified;
 };
 constexpr bool retire(evidence e) noexcept {
-    return e.exact_diff_reviewed && e.conflicts_resolved &&
-           e.policy_passed && e.regression_passed &&
-           e.ancestry_preserved && e.current_head_verified;
+    return COMMON_LAW::ALL([&]() noexcept {return e.exact_diff_reviewed;},[&]() noexcept {return e.conflicts_resolved;},[&]() noexcept {return e.policy_passed;},[&]() noexcept {return e.regression_passed;},[&]() noexcept {return e.ancestry_preserved;},[&]() noexcept {return e.current_head_verified;});
 }
 static_assert(mudge({true,1},{true,2},{true,1}) == route::retain_main);
 static_assert(mudge({true,1},{true,1},{true,2}) == route::adopt_branch);
