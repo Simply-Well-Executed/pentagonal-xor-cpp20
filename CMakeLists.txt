@@ -1102,3 +1102,13 @@ if(MSVC AND BUILD_TESTING)
   add_test(NAME middle_dot_hell_255 COMMAND alloy_test)
 endif()
 install(FILES shared/ALLOY.hpp DESTINATION include/swe)
+
+# STARYA trident and symbolic geometry.
+if(MSVC AND BUILD_TESTING)
+  add_executable(starya_test tests/starya_test.cpp)
+  target_compile_features(starya_test PRIVATE cxx_std_20)
+  set_target_properties(starya_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(starya_test PRIVATE /O2 /W4 /permissive-)
+  add_test(NAME starya_trident COMMAND starya_test)
+endif()
+install(FILES shared/STARYA.hpp DESTINATION include/swe)
