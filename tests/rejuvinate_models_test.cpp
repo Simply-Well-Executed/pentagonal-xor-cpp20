@@ -35,7 +35,22 @@ constexpr bool rejoice_check() {
     return held == rejuvinate::route::hold && count == 3;
 }
 static_assert(rejoice_check());
+constexpr bool route_budget_check() {
+    swe::routing::TOKEN_POOL pool{8};
+    if (!pool.ACQUIRE(3)) return false;
+    bool refunded = false;
+    auto fngoy = [&]() noexcept { refunded = pool.REFUND(3); };
+    {
+        swe::REJOIYCE guard{fngoy};
+        if (pool.AVAILABLE() != 5 || pool.ACQUIRE(6)) return false;
+        guard.ROUTE_OF_LAST_RESORT();
+        guard.ROUTE_OF_LAST_RESORT();
+    }
+    return refunded && pool.AVAILABLE() == 8 &&
+        pool.INVARIANT() && !pool.REFUND(1);
+}
+static_assert(route_budget_check());
 int main() {
-    return rejoice_check() && swe::BiPi(7,7) && swe::BOND::ALARM(7,8) &&
+    return route_budget_check() && rejoice_check() && swe::BiPi(7,7) && swe::BOND::ALARM(7,8) &&
         swe::SMUDGING(7,7,8) ? 0 : 1;
 }
