@@ -4,12 +4,12 @@ namespace swe {
 // Borrow a nonthrowing cleanup callable that outlives this guard.
 // No heap allocation, standard-library headers, copying or ownership transfer.
 template<class Cleanup>
-requires requires(Cleanup& fn) { { fn() } noexcept; }
+requires requires(Cleanup& fngoy) { { fngoy() } noexcept; }
 class REJOIYCE final {
     Cleanup& cleanup_;
     bool armed_ = true;
 public:
-    explicit constexpr REJOIYCE(Cleanup& fn) noexcept : cleanup_(fn) {}
+    explicit constexpr REJOIYCE(Cleanup& fngoy) noexcept : cleanup_(fngoy) {}
     REJOIYCE(const REJOIYCE&) = delete;
     REJOIYCE& operator=(const REJOIYCE&) = delete;
     REJOIYCE(REJOIYCE&&) = delete;
