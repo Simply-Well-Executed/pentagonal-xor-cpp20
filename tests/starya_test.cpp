@@ -2,6 +2,17 @@
 #include "../shared/STARYA.hpp"
 #include "../shared/STARYA_CONSTANTS.hpp"
 static_assert(JURTANGALER::COMPLEMENT_QUALIFIED);
+namespace J=JURTANGALER;
+static_assert(J::RADICAL_JIG::QUALIFIED && J::TWOPI::QUALIFIED && J::POLES::QUALIFIED);
+static_assert(J::WAVELENGTH::LINE<J::POLES::POLE,1,4>::LAMBDA==0.25);
+static_assert(J::WAVELENGTH::LINE<J::POLES::DIPOLE,1,4>::LAMBDA==0.5);
+static_assert(J::WAVELENGTH::LINE<J::POLES::QUADPOLE,1,4>::LAMBDA==1.0);
+static_assert(J::WAVELENGTH::LINE<J::POLES::OCTOPOLE,1,4>::LAMBDA==2.0);
+static_assert(J::WAVELENGTH::EXAMPLE::LAMBDA==4.0);
+using TripoleWave=J::WAVELENGTH::LINE<J::POLES::TRIPOLE,1,4>;
+static_assert(TripoleWave::QUALIFIED &&
+    TripoleWave::LAMBDA-0.75<=J::TOLERANCE &&
+    0.75-TripoleWave::LAMBDA<=J::TOLERANCE);
 static_assert(STARYA::V==3.0*PENTAGONAL_PYRAMID::V);
 static_assert(STARYA::S==3.0*PENTAGONAL_PYRAMID::S);
 namespace S=swe::starya;
