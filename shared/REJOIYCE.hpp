@@ -17,6 +17,15 @@ public:
     REJOIYCE& operator=(REJOIYCE&&) = delete;
     constexpr ~REJOIYCE() noexcept { ROUTE_OF_LAST_RESORT(); }
     constexpr void ROUTE_OF_LAST_RESORT() noexcept { CLEAN(); }
+    // A rejected route stops forwarding and refunds its owned resources.
+    template<unsigned N>
+    constexpr routing::OBSERVATION ROUTER(
+        routing::FOXLOXBOX<N>& box, routing::RADIATION vector) noexcept {
+        const auto observation = box.OBSERVE(vector);
+        if (observation.disposition != routing::DISPOSITION::forward)
+            ROUTE_OF_LAST_RESORT();
+        return observation;
+    }
     constexpr void CLEAN() noexcept {
         if (route_.TERMINATE()) {
             cleanup_();
