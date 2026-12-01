@@ -49,6 +49,12 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 | **Rights and custody** | [LICENSE](LICENSE), [license registry](LICENSES/README.md), [rights and marks](docs/LICENSE_AND_MARKS.md) | Original code versus third-party rights and unknown terms |
 | **Historical README** | [Preserved 624-line prior README](docs/README_SNAPSHOT_PRE_CURRENT_MAP_20261123.md) | Historical documentation retained, not current instructions by default |
 
+## STARYA routing laboratory
+
+[![STARYA trident topology](docs/STARYA_TRIDENT.svg)](docs/STARYA.md)
+
+Exploratory five-input flank parity and centrix binding; native qualification HOLD.
+
 ## Physics laboratory | PR #338
 
 [Open the laboratory guide](docs/PHYSICS_LAB_FORMULIUM.md) · [Review PR #338](https://github.com/Simply-Well-Executed/pentagonal-xor-cpp20/pull/338) · [PR #338 checks](https://github.com/Simply-Well-Executed/pentagonal-xor-cpp20/pull/338/checks)
