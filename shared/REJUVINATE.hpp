@@ -45,7 +45,7 @@ static_assert(MUDGE({true,1},{true,1},{true,2},{true,true,true,true}) == route::
 static_assert(REJUVINATE({true,1},{true,1},{true,2},{{true,true,true,true}},swe::deca_sigma::run(2.0)) == route::adopt_branch);
 // Resource-owning callers supply a nonthrowing finalizer; the pure verb stays pure.
 template<class Cleanup>
-requires requires(Cleanup& fn) { { fn() } noexcept; }
+requires requires(Cleanup& fngoy) { { fngoy() } noexcept; }
 constexpr route REJUVINATE(witness base, witness main, witness branch,
                            recovery_center recovery,
                            const swe::deca_sigma::Trace& trace,
