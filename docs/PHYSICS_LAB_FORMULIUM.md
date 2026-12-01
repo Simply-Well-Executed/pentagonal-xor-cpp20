@@ -21,6 +21,12 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 | Regression | [physics_lab_formulium_test.cpp](../tests/physics_lab_formulium_test.cpp), [inverse_square_profile_test.cpp](../tests/inverse_square_profile_test.cpp) | Compile-time witnesses and runtime parity |
 | Build registration | [CMakeLists.txt](../CMakeLists.txt) | Native test targets and installation |
 
+## STARYA pentagonal fold
+
+[![STARYA folding net](STARYA_FOLD.svg)](STARYA.md)
+
+Proposed right regular pentagonal pyramid reference module; exact symbolic measures and independent routing semantics. Native qualification HOLD.
+
 ## Transformation map
 
 ```text
