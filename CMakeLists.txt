@@ -1122,3 +1122,13 @@ if(MSVC AND BUILD_TESTING)
   add_test(NAME common_law_chromotid COMMAND common_law_test)
 endif()
 install(FILES shared/COMMON_LAW.hpp shared/UNIT_JIG.hpp shared/CHROMOTID.hpp shared/SOS.hpp shared/KEY_PAIRS.hpp DESTINATION include/swe)
+
+# HUALAO GATE / BEST_TEST serialized qualification circuit.
+if(MSVC AND BUILD_TESTING)
+  add_executable(best_test tests/best_test.cpp)
+  target_compile_features(best_test PRIVATE cxx_std_20)
+  set_target_properties(best_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(best_test PRIVATE /W4 /permissive-)
+  add_test(NAME hualao_gate_null0_best_test COMMAND best_test)
+endif()
+install(FILES shared/HUALAO_GATE.hpp DESTINATION include/swe)
