@@ -56,4 +56,40 @@ inline constexpr bool COMPLEMENT_QUALIFIED =
 static_assert(SOLVEABLE && !GNOME && COMPLEMENT_QUALIFIED);
 static_assert(RADIAN+COMPLEMENT::RADIAN==FULL);
 static_assert(ROTATION+COMPLEMENT::ROTATION==1.0);
+
+// XYQZ/1: four reference-angle reflections, not four disjoint sectors.
+namespace XYQZ {
+inline constexpr int X = 73;
+inline constexpr int Y = 180-X;
+inline constexpr int Q = 180+X;
+inline constexpr int Z = 360-X;
+inline constexpr int OBSERVED_Z = 289;
+inline constexpr int OBSERVED_RESIDUAL = X+OBSERVED_Z-360;
+inline constexpr double UNIT = PI/180.0;
+inline constexpr double XR = X*UNIT, YR = Y*UNIT;
+inline constexpr double QR = Q*UNIT, ZR = Z*UNIT;
+// Exact rational degree-to-turn coordinates; no integer division.
+inline constexpr int TURN_DENOMINATOR = 360;
+inline constexpr int QUADRANT_WIDTH = 90;
+inline constexpr int WIDTH[4] = {90,90,90,90};
+inline constexpr int BOUNDARY[5] = {0,90,180,270,360};
+// Directed rounding of positive rational samples, represented without loss
+// of the source. Example 145/2 degrees; floor 72 and ceil 73.
+inline constexpr int SAMPLE_NUMERATOR = 145;
+inline constexpr int SAMPLE_DENOMINATOR = 2;
+inline constexpr int LOWER = SAMPLE_NUMERATOR/SAMPLE_DENOMINATOR;
+inline constexpr int UPPER = LOWER+(SAMPLE_NUMERATOR%SAMPLE_DENOMINATOR!=0);
+inline constexpr int PAIR_NUMERATOR = 360*SAMPLE_DENOMINATOR-SAMPLE_NUMERATOR;
+inline constexpr int PAIR_LOWER = PAIR_NUMERATOR/SAMPLE_DENOMINATOR;
+inline constexpr int PAIR_UPPER = PAIR_LOWER+(PAIR_NUMERATOR%SAMPLE_DENOMINATOR!=0);
+inline constexpr int ALTERNATING[4] = {UPPER,PAIR_LOWER,LOWER,PAIR_UPPER};
+inline constexpr bool QUALIFIED = X+Z==360 && Y+Q==360 &&
+    X+Y==180 && Q-X==180 && X>0 && X<90 &&
+    Y>90 && Y<180 && Q>180 && Q<270 && Z>270 && Z<360;
+static_assert(QUALIFIED);
+static_assert(OBSERVED_RESIDUAL==2);
+static_assert(ALTERNATING[0]+ALTERNATING[1]==360);
+static_assert(ALTERNATING[2]+ALTERNATING[3]==360);
+static_assert(WIDTH[0]+WIDTH[1]+WIDTH[2]+WIDTH[3]==360);
+}
 }
