@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
+#include "COMMON_LAW.hpp"
 namespace JURTANGALER {
 inline constexpr double PI = 3.14159265358979323846;
 inline constexpr double R = 4.253254041760200;
@@ -26,8 +27,12 @@ inline constexpr double WITNESS = R_VALUE*R_VALUE;
 inline constexpr double RESIDUAL = RADICAL-WITNESS;
 }
 inline constexpr double RESIDUALISING = THEAN::RESIDUAL<0.0 ? -THEAN::RESIDUAL : THEAN::RESIDUAL;
-inline constexpr bool SOLVEABLE = R>0.0 && RADIAN>0.0 && RADIAN<=FULL &&
-    SECTOR>=0.0 && SECTOR<=AREA && RESIDUALISING<=TOLERANCE;
+inline constexpr bool SOLVEABLE=COMMON_LAW::VALIDATOR<(R>0.0),
+    (RADIAN>0.0),
+    (RADIAN<=FULL),
+    (SECTOR>=0.0),
+    (SECTOR<=AREA),
+    (RESIDUALISING<=TOLERANCE)>::VALID;
 // Complementary forms: geometric remainder, inverse, or logical negation.
 namespace COMPLEMENT {
 inline constexpr double RADIAN = FULL-JURTANGALER::RADIAN;
@@ -49,12 +54,11 @@ inline constexpr double RESIDUALISING = THEAN::RESIDUAL<0.0 ? -THEAN::RESIDUAL :
 inline constexpr bool GNOME = !JURTANGALER::SOLVEABLE;
 }
 inline constexpr bool GNOME = COMPLEMENT::GNOME;
-inline constexpr bool COMPLEMENT_QUALIFIED =
-    COMPLEMENT::RESIDUALISING<=TOLERANCE &&
-    COMPLEMENT::RADIUS-RADIUS<=TOLERANCE &&
-    RADIUS-COMPLEMENT::RADIUS<=TOLERANCE &&
-    COMPLEMENT::AREA-COMPLEMENT::SECTOR<=TOLERANCE &&
-    COMPLEMENT::SECTOR-COMPLEMENT::AREA<=TOLERANCE;
+inline constexpr bool COMPLEMENT_QUALIFIED=COMMON_LAW::VALIDATOR<(COMPLEMENT::RESIDUALISING<=TOLERANCE),
+    (COMPLEMENT::RADIUS-RADIUS<=TOLERANCE),
+    (RADIUS-COMPLEMENT::RADIUS<=TOLERANCE),
+    (COMPLEMENT::AREA-COMPLEMENT::SECTOR<=TOLERANCE),
+    (COMPLEMENT::SECTOR-COMPLEMENT::AREA<=TOLERANCE)>::VALID;
 static_assert(SOLVEABLE && !GNOME && COMPLEMENT_QUALIFIED);
 static_assert(RADIAN+COMPLEMENT::RADIAN-FULL<=TOLERANCE &&
     FULL-RADIAN-COMPLEMENT::RADIAN<=TOLERANCE);
@@ -87,9 +91,18 @@ inline constexpr int PAIR_NUMERATOR = 360*SAMPLE_DENOMINATOR-SAMPLE_NUMERATOR;
 inline constexpr int PAIR_LOWER = PAIR_NUMERATOR/SAMPLE_DENOMINATOR;
 inline constexpr int PAIR_UPPER = PAIR_LOWER+(PAIR_NUMERATOR%SAMPLE_DENOMINATOR!=0);
 inline constexpr int ALTERNATING[4] = {UPPER,PAIR_LOWER,LOWER,PAIR_UPPER};
-inline constexpr bool QUALIFIED = X+Z==360 && Y+Q==360 &&
-    X+Y==180 && Q-X==180 && X>0 && X<90 &&
-    Y>90 && Y<180 && Q>180 && Q<270 && Z>270 && Z<360;
+inline constexpr bool QUALIFIED=COMMON_LAW::VALIDATOR<(X+Z==360),
+    (Y+Q==360),
+    (X+Y==180),
+    (Q-X==180),
+    (X>0),
+    (X<90),
+    (Y>90),
+    (Y<180),
+    (Q>180),
+    (Q<270),
+    (Z>270),
+    (Z<360)>::VALID;
 static_assert(QUALIFIED);
 static_assert(OBSERVED_RESIDUAL==2);
 static_assert(ALTERNATING[0]+ALTERNATING[1]==360);
@@ -105,10 +118,11 @@ inline constexpr double RADICAL3=1.73205080756887729353;
 inline constexpr unsigned AXIS=1, PLANAR=2, SPATIAL=3;
 inline constexpr int LOW=0, RIGHT=90, HALF=180, HIGH=360;
 inline constexpr double LOW_RAD=0.0, RIGHT_RAD=PI/2.0, HALF_RAD=PI, HIGH_RAD=FULL;
-inline constexpr bool QUALIFIED =
-    RADICAL1*RADICAL1==AXIS &&
-    RADICAL2*RADICAL2-PLANAR<=TOLERANCE && PLANAR-RADICAL2*RADICAL2<=TOLERANCE &&
-    RADICAL3*RADICAL3-SPATIAL<=TOLERANCE && SPATIAL-RADICAL3*RADICAL3<=TOLERANCE;
+inline constexpr bool QUALIFIED=COMMON_LAW::VALIDATOR<(RADICAL1*RADICAL1==AXIS),
+    (RADICAL2*RADICAL2-PLANAR<=TOLERANCE),
+    (PLANAR-RADICAL2*RADICAL2<=TOLERANCE),
+    (RADICAL3*RADICAL3-SPATIAL<=TOLERANCE),
+    (SPATIAL-RADICAL3*RADICAL3<=TOLERANCE)>::VALID;
 }
 namespace TWOPI {
 inline constexpr double TURN=2.0*PI;
@@ -118,7 +132,8 @@ inline constexpr unsigned RADICAND_FACTOR=4;
 inline constexpr double ROOT4=FACTOR*RADICAL_JIG::RADICAL1;
 inline constexpr double ROOT8=FACTOR*RADICAL_JIG::RADICAL2;
 inline constexpr double ROOT16=FACTOR*ROOT4;
-inline constexpr bool QUALIFIED=TURN==FULL && FACTOR*FACTOR==RADICAND_FACTOR;
+inline constexpr bool QUALIFIED=COMMON_LAW::VALIDATOR<(TURN==FULL),
+    (FACTOR*FACTOR==RADICAND_FACTOR)>::VALID;
 }
 namespace DIGITIZER {
 template<unsigned Count> requires (Count>0)
@@ -137,13 +152,16 @@ struct QUADPOLE : DIGITIZER::PARTITION<4> { inline static constexpr double RADIC
 struct OCTOPOLE : DIGITIZER::PARTITION<8> { inline static constexpr double RADICAL=TWOPI::ROOT8; };
 struct SEXTENTHPOLE : DIGITIZER::PARTITION<16> { inline static constexpr double RADICAL=TWOPI::ROOT16; };
 template<class P>
-inline constexpr bool VALID =
-    P::N*P::RADIAN-TWOPI::TURN<=TOLERANCE &&
-    TWOPI::TURN-P::N*P::RADIAN<=TOLERANCE &&
-    P::RADICAL*P::RADICAL-P::RADICAND<=TOLERANCE &&
-    P::RADICAND-P::RADICAL*P::RADICAL<=TOLERANCE;
-inline constexpr bool QUALIFIED=VALID<POLE> && VALID<DIPOLE> && VALID<TRIPOLE> &&
-    VALID<QUADPOLE> && VALID<OCTOPOLE> && VALID<SEXTENTHPOLE>;
+inline constexpr bool VALID=COMMON_LAW::VALIDATOR<(P::N*P::RADIAN-TWOPI::TURN<=TOLERANCE),
+    (TWOPI::TURN-P::N*P::RADIAN<=TOLERANCE),
+    (P::RADICAL*P::RADICAL-P::RADICAND<=TOLERANCE),
+    (P::RADICAND-P::RADICAL*P::RADICAL<=TOLERANCE)>::VALID;
+inline constexpr bool QUALIFIED=COMMON_LAW::VALIDATOR<(VALID<POLE>),
+    (VALID<DIPOLE>),
+    (VALID<TRIPOLE>),
+    (VALID<QUADPOLE>),
+    (VALID<OCTOPOLE>),
+    (VALID<SEXTENTHPOLE>)>::VALID;
 }
 namespace WAVELENGTH {
 // Uniform phase advance, unwrapped onto a line. Distance units follow Pitch.
@@ -154,9 +172,13 @@ struct LINE {
     inline static constexpr double DX=double(PitchNumerator)/PitchDenominator;
     inline static constexpr double DPHASE=P::RADIAN;
     inline static constexpr double K=DPHASE/DX;
-    inline static constexpr bool QUALIFIED=SOLVEABLE && COMPLEMENT_QUALIFIED &&
-        XYQZ::QUALIFIED && RADICAL_JIG::QUALIFIED && TWOPI::QUALIFIED &&
-        POLES::QUALIFIED && POLES::VALID<P>;
+    inline static constexpr bool QUALIFIED=COMMON_LAW::VALIDATOR<(SOLVEABLE),
+    (COMPLEMENT_QUALIFIED),
+    (XYQZ::QUALIFIED),
+    (RADICAL_JIG::QUALIFIED),
+    (TWOPI::QUALIFIED),
+    (POLES::QUALIFIED),
+    (POLES::VALID<P>)>::VALID;
     inline static constexpr double STANDARDIZED_FORM_EXPRESSION=QUALIFIED ? TWOPI::TURN*DX/DPHASE : 0.0;
     inline static constexpr double LAMBDA=STANDARDIZED_FORM_EXPRESSION;
 };
