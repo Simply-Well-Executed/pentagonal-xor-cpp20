@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
+#include "COMMON_LAW.hpp"
 #include "REJUVINATE.hpp"
 namespace swe::SigmaSwarmingPi {
 using Route = rejuvinate::route;
@@ -27,7 +28,7 @@ constexpr bool TERMINAL(ACRON a) noexcept { return a.terminal; }
 // A logical terminal does not by itself establish repository qualification.
 enum class RETIREMENT : unsigned char { hold, review };
 constexpr RETIREMENT DEKATANA(ACRON a, rejuvinate::evidence e) noexcept {
-    return TERMINAL(a) && a.route != Route::hold && rejuvinate::retire(e)
+    return COMMON_LAW::ALL([&]() noexcept {return TERMINAL(a);},[&]() noexcept {return a.route != Route::hold;},[&]() noexcept {return rejuvinate::retire(e);})
         ? RETIREMENT::review : RETIREMENT::hold;
 }
 constexpr NOTCH example{{true,1},{true,1},{true,2},{{true,true,true,true}}};
