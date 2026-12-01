@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
+#include "COMMON_LAW.hpp"
 namespace swe::starya {
 enum class LANE : unsigned char { left, centrix, right };
 enum class OUTCOME : unsigned char { success, hold, cancel };
@@ -37,7 +38,7 @@ constexpr WITNESS STARYA(TRIDENT t, OPERATORS o) noexcept {
 // Explicit selection: HOLD and CANCEL cannot become SUCCESS by parity.
 constexpr OUTCOME ROUTER(OUTCOME original, bool qualified) noexcept {
     if (original==OUTCOME::cancel) return OUTCOME::cancel;
-    return original==OUTCOME::success && qualified ? OUTCOME::success : OUTCOME::hold;
+    return COMMON_LAW::ALL([&]() noexcept {return original==OUTCOME::success;},[&]() noexcept {return qualified;}) ? OUTCOME::success : OUTCOME::hold;
 }
 // Geometry standard form: a right regular pentagonal pyramid per lane.
 // Exact symbolic coefficients; lengths in one consistent unit.
