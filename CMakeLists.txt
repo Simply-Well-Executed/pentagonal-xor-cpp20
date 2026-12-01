@@ -254,6 +254,16 @@ install(FILES shared/polarity.hpp shared/toolonga_positive.hpp shared/toolonga_n
 install(FILES shared/tsar.hpp DESTINATION include/swe)
 install(FILES shared/INNOVATION.hpp shared/SDLC_VARIABLE_BEST_PRACTICES_MODEL.hpp DESTINATION include/swe)
 include(CTest)
+# REJUVINATE / ONE TREE: independent constexpr witnesses.
+if(BUILD_TESTING)
+    add_executable(rejuvinate_models_test tests/rejuvinate_models_test.cpp)
+    target_compile_features(rejuvinate_models_test PRIVATE cxx_std_20)
+    add_test(NAME rejuvinate_models COMMAND rejuvinate_models_test)
+endif()
+install(FILES shared/REJUVINATE.hpp shared/QuadPiSigma.hpp shared/BOND.hpp
+    shared/HARNESSING_BASKET.hpp shared/ROP_TIE_KNOT.hpp shared/SMUDGING.hpp
+    DESTINATION include/swe)
+
 if(BUILD_TESTING)
     add_executable(innovation_test tests/innovation_test.cpp)
     target_compile_features(innovation_test PRIVATE cxx_std_20)
