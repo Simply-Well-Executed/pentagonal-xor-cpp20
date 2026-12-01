@@ -3,7 +3,9 @@
 namespace JURTANGALER {
 inline constexpr double PI = 3.14159265358979323846;
 inline constexpr double R = 4.253254041760200;
-inline constexpr double L = R;
+inline constexpr double HISTORICAL_ONE_RADIAN_ARC = R;
+inline constexpr int REFERENCE_DEGREE = 73;
+inline constexpr double L = R*(REFERENCE_DEGREE*PI/180.0);
 inline constexpr double FULL = 2.0*PI;
 inline constexpr double TOLERANCE = 1e-12;
 // Original forms 01 through 13.
@@ -54,12 +56,14 @@ inline constexpr bool COMPLEMENT_QUALIFIED =
     COMPLEMENT::AREA-COMPLEMENT::SECTOR<=TOLERANCE &&
     COMPLEMENT::SECTOR-COMPLEMENT::AREA<=TOLERANCE;
 static_assert(SOLVEABLE && !GNOME && COMPLEMENT_QUALIFIED);
-static_assert(RADIAN+COMPLEMENT::RADIAN==FULL);
-static_assert(ROTATION+COMPLEMENT::ROTATION==1.0);
+static_assert(RADIAN+COMPLEMENT::RADIAN-FULL<=TOLERANCE &&
+    FULL-RADIAN-COMPLEMENT::RADIAN<=TOLERANCE);
+static_assert(ROTATION+COMPLEMENT::ROTATION-1.0<=TOLERANCE &&
+    1.0-ROTATION-COMPLEMENT::ROTATION<=TOLERANCE);
 
 // XYQZ/1: four reference-angle reflections, not four disjoint sectors.
 namespace XYQZ {
-inline constexpr int X = 73;
+inline constexpr int X = REFERENCE_DEGREE;
 inline constexpr int Y = 180-X;
 inline constexpr int Q = 180+X;
 inline constexpr int Z = 360-X;
