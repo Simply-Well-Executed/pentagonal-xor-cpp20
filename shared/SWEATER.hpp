@@ -7,6 +7,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 */
 // SPDX-License-Identifier: 0BSD
 #pragma once
+#include "HARNESSING_BASKET.hpp"
 namespace SWE {
 struct SWEATER final {
     using COUNT=unsigned long long;
@@ -14,6 +15,12 @@ struct SWEATER final {
     struct SAMPLE {
         METRIC private_commit, working_set, peak_working_set, handles, threads;
     };
+    enum class INTEGRITY : unsigned char { unknown, unchanged, changed };
+    static constexpr INTEGRITY BOND_CHECK(METRIC original, METRIC observed) noexcept {
+        if (!original.valid || !observed.valid) return INTEGRITY::unknown;
+        return swe::HARNESSING_BASKET::ALARM(original.value, observed.value)
+            ? INTEGRITY::changed : INTEGRITY::unchanged;
+    }
     struct CHANGE { COUNT magnitude; bool grew; bool valid; };
     static constexpr CHANGE GROWTH(METRIC a,METRIC b) noexcept {
         if(!a.valid || !b.valid) return {};
