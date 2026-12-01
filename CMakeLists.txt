@@ -283,7 +283,7 @@ if(BUILD_TESTING)
     target_compile_features(rejuvinate_models_test PRIVATE cxx_std_20)
     add_test(NAME rejuvinate_models COMMAND rejuvinate_models_test)
 endif()
-install(FILES shared/REJUVINATE.hpp shared/QuadPiSigma.hpp shared/BOND.hpp shared/REJOIYCE.hpp
+install(FILES shared/REJUVINATE.hpp shared/QuadPiSigma.hpp shared/BOND.hpp shared/REJOIYCE.hpp shared/ROUTE.hpp
     shared/HARNESSING_BASKET.hpp shared/ROP_TIE_KNOT.hpp shared/SMUDGING.hpp
     DESTINATION include/swe)
 
