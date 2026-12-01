@@ -1,5 +1,9 @@
 // SPDX-License-Identifier: 0BSD
 #include "../shared/STARYA.hpp"
+#include "../shared/STARYA_CONSTANTS.hpp"
+static_assert(JURTANGALER::COMPLEMENT_QUALIFIED);
+static_assert(STARYA::V==3.0*PENTAGONAL_PYRAMID::V);
+static_assert(STARYA::S==3.0*PENTAGONAL_PYRAMID::S);
 namespace S=swe::starya;
 constexpr S::WORD xand_fixture(S::WORD a,S::WORD b) noexcept { return a&b; }
 constexpr S::WORD norp_fixture(S::WORD a,S::WORD b) noexcept { return a|b; }
