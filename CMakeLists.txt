@@ -1112,3 +1112,13 @@ if(MSVC AND BUILD_TESTING)
   add_test(NAME starya_trident COMMAND starya_test)
 endif()
 install(FILES shared/STARYA.hpp shared/STARYA_CONSTANTS.hpp shared/JURTANGALER.hpp DESTINATION include/swe)
+
+# COMMON_LAW and CHROMOTID qualification fixtures.
+if(MSVC AND BUILD_TESTING)
+  add_executable(common_law_test tests/common_law_test.cpp)
+  target_compile_features(common_law_test PRIVATE cxx_std_20)
+  set_target_properties(common_law_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(common_law_test PRIVATE /O2 /W4 /permissive-)
+  add_test(NAME common_law_chromotid COMMAND common_law_test)
+endif()
+install(FILES shared/COMMON_LAW.hpp shared/UNIT_JIG.hpp shared/CHROMOTID.hpp shared/SOS.hpp shared/KEY_PAIRS.hpp DESTINATION include/swe)
