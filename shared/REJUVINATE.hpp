@@ -4,6 +4,7 @@
 #include "coreao.hpp"
 #include "recovery.hpp"
 #include "QuadPiSigma.hpp"
+#include "REJOIYCE.hpp"
 namespace rejuvinate {
 enum class route : unsigned char { retain_main, adopt_branch, identical, hold };
 struct witness {
@@ -42,6 +43,16 @@ constexpr route REJUVINATE(witness base, witness main, witness branch,
 static_assert(MUDGE({true,1},{true,1},{true,2},{true,true,true,false}) == route::hold);
 static_assert(MUDGE({true,1},{true,1},{true,2},{true,true,true,true}) == route::adopt_branch);
 static_assert(REJUVINATE({true,1},{true,1},{true,2},{{true,true,true,true}},swe::deca_sigma::run(2.0)) == route::adopt_branch);
+// Resource-owning callers supply a nonthrowing finalizer; the pure verb stays pure.
+template<class Cleanup>
+requires requires(Cleanup& fn) { { fn() } noexcept; }
+constexpr route REJUVINATE(witness base, witness main, witness branch,
+                           recovery_center recovery,
+                           const swe::deca_sigma::Trace& trace,
+                           Cleanup& cleanup) noexcept {
+    swe::REJOIYCE guard{cleanup};
+    return REJUVINATE(base,main,branch,recovery,trace);
+}
 struct evidence {
     bool exact_diff_reviewed;
     bool conflicts_resolved;
