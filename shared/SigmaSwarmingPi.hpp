@@ -23,8 +23,22 @@ constexpr ACORN BiDi(NOTCH n, const deca_sigma::Trace& forward,
 }
 // Terminal only: no implicit recursion, branch creation or remote mutation.
 constexpr bool TERMINAL(ACORN a) noexcept { return a.terminal; }
+// DEKATANA is a retirement recommendation, not a branch deletion.
+// A logical terminal does not by itself establish repository qualification.
+enum class RETIREMENT : unsigned char { hold, review };
+constexpr RETIREMENT DEKATANA(ACORN a, rejuvinate::evidence e) noexcept {
+    return TERMINAL(a) && a.route != Route::hold && rejuvinate::retire(e)
+        ? RETIREMENT::review : RETIREMENT::hold;
+}
 constexpr NOTCH example{{true,1},{true,1},{true,2},{{true,true,true,true}}};
 static_assert(TERMINAL(BiDi(example,deca_sigma::run(2.0),deca_sigma::run(-9.0))));
 static_assert(BiDi(example,deca_sigma::run(2.0),deca_sigma::run(-9.0)).seed.identity == 2);
 static_assert(!TERMINAL(BiDi(example,deca_sigma::run(2.0),deca_sigma::run(0.0))));
+constexpr auto acorn_fixture = BiDi(example,deca_sigma::run(2.0),deca_sigma::run(-9.0));
+static_assert(DEKATANA(acorn_fixture,{true,true,true,true,true,true}) == RETIREMENT::review);
+static_assert(DEKATANA(acorn_fixture,{true,true,true,false,true,true}) == RETIREMENT::hold);
+static_assert(DEKATANA(acorn_fixture,{true,true,true,true,false,true}) == RETIREMENT::hold);
+static_assert(DEKATANA(acorn_fixture,{true,true,true,true,true,false}) == RETIREMENT::hold);
+static_assert(DEKATANA({false,Route::hold,{}},{true,true,true,true,true,true}) == RETIREMENT::hold);
+
 }
