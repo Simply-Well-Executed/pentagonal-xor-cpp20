@@ -13,3 +13,8 @@ COMMON_LAW remains the single aggregation engine. BEST_TEST fixtures do not esta
 - No independent NIST synchronization measurement.
 - DEKATANA retirement: HOLD until real regression and ancestry evidence qualify.
 - No main-branch mutation or branch deletion.
+
+## REASONABLE / 4D FOLD
+X = evidence, Y = provenance, Z = logical integrity, T = time. These are conceptual axes, not physical dimensions. REASONABLE owns the common routing rule, using COMMON_LAW for positive qualification. REEL_POLITIQUE delegates to this fold. VALID requires all four axes and known time/logic; HOLD preserves incomplete evidence; PSYCHOTIC is a project-local software policy violation label for a known temporal or logical violation and maps to DEADHOLE. It never labels a person or diagnoses a condition. This refines the earlier binary complement into a three-state result so unknown does not become a violation.
+
+PENNYWORTH: 16 known-axis combinations plus unknown time/logic fixtures added to the existing native CTest source. Native execution NOT_TESTED. DEKATANA retirement HOLD pending actual evidence.
