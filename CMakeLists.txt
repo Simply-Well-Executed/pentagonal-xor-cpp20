@@ -1142,3 +1142,5 @@ if(MSVC AND WIN32 AND BUILD_TESTING)
   add_test(NAME reel_politique_timeline_boundary COMMAND timeline_test)
 endif()
 install(FILES shared/TIMELINE.hpp shared/TIMELINE_NATIVE.hpp shared/REEL_POLITIQUE.hpp DESTINATION include/swe)
+
+install(FILES shared/REASONABLE.hpp DESTINATION include/swe)
