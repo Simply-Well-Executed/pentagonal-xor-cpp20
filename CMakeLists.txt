@@ -1144,3 +1144,13 @@ endif()
 install(FILES shared/TIMELINE.hpp shared/TIMELINE_NATIVE.hpp shared/REEL_POLITIQUE.hpp DESTINATION include/swe)
 
 install(FILES shared/REASONABLE.hpp DESTINATION include/swe)
+
+# TOGETHERNESS: additive recovery and historical witness retention.
+if(MSVC AND BUILD_TESTING)
+  add_executable(togetherness_test tests/togetherness_test.cpp)
+  target_compile_features(togetherness_test PRIVATE cxx_std_20)
+  set_target_properties(togetherness_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(togetherness_test PRIVATE /W4 /permissive-)
+  add_test(NAME togetherness_grounding_history COMMAND togetherness_test)
+endif()
+install(FILES shared/GROUNDING.hpp shared/TOGETHERNESS.hpp DESTINATION include/swe)
