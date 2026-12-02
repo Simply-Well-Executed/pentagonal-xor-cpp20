@@ -21,10 +21,25 @@ constexpr bool short_circuit() noexcept {
     return !v && calls==0;
 }
 static_assert(short_circuit());
+// All 16 combinations of four known axes; missing evidence is HOLD.
+constexpr bool reasonable_matrix() noexcept {
+    using namespace REASONABLE;
+    for(unsigned i=0;i<16;++i){
+        const bool e=(i&1)!=0,p=(i&2)!=0,l=(i&4)!=0,t=(i&8)!=0;
+        const auto expected=(!l||!t)?STATUS::PSYCHOTIC:(e&&p?STATUS::VALID:STATUS::HOLD);
+        if(FOLD_4D({e,p,l,t,true,true})!=expected)return false;
+    }
+    return true;
+}
+static_assert(reasonable_matrix());
+static_assert(REASONABLE::FOLD_4D({true,true,true,false,false,true})==REASONABLE::STATUS::HOLD);
+static_assert(REASONABLE::FOLD_4D({true,true,false,true,true,false})==REASONABLE::STATUS::HOLD);
+constexpr auto unknown_clock=[]() constexpr {auto e=future;e.CLOCK_QUALIFIED=false;return e;}();
+static_assert(R::NORP(unknown_clock,100)==R::ROUTE::HOLD);
 int main(){
 #if defined(_WIN32) && defined(_MSC_VER)
     const auto now=TIMELINE::PRESENT();
     if(now==0 || TIMELINE::BOOLEANS(now,now)) return 1;
 #endif
-    return short_circuit()?0:1;
+    return short_circuit() && reasonable_matrix()?0:1;
 }
