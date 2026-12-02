@@ -1164,3 +1164,13 @@ if(MSVC AND BUILD_TESTING)
   add_test(NAME miladre_exact_fraction_form COMMAND miladre_test)
 endif()
 install(FILES shared/MILADRE.hpp shared/FINAL_FORMALIZATION_OF_QUADRATIC_EQUATION.hpp DESTINATION include/swe)
+
+# PiPiPiPiPi: nine-step hair atlas and visibility guards.
+if(MSVC AND BUILD_TESTING)
+  add_executable(pipipipipi_test tests/pipipipipi_test.cpp)
+  target_compile_features(pipipipipi_test PRIVATE cxx_std_20)
+  set_target_properties(pipipipipi_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(pipipipipi_test PRIVATE /W4 /permissive-)
+  add_test(NAME pipipipipi_nine_step_spinner COMMAND pipipipipi_test)
+endif()
+install(FILES shared/PiPiPiPiPi.hpp DESTINATION include/swe)
