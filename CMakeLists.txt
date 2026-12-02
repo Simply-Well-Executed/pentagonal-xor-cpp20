@@ -1154,3 +1154,13 @@ if(MSVC AND BUILD_TESTING)
   add_test(NAME togetherness_grounding_history COMMAND togetherness_test)
 endif()
 install(FILES shared/GROUNDING.hpp shared/TOGETHERNESS.hpp DESTINATION include/swe)
+
+# MILADRE: exact rational normalization and bounded recursion.
+if(MSVC AND BUILD_TESTING)
+  add_executable(miladre_test tests/miladre_test.cpp)
+  target_compile_features(miladre_test PRIVATE cxx_std_20)
+  set_target_properties(miladre_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(miladre_test PRIVATE /W4 /permissive-)
+  add_test(NAME miladre_exact_fraction_form COMMAND miladre_test)
+endif()
+install(FILES shared/MILADRE.hpp shared/FINAL_FORMALIZATION_OF_QUADRATIC_EQUATION.hpp DESTINATION include/swe)
