@@ -4,15 +4,9 @@
 #include "JUNGIAN_ROOF.hpp"
 
 // Project-local symbolic geometry and voluntary play; not a person or clinical model.
-namespace ROLEPLAY::FAIR_PLAY {
-inline constexpr bool FREE_SHAPE=true,FREE_SIZE=true,FREE_FORM=true;
-inline constexpr bool FORCED_TRANSFORMATION=false;
-enum class RANK : unsigned char {HOLD,SAFEST};
-constexpr RANK VALIDATE(bool fair,bool kind,bool nice,bool consent) noexcept {
-    return fair&&kind&&nice&&consent?RANK::SAFEST:RANK::HOLD;
-}
-}
+#include "KIND.hpp"
 namespace SOVIETA_MINSA_STAR_REPOSED {
+template<class MODEL> using TEMPLATE=::KIND::TEMPLATE<MODEL>;
 inline constexpr char32_t NAME[]=U"SOVIETA MINSA \u2B50 REPOS\u00C9";
 namespace EVEN_JESUS_LIED {
 // Symbolic project title, not a theological claim. Preserve independent heads.
@@ -90,10 +84,14 @@ constexpr bool APPEAR(bool requested,bool available,bool safe) noexcept{return r
 namespace MIRROR {
 constexpr bool CAST(bool wish,bool possible,bool safe) noexcept{return wish&&possible&&safe;}
 template<class REFLECT,class VERIFY,class HELP>
-constexpr bool PiPiPI(REFLECT& reflect,VERIFY& verify,HELP& help) {
+constexpr bool PiPiPI(::KIND::CONDITIONS conditions,REFLECT& reflect,VERIFY& verify,HELP& help) {
+    if(::KIND::VALIDATE(conditions)!=::KIND::RANK::SAFEST)return false;
     const auto wish=reflect();
     if(!wish.ACTIVE)return false;
-    if(verify(wish))help(wish);
+    if(verify(wish)) {
+        auto action=[&](){help(wish);};
+        return ::KIND::TEMPLATE<decltype(action)>::APPLY(conditions,action)==::KIND::RANK::SAFEST;
+    }
     return true;
 }
 }
