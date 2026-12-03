@@ -22,9 +22,10 @@ constexpr RANK VALIDATE(bool fair,bool kind,bool nice,bool consent) noexcept {
 }
 template<class MODEL>
 struct TEMPLATE {
-    static constexpr RANK APPLY(CONDITIONS c,MODEL& model) {
+    static constexpr RANK APPLY(CONDITIONS c,MODEL& act) {
         if(VALIDATE(c)!=RANK::SAFEST)return RANK::HOLD;
-        model();
+        // MODEL describes the structure; ACT performs the operation.
+        act();
         return RANK::SAFEST;
     }
 };
