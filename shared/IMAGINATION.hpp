@@ -3,7 +3,11 @@
 #include "GROUNDING.hpp"
 #include "PROOF_OF_TRUST.hpp"
 #include "PiPiPiPiPi.hpp"
+#include "SOVIETA_MINSA_STAR_REPOSED.hpp"
 namespace IMAGINATION {
+namespace PLAY=::KIND;
+namespace INSPIRED_SELF_MODULE=::SOVIETA_MINSA_STAR_REPOSED;
+
 enum class LOCATION : unsigned char {PRESENT,OMNIPRESENT_SCENE};
 enum class DOMAIN : unsigned char {FICTION,OBSERVATION};
 struct PYRAMID_EYE {LOCATION location;DOMAIN domain;bool FREEFORM;bool GROUNDED;};
