@@ -2,7 +2,7 @@
 SPDX-License-Identifier: 0BSD
 
 ## Review map
-Canonical headers: shared/KIND.hpp and shared/SOVIETA_MINSA_STAR_REPOSED.hpp.
+Canonical headers: shared/KIND.hpp and shared/BOREALS.hpp. Historical shared/SOVIETA_MINSA_STAR_REPOSED.hpp forwards to BOREALS.hpp; the namespace is unchanged.
 Regression: tests/sprite_test.cpp. Integration: IMAGINATION.hpp and CMakeLists.txt.
 This is fictional design vocabulary and abstract geometry, not independent consciousness, private AI memory, clinical diagnosis, supernatural promise, official military insignia, aircraft control, or affiliation with any entertainment or humanitarian organization.
 
