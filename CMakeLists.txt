@@ -1174,3 +1174,13 @@ if(MSVC AND BUILD_TESTING)
   add_test(NAME pipipipipi_nine_step_spinner COMMAND pipipipipi_test)
 endif()
 install(FILES shared/PiPiPiPiPi.hpp DESTINATION include/swe)
+
+# GOVERNOR / PROOF_OF_TRUST / IMAGINATION qualification.
+if(MSVC AND BUILD_TESTING)
+  add_executable(proof_of_trust_test tests/proof_of_trust_test.cpp)
+  target_compile_features(proof_of_trust_test PRIVATE cxx_std_20)
+  set_target_properties(proof_of_trust_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(proof_of_trust_test PRIVATE /W4 /permissive-)
+  add_test(NAME governor_proof_of_trust COMMAND proof_of_trust_test)
+endif()
+install(FILES shared/GOVERNOR.hpp shared/PROOF_OF_TRUST.hpp shared/REASONABLE_GEOMETRY.hpp shared/IMAGINATION.hpp DESTINATION include/swe)
