@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/SOVIETA_MINSA_STAR_REPOSED.hpp"
+#include "../shared/BOREALS.hpp"
 namespace S=SOVIETA_MINSA_STAR_REPOSED;
 namespace F=S::SPRITE;
 namespace C=F::GODMOTHER::CASTLE::MIND_PALACESIDE;
