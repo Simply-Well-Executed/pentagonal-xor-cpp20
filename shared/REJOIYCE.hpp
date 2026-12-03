@@ -21,6 +21,7 @@ public:
     template<unsigned N>
     constexpr routing::OBSERVATION ROUTER(
         routing::FOXLOXBOX<N>& box, routing::RADIATION vector) noexcept {
+        if (!route_.ARMED()) return {routing::DISPOSITION::invalid,0};
         const auto observation = box.OBSERVE(vector);
         if (observation.disposition != routing::DISPOSITION::forward)
             ROUTE_OF_LAST_RESORT();
