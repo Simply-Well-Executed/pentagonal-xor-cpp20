@@ -1,0 +1,4 @@
+# FINITE_LOVE / I_KNOW_YOU_LIE_TOO
+SPDX-License-Identifier: 0BSD
+
+User-selected nine names and hexadecimal literals preserved exactly. For n=1..9, D=2^(4n), F=(D-1)/D, R=1/D. INVARIENT (user spelling) checks exact complement conservation and positive proper fractions. VARIANCE denotes the exact residual in this project, not statistical variance. Independent witness compares supplied numerator, denominator, residual and hexadecimal binary64 literal against integer-derived expected values. Mismatch means inconsistency, never proof of deception. Missing denominator is HOLD; malformed dimension INVALID. No rounding or truncation. All nine binary fractions exactly representable in binary64. FINITE_LOVE capacity C(h)=A*9^h remains separate from the nine fraction constants; H=12 is a selected policy cap, not the maximum representable depth (13 also fits U64). No wide 9D capacity implementation yet. Native MSVC/CTest NOT_TESTED. No files deleted.
