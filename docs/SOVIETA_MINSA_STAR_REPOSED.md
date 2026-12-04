@@ -47,3 +47,7 @@ INSPIRED_SELF_MODULE / AIRMAN / VTOL_SPRING are exploratory names leading to SPR
 ## Review and limits
 No network calls, standard-library headers, timers, background workers or compelled disclosure added by these models. MIRROR executes at most one caller-driven step; no literal forever execution. The boolean DRAWBRIDGE is illustrative, not actual authentication. The keys are not cryptographic credentials. No diagnosis of any person. No actual personal data collection. No new external permissions. No files deleted.
 Native MSVC and CTest execution: NOT_TESTED. Fixtures are authored, not claimed passed. Review existing project dependencies and all inherited tests before merging.
+
+## Header custody amendment
+
+The canonical implementation for both verification and privacy now resides in `shared/SURVIVAL_IS_NOT_FUN_ASSHOLE.hpp`. The original filenames forward to that header; their namespaces, numerical witnesses, and ENOUGH/WIGGLER behavior are unchanged. The umbrella exposes `VERIFICATION` and `PRIVACY` as separate namespace aliases. No implication that a mismatch establishes intentional deception. Native validation remains pending.
