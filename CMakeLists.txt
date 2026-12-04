@@ -1016,6 +1016,16 @@ install(FILES shared/PERSIAN_JIG.hpp shared/eulers_jig_canonical.hpp DESTINATION
 install(FILES shared/OBJECTIVE.hpp DESTINATION include/swe)
 install(FILES shared/LODESTARSTAR.hpp shared/THAILONGA.hpp DESTINATION include/swe)
 
+# GLINT13D: bounded membership and reversible ordered-route model.
+if(MSVC AND BUILD_TESTING)
+  add_executable(glint13d_test tests/glint13d_test.cpp)
+  target_compile_features(glint13d_test PRIVATE cxx_std_20)
+  set_target_properties(glint13d_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(glint13d_test PRIVATE /O2 /W4 /WX /permissive- /utf-8)
+  add_test(NAME glint13d_membership_and_routes COMMAND glint13d_test)
+endif()
+install(FILES shared/GLINT13D.hpp DESTINATION include/swe)
+
 # Explicit runtime entry adapters, preserving original program arguments and outcomes.
 foreach(t IN ITEMS pentagonal_xor pentagonal_xor_cli pentagonal_xor_std_free pentagonal_suite_cli)
   if(TARGET ${t})
