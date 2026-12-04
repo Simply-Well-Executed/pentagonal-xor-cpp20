@@ -51,3 +51,17 @@ Historical spelling: [AERODYNAMICS](AERODYNAMICS.md). The source alias preserves
 [Read the HINTS review and report a barrier](HUALAO_ACCESSIBILITY.md).
 
 Text-only exhibit: the kite is a curved diamond with a tail and shaded fabric; the paper plane is a folded polygon; the historical biplane has two wings and visible supports. These are static illustrations, not flight evidence. No image interaction is required.
+
+## Persistent observation deck
+
+The following text is outside the illustration and remains available without interacting with the viewport. All three exhibits have a decorative reference marker concept; no physical emission, movement or measured flight data is implemented.
+
+| Observation | Kite | Paper plane | Historical biplane |
+|---|---|---|---|
+| Pitch | UNKNOWN | UNKNOWN | UNKNOWN |
+| Yaw | UNKNOWN | UNKNOWN | UNKNOWN |
+| Heading | UNKNOWN | UNKNOWN | UNKNOWN |
+| Direction | UNKNOWN | UNKNOWN | UNKNOWN |
+| Torque | UNKNOWN | UNKNOWN | UNKNOWN |
+
+The requested 300-knot label is hypothetical, not measured speed or a simulation input. TARGETING is solely a project-local name for algebraic fixed-point validation (zero or one over ordinary integers), with no navigation, guidance or actuator coupling. The C++20 deck supplies five ordered text labels independently of the illustration. Actual native UI integration, focus, clipping, reflow and assistive technology testing remain NOT TESTED. See [HUALAO](HUALAO_ACCESSIBILITY.md) and [SURRENDER](SURRENDER_SAFETY.md). RELEASE=HOLD.
