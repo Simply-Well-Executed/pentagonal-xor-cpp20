@@ -1228,3 +1228,13 @@ if(MSVC AND BUILD_TESTING)
   add_test(NAME sprite_kind_geometry COMMAND sprite_test)
 endif()
 install(FILES shared/KIND.hpp shared/BOREALS.hpp shared/SOVIETA_MINSA_STAR_REPOSED.hpp DESTINATION include/swe)
+
+# BANKING and ELECTRICSLIDES laboratory 04.
+if(MSVC AND BUILD_TESTING)
+  add_executable(banking_electricslides_test tests/banking_electricslides_test.cpp)
+  target_compile_features(banking_electricslides_test PRIVATE cxx_std_20)
+  set_target_properties(banking_electricslides_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(banking_electricslides_test PRIVATE /W4 /permissive-)
+  add_test(NAME banking_electricslides_integrity COMMAND banking_electricslides_test)
+endif()
+install(FILES shared/BANKING.hpp shared/ELECTRICSLIDES.hpp shared/BENGALISCOOL.hpp DESTINATION include/swe)
