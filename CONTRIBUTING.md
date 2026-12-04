@@ -16,6 +16,10 @@ Read the [canonical SURRENDER safety statement](docs/SURRENDER_SAFETY.md). Conce
 Thank you for improving the Pentagonal Recursive XOR Engine.
 
 
+## Engineering ethics
+
+Read the [engineering coworking charter](CODE_OF_CONDUCT.md). Public safety, honest evidence, fair treatment, accessibility and nonretaliation govern project review. Unresolved material concerns remain HOLD.
+
 ## Accessibility and contribution requirements
 
 Read [ACCESSIBILITY.md](ACCESSIBILITY.md) before submitting any contribution. Provide accessible equivalents, explicit navigation and meaningful labels; preserve evidence and record tests and limitations. Do not infer authorization from silence or a navigation action. Apply PENCE review to unexplained similarities; do not automatically deduplicate or relicense material. An unresolved material accessibility regression or rights conflict blocks maintainer approval. State PASS, FAIL, NOT TESTED or N/A with a reason. This review requirement does not itself configure branch protection.
