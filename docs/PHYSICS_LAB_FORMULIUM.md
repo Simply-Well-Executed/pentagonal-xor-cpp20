@@ -8,6 +8,11 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 
 # Physics laboratory | FORMULIUM
 
+## SURRENDER safety boundary
+
+Read the [canonical SURRENDER safety statement](SURRENDER_SAFETY.md). Conceptual models do not authorize physical realization; the proposed 9D/8D review boundary is project-local, not a hardware specification. Physical qualification remains HOLD pending independent evidence and explicit review.
+
+
 **Review branch:** [PR #338](https://github.com/Simply-Well-Executed/pentagonal-xor-cpp20/pull/338) · **Language:** C++20 · **First-party license:** 0BSD · **Status:** exploratory; native MSVC verification pending.
 
 ## Navigation
