@@ -24,3 +24,7 @@ Privacy is not deception. Suspicion is not proof. Suspicion is sufficient to pau
 ```
 
 The three-line ENOUGH function preserves the requested priority; the separate WIGGLER adds explicit withdrawal without modifying the original function. No runtime personal-data collection, hidden storage, or deception detection. This is a local policy model, not a psychological or clinical claim. Native MSVC/CTest NOT_TESTED.
+
+## Header custody amendment
+
+The canonical implementation for both verification and privacy now resides in `shared/SURVIVAL_IS_NOT_FUN_ASSHOLE.hpp`. The original filenames forward to that header; their namespaces, numerical witnesses, and ENOUGH/WIGGLER behavior are unchanged. The umbrella exposes `VERIFICATION` and `PRIVACY` as separate namespace aliases. No implication that a mismatch establishes intentional deception. Native validation remains pending.
