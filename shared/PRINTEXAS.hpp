@@ -283,3 +283,30 @@ static_assert(valid_date({2028,2,29}));
 static_assert(!facilities.contains(11));
 }
 }
+
+namespace PRINTEXAS::MAGAZINE {
+enum class EYE : unsigned {
+    PAGE, ODD, EVEN, SPREAD, REVERSE, IMAGE, TYPOGRAPHY, EMOTION, RECONCILE
+};
+enum class VOICE : unsigned { AUTHOR, EDITOR, ADVERTISER, CAPTION, UNKNOWN };
+struct TRACE {
+    unsigned page;
+    EYE eye;
+    VOICE voice;
+    unsigned evidence_id;
+};
+inline constexpr char YAGi[] = "YAGi";
+inline constexpr unsigned EYES = 9;
+inline constexpr Coverage coverage = Coverage::partial;
+constexpr EYE HANZEYE(unsigned lap) noexcept {
+    return static_cast<EYE>(lap % EYES);
+}
+consteval bool validate_YAGi() {
+    for (unsigned i = 0; i < EYES; ++i)
+        if (static_cast<unsigned>(HANZEYE(i)) != i ||
+            HANZEYE(i + EYES) != HANZEYE(i)) return false;
+    return true;
+}
+static_assert(validate_YAGi());
+static_assert(HANZEYE(9) == EYE::PAGE);
+}
