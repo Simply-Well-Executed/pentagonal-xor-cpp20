@@ -110,3 +110,49 @@ constexpr bool REGRESSION() noexcept {
 }
 static_assert(REGRESSION());
 }
+
+// Independent six-state symbolic configuration ring; no physical orbitals.
+namespace FLYORFLEE::FLYING {
+enum class CONFIGURATION : unsigned { TING,TANG,PING,PONG,YING,YAN };
+struct CHAIN {
+    CONFIGURATION source{CONFIGURATION::TING},current{CONFIGURATION::TING};
+    unsigned traversed{};
+};
+constexpr bool VALID(const CHAIN& c) noexcept {
+    const auto s=static_cast<unsigned>(c.source),p=static_cast<unsigned>(c.current);
+    return s<6&&p<6&&c.traversed<=6&&p==(s+c.traversed)%6;
+}
+constexpr TICK STEP(CHAIN& c,bool enabled) noexcept {
+    if(!enabled||!VALID(c)||c.traversed==6)return TICK::HOLD;
+    c.current=static_cast<CONFIGURATION>((static_cast<unsigned>(c.current)+1)%6);
+    ++c.traversed;
+    return TICK::ADVANCED;
+}
+constexpr bool COMPLETE(const CHAIN& c) noexcept {
+    return VALID(c)&&c.traversed==6&&c.current==c.source;
+}
+struct TOPOLOGY { FRAME propeller{}; CHAIN configuration{}; };
+constexpr TICK STEP(TOPOLOGY& t,bool enabled) noexcept {
+    if(!enabled||!VALID(t.propeller)||!VALID(t.configuration)||COMPLETE(t.configuration))return TICK::HOLD;
+    STEP(t.propeller,true);
+    return STEP(t.configuration,true);
+}
+constexpr bool CONFIGURATION_REGRESSION() noexcept {
+    for(unsigned s=0;s<6;++s) {
+        const auto origin=static_cast<CONFIGURATION>(s);
+        CHAIN c{origin,origin,0};
+        if(STEP(c,false)!=TICK::HOLD||c.traversed!=0)return false;
+        for(unsigned i=1;i<=6;++i)
+            if(STEP(c,true)!=TICK::ADVANCED||
+               static_cast<unsigned>(c.current)!=(s+i)%6||c.traversed!=i)return false;
+        if(!COMPLETE(c)||STEP(c,true)!=TICK::HOLD)return false;
+    }
+    CHAIN bad{CONFIGURATION::TING,CONFIGURATION::YAN,0};
+    if(STEP(bad,true)!=TICK::HOLD||bad.current!=CONFIGURATION::YAN)return false;
+    TOPOLOGY t{{0,1,2,1},{}};
+    for(unsigned i=0;i<6;++i)if(STEP(t,true)!=TICK::ADVANCED)return false;
+    return COMPLETE(t.configuration)&&t.propeller.phase==2&&
+           STEP(t,true)==TICK::HOLD&&t.propeller.phase==2;
+}
+static_assert(CONFIGURATION_REGRESSION());
+}
