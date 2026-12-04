@@ -41,3 +41,20 @@ constexpr bool balist_memory() {
 }
 static_assert(balist_memory());
 static_assert(X::INDEPENDENT==A::INDEPENDENT);
+
+constexpr bool observation_deck_contract() {
+    const auto d=X::ACCESSIBILITY::OBSERVATION_DECK();
+    for(unsigned i=0;i<5;++i) {
+        if(static_cast<unsigned>(d.rows[i].field)!=i ||
+           !d.rows[i].label || !d.rows[i].label[0] ||
+           d.rows[i].state!=X::OBSERVATION::UNKNOWN) return false;
+    }
+    return X::ACCESSIBILITY::VIEWPORT_INDEPENDENT &&
+        X::ACCESSIBILITY::TEXT_EQUIVALENT &&
+        X::ACCESSIBILITY::PRESERVE_UNKNOWN &&
+        !X::ACCESSIBILITY::MOTION_REQUIRED &&
+        !X::TARGETING::PHOTON_MARKER::PHYSICAL_EMISSION;
+}
+static_assert(observation_deck_contract());
+static_assert(X::TARGETING::VALIDATE(0)&&X::TARGETING::VALIDATE(1));
+static_assert(!X::TARGETING::VALIDATE(-1)&&!X::TARGETING::VALIDATE(2));
