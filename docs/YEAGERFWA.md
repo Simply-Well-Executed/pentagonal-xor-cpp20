@@ -31,3 +31,7 @@ Source and regression committed; native MSVC execution NOT TESTED. SURRENDER and
 - [Laboratory guide](PHYSICS_LAB_FORMULIUM.md)
 - [Engineering ethics](../CODE_OF_CONDUCT.md)
 - [Repository home](../README.md)
+
+## Tower expansion
+
+[TOOLONGFRACTIONS](TOOLONGFRACTIONS.md) enumerates distinct-leaf order and binary fraction shape by rank; numeric evaluation requires explicit bindings.
