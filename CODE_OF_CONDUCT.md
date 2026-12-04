@@ -8,7 +8,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 -->
 # Engineering coworking charter
 
-Project-local code of conduct, requested December 3, 2026. Informed by the IEEE Code of Ethics adopted by the IEEE Board of Directors in June 2020, supplied by the project author. The following ten commitments are original project adaptations, not a reproduction or relicensing of the IEEE document. No IEEE membership, endorsement, accreditation or professional credential is asserted.
+Project-local code of conduct, requested December 3, 2026. Informed by the IEEE Code of Ethics adopted by the IEEE Board of Directors in June 2020, supplied by the project author. The following ten commitments are original project adaptations, not a reproduction or relicensing of the IEEE document. Associate Member Credential ID 102590055
 
 ## I. Integrity, responsibility and professional conduct
 
