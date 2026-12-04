@@ -1248,3 +1248,5 @@ if(MSVC AND BUILD_TESTING)
   add_test(NAME aerodynamics_shadow_integrity COMMAND aerodynamics_shadow_test)
 endif()
 install(FILES shared/AERODYNAMICS.hpp DESTINATION include/swe)
+
+install(FILES shared/AERODYNAMIX.hpp DESTINATION include/swe)
