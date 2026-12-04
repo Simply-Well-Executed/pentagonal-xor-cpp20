@@ -169,3 +169,7 @@ HLD: observe positive frequency, derive exact vacuum photon quantities, retain t
 
 ## RADIATION/1 / KINDLY
 Middle Dot PR #378 integrates a discrete symbolic animation into the existing physics laboratory. RADIATION reuses ALLOY and HELLBOW CAESERS_ROLLER without duplicating their algorithms. Four GAMMA display states circulate on a four-position ring; symbolic polarity and bounded enrichment scores are animation metadata, not physical radiation, mass, energy, material enrichment or a device model. KINDLY requires caller permission and active state for each bounded step. No autonomous infinite loop, external hardware control, or perpetual motion claim. Saturation at seven and turn threshold four are chosen illustrative constants, not measured physics. Existing IAMKARATE photon equations and torque remain separate. Native MSVC execution and attribution reconciliation HOLD.
+
+## YEAGERFWA / OPM
+
+[Finite token enumeration and proof boundaries](YEAGERFWA.md): 256 source assignments, 24 token-preserving permutations, 12 visible strings; COREAO reconciliation and non-destructive clipping. Native qualification pending.
