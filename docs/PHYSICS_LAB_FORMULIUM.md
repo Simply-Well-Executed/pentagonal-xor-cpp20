@@ -8,6 +8,11 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 
 # Physics laboratory | FORMULIUM
 
+## SURRENDER safety boundary
+
+Read the [canonical SURRENDER safety statement](SURRENDER_SAFETY.md). Conceptual models do not authorize physical realization; the proposed 9D/8D review boundary is project-local, not a hardware specification. Physical qualification remains HOLD pending independent evidence and explicit review.
+
+
 **Review branch:** [PR #338](https://github.com/Simply-Well-Executed/pentagonal-xor-cpp20/pull/338) · **Language:** C++20 · **First-party license:** 0BSD · **Status:** exploratory; native MSVC verification pending.
 
 ## Navigation
@@ -17,9 +22,17 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 | GEOMTRY / FHERE / CREST | [physics_lab_geometry.hpp](../shared/physics_lab_geometry.hpp) | Projection, crown continuity, isolated quadratic bias, rotations and reversible witnesses |
 | FORMULIUM | [physics_lab_formulium.hpp](../shared/physics_lab_formulium.hpp) | Exact fractions, Boolean masks, discrete topology and evidence abstractions |
 | Independent physical experiments | [swimming](../shared/physicals_swimming.hpp), [SPHERROID](../shared/spherroid.hpp) | Seeded motion and bounded radial projection |
+| ELECTRICSLIDES (04) | [ELECTRICSLIDES.hpp](../shared/ELECTRICSLIDES.hpp), [historical multilingual curriculum](BENGALISCOOL.md) | Engineering notation and exact Boolean witnesses; former BENGALISCOOL name retained |
+| AERODYNAMIX (derived shadow) | [Accessible guide](AERODYNAMIX.md), [source](../shared/AERODYNAMIX.hpp) | BASIL evidence pairing; not a fifth independent laboratory or flight model |
 | Shared numerical core | [sigma_form_geometry.hpp](../shared/sigma_form_geometry.hpp) | Attenuation, inverse-square profiles and geometric primitives |
 | Regression | [physics_lab_formulium_test.cpp](../tests/physics_lab_formulium_test.cpp), [inverse_square_profile_test.cpp](../tests/inverse_square_profile_test.cpp) | Compile-time witnesses and runtime parity |
 | Build registration | [CMakeLists.txt](../CMakeLists.txt) | Native test targets and installation |
+
+## STARYA pentagonal fold
+
+[![STARYA folding net](STARYA_FOLD.svg)](STARYA.md)
+
+Proposed right regular pentagonal pyramid reference module; exact symbolic measures and independent routing semantics. Native qualification HOLD.
 
 ## Transformation map
 
@@ -156,3 +169,15 @@ HLD: observe positive frequency, derive exact vacuum photon quantities, retain t
 
 ## RADIATION/1 / KINDLY
 Middle Dot PR #378 integrates a discrete symbolic animation into the existing physics laboratory. RADIATION reuses ALLOY and HELLBOW CAESERS_ROLLER without duplicating their algorithms. Four GAMMA display states circulate on a four-position ring; symbolic polarity and bounded enrichment scores are animation metadata, not physical radiation, mass, energy, material enrichment or a device model. KINDLY requires caller permission and active state for each bounded step. No autonomous infinite loop, external hardware control, or perpetual motion claim. Saturation at seven and turn threshold four are chosen illustrative constants, not measured physics. Existing IAMKARATE photon equations and torque remain separate. Native MSVC execution and attribution reconciliation HOLD.
+
+## YEAGERFWA / OPM
+
+[Finite token enumeration and proof boundaries](YEAGERFWA.md): 256 source assignments, 24 token-preserving permutations, 12 visible strings; COREAO reconciliation and non-destructive clipping. Native qualification pending.
+
+## ATOMICTOOLONG / DIAERY
+
+[Symbolic numerical analogy and dimensional integrity](../diaery/ATOMICTOOLONG.md): 12 catalog entries, 64 bit positions per word, two inspected words, 1536 planned corruption trials. Physical measurements remain UNKNOWN; SURRENDER applies.
+
+## DRYWETLAB / EXACTTOOLONG
+
+[EXACTTOOLONG.hpp](../shared/EXACTTOOLONG.hpp) directly includes SLIDINGTOOLONG, FOLDINGTOOLONG and ATOMICTOOLONG. [ADDITIONALIS PAUL ALLENZ](../diaery/ADDITIONALIS_PAUL_ALLENZ.md) supplies the design provenance. DRY observes the discrete molecule, WET realizes caller-supplied exact rational bindings and reconciles folded and independent tree evaluations. Symbolic molecule only; no chemical substance, physical reaction, or empirical qualification. Native MSVC execution HOLD.

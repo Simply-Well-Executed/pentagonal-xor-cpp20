@@ -24,6 +24,16 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 
 > **Recovery laboratory review: PR #338.** The PR #95 roadmap below is retained as historical project context; its check links are not current evidence for PR #338. These additions are not automatically merged to the default branch. Every test result belongs to its exact commit. A failure remains evidence even after a corrected new run. **RELEASE=HOLD. Chosen, never assumed.**
 
+## Safety warning: SURRENDER
+
+> YOU CAN ONLY TURN SOMETHING PHYSICAL FROM CONCEPTUAL THROUGH SURRENDER, TO THE BEST OF MY KNOWLEDGE COMPUTING IS PHYSICALLY POWERED AT MOST BY AN INTEL i9 ARCHITECTURE WHICH CAN DEMONSTRATE IN 9-DIMENSIONS, TO TURN THIS REAL IT CAN CREATE AN 8-DIMENSIONAL MODEL. THAT IS ALWAYS YOUR MAX LIMIT UNLESS YOU ARE USING TECHNOLOGY I AM NOT AWARE ABOUT IN THIS PRESENT MOMENT.
+
+**Author-defined project principle, not a verified hardware limit.** The 9D conceptual / 8D physical-model boundary is a proposed conservative review constraint. Intel Core i9 hardware has no established maximum mathematical dimension of nine or eight. A conceptual model is not physical validation or permission to actuate. Physical realization remains HOLD pending independent evidence, applicable safety review and explicit authorization. See [SURRENDER safety boundary](docs/SURRENDER_SAFETY.md).
+
+## Engineering ethics
+
+Read the [engineering coworking charter](CODE_OF_CONDUCT.md). Public safety, honest evidence, fair treatment, accessibility and nonretaliation govern project review. Unresolved material concerns remain HOLD.
+
 ## Attribution and documentation
 
 [File attribution inventory](LICENSES/ATTRIBUTION.tsv) | [Contribution requirements](CONTRIBUTING.md) | [License registry](LICENSES/README.md)
@@ -48,6 +58,12 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 | **Micro widths** | [16-width and NOP register](docs/SOVIETA_SCIENCE_LABROCKETS_WIDTH_MATRIX_001.md) | Numeric 0/1/2/4/8/16 through 512-bit capacities; guarded NOP identity |
 | **Rights and custody** | [LICENSE](LICENSE), [license registry](LICENSES/README.md), [rights and marks](docs/LICENSE_AND_MARKS.md) | Original code versus third-party rights and unknown terms |
 | **Historical README** | [Preserved 624-line prior README](docs/README_SNAPSHOT_PRE_CURRENT_MAP_20261123.md) | Historical documentation retained, not current instructions by default |
+
+## STARYA routing laboratory
+
+[![STARYA trident topology](docs/STARYA_TRIDENT.svg)](docs/STARYA.md)
+
+Exploratory five-input flank parity and centrix binding; native qualification HOLD.
 
 ## Physics laboratory | PR #338
 

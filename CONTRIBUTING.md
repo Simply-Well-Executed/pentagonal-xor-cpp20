@@ -8,8 +8,17 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 
 # Contributing
 
+## SURRENDER safety boundary
+
+Read the [canonical SURRENDER safety statement](docs/SURRENDER_SAFETY.md). Conceptual models do not authorize physical realization; the proposed 9D/8D review boundary is project-local, not a hardware specification. Physical qualification remains HOLD pending independent evidence and explicit review.
+
+
 Thank you for improving the Pentagonal Recursive XOR Engine.
 
+
+## Engineering ethics
+
+Read the [engineering coworking charter](CODE_OF_CONDUCT.md). Public safety, honest evidence, fair treatment, accessibility and nonretaliation govern project review. Unresolved material concerns remain HOLD.
 
 ## Accessibility and contribution requirements
 

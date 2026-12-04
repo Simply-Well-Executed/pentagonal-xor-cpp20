@@ -8,6 +8,11 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 
 # Release pre-flight: no paused code and usable audit APIs
 
+## SURRENDER safety boundary
+
+Read the [canonical SURRENDER safety statement](SURRENDER_SAFETY.md). Conceptual models do not authorize physical realization; the proposed 9D/8D review boundary is project-local, not a hardware specification. Physical qualification remains HOLD pending independent evidence and explicit review.
+
+
 
 **CURRENT release rule (PR #20):** The [local GAMP4 Docker/native release procedure](GAMP4_DOCKER_RELEASE.md) requires full CTest and twelve independent GAMP4-style URS records per native OS/CPU target, exact source-SHA receipts, native Apple/Windows evidence, and 13 verified package manifests. The previous text about Actions jobs and artifact uploads is retained as historical context only. The new candidate remains **STAGED_NOT_PUBLISHED only after those checks**; as authored, it is **NOT TESTED / RELEASE HOLD** and has no regulatory QA/PQ approval.
 
@@ -17,6 +22,10 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 
 
 **Status:** active release validation, not a rewriting of prior results.
+
+## Engineering ethics
+
+Read the [engineering coworking charter](../CODE_OF_CONDUCT.md). Public safety, honest evidence, fair treatment, accessibility and nonretaliation govern project review. Unresolved material concerns remain HOLD.
 
 ## Scope
 
