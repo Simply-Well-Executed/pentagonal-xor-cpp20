@@ -156,3 +156,37 @@ constexpr bool CONFIGURATION_REGRESSION() noexcept {
 }
 static_assert(CONFIGURATION_REGRESSION());
 }
+
+// TONG is a closing checkpoint, not a seventh configuration or an ISA opcode.
+// Derive the checkpoint from existing state; no extra stored counter or flag.
+namespace FLYORFLEE::FLYING {
+enum class CHECKPOINT : unsigned { TING,TANG,PING,PONG,YING,YAN,TONG,INVALID };
+constexpr CHECKPOINT CHECK(const CHAIN& c) noexcept {
+    if(!VALID(c))return CHECKPOINT::INVALID;
+    return COMPLETE(c)?CHECKPOINT::TONG:
+        static_cast<CHECKPOINT>(static_cast<unsigned>(c.current));
+}
+constexpr U64 FLIP(U64 word,U64 mask) noexcept {return word^mask;}
+constexpr U64 FLOP(U64 word,U64 mask) noexcept {return FLIP(word,mask);}
+constexpr bool TONG_REGRESSION() noexcept {
+    CHAIN c{};
+    for(unsigned i=0;i<6;++i) {
+        if(static_cast<unsigned>(CHECK(c))!=i||STEP(c,true)!=TICK::ADVANCED)return false;
+    }
+    if(CHECK(c)!=CHECKPOINT::TONG||c.current!=CONFIGURATION::TING||
+       STEP(c,true)!=TICK::HOLD||CHECK(c)!=CHECKPOINT::TONG)return false;
+    for(unsigned s=0;s<6;++s) {
+        const auto origin=static_cast<CONFIGURATION>(s);
+        const CHAIN closed{origin,origin,6};
+        if(CHECK(closed)!=CHECKPOINT::TONG)return false;
+    }
+    const CHAIN invalid{CONFIGURATION::TING,CONFIGURATION::YAN,0};
+    if(CHECK(invalid)!=CHECKPOINT::INVALID)return false;
+    for(unsigned i=0;i<64;++i) {
+        const U64 mask=1ULL<<i,word=0x0123456789abcdefULL;
+        if(FLIP(word,mask)==word||FLOP(FLIP(word,mask),mask)!=word)return false;
+    }
+    return FLOP(FLIP(0,~0ULL),~0ULL)==0&&FLIP(42,0)==42;
+}
+static_assert(TONG_REGRESSION());
+}
