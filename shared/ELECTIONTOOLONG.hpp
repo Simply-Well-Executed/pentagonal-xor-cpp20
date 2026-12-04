@@ -16,7 +16,8 @@ constexpr bool KNOWN(ORBITAL o) noexcept {
     return false;
 }
 // Display relabeling only; canonical input and expected evidence retained.
-struct DELTA_VIEW { bool observed{},expected{},inverted{}; };
+struct SQUARE { bool observed{},expected{},inverted{}; };
+using DELTA_VIEW=SQUARE; // Historical compatibility name.
 constexpr DELTA_VIEW SWAP(DELTA_VIEW d) noexcept {
     d.inverted=!d.inverted;return d;
 }
