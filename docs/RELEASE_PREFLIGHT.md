@@ -23,6 +23,10 @@ Read the [canonical SURRENDER safety statement](SURRENDER_SAFETY.md). Conceptual
 
 **Status:** active release validation, not a rewriting of prior results.
 
+## Engineering ethics
+
+Read the [engineering coworking charter](../CODE_OF_CONDUCT.md). Public safety, honest evidence, fair treatment, accessibility and nonretaliation govern project review. Unresolved material concerns remain HOLD.
+
 ## Scope
 
 The repository-wide review covers the following tracked surfaces:
