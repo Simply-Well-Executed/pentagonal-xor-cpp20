@@ -173,3 +173,7 @@ Middle Dot PR #378 integrates a discrete symbolic animation into the existing ph
 ## YEAGERFWA / OPM
 
 [Finite token enumeration and proof boundaries](YEAGERFWA.md): 256 source assignments, 24 token-preserving permutations, 12 visible strings; COREAO reconciliation and non-destructive clipping. Native qualification pending.
+
+## ATOMICTOOLONG / DIAERY
+
+[Symbolic numerical analogy and dimensional integrity](../diaery/ATOMICTOOLONG.md): 12 catalog entries, 64 bit positions per word, two inspected words, 1536 planned corruption trials. Physical measurements remain UNKNOWN; SURRENDER applies.
