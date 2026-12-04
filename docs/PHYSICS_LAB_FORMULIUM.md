@@ -18,6 +18,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 | FORMULIUM | [physics_lab_formulium.hpp](../shared/physics_lab_formulium.hpp) | Exact fractions, Boolean masks, discrete topology and evidence abstractions |
 | Independent physical experiments | [swimming](../shared/physicals_swimming.hpp), [SPHERROID](../shared/spherroid.hpp) | Seeded motion and bounded radial projection |
 | ELECTRICSLIDES (04) | [ELECTRICSLIDES.hpp](../shared/ELECTRICSLIDES.hpp), [historical multilingual curriculum](BENGALISCOOL.md) | Engineering notation and exact Boolean witnesses; former BENGALISCOOL name retained |
+| AERODYNAMICS (derived shadow) | [Accessible guide](AERODYNAMICS.md), [source](../shared/AERODYNAMICS.hpp) | BASIL evidence pairing; not a fifth independent laboratory or flight model |
 | Shared numerical core | [sigma_form_geometry.hpp](../shared/sigma_form_geometry.hpp) | Attenuation, inverse-square profiles and geometric primitives |
 | Regression | [physics_lab_formulium_test.cpp](../tests/physics_lab_formulium_test.cpp), [inverse_square_profile_test.cpp](../tests/inverse_square_profile_test.cpp) | Compile-time witnesses and runtime parity |
 | Build registration | [CMakeLists.txt](../CMakeLists.txt) | Native test targets and installation |
