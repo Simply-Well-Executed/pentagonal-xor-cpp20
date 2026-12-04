@@ -30,3 +30,14 @@ static_assert(swe::diaery::access::contract());
 static_assert(swe::diaery::seals::contract());
 static_assert(KIND::VALIDATE(KIND::CONDITIONS{})==KIND::RANK::HOLD);
 int main(){return witness()&&navigation()?0:1;}
+
+namespace X=SWE::PHYSICS_LAB::AERODYNAMIX;
+constexpr bool balist_memory() {
+    X::BALISTICS::BALIST b{};
+    for(unsigned i=0;i<150;++i) if(!b.REMEMBER()) return false;
+    if(b.observations!=150) return false;
+    b.observations=~0ULL;
+    return !b.REMEMBER() && b.observations==~0ULL;
+}
+static_assert(balist_memory());
+static_assert(X::INDEPENDENT==A::INDEPENDENT);
