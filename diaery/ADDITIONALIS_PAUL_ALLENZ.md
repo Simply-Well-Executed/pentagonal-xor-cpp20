@@ -222,3 +222,64 @@ Freeze corpus, encoding, variable order, canonicalization and operation accounti
 Generalize only after proving correctness, termination, and polynomial resource bounds on arbitrary input lengths. A fixed 12-leaf molecule, finite fixtures, derivative, integral, or observed speedup cannot settle P versus NP. STAR is a proposed bridge to known SAT memoization techniques, not a claimed new theorem.
 
 RELEASE: HOLD. P versus NP: unresolved.
+
+
+# FINPNP / POLLYLONG / Reverse MINZA
+
+STATUS: EXPLORATORY. Source added; native MSVC execution HOLD.
+
+~~~text
+                         FINPNP
+                  reconcile / qualify
+                   /               \
+          POLLYLONG                 STAR
+        reverse / move       restrict / memoize
+             /                         \
+      EXACTTOOLONG ----------------- DRYWETLAB
+      preserve / transport       observe / realize
+                         Q
+                   parameterize time
+~~~
+
+Source: [POLLYLONG.hpp](../shared/POLLYLONG.hpp). Foundation: [P versus NP](P_VS_NP_VERBOSING.md), [EXACTTOOLONG](../shared/EXACTTOOLONG.hpp), [FORMULIUM](../docs/PHYSICS_LAB_FORMULIUM.md). Preserve all earlier witnesses.
+
+## Reverse fold
+
+Define POLLYLONG as a degree-at-most-two polynomial over exact TOOLONG rationals, not a new arithmetic primitive. Use Q as an explicit caller-supplied model time, not a clock reading. MINZA antithesis here means solving a declared relation backward, not automatically undoing an information-losing transformation.
+
+$$
+p(Q)=aQ^2+bQ+c,\quad p'(Q)=2aQ+b,\quad p''(Q)=2a.
+$$
+
+$$
+\mathbf r(Q)=(X(Q),Y(Q),Z(Q)).
+$$
+
+For an explicitly supplied constraint,
+
+$$
+\alpha X+\beta Y+\gamma Z=E(Q),\quad
+Z=\frac{E(Q)-\alpha X-\beta Y}{\gamma}\quad(\gamma\ne0).
+$$
+
+When gamma=0, a zero residual is underdetermined and a nonzero residual is inconsistent. Neither authorizes inventing Z. Adding time alone does not determine a missing coordinate.
+
+## Practise
+
+Choose dimensionless illustrative coefficients X=Q, Y=Q^2, E=2Q^2+Q+1, alpha=beta=gamma=1. Reverse folding gives Z=Q^2+1. At Q=2, (X,Y,Z)=(2,4,5), E=11. At Q=3, (X,Y,Z)=(3,9,10), E=22. Velocity=(1,2Q,2Q), acceleration=(0,2,2). The relation holds identically. These are hand-derived examples, not executed native tests or empirical motion.
+
+If the mismatch is instead in time, solve p(Q)=0 with discriminant D=b^2-4ac. For a nonzero, Q=(-b +/- sqrt(D))/(2a). Preserve both roots, the linear case a=0, the constant cases, the no-real-root case, and the chosen time domain. Irrational roots require a symbolic radical or qualified interval; do not truncate them into exact rationals. Current code computes D but does not implement root extraction.
+
+## FINPNP
+
+Combine residual canonicalization (STAR), exact transport (SLIDINGTOOLONG), rational normalization (FOLDINGTOOLONG), independent symbolic checks (ATOMICTOOLONG), and explicit coordinate constraints (POLLYLONG). FINPNP::RECONCILE compares an exact recovered coordinate with a supplied expected value. It does not find arbitrary SAT witnesses.
+
+Counterexample: the Boolean constraint X AND NOT X cannot be satisfied by introducing a free real Z unless the original semantics are changed. A valid reduction must preserve satisfiability in both directions, account for the encoding of coefficients and time, and bound the size and cost of all intermediate states. A polynomial equation is not necessarily polynomial-time solvable.
+
+$$
+F\in SAT\iff R(F)\in L_{\rm target}.
+$$
+
+Prove a polynomial-time construction R and a polynomial-time decision algorithm for the target on arbitrary input sizes before claiming P=NP. Exact rational bit complexity, potentially exponential state counts, and irrational root representation remain independent obligations.
+
+FINPNP: finite qualification only. P versus NP remains unresolved. No new physical laws or empirical time model asserted.
