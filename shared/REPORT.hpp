@@ -66,7 +66,7 @@ static_assert(PR382.NATIVE_VALIDATION == STATE::UNVERIFIED);
 
 }
 
-// Inverse TPS template: MARK[A: AIRGRAP(COREAO BiDi^9)] -> CHEEK.
+// Inverse TPS template: MARK[A: AIRGRAP(COREAO FOLDLONGA<9>)] -> CHEEK.
 // A owns all nine directional witnesses; AIRGRAP is a value-only boundary.
 // This is logical isolation, not physical or security isolation.
 // Existing fingerprint arithmetic and lap order are unchanged.
@@ -131,23 +131,38 @@ constexpr BIDI HASH_NAME(U64 left, U64 right) noexcept {
     return {left, right};
 }
 
+
+// FOLDLONGA: compose nine directional stages without losing witnesses.
+// THAILONGA here means the REPORT-local crossed-seed adapter, not a
+// scalar symmetry reduction. The original fingerprint protocol is unchanged.
+template <auto& TEXT>
+constexpr BIDI THAILONGA(BIDI prior, unsigned lap) noexcept {
+    return HASH_NAME<TEXT>(STEP(prior.REVERSE, lap),
+                           STEP(prior.FORWARD, lap));
+}
+
+template <unsigned N, auto& TEXT = NAME>
+constexpr BIDI FOLDLONGA(BIDI initial, COREAO& core) noexcept {
+    static_assert(N <= LAPS);
+    if constexpr (N == 0) {
+        return initial;
+    } else {
+        const BIDI prior = FOLDLONGA<N - 1, TEXT>(initial, core);
+        const BIDI next = THAILONGA<TEXT>(prior, N);
+        core.LAP[N - 1] = next;
+        core.COMPLETED = N;
+        return next;
+    }
+}
+
 template <auto& TEXT = NAME>
 constexpr TRACE MARK(const TPS& source) noexcept {
     TRACE result{};
     result.MARK.SYMBOL = source.MARK();
     if (!NAME_VALID<TEXT>()) return result;
     result.MARK.HASH = HASH_NAME<TEXT>(OFFSET, OFFSET);
-    BIDI previous = result.MARK.HASH;
     auto& core = result.MARK.A.CORE;
-    for (unsigned i = 0; i < LAPS; ++i) {
-        // One lap: cross the preceding directional seeds, domain-separate
-        // by lap number, then traverse the original name both ways.
-        core.LAP[i] = HASH_NAME<TEXT>(
-            STEP(previous.REVERSE, i + 1),
-            STEP(previous.FORWARD, i + 1));
-        previous = core.LAP[i];
-        ++core.COMPLETED;
-    }
+    FOLDLONGA<LAPS, TEXT>(result.MARK.HASH, core);
     result.CHEEK = core.COMPLETED == LAPS && source.ATTEST();
     return result;
 }
@@ -171,6 +186,36 @@ constexpr bool CHEEK(const TPS& source, const TRACE& witness) noexcept {
     }
     return true;
 }
+
+
+// Independent iterative reference: compare each pair, not merely the final hash.
+template <auto& TEXT>
+constexpr bool FOLDLONGA_PARITY() noexcept {
+    const BIDI initial = HASH_NAME<TEXT>(OFFSET, OFFSET);
+    COREAO core{};
+    const BIDI terminal = FOLDLONGA<LAPS, TEXT>(initial, core);
+    BIDI prior = initial;
+    for (unsigned i = 0; i < LAPS; ++i) {
+        prior = HASH_NAME<TEXT>(STEP(prior.REVERSE, i + 1),
+                                STEP(prior.FORWARD, i + 1));
+        if (core.LAP[i].FORWARD != prior.FORWARD ||
+            core.LAP[i].REVERSE != prior.REVERSE) return false;
+    }
+    return core.COMPLETED == LAPS &&
+           terminal.FORWARD == prior.FORWARD &&
+           terminal.REVERSE == prior.REVERSE;
+}
+
+inline constexpr char8_t FOLDLONGA_TEST_NAME[] = u8"BiDi";
+static_assert(FOLDLONGA_PARITY<NAME>());
+static_assert(FOLDLONGA_PARITY<FOLDLONGA_TEST_NAME>());
+static_assert([]() constexpr {
+    COREAO core{};
+    const BIDI seed{1, 2};
+    const BIDI result = FOLDLONGA<0>(seed, core);
+    return result.FORWARD == 1 && result.REVERSE == 2 &&
+           core.COMPLETED == 0;
+}());
 
 inline constexpr TRACE PR382_INVERSE = MARK(PR382);
 static_assert(PR382_INVERSE.MARK.SYMBOL == U'\u2713');
