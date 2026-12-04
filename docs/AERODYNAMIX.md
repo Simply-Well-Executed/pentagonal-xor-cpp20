@@ -45,3 +45,9 @@ TENSION is axial pulling; TORQUE is a turning moment; TORSION is twisting deform
 References: [Tension](https://en.wikipedia.org/wiki/Tension_(physics)), [Torsion](https://en.wikipedia.org/wiki/Torsion_(mechanics)), [Failure rate](https://en.wikipedia.org/wiki/Failure_rate), [Wright Flyer](https://en.wikipedia.org/wiki/Wright_Flyer).
 
 Historical spelling: [AERODYNAMICS](AERODYNAMICS.md). The source alias preserves compatibility only; established physical aerodynamics is distinct.
+
+## HUALAO accessibility review
+
+[Read the HINTS review and report a barrier](HUALAO_ACCESSIBILITY.md).
+
+Text-only exhibit: the kite is a curved diamond with a tail and shaded fabric; the paper plane is a folded polygon; the historical biplane has two wings and visible supports. These are static illustrations, not flight evidence. No image interaction is required.
