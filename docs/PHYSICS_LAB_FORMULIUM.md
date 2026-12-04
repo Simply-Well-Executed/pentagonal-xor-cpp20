@@ -177,3 +177,7 @@ Middle Dot PR #378 integrates a discrete symbolic animation into the existing ph
 ## ATOMICTOOLONG / DIAERY
 
 [Symbolic numerical analogy and dimensional integrity](../diaery/ATOMICTOOLONG.md): 12 catalog entries, 64 bit positions per word, two inspected words, 1536 planned corruption trials. Physical measurements remain UNKNOWN; SURRENDER applies.
+
+## DRYWETLAB / EXACTTOOLONG
+
+[EXACTTOOLONG.hpp](../shared/EXACTTOOLONG.hpp) directly includes SLIDINGTOOLONG, FOLDINGTOOLONG and ATOMICTOOLONG. [ADDITIONALIS PAUL ALLENZ](../diaery/ADDITIONALIS_PAUL_ALLENZ.md) supplies the design provenance. DRY observes the discrete molecule, WET realizes caller-supplied exact rational bindings and reconciles folded and independent tree evaluations. Symbolic molecule only; no chemical substance, physical reaction, or empirical qualification. Native MSVC execution HOLD.
