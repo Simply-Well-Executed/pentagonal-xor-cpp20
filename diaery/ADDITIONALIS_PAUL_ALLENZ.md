@@ -129,3 +129,96 @@ Folding may identify equivalent exponent masks and nonzero constraints, but equi
 - Keep exact integers and rational values; no truncation. Round only at an explicitly requested finite-width rendering boundary using the repository's round-first, ties-to-odd policy.
 - Do not mutate the three existing implementations or frozen witnesses.
 - Proposed integration and native MSVC regression remain HOLD; no new C++ implementation, benchmark, or P versus NP solution is claimed.
+
+
+# Appendix: AFTER PAUL ALLEN COMES STAR
+
+STATUS: EXPLORATORY / mathematical finite witness; native execution HOLD.
+
+Observe. Slide. Fold. Atomize. Reconcile. Restrict. Branch. Memoize. Verify.
+
+## Reconcile the laboratory
+
+[EXACTTOOLONG / DRYWETLAB](../shared/EXACTTOOLONG.hpp) now supplies a concrete composite receipt. Its OBSERVE checks fold validity, atomic reconstruction, tagged packing and reversible slide fixtures; REALIZE compares folded and tree evaluations using exact rational arithmetic. This supersedes the earlier implementation-pending statement only for these implemented interfaces. It does not supply SAT adapters, general receipt authentication, native qualification, or an unbounded complexity bound.
+
+Retain independent domains. A reversible encoding cannot by itself eliminate search. A canonical fold can eliminate redundant work only when its equivalence preserves the decision being computed.
+
+## STAR / proposed experiment
+
+Let STAR denote the proposed residual-state reconciliation experiment, not an established complexity class.
+
+For a Boolean CNF formula F with clauses C and Boolean assignment x, define literal truth L_i(x) as x_i or 1-x_i, as appropriate.
+
+$$
+U_F(x)=\sum_{C\in F}\prod_{i\in C}(1-L_i(x)),\qquad
+SAT(F)\iff\min_{x\in\{0,1\}^n}U_F(x)=0.
+$$
+
+Normalize clause order and literal order, remove repeated literals and clauses, remove tautological clauses, preserve empty clauses, and retain source identifiers. Restrict by a chosen variable: discard satisfied clauses, remove falsified literals, and preserve the resulting contradiction if an empty clause appears. Do not discard a clause merely because its current partial assignment is unknown.
+
+$$
+D(F)=D(F|_{x=0})\lor D(F|_{x=1}).
+$$
+
+An empty conjunction returns true; a conjunction containing an empty clause returns false.
+
+DRY: derive exact canonical residuals, compare complete keys, memoize decisions, transport receipt words in separate domains, validate reconstruction.
+WET: supply finite explicit Boolean fixtures, compare the STAR result with independently enumerated truth assignments, retain all discrepancies. Neither is a physical experiment.
+
+## Execute a finite mathematical witness
+
+$$
+F=(x\lor y)\land(\neg x\lor y).
+$$
+
+Restrict x=0: obtain y. Restrict x=1: obtain y. Merge the two identical residual decisions without merging their source histories.
+
+$$
+D(F)=D(y)\lor D(y)=D(y)=1.
+$$
+
+Enumerate all assignments in order (00,01,10,11):
+
+$$
+F(x,y)=(0,1,0,1).
+$$
+
+The exact unsatisfied-clause polynomial is
+
+$$
+U_F(x,y)=(1-x)(1-y)+x(1-y)=1-y.
+$$
+
+$$
+\nabla U_F=(0,-1),\qquad \int_0^1\int_0^1 U_F(x,y)\,dx\,dy=\frac12.
+$$
+
+One distinct nonterminal residual y replaces two occurrences. The two original branch edges remain. This is an algebraic and exhaustive two-variable check, not native C++ execution or a runtime benchmark.
+
+Countercheck an unsatisfiable instance G=(x) AND (NOT x): both restrictions produce an empty clause; return false. Unknown or malformed input returns HOLD, never false.
+
+## Bound
+
+Let N be encoded input length, n variable count, M(F) distinct residual keys explored under a fixed variable order, and p(N) a proved polynomial bound for one restriction, normalization, exact key comparison and bookkeeping step. For a straightforward deterministic balanced-tree memo table, a conditional bound is
+
+$$
+T(F)=O(M(F)\,p(N)\log(M(F)+1)).
+$$
+
+Include bit complexity, allocation, key storage and recursion in the implementation analysis. A fixed-width hash or XOR watchdog cannot establish residual equality; use complete key comparison. Distinct residuals can grow exponentially; the generic branching tree has at most 2^(n+1)-1 nodes. No polynomial bound on M(F) for all inputs has been established here.
+
+Polynomial-size witnesses for SAT verification are already known. The unresolved obligation is a deterministic polynomial-time decision procedure for every SAT instance, including unsatisfiable instances, or a proof that no such procedure exists.
+
+$$
+P=NP\iff NP=P\iff SAT\in P.
+$$
+
+Reversing the equality does not weaken the obligation.
+
+## Qualify
+
+Freeze corpus, encoding, variable order, canonicalization and operation accounting. Compare exhaustive enumeration and memoized restriction on finite small instances; include satisfiable and unsatisfiable cases, duplicate/tautological/empty clauses and adversarial residual growth. Count unique residuals, transitions, exact comparisons, peak stored bits and native execution separately. Preserve counterexamples.
+
+Generalize only after proving correctness, termination, and polynomial resource bounds on arbitrary input lengths. A fixed 12-leaf molecule, finite fixtures, derivative, integral, or observed speedup cannot settle P versus NP. STAR is a proposed bridge to known SAT memoization techniques, not a claimed new theorem.
+
+RELEASE: HOLD. P versus NP: unresolved.
