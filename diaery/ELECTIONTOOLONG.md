@@ -22,3 +22,9 @@ References:
 - https://en.wikipedia.org/wiki/Radioactive_decay
 
 Native MSVC execution remains pending.
+
+## MINZA / SQUARE
+SQUARE supersedes DELTA_VIEW as the display type name; the old name remains a compatibility alias. An ideal square wave alternates between two levels with equal durations. The display type itself stores a Boolean sample and inversion flag, not a timebase or physical waveform generator. No measured frequency is claimed.
+MINZA is the author-defined conceptual union of biology, chemistry and physics under biochemistry. It is a study framework, not a unified physical mechanism. Reference: Donald Voet and Judith G. Voet, Biochemistry, 4th edition, Wiley, ISBN 9780470570951. Publisher overview and contents consulted; full textbook not inspected. No biological intervention, physical signal generation or new scaling law implemented.
+Sources: https://en.wikipedia.org/wiki/Square_wave_(waveform) and https://www.wiley.com/en-us/biochemistry-4th-edition-p-9780470570951
+Native MSVC validation pending.
