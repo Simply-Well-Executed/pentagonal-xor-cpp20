@@ -84,3 +84,29 @@ constexpr bool REGRESSION() noexcept {
 }
 static_assert(REGRESSION());
 }
+
+// FLYING: bounded display-only propeller and stick metaphor.
+// YIN/YANG below are display labels, not the outer physical observations.
+// No aircraft dynamics, control law, physical units, or real-time guarantee.
+namespace FLYORFLEE::FLYING {
+struct FRAME { unsigned phase{}, yin{}, yang{}, acceleration{}; };
+constexpr bool VALID(const FRAME& f) noexcept {
+    return f.phase<4&&f.yin<4&&f.yang<4&&f.acceleration<4;
+}
+enum class TICK { HOLD, ADVANCED };
+constexpr TICK STEP(FRAME& f,bool enabled) noexcept {
+    if(!enabled||!VALID(f))return TICK::HOLD;
+    // Four display positions. Stick selects an animation increment only.
+    f.phase=(f.phase+f.acceleration)%4;
+    return TICK::ADVANCED;
+}
+constexpr bool REGRESSION() noexcept {
+    FRAME f{0,1,2,1};
+    if(STEP(f,false)!=TICK::HOLD||f.phase!=0)return false;
+    for(unsigned i=0;i<4;++i)if(STEP(f,true)!=TICK::ADVANCED)return false;
+    if(f.phase!=0||f.yin!=1||f.yang!=2)return false;
+    f.acceleration=4;
+    return STEP(f,true)==TICK::HOLD&&f.phase==0;
+}
+static_assert(REGRESSION());
+}
