@@ -46,3 +46,33 @@ static_assert(BALIST::HERTZ*BALIST::PERIOD_NUMERATOR_MS==
               1000*BALIST::PERIOD_DENOMINATOR);
 }
 }
+
+namespace SWE::PHYSICS_LAB::AERODYNAMIX {
+namespace TARGETING {
+// Algebraic reference validation only; no physical targeting or emission.
+template<class NUMBER>
+constexpr bool VALIDATE(const NUMBER& n) {
+    return n==NUMBER{0} || n==NUMBER{1};
+}
+struct PHOTON_MARKER {
+    static constexpr bool PHYSICAL_EMISSION=false;
+    bool visible=true;
+};
+}
+namespace ACCESSIBILITY {
+enum class FIELD { PITCH, YAW, HEADING, DIRECTION, TORQUE };
+struct ROW { FIELD field; const char* label; OBSERVATION state; };
+struct DECK { ROW rows[5]; };
+constexpr DECK OBSERVATION_DECK() noexcept {
+    return {{{FIELD::PITCH,"Pitch",OBSERVATION::UNKNOWN},
+             {FIELD::YAW,"Yaw",OBSERVATION::UNKNOWN},
+             {FIELD::HEADING,"Heading",OBSERVATION::UNKNOWN},
+             {FIELD::DIRECTION,"Direction",OBSERVATION::UNKNOWN},
+             {FIELD::TORQUE,"Torque",OBSERVATION::UNKNOWN}}};
+}
+inline constexpr bool VIEWPORT_INDEPENDENT=true;
+inline constexpr bool TEXT_EQUIVALENT=true;
+inline constexpr bool PRESERVE_UNKNOWN=true;
+inline constexpr bool MOTION_REQUIRED=false;
+}
+}
