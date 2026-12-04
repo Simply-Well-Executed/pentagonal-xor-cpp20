@@ -1,4 +1,6 @@
-# AERODYNAMICS
+# AERODYNAMICS (historical project spelling)
+
+Current guide: [AERODYNAMIX](AERODYNAMIX.md).
 
 A friendly reading route through four physical sciences laboratory domains and their derived BASIL witness.
 
