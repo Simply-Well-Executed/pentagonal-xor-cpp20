@@ -45,3 +45,53 @@ static_assert(!VALIDATE({}));
 static_assert(VALIDATE({"Observation","Conditional improvement","Source"}));
 // Structural checks never establish artistic merit or physical eye movement.
 }
+
+namespace INTERPRETATION {
+struct GEOMETRY { const char* perspective; const char* scale; const char* negative_space; const char* tonal_depth; };
+constexpr bool VALIDATE(const GEOMETRY& g) noexcept {
+    return ARTISM::PRESENT(g.perspective)&&ARTISM::PRESENT(g.scale)&&ARTISM::PRESENT(g.negative_space)&&ARTISM::PRESENT(g.tonal_depth);
+}
+}
+namespace IMPRESSIONISM {
+struct WITNESS { const char* intention; const char* possible; const char* reported; const char* context; const char* report_source; };
+constexpr bool VALIDATE(const WITNESS& w) noexcept {
+    return ARTISM::PRESENT(w.intention)&&ARTISM::PRESENT(w.possible)&&ARTISM::PRESENT(w.context)
+        && (ARTISM::PRESENT(w.reported)==ARTISM::PRESENT(w.report_source));
+}
+}
+namespace EDITOR {
+enum class AUDIENCE : unsigned char { PRIVATE, PUBLIC };
+enum class CONSENT : unsigned char { UNKNOWN, NO, YES };
+struct REVIEW {
+    AUDIENCE audience{};
+    IMPRESSIONISM::WITNESS witness{};
+    const char* recommendation{};
+    bool reviewed{};
+    CONSENT disclosure{};
+};
+constexpr bool REQUIRES_EDITOR(AUDIENCE) noexcept { return true; }
+constexpr bool RELEASE(const REVIEW& r) noexcept {
+    return r.reviewed&&IMPRESSIONISM::VALIDATE(r.witness)&&ARTISM::PRESENT(r.recommendation)
+        && (r.audience==AUDIENCE::PRIVATE || (r.audience==AUDIENCE::PUBLIC&&r.disclosure==CONSENT::YES));
+}
+// MINZA: PRIVATE foundation, EDITOR transition, PUBLIC projection.
+// SHARED is not an EDITOR audience; no change to wider communication rules.
+constexpr REVIEW SAMPLE{AUDIENCE::PRIVATE,{"Botanical beauty","Remembrance",nullptr,"Context varies",nullptr},"Review symbolism",true,CONSENT::UNKNOWN};
+static_assert(REQUIRES_EDITOR(AUDIENCE::PRIVATE)&&REQUIRES_EDITOR(AUDIENCE::PUBLIC));
+static_assert(RELEASE(SAMPLE));
+static_assert(!RELEASE({AUDIENCE::PUBLIC,SAMPLE.witness,SAMPLE.recommendation,true,CONSENT::UNKNOWN}));
+static_assert(RELEASE({AUDIENCE::PUBLIC,SAMPLE.witness,SAMPLE.recommendation,true,CONSENT::YES}));
+static_assert(!RELEASE({AUDIENCE::PRIVATE,SAMPLE.witness,SAMPLE.recommendation,false,CONSENT::YES}));
+static_assert(!IMPRESSIONISM::VALIDATE({"Intent","Possible","Reported","Context",nullptr}));
+}
+namespace FORGIVENESS {
+enum class RESPONSE : unsigned char { UNKNOWN, NO, YES };
+constexpr bool AUTHORIZED(RESPONSE r) noexcept { return r==RESPONSE::YES; }
+struct CORRECTION { unsigned original; unsigned revision; RESPONSE consent; };
+constexpr bool APPLY(const CORRECTION& c) noexcept {
+    return c.original!=0&&c.revision!=0&&c.original!=c.revision&&AUTHORIZED(c.consent);
+}
+static_assert(!AUTHORIZED(RESPONSE::UNKNOWN)&&!AUTHORIZED(RESPONSE::NO));
+static_assert(APPLY({1,2,RESPONSE::YES})&&!APPLY({1,2,RESPONSE::UNKNOWN}));
+}
+// Models are structural witnesses, not evidence of audience reaction or human forgiveness.
