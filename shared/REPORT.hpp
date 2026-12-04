@@ -66,7 +66,8 @@ static_assert(PR382.NATIVE_VALIDATION == STATE::UNVERIFIED);
 
 }
 
-// Inverse TPS template: MARK -> HASH[NAME] -> nine BiDi laps -> CHEEK.
+// Inverse TPS template: MARK -> nine BiDi laps -> CHEEK.
+// MARK encapsulates the symbol and initial name fingerprint in one hop.
 // BiDi is byte traversal in both directions, not Unicode display reordering
 // or inversion of a hash. Both directional witnesses are retained.
 // FNV-1a-64 is a non-cryptographic fingerprint; no rights are conferred.
@@ -88,9 +89,13 @@ struct BIDI {
     U64 REVERSE;
 };
 
-struct TRACE {
-    char32_t MARK;
+struct MARK_WITNESS {
+    char32_t SYMBOL;
     BIDI HASH;
+};
+
+struct TRACE {
+    MARK_WITNESS MARK;
     BIDI LAP[LAPS];
     unsigned COMPLETED;
     bool CHEEK;
@@ -119,10 +124,10 @@ constexpr BIDI HASH_NAME(U64 left, U64 right) noexcept {
 template <auto& TEXT = NAME>
 constexpr TRACE MARK(const TPS& source) noexcept {
     TRACE result{};
-    result.MARK = source.MARK();
+    result.MARK.SYMBOL = source.MARK();
     if (!NAME_VALID<TEXT>()) return result;
-    result.HASH = HASH_NAME<TEXT>(OFFSET, OFFSET);
-    BIDI previous = result.HASH;
+    result.MARK.HASH = HASH_NAME<TEXT>(OFFSET, OFFSET);
+    BIDI previous = result.MARK.HASH;
     for (unsigned i = 0; i < LAPS; ++i) {
         // One lap: cross the preceding directional seeds, domain-separate
         // by lap number, then traverse the original name both ways.
@@ -139,11 +144,11 @@ constexpr TRACE MARK(const TPS& source) noexcept {
 template <auto& TEXT = NAME>
 constexpr bool CHEEK(const TPS& source, const TRACE& witness) noexcept {
     if (!NAME_VALID<TEXT>() || !source.ATTEST()
-        || witness.MARK != source.MARK()
+        || witness.MARK.SYMBOL != source.MARK()
         || witness.COMPLETED != LAPS || !witness.CHEEK) return false;
     const BIDI initial = HASH_NAME<TEXT>(OFFSET, OFFSET);
-    if (witness.HASH.FORWARD != initial.FORWARD
-        || witness.HASH.REVERSE != initial.REVERSE) return false;
+    if (witness.MARK.HASH.FORWARD != initial.FORWARD
+        || witness.MARK.HASH.REVERSE != initial.REVERSE) return false;
     BIDI previous = initial;
     for (unsigned i = 0; i < LAPS; ++i) {
         const BIDI next = HASH_NAME<TEXT>(
@@ -157,9 +162,14 @@ constexpr bool CHEEK(const TPS& source, const TRACE& witness) noexcept {
 }
 
 inline constexpr TRACE PR382_INVERSE = MARK(PR382);
-static_assert(PR382_INVERSE.MARK == U'\u2713');
+static_assert(PR382_INVERSE.MARK.SYMBOL == U'\u2713');
 static_assert(PR382_INVERSE.COMPLETED == 9);
 static_assert(CHEEK(PR382, PR382_INVERSE));
+static_assert([]() constexpr {
+    auto changed = PR382_INVERSE;
+    changed.MARK.HASH.FORWARD ^= 1ULL;
+    return !CHEEK(PR382, changed);
+}());
 static_assert([]() constexpr {
     auto changed = PR382_INVERSE;
     changed.LAP[4].REVERSE ^= 1ULL;
