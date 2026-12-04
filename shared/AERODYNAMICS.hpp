@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: 0BSD
+#pragma once
+namespace SWE::PHYSICS_LAB::AERODYNAMICS {
+// Educational Boolean evidence topology only. No flight dynamics or control.
+enum class EVIDENCE : unsigned char { UNKNOWN, NO, YES };
+struct DOMAINS { EVIDENCE geometry, formulium, physicals, electricslides; };
+constexpr bool KNOWN(EVIDENCE e) noexcept {
+    return e==EVIDENCE::NO || e==EVIDENCE::YES;
+}
+constexpr EVIDENCE PAIR(EVIDENCE a,EVIDENCE b) noexcept {
+    if(!KNOWN(a)||!KNOWN(b)) return EVIDENCE::UNKNOWN;
+    return a!=b ? EVIDENCE::YES:EVIDENCE::NO;
+}
+struct BASIL {
+    DOMAINS source;
+    EVIDENCE left_lung,right_lung,stem;
+};
+constexpr BASIL FLOURISH(DOMAINS d) noexcept {
+    const auto l=PAIR(d.geometry,d.physicals);
+    const auto r=PAIR(d.formulium,d.electricslides);
+    return {d,l,r,PAIR(l,r)};
+}
+inline constexpr unsigned INDEPENDENT=4, DERIVED=1;
+inline constexpr unsigned BOOLEAN_ASSIGNMENTS=16;
+static_assert(FLOURISH({EVIDENCE::YES,EVIDENCE::YES,EVIDENCE::YES,EVIDENCE::NO}).stem==EVIDENCE::YES);
+static_assert(FLOURISH({}).stem==EVIDENCE::UNKNOWN);
+}
