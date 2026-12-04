@@ -20,6 +20,10 @@ SURRENDER means relinquishing the assumption that a conceptual model is sufficie
 
 The proposed nine-dimensional conceptual and eight-dimensional physical-model limits are conservative project-local reference limits for conceptual-to-physical review, not processor limits. Intel Core i9 is a processor product family; processors do not have a fixed maximum mathematical model dimension of nine or eight. Higher-dimensional mathematics, data structures, and projections may be represented subject to actual memory, precision and computational resources. Model dimension, display dimension, physical spatial dimension, and processor architecture must remain distinct. Existing higher-dimensional symbolic research is not invalidated or erased by this boundary.
 
+## Engineering ethics
+
+Read the [engineering coworking charter](../CODE_OF_CONDUCT.md). Public safety, honest evidence, fair treatment, accessibility and nonretaliation govern project review. Unresolved material concerns remain HOLD.
+
 ## Required review
 
 - Preserve the source model, units, assumptions, dimension definitions and provenance.
