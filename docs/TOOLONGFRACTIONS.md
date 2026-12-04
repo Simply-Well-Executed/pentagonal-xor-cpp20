@@ -27,3 +27,7 @@ Native MSVC test registration added; execution NOT TESTED. No exhaustive travers
 - [YEAGERFWA](YEAGERFWA.md)
 - [TOOLONG](TOOLONG.md)
 - [Engineering ethics](../CODE_OF_CONDUCT.md)
+
+## Bounded fold
+
+[FOLDINGTOOLONG](FOLDINGTOOLONG.md) flattens selected towers to exact factor masks while preserving original nonzero obligations and source rank.
