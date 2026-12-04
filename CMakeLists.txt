@@ -1250,3 +1250,12 @@ endif()
 install(FILES shared/AERODYNAMICS.hpp DESTINATION include/swe)
 
 install(FILES shared/AERODYNAMIX.hpp DESTINATION include/swe)
+
+if(MSVC AND BUILD_TESTING)
+  add_executable(hualao_accessibility_test tests/hualao_accessibility_test.cpp)
+  target_compile_features(hualao_accessibility_test PRIVATE cxx_std_20)
+  set_target_properties(hualao_accessibility_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(hualao_accessibility_test PRIVATE /W4 /permissive-)
+  add_test(NAME hualao_accessibility_integrity COMMAND hualao_accessibility_test)
+endif()
+install(FILES shared/HUALAO_ACCESSIBILITY.hpp DESTINATION include/swe)
