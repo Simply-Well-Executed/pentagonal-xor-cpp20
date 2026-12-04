@@ -56,3 +56,7 @@ Report an accessibility barrier using [GitHub issues](https://github.com/Simply-
 Native screen reader, switch/eye control, voice, keyboard-only, reflow and contrast qualification have not been comprehensively completed. The native fixed desktop canvas requires further responsive testing. The Wiki graph audit does not inspect screen-reader announcements, visual layout, external URLs or all Markdown grammar. GitHub's actual rendering and assistive technology behavior remain to be assessed. Release HOLD remains independent.
 
 [Documentation index](.wiki/Index.md) | [Accessibility guide](.wiki/Accessibility.md) | [Security policy](SECURITY.md) | [License](LICENSE)
+
+## Laboratory accessibility review
+
+[HUALAO HINTS source review](docs/HUALAO_ACCESSIBILITY.md) records bidirectional review and COREAO reconciliation. It is a companion audit, not a conformance claim or replacement for this policy.
