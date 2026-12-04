@@ -30,6 +30,10 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 
 **Author-defined project principle, not a verified hardware limit.** The 9D conceptual / 8D physical-model boundary is a proposed conservative review constraint. Intel Core i9 hardware has no established maximum mathematical dimension of nine or eight. A conceptual model is not physical validation or permission to actuate. Physical realization remains HOLD pending independent evidence, applicable safety review and explicit authorization. See [SURRENDER safety boundary](docs/SURRENDER_SAFETY.md).
 
+## Engineering ethics
+
+Read the [engineering coworking charter](CODE_OF_CONDUCT.md). Public safety, honest evidence, fair treatment, accessibility and nonretaliation govern project review. Unresolved material concerns remain HOLD.
+
 ## Attribution and documentation
 
 [File attribution inventory](LICENSES/ATTRIBUTION.tsv) | [Contribution requirements](CONTRIBUTING.md) | [License registry](LICENSES/README.md)
