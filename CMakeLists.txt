@@ -1238,3 +1238,13 @@ if(MSVC AND BUILD_TESTING)
   add_test(NAME banking_electricslides_integrity COMMAND banking_electricslides_test)
 endif()
 install(FILES shared/BANKING.hpp shared/ELECTRICSLIDES.hpp shared/BENGALISCOOL.hpp DESTINATION include/swe)
+
+# AERODYNAMICS: symbolic four-domain shadow and accessibility source contracts.
+if(MSVC AND BUILD_TESTING)
+  add_executable(aerodynamics_shadow_test tests/aerodynamics_shadow_test.cpp)
+  target_compile_features(aerodynamics_shadow_test PRIVATE cxx_std_20)
+  set_target_properties(aerodynamics_shadow_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(aerodynamics_shadow_test PRIVATE /W4 /permissive-)
+  add_test(NAME aerodynamics_shadow_integrity COMMAND aerodynamics_shadow_test)
+endif()
+install(FILES shared/AERODYNAMICS.hpp DESTINATION include/swe)
