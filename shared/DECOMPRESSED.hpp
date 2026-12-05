@@ -3,14 +3,6 @@
 #include "COMPRESSED.hpp"
 #include "sdlc.hpp"
 
-// DECOMPRESSED C++20
-//
-// ACOG codec path:
-//   COMPRESSED receipt -> same stored ACOG joiner -> canonical payload restored.
-// The modeled size ratio is inverted exactly as a rational witness.
-//
-// Legacy inverse-square expansion remains available as APPLY_INVERSE_SQUARE()
-// and is explicitly separate from codec decompression.
 namespace DECOMPRESSED {
 
 using U64=COMPRESSED::U64;
@@ -22,8 +14,8 @@ using LAW_WITNESS=INVERSE_SQUARE::WITNESS;
 struct RECEIPT final {
     COMPRESSED_RECEIPT compressed;
     BASE_RECEIPT restored;
-    unsigned long long restored_size_numerator;
-    unsigned long long restored_size_denominator;
+    U64 restored_size_numerator;
+    U64 restored_size_denominator;
     bool same_acog;
     bool payload_restored;
     bool valid;
@@ -31,9 +23,6 @@ struct RECEIPT final {
 
 constexpr RECEIPT APPLY(COMPRESSED_RECEIPT compressed) noexcept {
     const auto& j=compressed.acog;
-    // compressed size = source * numerator/denominator
-    // decompression multiplies by denominator/numerator.
-    // Keep the relation exact and rational, without truncation.
     const U64 restored_num=
         compressed.size.scaled_numerator*j.denominator;
     const U64 restored_den=
@@ -41,18 +30,18 @@ constexpr RECEIPT APPLY(COMPRESSED_RECEIPT compressed) noexcept {
 
     const bool same_acog=
         ACOG_CODEC::ACOG::CONTAINS(j.formation)&&
-        ACOG_CODEC::FOLD(j.formation)==j.formation.ordinal;
+        SWE::PHYSICS_LAB::RIFLEGON::FOLD(j.formation)==j.formation.ordinal;
     const bool payload_restored=
         compressed.base.pipi_restored&&compressed.base.base_transpose;
 
     return {compressed,compressed.base,
             restored_num,restored_den,
             same_acog,payload_restored,
-            compressed.valid&&same_acog&&payload_restored&&
-            restored_den!=0u};
+            compressed.valid&&same_acog&&payload_restored&&restored_den!=0u};
 }
 
-// Retained project physics expansion. This is NOT codec decompression.
+// Historical project physics expansion, retained separately.
+// It is NOT codec decompression.
 struct INVERSE_SQUARE_RECEIPT final {
     COMPRESSED_RECEIPT compressed;
     unsigned radius;
@@ -84,8 +73,7 @@ constexpr bool ALL_ACOG_ROUNDTRIP() noexcept {
         if(!x.valid||!x.same_acog||!x.payload_restored)return false;
         if(x.restored.ordinal!=c.base.ordinal)return false;
         if(x.restored.keyed_witness!=c.base.keyed_witness)return false;
-        // (source*n/d)*(d/n) == source, cross-multiplied exactly.
-        if(x.restored_size_numerator !=
+        if(x.restored_size_numerator!=
            1024u*x.restored_size_denominator)return false;
     }
     return true;
