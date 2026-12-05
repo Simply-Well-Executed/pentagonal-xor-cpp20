@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/RESPIRATION_LAB.hpp"
+#include "../shared/THAILONZA.hpp"
 namespace {
 using namespace SWE::RESPIRATION_LAB;
 static_assert(BREATHE(RESPIRATION::INHALE,true,false)==RESPIRATION::EXERT);
@@ -41,3 +41,31 @@ static_assert(FUEL_STABILIZER{valid,0,STATUS::PASS}.REVIEW()==DECISION::HOLD);
 static_assert(FUEL_STABILIZER{valid,4,STATUS::UNKNOWN}.REVIEW()==DECISION::HOLD);
 }
 int main() { return 0; }
+
+namespace {
+constexpr auto joined=COMPOSE(valid);
+static_assert(joined.turns.numerator==233 && joined.turns.denominator==100);
+static_assert(joined.cable.left.vertex==VERTEX::KREBS);
+static_assert(joined.cable.right.vertex==VERTEX::RESPIRATION);
+static_assert(joined.common_pivot.vertex==VERTEX::OXYGEN_TRANSPORT);
+static_assert(REVIEW(joined)==DECISION::QUALIFIED);
+constexpr bool tamper() noexcept {
+    auto t=joined;
+    t.turns.numerator=234;
+    if (REVIEW(t)!=DECISION::HOLD) return false;
+    t=joined; t.cable.right=t.cable.left;
+    if (REVIEW(t)!=DECISION::HOLD) return false;
+    t.stop=true;
+    return REVIEW(t)==DECISION::STOP;
+}
+static_assert(tamper());
+using Roof=SWE::psychology::roof::ROOF<int,int,int,int>;
+constexpr auto avatar=WITH_YO_YO(7,Roof{1,2,3,4,45});
+static_assert(avatar.self==7 && avatar.roof.axis==45);
+static_assert(avatar.hand.viewer_side==VIEW_SIDE::LEFT);
+static_assert(avatar.hand.prop==PROP::YO_YO);
+static_assert(PLAY(avatar.hand,true,false).pose==POSE::EXTEND);
+static_assert(PLAY(PLAY(avatar.hand,true,false),true,false).pose==POSE::RETURN);
+static_assert(PLAY(PLAY(avatar.hand,true,false),true,true).pose==POSE::REST);
+static_assert(PLAY(avatar.hand,false,false).pose==POSE::REST);
+}
