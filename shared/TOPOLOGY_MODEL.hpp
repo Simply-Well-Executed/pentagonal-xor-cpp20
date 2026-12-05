@@ -26,17 +26,18 @@ struct TOPOLOGY {
     REVIEW review;
 };
 constexpr REVIEW SYNTHESIZE(const QUADITIONARY& q) noexcept {
-    bool conflict=false;
+    bool conflict=false, incomplete=false;
     for(unsigned i=0;i<4;++i) {
         const auto& s=q.lanes[i];
         if(static_cast<unsigned>(s.lane)!=i||s.kind!=EXPECTED[i]||!s.source_id||
            (s.finding!=FINDING::SUPPORTS && s.finding!=FINDING::LIMITS &&
-            s.finding!=FINDING::CONTRADICTS)) return REVIEW::HOLD;
+            s.finding!=FINDING::CONTRADICTS)) {incomplete=true;continue;}
         for(unsigned j=0;j<i;++j)
-            if(q.lanes[j].source_id==s.source_id) return REVIEW::HOLD;
+            if(q.lanes[j].source_id==s.source_id) incomplete=true;
         if(s.finding==FINDING::CONTRADICTS) conflict=true;
     }
     if(conflict) return REVIEW::CONFLICT;
+    if(incomplete) return REVIEW::HOLD;
     // A caution is retained, not a vote in favor of the claim.
     if(q.lanes[0].finding!=FINDING::SUPPORTS) return REVIEW::HOLD;
     return REVIEW::SYNTHESIS;
