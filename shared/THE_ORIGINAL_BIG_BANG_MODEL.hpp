@@ -127,15 +127,22 @@ constexpr auto SAME_REPLAY=[](const ORIGINAL_OBSERVATION& a,
 };
 constexpr SLOPPY_BIG_BANG::GENOME REPLAY_SOURCE{
     SLOPPY_BIG_BANG::MASK{1},SLOPPY_BIG_BANG::MASK{1}};
-constexpr REPLAY_INPUT FROZEN_REPLAY{
+constexpr REPLAY_INPUT SOURCE_REPLAY{
     SLOPPY_BIG_BANG::OBSERVE_5D(0,REPLAY_SOURCE,false),
     {1,1,1,1,BIG_BANG_THEORY::STAR_STATE::CLOUD},
     {1,1,1,1,BIG_BANG_THEORY::STAR_STATE::PROTOSTAR},
     {1,0,0,0,BIG_BANG_THEORY::STAR_STATE::REMNANT},
     42
 };
+constexpr auto BIDI_REPLAY=[](REPLAY_INPUT x) constexpr noexcept { return x; };
+constexpr auto PI_REPLAY=[](REPLAY_INPUT x) constexpr noexcept { return x; };
+constexpr auto SAME_REPLAY_SOURCE=[](const REPLAY_INPUT& a,const REPLAY_INPUT& b) constexpr noexcept {
+    return a.tick==b.tick&&
+           a.sloppy.source.traits==b.sloppy.source.traits&&
+           a.a.state==b.a.state&&a.b.state==b.b.state&&a.c.state==b.c.state;
+};
 static_assert(::OBSERVATION::VERIFY<::OBSERVATION::VALIDATION_REPLAYS>(
-    FROZEN_REPLAY,OBSERVE_REPLAY,SAME_REPLAY));
+    SOURCE_REPLAY,OBSERVE_REPLAY,BIDI_REPLAY,PI_REPLAY,SAME_REPLAY_SOURCE));
 
 enum class ENGINEERING_CLASS : unsigned char {
     DUAL_CHANNEL_SYNCHRONOUS_OBSERVER,
