@@ -15,7 +15,7 @@ constexpr LASAGNA fixture() noexcept {
         FORENSICS_CIA_NINE::STACK(FORENSIC_SCIENCES::DOMAIN::DIGITAL_FORENSICS,
                                  FORENSICS_CIA_NINE::SUIT::ANALYSIS),
         {true,true,true,true,true},2,5,7,8,9};
-    l.route=CARRY(9,R::REVERSE_I_UTURN_A(),{{1,2,3,4,5,6}},{{1,2,3,4,5,7}});
+    l.route=CARRY(9,I::BUILD(),{{1,2,3,4,5,6}},{{1,2,3,4,5,7}});
     l.trial={1,2,5,10,{true,false},{0,3,2},{2,0},
         {false,false,true,false,true,true,true,false,false,false,false,false},
         {true,true,true,true}};
@@ -26,22 +26,32 @@ static_assert(REVIEW({}).status==SWE::lasagna::STATUS::UNKNOWN);
 constexpr bool route_tests() noexcept {
     auto l=fixture();ROUTE c{};
     if(!SEAL_ROUTE(c,l.route)||SEAL_ROUTE(c,l.route)||c.ARMED())return false;
-    for(unsigned n=0;n<3;++n) {
-        l.route=CARRY(9,R::GO_FORWARD(static_cast<R::ROUTE_NODE>(n)),
-                     {{1,2,3,4,5,6}},{{1,2,3,4,5,7}});
-        if(!VERIFY(l.route))return false;
+    if(I::EDGES(l.route.icor)!=8)return false;
+    for(unsigned p=0;p<I::PASSES;++p) {
+        l=fixture();l.route.icor.leg[p].count=0;
+        if(VERIFY(l.route))return false;
+        l=fixture();l.route.icor.leg[p].origin=static_cast<I::ORIGIN>(255);
+        if(VERIFY(l.route))return false;
+        l=fixture();l.route.icor.leg[p].pass=static_cast<I::PASS>(255);
+        if(VERIFY(l.route))return false;
+        for(unsigned n=0;n<4;++n) {
+            l=fixture();l.route.icor.leg[p].node[n]=static_cast<I::NODE>(255);
+            if(VERIFY(l.route))return false;
+        }
     }
-    l=fixture();l.route.carried.route.first=R::ROUTE_NODE::A;
+    l=fixture();l.route.icor.leg[3]=l.route.icor.leg[2];
     if(VERIFY(l.route))return false;
-    l=fixture();l.route.carried.unit.positive[0].first.x=99;
+    l=fixture();l.route.icor.leg[4].node[2]=I::NODE::A;
+    if(VERIFY(l.route))return false;
+    l=fixture();l.route.carried.positive[0].first.x=99;
     if(VERIFY(l.route))return false;
     l=fixture();l.route.packed_from.lane[0].lane_tag=2;
     if(VERIFY(l.route))return false;
-    l=fixture();l.route=CARRY(9,R::REVERSE_I_UTURN_A(),{{1,2,3,4,5,6}},{{1,2,8,4,5,7}});
+    l=fixture();l.route=CARRY(9,I::BUILD(),{{1,2,3,4,5,6}},{{1,2,8,4,5,7}});
     if(VERIFY(l.route))return false;
-    l=fixture();l.route=CARRY(9,R::REVERSE_I_UTURN_A(),{{1,2,3,4,5,6}},{{1,2,3,4,5,~U{0}}});
+    l=fixture();l.route=CARRY(9,I::BUILD(),{{1,2,3,4,5,6}},{{1,2,3,4,5,~U{0}}});
     if(VERIFY(l.route))return false;
-    l=fixture();l.route=CARRY(9,R::REVERSE_I_UTURN_A(),{{1,2,3,4,5,6}},{{1,2,3,4,5,6}});
+    l=fixture();l.route=CARRY(9,I::BUILD(),{{1,2,3,4,5,6}},{{1,2,3,4,5,6}});
     return !VERIFY(l.route);
 }
 static_assert(route_tests());
