@@ -67,14 +67,10 @@ inline constexpr unsigned LEAF_COUNT =
 // Relations encode provenance/order only. They do not make the endpoints equal.
 inline constexpr Edge EDGES[] = {
     {0, 1, Relation::DISTINCT},
-    {1, 2, Relation::REFERENCES},
-    {3, 4, Relation::REFERENCES},
     {5, 6, Relation::PRECEDES},
     {5, 7, Relation::DISTINCT},
     {8, 9, Relation::DISTINCT},
-    {9, 10, Relation::DISTINCT},
-    {11, 12, Relation::REFERENCES},
-    {4, 3, Relation::PRESERVES}
+    {9, 10, Relation::DISTINCT}
 };
 
 inline constexpr unsigned EDGE_COUNT =
