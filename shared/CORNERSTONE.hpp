@@ -23,16 +23,17 @@ inline constexpr QUADITIONARY STAT_RESEARCH{{
     {421,KIND::RESEARCH,FINDING::SUPPORTS},{422,KIND::ENCYCLOPEDIA,FINDING::SUPPORTS},
     {423,KIND::BLOG,FINDING::SUPPORTS},{424,KIND::BLOG,FINDING::LIMITS}}};
 constexpr D::STATUS REVIEW(const QUADITIONARY& q) noexcept {
-    bool conflict=false;
+    bool conflict=false, complete=true;
     for(unsigned i=0;i<4;++i) {
         const auto s=q.lanes[i];
         if(!s.id || static_cast<unsigned>(s.kind)>static_cast<unsigned>(KIND::GAME_MANUAL) ||
            (s.finding!=FINDING::SUPPORTS&&s.finding!=FINDING::LIMITS&&s.finding!=FINDING::CONTRADICTS))
-            return D::STATUS::HOLD;
-        for(unsigned j=0;j<i;++j)if(q.lanes[j].id==s.id)return D::STATUS::HOLD;
-        if(s.finding==FINDING::CONTRADICTS)conflict=true;
+            complete=false;
+        for(unsigned j=0;j<i;++j)if(q.lanes[j].id==s.id)complete=false;
+        if(s.id&&static_cast<unsigned>(s.kind)<=static_cast<unsigned>(KIND::GAME_MANUAL)&&s.finding==FINDING::CONTRADICTS)conflict=true;
     }
     if(conflict)return D::STATUS::CONFLICT;
+    if(!complete)return D::STATUS::HOLD;
     return q.lanes[0].kind==KIND::RESEARCH&&q.lanes[0].finding==FINDING::SUPPORTS&&
            q.lanes[1].kind==KIND::ENCYCLOPEDIA?D::STATUS::PASS:D::STATUS::HOLD;
 }
@@ -42,7 +43,7 @@ constexpr FREQUENCY MEASURE(COUNT c,DOMAIN expected) noexcept {
     const UNIT unit=expected==DOMAIN::CS?UNIT::CPU_CYCLES_PER_SECOND:
                     expected==DOMAIN::EE?UNIT::SIGNAL_CYCLES_PER_SECOND:UNIT::OBSERVATION_SHARE;
     FREQUENCY r{c,unit,D::INVALID(),false};
-    if(!c.source_id||!c.exposure||c.domain!=expected)return r;
+    if(static_cast<unsigned>(expected)>static_cast<unsigned>(DOMAIN::STAT)||!c.source_id||!c.exposure||c.domain!=expected)return r;
     if(expected==DOMAIN::STAT) {
         if(c.counter_hz||c.events>c.exposure)return r;
         r.value=REDUX::fraction(c.events,c.exposure);
