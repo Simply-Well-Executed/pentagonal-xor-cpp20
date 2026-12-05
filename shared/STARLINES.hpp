@@ -11,9 +11,9 @@ inline constexpr unsigned TRIANGLE[2][3]{{0,2,4},{3,5,1}};
 // Distinct diagram identifiers. FQ = functional outcome, VQ = verification, BQ = basis.
 inline constexpr const char* NAMES[]{"IQ","VQ","PQ","BQ","OQ","FQ","XQ","YQ","DQ","TQ","UQ","QQ"};
 constexpr bool NAMING() noexcept {
- for(unsigned i=0;i<12;++i){
+ for(unsigned i=0;i<sizeof(NAMES)/sizeof(NAMES[0]);++i){
   unsigned n=0;while(NAMES[i][n])++n;
-  if(n!=2||NAMES[i][1]!='Q')return false;
+  if(n!=2||NAMES[i][0]<'A'||NAMES[i][0]>'Z'||NAMES[i][1]!='Q')return false;
   for(unsigned j=0;j<i;++j){
    unsigned k=0;while(NAMES[i][k]&&NAMES[i][k]==NAMES[j][k])++k;
    if(NAMES[i][k]==NAMES[j][k])return false;
@@ -63,7 +63,8 @@ inline constexpr char TONG_MEANING[]="FORGIVENESS";
 inline constexpr bool FORGIVENESS_ERASES_EVIDENCE=false;
 inline constexpr bool FORGIVENESS_IS_MANDATORY=false;
 struct QQ { QUESTION ting,tong; };
-constexpr QQ TING_TONG(QQ q) noexcept {return {q.tong,q.ting};}
+// Historical raw swap retired: canonical roles must not be exchanged.
+// Use BUSINESS::TING_TONG for a display-only exchange.
 enum class STATUS : unsigned char { HOLD,CONFLICT,REVIEWABLE };
 struct RECEIPT { QQ original; STATUS status; bool release_authorized; };
 constexpr RECEIPT REVIEW_QQ(QQ q) noexcept {
@@ -75,7 +76,6 @@ constexpr RECEIPT REVIEW_QQ(QQ q) noexcept {
  return r;
 }
 inline constexpr QQ FIXTURE{{1,1,1,1,STATE::RESOLVED},{1,1,1,2,STATE::RESOLVED}};
-static_assert(TING_TONG(TING_TONG(FIXTURE)).ting.evidence==1);
 static_assert(REVIEW_QQ(FIXTURE).status==STATUS::REVIEWABLE);
 static_assert(REVIEW_QQ({}).status==STATUS::HOLD);
 static_assert(REVIEW_QQ({FIXTURE.ting,FIXTURE.ting}).status==STATUS::HOLD);
