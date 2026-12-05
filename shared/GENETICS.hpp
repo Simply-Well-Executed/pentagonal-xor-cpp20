@@ -1,0 +1,125 @@
+// SPDX-License-Identifier: 0BSD
+#pragma once
+
+// GENETICS C++20
+// EXPLORATORY / LAB
+//
+// Project-local combinatorial topology inspired by genetics vocabulary.
+// IMPORTANT: 2 x 3D -> 9 is a BUTTERFLY invariant of this model, not a
+// biological law and not a replacement for Mendelian genetics.
+//
+// Two 3-component inputs cross into the complete 3 x 3 output field.
+// TriPiTri and PiTriPi are complementary traversals of the SAME nine
+// canonical cells. Traversal never changes cell identity.
+
+namespace SWE::GENETICS {
+
+template<class T>
+struct TRI {
+    T v0;
+    T v1;
+    T v2;
+};
+
+template<class T>
+struct CELL {
+    T left;
+    T right;
+};
+
+template<class T>
+struct NINE {
+    CELL<T> v[9];
+};
+
+constexpr unsigned INPUTS = 2u;
+constexpr unsigned DIMENSIONS_PER_INPUT = 3u;
+constexpr unsigned OUTPUTS = 9u;
+
+template<class T>
+constexpr NINE<T> PUNNET_SQUARE(TRI<T> x, TRI<T> y) noexcept {
+    return {{
+        {x.v0,y.v0}, {x.v0,y.v1}, {x.v0,y.v2},
+        {x.v1,y.v0}, {x.v1,y.v1}, {x.v1,y.v2},
+        {x.v2,y.v0}, {x.v2,y.v1}, {x.v2,y.v2}
+    }};
+}
+
+// Canonical row-major wing.
+inline constexpr unsigned TriPiTri[9] = {0,1,2,3,4,5,6,7,8};
+
+// Complementary column-major wing over the same canonical cells.
+inline constexpr unsigned PiTriPi[9] = {0,3,6,1,4,7,2,5,8};
+
+constexpr bool PERMUTATION_0_TO_8(const unsigned (&p)[9]) noexcept {
+    bool seen[9] = {};
+    for(unsigned i=0;i<9;++i) {
+        if(p[i]>=9u || seen[p[i]]) return false;
+        seen[p[i]]=true;
+    }
+    return true;
+}
+
+constexpr bool SAME_CANONICAL_FIELD(
+    const unsigned (&a)[9],
+    const unsigned (&b)[9]) noexcept {
+    if(!PERMUTATION_0_TO_8(a) || !PERMUTATION_0_TO_8(b)) return false;
+    for(unsigned cell=0;cell<9;++cell) {
+        bool in_a=false, in_b=false;
+        for(unsigned i=0;i<9;++i) {
+            in_a = in_a || a[i]==cell;
+            in_b = in_b || b[i]==cell;
+        }
+        if(in_a!=in_b) return false;
+    }
+    return true;
+}
+
+template<class T>
+struct BUTTERFLY {
+    TRI<T> left_input;
+    TRI<T> right_input;
+    NINE<T> field;
+
+    constexpr BUTTERFLY(TRI<T> a, TRI<T> b) noexcept
+        : left_input(a), right_input(b), field(PUNNET_SQUARE(a,b)) {}
+};
+
+// Academic vocabulary boundary.
+// Homozygous/heterozygous are established zygosity concepts. They are not
+// inferred merely from BUTTERFLY position; an equality relation is required.
+enum class Zygosity : unsigned char {
+    homozygous,
+    heterozygous,
+    undetermined
+};
+
+template<class T>
+constexpr Zygosity ZYGOSITY(CELL<T> c) noexcept {
+    return c.left==c.right ? Zygosity::homozygous : Zygosity::heterozygous;
+}
+
+// The dance names are mnemonic-only. Actual mitosis/meiosis mechanisms are
+// chromosome replication/segregation processes and are not implemented here.
+enum class DivisionMnemonic : unsigned char {
+    electric_slide_mitosis,
+    square_dance_meiosis
+};
+
+static_assert(INPUTS==2u);
+static_assert(DIMENSIONS_PER_INPUT==3u);
+static_assert(OUTPUTS==9u);
+static_assert(PERMUTATION_0_TO_8(TriPiTri));
+static_assert(PERMUTATION_0_TO_8(PiTriPi));
+static_assert(SAME_CANONICAL_FIELD(TriPiTri,PiTriPi));
+
+constexpr TRI<unsigned> A{1u,2u,3u};
+constexpr TRI<unsigned> B{1u,4u,5u};
+constexpr auto W=BUTTERFLY<unsigned>{A,B};
+static_assert(ZYGOSITY(W.field.v[0])==Zygosity::homozygous);
+static_assert(ZYGOSITY(W.field.v[1])==Zygosity::heterozygous);
+
+inline constexpr bool TWO_BY_THREED_TO_NINE_IS_BIOLOGICAL_LAW=false;
+inline constexpr bool BUTTERFLY_CHANGES_CANONICAL_CELL_IDENTITY=false;
+
+} // namespace SWE::GENETICS
