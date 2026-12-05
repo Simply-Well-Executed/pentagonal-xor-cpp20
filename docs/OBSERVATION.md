@@ -2,33 +2,33 @@
 
 Status: METHOD. RELEASE=HOLD until native validation.
 
-OBSERVATION standardizes deterministic compile-time replay without taking ownership of a model's meaning.
+OBSERVATION is an evolving-source validation protocol. It no longer freezes one specimen and replays it.
 
-Protocol:
+## Canonical route
 
-1. Freeze the input specimen and protocol.
-2. Evaluate the observer once to establish a baseline.
-3. Replay the same observer on the same frozen input N times.
-4. Compare each result using an equality predicate supplied by the observed model.
-5. Return a receipt containing requested count, completed count, and stability.
-6. Use static_assert when compile-time repeatability is an invariant.
+SOURCE -> OBSERVE(TEST_OBSERVATION) -> BiDi -> SOURCE -> Pi -> Pi -> next SOURCE -> OBSERVE
 
-The contract deliberately does not require operator==. Each domain defines which fields constitute observational equality.
+Each lap must prove two restoration invariants before it can count:
 
-Repeatability is not independence, causation, physical validation, or proof of a mathematical theorem. The first baseline is TEST_OBSERVATION. A stable replay at the repository validation target of 99,999 becomes VALID_OBSERVATION; divergence becomes INVALID_OBSERVATION. The count is a project validation target, not a percentage or a claim of statistical independence. Replaying deterministically establishes only that the declared invariant is stable for that frozen input and implementation.
+1. BiDi returns the labeled state to SOURCE.
+2. PiPi returns the BiDi-restored state to SOURCE.
 
-Current direct adopters:
-- BIG_BANG_THEORY: stellar observation replay.
-- SLOPPY_BIG_BANG: JEWELS/NULL 5D replay.
-- THE_ORIGINAL_BIG_BANG_MODEL: synchronized twin-eye replay.
+The returned PiPi state becomes the next lap's SOURCE. The implementation never resets from a frozen copy.
 
-Other repository OBSERVE functions retain their current semantics and can adopt this METHOD when a frozen deterministic replay is actually meaningful. This avoids mechanically changing unrelated arithmetic or source-custody rules.
+At the project validation target of 99,999 completed laps, a stable route becomes VALID_OBSERVATION. Any failed BiDi restoration, PiPi restoration, or declared observational invariant becomes INVALID_OBSERVATION immediately. The count 99,999 is a project validation target, not the availability percentage 99.999%.
 
-Native MSVC/CTest: NOT_TESTED.
+The model owns its SOURCE type, OBSERVE function, BiDi transform, Pi transform, and equality semantics. OBSERVATION does not infer them.
 
+## Current adapters
 
-## SCIENTIFIC_METHOD seam
+BIG_BANG_THEORY, SLOPPY_BIG_BANG, and THE_ORIGINAL_BIG_BANG_MODEL are wired to the new interface. Their present source types do not expose the repository's geometric BiDi/Pi operations, so their adapters are explicit identity transforms. This validates interface plumbing only. It does not claim that an identity transform is the canonical geometric BiDi or PiPi algorithm.
 
-A VALID_OBSERVATION can be admitted to the project SCIENTIFIC_METHOD seam together with explicit Darwin and Newton witnesses. Darwin contributes falsifiable selection prerequisites from NATURAL_LAW; Newton contributes quantitative inverse-square parity from the physics laboratory. Their theories remain distinct. The composition does not claim Newton authored thermodynamics, and a successful candidate is not a universal natural law.
+The existing minza_direct_ping_bidi model remains evidence for the repository's geometric BiDi semantics: labeled HEAD/TAIL lanes are swapped and then restored without changing source identifiers. The file named PiPiPiPiPi is a separate hair-atlas model and is not silently repurposed as mathematical PiPi.
 
-The 99,999 replay target is distinct from the reliability expression "five nines" (99.999%). Native compiler acceptance of the expanded constexpr workload has not yet been observed.
+## Scientific boundary
+
+TEST_OBSERVATION is the initial observation. VALID_OBSERVATION requires the full evolving-source route. Deterministic stability is not independent experimental replication, causation, a universal natural law, or proof of P=NP.
+
+SCIENTIFIC_METHOD may consume VALID_OBSERVATION together with its separately defined Darwin and Newton witnesses. Failure remains evidence and never becomes policy.
+
+Native MSVC/CTest: NOT_TESTED. The 99,999 constexpr workload may encounter compiler evaluation limits; acceptance is not claimed until observed.
