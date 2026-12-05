@@ -42,6 +42,10 @@ constexpr bool negative() noexcept {
     return REVIEW(i)==STATUS::CONFLICT;
 }
 static_assert(negative());
+static_assert(ABEXTRACTIZING({1,2,3,static_cast<FINDING>(255)},
+    {4,2,3,FINDING::SUPPORTS},{5,6,7,8},9,10).status==STATUS::HOLD);
+static_assert(ABEXTRACTIZING({1,2,3,FINDING::SUPPORTS},
+    {4,2,3,static_cast<FINDING>(255)},{5,6,7,8},9,10).status==STATUS::HOLD);
 static_assert(!HUMAN_RANK_AUTHORIZED&&!IDENTITY_INFERENCE_AUTHORIZED&&!EMPIRICAL_RELEASE_AUTHORIZED);
 }
 int main(){return 0;}
