@@ -7,42 +7,73 @@ enum class DOMAIN : unsigned char {
  NEUROPLASTICITY, EDUCATION, ACCESSIBILITY, RESEARCH,
  INFRASTRUCTURE, FINANCE, RECOVERY, PREVENTION, COUNT
 };
-struct TOPOLOGY {
- DOMAIN domain;
- const char* investment;
- const char* developed_outcome;
- const char* difficulty;
- const char* return_measure;
+// Canonical ASCII wire format v1: domain|investment|outcome|difficulty|return.
+// Order is a dependency proposal, not a ranking of people or a mandatory
+// sequence of care. Access, autonomy and safety apply to every operation.
+inline constexpr char ORDER[]=
+ "INVEHICLES/1|ACCESSIBILITY>PREVENTION>RECOVERY>NEUROPLASTICITY>EDUCATION>RESEARCH>INFRASTRUCTURE>FINANCE";
+inline constexpr DOMAIN OPERATIONS[]{
+ DOMAIN::ACCESSIBILITY,DOMAIN::PREVENTION,DOMAIN::RECOVERY,
+ DOMAIN::NEUROPLASTICITY,DOMAIN::EDUCATION,DOMAIN::RESEARCH,
+ DOMAIN::INFRASTRUCTURE,DOMAIN::FINANCE
 };
-inline constexpr TOPOLOGY TOPOLOGIES[]{
- {DOMAIN::NEUROPLASTICITY,"rehabilitation","functional capability","learning barriers","retained functional gain"},
- {DOMAIN::EDUCATION,"instruction","knowledge and skills","task complexity","retention and transfer"},
- {DOMAIN::ACCESSIBILITY,"accommodation","access and independence","environmental barriers","access improvement"},
- {DOMAIN::RESEARCH,"experimentation","validated knowledge","uncertainty","reproducibility"},
- {DOMAIN::INFRASTRUCTURE,"construction","operational capacity","physical constraints","useful capacity"},
- {DOMAIN::FINANCE,"capital","financial assets","risk and cost","net financial return"},
- {DOMAIN::RECOVERY,"rest and support","restored capacity","fatigue","functional restoration"},
- {DOMAIN::PREVENTION,"protective resources","reduced harm","hazard exposure","risk reduction"}
-};
-constexpr const TOPOLOGY* FIND(DOMAIN d) noexcept {
- const auto i=static_cast<unsigned>(d);
- return i<static_cast<unsigned>(DOMAIN::COUNT)?&TOPOLOGIES[i]:nullptr;
+inline constexpr char SERIALIZED[]=
+ "INVEHICLES/1\n"
+ "ACCESSIBILITY|accommodation|access and independence|environmental barriers|access improvement\n"
+ "PREVENTION|protective resources|reduced harm|hazard exposure|risk reduction\n"
+ "RECOVERY|rest and support|restored capacity|fatigue|functional restoration\n"
+ "NEUROPLASTICITY|rehabilitation|functional capability|learning barriers|retained functional gain\n"
+ "EDUCATION|instruction|knowledge and skills|task complexity|retention and transfer\n"
+ "RESEARCH|experimentation|validated knowledge|uncertainty|reproducibility\n"
+ "INFRASTRUCTURE|construction|operational capacity|physical constraints|useful capacity\n"
+ "FINANCE|capital|financial assets|risk and cost|net financial return\n";
+struct SPAN { const char* data; unsigned size; };
+constexpr SPAN FIND(DOMAIN d) noexcept {
+ unsigned row=0;
+ while(row<static_cast<unsigned>(DOMAIN::COUNT)&&OPERATIONS[row]!=d)++row;
+ if(row==static_cast<unsigned>(DOMAIN::COUNT))return {};
+ const char* p=SERIALIZED;
+ while(*p&&*p!='\n')++p;
+ if(*p)++p;
+ for(unsigned i=0;i<row;++i){
+  while(*p&&*p!='\n')++p;
+  if(*p)++p;
+ }
+ unsigned n=0;while(p[n]&&p[n]!='\n')++n;
+ return {p,n};
 }
-namespace NEUROPLASTICITY { inline constexpr auto topology=TOPOLOGIES[0]; }
-namespace EDUCATION { inline constexpr auto topology=TOPOLOGIES[1]; }
-namespace ACCESSIBILITY { inline constexpr auto topology=TOPOLOGIES[2]; }
-namespace RESEARCH { inline constexpr auto topology=TOPOLOGIES[3]; }
-namespace INFRASTRUCTURE { inline constexpr auto topology=TOPOLOGIES[4]; }
+constexpr bool VALID_SERIALIZATION() noexcept {
+ unsigned seen=0;
+ for(auto d:OPERATIONS){
+  const unsigned i=static_cast<unsigned>(d);
+  if(i>=static_cast<unsigned>(DOMAIN::COUNT)||(seen&(1u<<i)))return false;
+  seen|=1u<<i;
+  const auto r=FIND(d);unsigned separators=0;
+  if(!r.data||!r.size)return false;
+  for(unsigned j=0;j<r.size;++j){
+   if(r.data[j]=='|'){
+    if(!j||j+1==r.size||r.data[j-1]=='|')return false;
+    ++separators;
+   }
+  }
+  if(separators!=4)return false;
+ }
+ return seen==255u;
+}
+namespace NEUROPLASTICITY { inline constexpr auto topology=FIND(DOMAIN::NEUROPLASTICITY); }
+namespace EDUCATION { inline constexpr auto topology=FIND(DOMAIN::EDUCATION); }
+namespace ACCESSIBILITY { inline constexpr auto topology=FIND(DOMAIN::ACCESSIBILITY); }
+namespace RESEARCH { inline constexpr auto topology=FIND(DOMAIN::RESEARCH); }
+namespace INFRASTRUCTURE { inline constexpr auto topology=FIND(DOMAIN::INFRASTRUCTURE); }
 namespace FINANCE {
- inline constexpr auto topology=TOPOLOGIES[5];
- // Same currency, valuation date basis, and scope required.
+ inline constexpr auto topology=FIND(DOMAIN::FINANCE);
  constexpr REDUX::Ratio ROI(U cost,U proceeds) noexcept {
   return proceeds<cost?REDUX::fraction(cost-proceeds,cost,true):
                         REDUX::fraction(proceeds-cost,cost);
  }
 }
-namespace RECOVERY { inline constexpr auto topology=TOPOLOGIES[6]; }
-namespace PREVENTION { inline constexpr auto topology=TOPOLOGIES[7]; }
+namespace RECOVERY { inline constexpr auto topology=FIND(DOMAIN::RECOVERY); }
+namespace PREVENTION { inline constexpr auto topology=FIND(DOMAIN::PREVENTION); }
 
 enum class ROUTE : unsigned char {
  HOLD, REVIEW, ADAPT, RECOVER, CONTINUE, STOP
@@ -75,7 +106,7 @@ constexpr RECEIPT REVIEW(const VECTOR& v,
   r.proposed=ROUTE::STOP;return r;
  }
  if(v.safety==SIGNAL::NO){r.proposed=ROUTE::STOP;return r;}
- if(!FIND(v.domain)||!v.observation_id||!v.protocol_id||
+ if(!FIND(v.domain).data||!v.observation_id||!v.protocol_id||
     !v.outcome_unit_id||v.consent!=CONSENT::YES||
     v.safety!=SIGNAL::YES)return r;
  // Human or physical intervention decisions require external qualified review.
@@ -106,8 +137,9 @@ namespace NEUROPLASTICITY {
  static_assert(!ACCOUNT({REDUX::limit,1,0}).valid);
  static_assert(!ACCOUNT({1,0,REDUX::limit}).valid);
 }
-static_assert(sizeof(TOPOLOGIES)/sizeof(TOPOLOGIES[0])==static_cast<unsigned>(DOMAIN::COUNT));
-static_assert(!FIND(DOMAIN::COUNT));
+static_assert(VALID_SERIALIZATION());
+static_assert(sizeof(OPERATIONS)/sizeof(OPERATIONS[0])==static_cast<unsigned>(DOMAIN::COUNT));
+static_assert(!FIND(DOMAIN::COUNT).data);
 static_assert(FINANCE::ROI(100,125).numerator==1&&FINANCE::ROI(100,125).denominator==4);
 static_assert(FINANCE::ROI(100,75).negative);
 static_assert(FINANCE::ROI(0,75).status==REDUX::Status::zero_baseline);
