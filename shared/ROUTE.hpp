@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "FOXLOXBOX.hpp"
+#include "longa_vectoring.hpp"
 namespace swe {
 namespace routing {
 
@@ -17,6 +18,22 @@ public:
     }
     constexpr bool ARMED() const noexcept { return armed_; }
 };
+
+// ROUTE's canonical unit payload is the repository's established TOOLONGA_VECTOR.
+// Control topology and payload identity remain separate: moving a vector does not
+// merge, own, or rewrite its lanes.
+using UNIT_TYPE=SWE::VECTORING::LONGAS::TOOLONGA_VECTOR;
+using WORD_VECTOR=SWE::VECTORING::LONGAS::WORD_VECTOR;
+
+constexpr UNIT_TYPE MAKE_UNIT(const WORD_VECTOR& from,
+                              const WORD_VECTOR& to) noexcept {
+    return SWE::VECTORING::LONGAS::ORIENT(from,to);
+}
+constexpr bool VERIFY_UNIT(const WORD_VECTOR& from,
+                           const WORD_VECTOR& to,
+                           const UNIT_TYPE& unit) noexcept {
+    return SWE::VECTORING::LONGAS::VERIFY(from,to,unit);
+}
 
 // ROUTE C++20 three-node traversal.
 // C/I/A are project node labels, not a reference to a real-world agency.
@@ -50,6 +67,12 @@ struct ROUTE_TRACE final {
     bool hit_a;
 };
 
+struct VECTOR_ROUTE_TRACE final {
+    ROUTE_TRACE route;
+    UNIT_TYPE unit;
+    bool unit_verified;
+};
+
 constexpr ROUTE_TRACE GO_FORWARD(ROUTE_NODE start) noexcept {
     const auto next=FORWARD(start);
     return {start,next,next,next,false,false,next==ROUTE_NODE::A};
@@ -57,17 +80,27 @@ constexpr ROUTE_TRACE GO_FORWARD(ROUTE_NODE start) noexcept {
 
 constexpr ROUTE_TRACE REVERSE_I_UTURN_A() noexcept {
     constexpr auto start=ROUTE_NODE::I;
-    constexpr auto first=REVERSE(start);       // I -> C
-    constexpr auto uturn=first;                // turn at C
-    constexpr auto through_i=FORWARD(uturn);   // C -> I
-    constexpr auto hit=FORWARD(through_i);     // I -> A
+    constexpr auto first=REVERSE(start);
+    constexpr auto uturn=first;
+    constexpr auto through_i=FORWARD(uturn);
+    constexpr auto hit=FORWARD(through_i);
     return {start,first,uturn,hit,true,true,hit==ROUTE_NODE::A};
+}
+
+constexpr VECTOR_ROUTE_TRACE CARRY(ROUTE_TRACE route,
+                                   const WORD_VECTOR& from,
+                                   const WORD_VECTOR& to) noexcept {
+    const auto unit=MAKE_UNIT(from,to);
+    return {route,unit,VERIFY_UNIT(from,to,unit)};
 }
 
 constexpr bool VALID(const ROUTE_TRACE& trace) noexcept {
     if(trace.reversed&&trace.start==ROUTE_NODE::I)
         return trace.uturned&&trace.hit==ROUTE_NODE::A&&trace.hit_a;
     return true;
+}
+constexpr bool VALID(const VECTOR_ROUTE_TRACE& trace) noexcept {
+    return VALID(trace.route)&&trace.unit_verified;
 }
 
 constexpr auto ROUTE_C=GO_FORWARD(ROUTE_NODE::C);
@@ -82,6 +115,13 @@ static_assert(ROUTE_REVERSE_I.uturn==ROUTE_NODE::C);
 static_assert(ROUTE_REVERSE_I.hit==ROUTE_NODE::A);
 static_assert(VALID(ROUTE_REVERSE_I));
 
+constexpr WORD_VECTOR UNIT_FROM{{1u,2u,3u,4u,5u,6u}};
+constexpr WORD_VECTOR UNIT_TO{{6u,5u,4u,3u,2u,1u}};
+constexpr auto ROUTED_UNIT=CARRY(ROUTE_REVERSE_I,UNIT_FROM,UNIT_TO);
+static_assert(ROUTED_UNIT.unit_verified);
+static_assert(VALID(ROUTED_UNIT));
+
+inline constexpr bool UNIT_IS_TOOLONGA_VECTOR=true;
 inline constexpr bool C_CAN_START=true;
 inline constexpr bool I_CAN_START=true;
 inline constexpr bool A_CAN_START=true;
@@ -91,6 +131,7 @@ inline constexpr bool HIT_A_FORCES_CONCLUSION=false;
 inline constexpr bool ROUTE_EQUALS_OWNERSHIP=false;
 inline constexpr bool ROUTE_EQUALS_RELATIONSHIP=false;
 inline constexpr bool ROUTE_EQUALS_AUTHORITY=false;
+inline constexpr bool VECTOR_ROUTE_MERGES_LANES=false;
 inline constexpr bool FAILURE_BECOMES_POLICY=false;
 
 // Serialized accounting only. Concurrent callers require external synchronization.
