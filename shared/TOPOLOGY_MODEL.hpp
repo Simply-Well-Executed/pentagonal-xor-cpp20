@@ -31,7 +31,7 @@ constexpr REVIEW SYNTHESIZE(const QUADITIONARY& q) noexcept {
         const auto& s=q.lanes[i];
         if(static_cast<unsigned>(s.lane)!=i||s.kind!=EXPECTED[i]||!s.source_id||
            (s.finding!=FINDING::SUPPORTS && s.finding!=FINDING::LIMITS &&
-            s.finding!=FINDING::CONTRADICTS)) {incomplete=true;continue;}
+            s.finding!=FINDING::CONTRADICTS)) return REVIEW::HOLD;
         for(unsigned j=0;j<i;++j)
             if(q.lanes[j].source_id==s.source_id) incomplete=true;
         if(s.finding==FINDING::CONTRADICTS) conflict=true;
