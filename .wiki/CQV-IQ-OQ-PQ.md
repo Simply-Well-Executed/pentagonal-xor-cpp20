@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: 0BSD -->
 # PentagonalXOR XQ / YQ: Qualification Protocol
 
-Protocol XQ-388-001, revision 4 (supersedes XQ revision 3), 2026-12-05. DRAFT FOR APPROVAL / RELEASE HOLD.
+Protocol XQ-388-001, revision 5 (supersedes XQ revision 4), 2026-12-05. DRAFT FOR APPROVAL / RELEASE HOLD.
 Prepared by ChatGPT as an internal protocol drafter, not an independent validation engineer or quality-unit approver.
 
 ## Intended use and boundaries
@@ -18,7 +18,7 @@ Implementation: [XQ.hpp](../shared/XQ.hpp). The 27 original checkpoints and all 
 
 ## STARLINES / DOUBT / QQ
 The corrected symbol name is Star of David (hexagram). Geometry is inspiration only. Two equilateral triangles share a geometric centroid; XQ and YQ are distinct logical labels, with display offsets only.
-Unique diagram names (all end in Q): IQ installation, OQ operation, PQ performance; FQ functional outcome, VQ verification, BQ basis; XQ forward center, YQ reflection center, DQ doubt question, TQ TING question, UQ TONG question, QQ butterfly junction. Reflection nodes reference the same canonical evidence, not duplicate qualifications. Forward IQ > OQ > PQ; reflection FQ > VQ > BQ. TING_TONG swaps the two question records reversibly. BE_CAREFUL_OR_YOU_DIE is a symbolic review gate, not a safety guarantee. DOUBT 9:9:9:9 covers inquiry, scientific method, bias and bounded resolution; candidate Wikipedia references in STARLINES.hpp require source qualification. Rendering is static SVG and exact lattice geometry, not physical stellar simulation.
+Unique diagram names (all end in Q): IQ installation, OQ operation, PQ performance; FQ functional outcome, VQ verification, BQ basis; XQ forward center, YQ reflection center, DQ doubt question, TQ TING question, UQ TONG question, QQ butterfly junction. Reflection nodes reference the same canonical evidence, not duplicate qualifications. Forward IQ > OQ > PQ; reflection FQ > VQ > BQ. TING means PROBLEM; TONG means FORGIVENESS. TING_TONG swaps the two question records reversibly, preserving their provenance. Forgiveness does not erase evidence and is never mandatory. LIL_DICKY_$AVE_DAT_MONEY_FEATURING_FETTY_WAP_AND_RICH_HOMIE is a symbolic review gate, not a safety guarantee. DOUBT 9:9:9:9 covers inquiry, scientific method, bias and bounded resolution; candidate Wikipedia references in STARLINES.hpp require source qualification. Rendering is static SVG and exact lattice geometry, not physical stellar simulation.
 Attribution (project owner's account): The owner's skill development in manufacturing regulatory requirements and validation benefited from supervision by Nancy Huang, reading her unpublished guides, and mentorship while at PSC Biotech Corporation of Pomona, California. This acknowledges the owner's reported experience only; no unpublished text reproduced, independent verification, endorsement, or company qualification asserted.
 Implementation: [STARLINES.hpp](../shared/STARLINES.hpp).
 
