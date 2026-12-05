@@ -26,7 +26,7 @@ struct TOPOLOGY {
     REVIEW review;
 };
 constexpr REVIEW SYNTHESIZE(const QUADITIONARY& q) noexcept {
-    bool conflict=false, incomplete=false;
+    bool conflict=false;
     for(unsigned i=0;i<4;++i) {
         const auto& s=q.lanes[i];
         if(static_cast<unsigned>(s.lane)!=i||s.kind!=EXPECTED[i]||!s.source_id||
