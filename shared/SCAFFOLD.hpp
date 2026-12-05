@@ -74,7 +74,7 @@ constexpr bool ACYCLIC() noexcept {
 static_assert(ACYCLIC());
 struct MODULE {
     TOPIC topic;
-    U revision_id, protocol_id;
+    U claim_id, revision_id, protocol_id;
     CORNERSTONE cornerstone;
     N::QUADITIONARY evidence;
     N::CHECK_RECEIPT practice, independent_demonstration;
@@ -90,15 +90,15 @@ struct SCAFFOLD {
 constexpr SCAFFOLD REVIEW(const MODULE& m,U independently_demonstrated) noexcept {
     const auto need=CLOSURE(m.topic);
     SCAFFOLD r{m,need,need&~independently_demonstrated,STATUS::HOLD};
-    if(!BIT(m.topic)||!m.revision_id||!m.protocol_id||
+    if(!BIT(m.topic)||!m.claim_id||!m.revision_id||!m.protocol_id||
        independently_demonstrated>>COUNT)return r;
     bool complete=true;
     for(unsigned i=0;i<4;++i) {
         const auto s=m.evidence.lane[i];
-        if(s.inspected&&s.finding==N::FINDING::CONTRADICTS) {
+        if(s.inspected&&s.claim_id==m.claim_id&&s.finding==N::FINDING::CONTRADICTS) {
             r.status=STATUS::CONFLICT;return r;
         }
-        if(!s.id||!s.origin_family||!s.claim_id||!s.locator_id||
+        if(!s.id||!s.origin_family||s.claim_id!=m.claim_id||!s.locator_id||
            !s.inspected||!s.independently_assessed||
            s.kind==N::SOURCE_KIND::UNKNOWN||
            static_cast<unsigned>(s.kind)>static_cast<unsigned>(N::SOURCE_KIND::SYNTHETIC)||
