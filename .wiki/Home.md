@@ -17,6 +17,10 @@ Developer documentation for the native C++20 project. Start with the task you wa
 | [Glossary](Glossary.md) | [ARIARI](ARIARI.md) | [Troubleshooting](Troubleshooting.md) |
 | [Source Map](Source-Map.md) | [TALON](TALON.md) | [Release Status](Release-Status.md) |
 
+## PentagonalXOR XQ / YQ qualification
+
+- [XQ / YQ protocol for PR #388](CQV-IQ-OQ-PQ.md): frozen main and candidate baselines, 27 checks, evidence and approval holds.
+
 ## Documentation sets
 
 - Developer guides: setup, architecture, build and test tasks.

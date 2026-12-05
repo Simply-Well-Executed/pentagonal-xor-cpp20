@@ -1,3 +1,5 @@
+#include "../shared/TOPOLOGY_MODEL.hpp"
+#include "../shared/THREAD_TOPOLOGY.hpp"
 #include "pentagonal_suite.hpp"
 #include "../shared/deca_sigma.hpp"
 #include "../shared/tri_pi.hpp"
@@ -19,7 +21,9 @@
 #include "../shared/slidingtoolong.hpp"
 #include "../shared/eulers_jig_canonical.hpp"
 #include "../shared/coreao.hpp"
-#include "../shared/TOPOLOGY_MODEL.hpp"
+#include "../shared/CORNERSTONE.hpp"
+#include "../shared/STARS.hpp"
+#include "../shared/IDEA.hpp"
 #include "../shared/ALONZ_ROOM.hpp"
 #include "../shared/THIRD.hpp"
 #include "../shared/DISCOVERY_LEARNING.hpp"
@@ -279,3 +283,23 @@ static_assert(SWE::ALONZ_ROOM::HELD(SWE::ALONZ_ROOM::CHOOSE({},SWE::ALONZ_ROOM::
 static_assert(SWE::forecasting::FORECASTING({1,{-6,-3},SWE::forecasting::ORIGIN::OBSERVED},{2,{4,4},SWE::forecasting::ORIGIN::OBSERVED},3,2).z.twice.y==1);
 
 static_assert(SWE::topology_model::BUILD({}, {2}).review==SWE::topology_model::REVIEW::HOLD);
+
+static_assert(SWE::dragon_bite::EQUILIBRIUM({}).status==SWE::dragon_bite::STATUS::HOLD);
+
+static_assert(SWE::directed_discovery::FORECAST({4097,20,80,0,1}).status==SWE::directed_discovery::STATUS::PASS);
+
+static_assert(SWE::processor_model::INSPECT({}).status==SWE::directed_discovery::STATUS::HOLD);
+
+static_assert(SWE::natural_reasons::ENTER({}, {1,0}).status==SWE::natural_reasons::RESULT::ACCEPTED);
+
+static_assert(SWE::standardization::REVIEW(SWE::standardization::INITIAL)==SWE::standardization::STATUS::HOLD);
+
+static_assert(SWE::scaffold::ACYCLIC());
+static_assert(SWE::tidy::ROUTE({})==SWE::tidy::FAMILY::HOLD);
+
+static_assert(SWE::kunting::REVIEW({}).status==SWE::kunting::STATUS::HOLD);
+
+static_assert(SWE::stars::VALID_MAP());
+static_assert(SWE::stars::REFLECT({}).status==SWE::psychoanalysis::STATUS::HOLD);
+
+static_assert(SWE::idea::REVIEW({})==SWE::idea::STATUS::HOLD);

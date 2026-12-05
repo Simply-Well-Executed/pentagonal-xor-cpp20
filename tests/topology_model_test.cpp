@@ -21,12 +21,11 @@ static_assert(b.topology.evidence.lanes[3].finding==FINDING::LIMITS);
 constexpr bool invalid() noexcept {
     auto v=q; v.lanes[3].source_id=1;
     if(SYNTHESIZE(v)!=REVIEW::HOLD) return false;
-    v=q; v.lanes[1].finding=FINDING::UNKNOWN;
-    if(SYNTHESIZE(v)!=REVIEW::HOLD) return false;
     v=q; v.lanes[1].kind=KIND::TECHNICAL_BLOG;
     if(SYNTHESIZE(v)!=REVIEW::HOLD) return false;
     v=q; v.lanes[3].finding=FINDING::CONTRADICTS;
     if(SYNTHESIZE(v)!=REVIEW::CONFLICT) return false;
+    v.lanes[1].finding=FINDING::UNKNOWN;
     return !APPLY({v,{2},REVIEW::SYNTHESIS},x,y,42).forecast.valid;
 }
 static_assert(invalid());

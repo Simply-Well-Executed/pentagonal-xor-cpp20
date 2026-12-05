@@ -169,6 +169,20 @@ if(SWE_STD_FREE_CORE_ONLY)
     shared/ARTISM.hpp
     shared/FORECASTING.hpp
     shared/TOPOLOGY_MODEL.hpp
+    shared/THREAD_TOPOLOGY.hpp
+    shared/STRINGYTOOLONG_SHINYJEWEL.hpp
+    shared/COLLEGE_HOMEWORK_AKA_DIRECTED_DISCOVERY.hpp
+    shared/PROCESSOR.hpp
+    shared/CORNERSTONE.hpp
+    shared/NEAT.hpp
+    shared/STANDARDIZATION.hpp
+    shared/TIDY.hpp
+    shared/SCAFFOLD.hpp
+    shared/KUNTING.hpp
+    shared/PSYCHOANALYSIS.hpp
+    shared/STARS.hpp
+    shared/IDEA.hpp
+    shared/redux.hpp
     shared/THAILONGA_KREBS.hpp
     shared/RESPIRATION_LAB.hpp
     shared/THAILONZA.hpp
@@ -265,8 +279,12 @@ install(FILES shared/polarity.hpp shared/toolonga_positive.hpp shared/toolonga_n
 install(FILES shared/tsar.hpp DESTINATION include/swe)
 install(FILES shared/INNOVATION.hpp shared/SDLC_VARIABLE_BEST_PRACTICES_MODEL.hpp DESTINATION include/swe)
 include(CTest)
+install(FILES shared/JUSTICE.hpp shared/POLICEWORK.hpp shared/UNKNOWN_PRESERVED.hpp shared/ICOR.hpp shared/LASAGNA.hpp shared/FORENSIC_SCIENCES.hpp shared/FORENSICS_CIA_NINE.hpp shared/DIGITAL_FORENSICS.hpp shared/HUMAN_QUESTION.hpp shared/SCALPULA.hpp shared/physics_lab_formulium.hpp DESTINATION include/swe)
+install(FILES shared/PSYCHOANALYSIS.hpp shared/STARS.hpp shared/IDEA.hpp shared/COMMON_LAW.hpp shared/KUNTING.hpp shared/TIDY.hpp shared/SCAFFOLD.hpp shared/NEAT.hpp shared/STANDARDIZATION.hpp shared/CORNERSTONE.hpp shared/PROCESSOR.hpp shared/COLLEGE_HOMEWORK_AKA_DIRECTED_DISCOVERY.hpp shared/coreao.hpp shared/tri_pi.hpp shared/deca_sigma.hpp shared/redux.hpp DESTINATION include/swe)
 # FORECASTING: exact half-unit aesthetic coordinates and provenance.
-install(FILES shared/ARTISM.hpp shared/FORECASTING.hpp shared/TOPOLOGY_MODEL.hpp DESTINATION include/swe)
+install(FILES shared/ARTISM.hpp shared/FORECASTING.hpp shared/TOPOLOGY_MODEL.hpp shared/THREAD_TOPOLOGY.hpp DESTINATION include/swe)
+install(FILES shared/ARTISM.hpp shared/FORECASTING.hpp shared/TOPOLOGY_MODEL.hpp shared/THREAD_TOPOLOGY.hpp
+  shared/STRINGYTOOLONG_SHINYJEWEL.hpp shared/toolong_q62_core.hpp shared/slidingtoolong.hpp shared/eulers_jig_canonical.hpp DESTINATION include/swe)
 if(BUILD_TESTING)
     add_executable(forecasting_test tests/forecasting_test.cpp)
     target_compile_features(forecasting_test PRIVATE cxx_std_20)
@@ -274,6 +292,42 @@ if(BUILD_TESTING)
     add_executable(topology_model_test tests/topology_model_test.cpp)
     target_compile_features(topology_model_test PRIVATE cxx_std_20)
     add_test(NAME topology_quaditionary_fielding COMMAND topology_model_test)
+    add_executable(thread_topology_test tests/thread_topology_test.cpp)
+    target_compile_features(thread_topology_test PRIVATE cxx_std_20)
+    add_test(NAME thread_topology_999 COMMAND thread_topology_test)
+    add_executable(dragon_bite_test tests/dragon_bite_test.cpp)
+    target_compile_features(dragon_bite_test PRIVATE cxx_std_20)
+    add_test(NAME dragon_bite_equal_representations COMMAND dragon_bite_test)
+    add_executable(directed_discovery_test tests/directed_discovery_test.cpp)
+    target_compile_features(directed_discovery_test PRIVATE cxx_std_20)
+    add_test(NAME directed_discovery_core_clock COMMAND directed_discovery_test)
+    add_executable(processor_test tests/processor_test.cpp)
+    target_compile_features(processor_test PRIVATE cxx_std_20)
+    add_test(NAME processor_clock_coreao_airgap COMMAND processor_test)
+    add_executable(cornerstone_test tests/cornerstone_test.cpp)
+    target_compile_features(cornerstone_test PRIVATE cxx_std_20)
+    add_test(NAME cornerstone_frequency_natural_queue COMMAND cornerstone_test)
+    add_executable(neat_test tests/neat_test.cpp)
+    target_compile_features(neat_test PRIVATE cxx_std_20)
+    add_test(NAME neat_evidence_review COMMAND neat_test)
+    add_executable(tidy_test tests/tidy_test.cpp)
+    target_compile_features(tidy_test PRIVATE cxx_std_20)
+    add_test(NAME tidy_study_plan COMMAND tidy_test)
+    add_executable(scaffold_test tests/scaffold_test.cpp)
+    target_compile_features(scaffold_test PRIVATE cxx_std_20)
+    add_test(NAME scaffold_cornerstone_dependencies COMMAND scaffold_test)
+    add_executable(kunting_test tests/kunting_test.cpp)
+    target_compile_features(kunting_test PRIVATE cxx_std_20)
+    add_test(NAME kunting_practicum_review COMMAND kunting_test)
+    add_executable(stars_test tests/stars_test.cpp)
+    target_compile_features(stars_test PRIVATE cxx_std_20)
+    add_test(NAME stars_seven_witness_parity COMMAND stars_test)
+    add_executable(idea_test tests/idea_test.cpp)
+    target_compile_features(idea_test PRIVATE cxx_std_20)
+    add_test(NAME idea_nuance_cling_review COMMAND idea_test)
+    add_executable(lasagna_test tests/lasagna_test.cpp)
+    target_compile_features(lasagna_test PRIVATE cxx_std_20)
+    add_test(NAME lasagna_layered_evidence COMMAND lasagna_test)
 endif()
 # RESPIRATION LAB: abstract evidence pivot, no physical control.
 install(FILES shared/THAILONGA_KREBS.hpp shared/RESPIRATION_LAB.hpp
@@ -1374,3 +1428,71 @@ if(MSVC AND BUILD_TESTING)
   add_test(NAME atomictoolong_integrity COMMAND atomictoolong_test)
 endif()
 install(FILES shared/ATOMICTOOLONG.hpp DESTINATION include/swe)
+
+# RAINBONE: native cross-laboratory compile and regression probe.
+if(MSVC AND BUILD_TESTING)
+  add_executable(rainbone_test tests/rainbone_test.cpp)
+  target_compile_features(rainbone_test PRIVATE cxx_std_20)
+  set_target_properties(rainbone_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(rainbone_test PRIVATE /W4 /permissive-)
+  add_test(NAME rainbone_cross_laboratory_integrity COMMAND rainbone_test)
+endif()
+install(FILES
+  shared/ACADEMIC_INTEGRITY.hpp
+  shared/BATCHING.hpp
+  shared/CABESA.hpp
+  shared/CARCADEAN_RHYTHYM.hpp
+  shared/CBT_HEAL.hpp
+  shared/CELL.hpp
+  shared/COPYRIGHT.hpp
+  shared/ERROR_RECOVERY.hpp
+  shared/EXPLOSION.hpp
+  shared/FACTORIO.hpp
+  shared/FOLDINGDATUM.hpp
+  shared/HUMANISM_COREAO.hpp
+  shared/INCLINATION.hpp
+  shared/INVEHICLES.hpp
+  shared/KINDOFNICE.hpp
+  shared/MANUFACTURING.hpp
+  shared/METRONOME.hpp
+  shared/OLIFACTORY.hpp
+  shared/ORPHAN.hpp
+  shared/PENTAGONAL_ACAS.hpp
+  shared/PHYSICAL_SCIENCES_SCALE.hpp
+  shared/PLATELETS.hpp
+  shared/POUNDS_PER_SQUARE_INCHES_CUBEDOFF.hpp
+  shared/REASONING.hpp
+  shared/RULER.hpp
+  shared/STAR_OF_ADVENTURE.hpp
+  shared/STAR_STRATEGY.hpp
+  shared/TALIS.hpp
+  shared/TISSUES_FAMILY_SYSTEMS.hpp
+  shared/TRYST.hpp
+  shared/TRYSTED.hpp
+  shared/TWERKY.hpp
+  DESTINATION include/swe)
+
+install(FILES shared/CLEARED_VIAL_LINE.hpp DESTINATION include/swe)
+
+install(FILES shared/XQ.hpp DESTINATION include/swe)
+
+install(FILES shared/STARLINES.hpp DESTINATION include/swe)
+
+# SIGNAL: independent native regression; existing COREAO remains unchanged.
+if(MSVC AND BUILD_TESTING)
+  add_executable(signal_septogonal_test tests/signal_septogonal_test.cpp)
+  target_compile_features(signal_septogonal_test PRIVATE cxx_std_20)
+  set_target_properties(signal_septogonal_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(signal_septogonal_test PRIVATE /W4 /permissive-)
+  add_test(NAME signal_septogonal_integrity COMMAND signal_septogonal_test)
+endif()
+install(FILES shared/SIGNAL.hpp shared/SEPTOGONAL_XOR.hpp DESTINATION include/swe)
+
+if(MSVC AND BUILD_TESTING)
+  add_executable(network_prime_test tests/network_prime_test.cpp)
+  target_compile_features(network_prime_test PRIVATE cxx_std_20)
+  set_target_properties(network_prime_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(network_prime_test PRIVATE /W4 /permissive-)
+  add_test(NAME network_prime_integrity COMMAND network_prime_test)
+endif()
+install(FILES shared/NETWORK_PRIME.hpp DESTINATION include/swe)
