@@ -100,18 +100,6 @@ constexpr bool JEWELS_IS_NOT() noexcept {
            (SUPERTOOLONG::ALL()^SUPERTOOLONG::ALL())==0;
 }
 
-constexpr bool ROUND_TRIP_ALL_JEWELS() noexcept {
-    for(unsigned i=0;i<SUPERTOOLONG::GENE_COUNT;++i) {
-        const GENOME source{MASK{1}<<i,MASK{1}<<i};
-        const auto jewel=JEWELS(i,source);
-        const auto witness=PUNCH_OUT(i,jewel.genome);
-        const auto restored=BACK_TO_TOOLONG(witness);
-        if(restored.traits!=source.traits ||
-           (restored.provenance&source.provenance)!=source.provenance)return false;
-    }
-    return true;
-}
-
 constexpr bool PLC_TRIAL_BY_DISCOVERY() noexcept {
     for(unsigned s=0;s<16;++s) {
         const auto d=DISCOVER(static_cast<PLC_NAME>(s));
@@ -139,6 +127,87 @@ constexpr PARTICIPANT JEWELS(unsigned id,GENOME source,bool consent=true) noexce
             {SUPERTOOLONG::ALL()^source.traits,
              source.provenance|source.traits},
             consent};
+}
+
+
+enum class DIMENSION5 : unsigned char {
+    SOURCE,
+    JEWEL,
+    NULL_STATE,
+    WITNESS,
+    RESTORED
+};
+
+// NULL is explicit presence information. It is not FALSE, zero, UNKNOWN,
+// absence of provenance, or a third human category.
+struct NULLP {
+    bool present;
+};
+
+struct JEWEL5D {
+    GENOME source;
+    GENOME jewel;
+    NULLP null_state;
+    JEWS witness;
+    GENOME restored;
+};
+
+constexpr JEWEL5D OBSERVE_5D(unsigned id,GENOME source,bool inject_null=false) noexcept {
+    const auto jewel=JEWELS(id,source);
+    const auto witness=PUNCH_OUT(id,jewel.genome);
+    return {source,jewel.genome,{inject_null},witness,
+            inject_null?GENOME{}:BACK_TO_TOOLONG(witness)};
+}
+
+enum class PLC5_NAME : unsigned char {
+    NOTP,
+    NULLP_HOLD,
+    ROUNDTRIP_P,
+    NORP,
+    UNCLASSIFIED
+};
+
+struct PLC5_DISCOVERY {
+    PLC5_NAME name;
+    bool source_present;
+    bool jewel_is_not;
+    bool null_present;
+    bool witness_valid;
+    bool roundtrip_identity;
+};
+
+constexpr PLC5_DISCOVERY DISCOVER_5D(const JEWEL5D& x) noexcept {
+    const bool notp=x.jewel.traits==(SUPERTOOLONG::ALL()^x.source.traits);
+    const bool roundtrip=!x.null_state.present &&
+        x.restored.traits==x.source.traits &&
+        (x.restored.provenance&x.source.provenance)==x.source.provenance;
+    const PLC5_NAME name=x.null_state.present?PLC5_NAME::NULLP_HOLD:
+                         roundtrip?PLC5_NAME::ROUNDTRIP_P:
+                         notp?PLC5_NAME::NOTP:PLC5_NAME::UNCLASSIFIED;
+    return {name,true,notp,x.null_state.present,x.witness.valid,roundtrip};
+}
+
+constexpr bool ROUND_TRIP_ALL_JEWELS() noexcept {
+    for(unsigned i=0;i<SUPERTOOLONG::GENE_COUNT;++i) {
+        const GENOME source{MASK{1}<<i,MASK{1}<<i};
+        const auto observed=OBSERVE_5D(i,source,false);
+        const auto d=DISCOVER_5D(observed);
+        if(!d.jewel_is_not||!d.witness_valid||!d.roundtrip_identity||
+           d.name!=PLC5_NAME::ROUNDTRIP_P)return false;
+
+        const auto nulled=OBSERVE_5D(i,source,true);
+        const auto n=DISCOVER_5D(nulled);
+        if(!n.null_present||n.roundtrip_identity||
+           n.name!=PLC5_NAME::NULLP_HOLD)return false;
+    }
+    return true;
+}
+
+// NORP remains a two-input Boolean discovery inside the five-dimensional
+// observation envelope; NULL does not silently collapse to FALSE.
+constexpr bool NORP_5D_WITNESS() noexcept {
+    const auto nor=DISCOVER(PLC_NAME::NORP);
+    return nor.signature==1u&&nor.name==PLC_NAME::NORP;
 }
 
 struct RECEIPT {
@@ -205,6 +274,7 @@ static_assert(REGRESSION());
 static_assert(JEWELS_IS_NOT());
 static_assert(ROUND_TRIP_ALL_JEWELS());
 static_assert(PLC_TRIAL_BY_DISCOVERY());
+static_assert(NORP_5D_WITNESS());
 
 inline constexpr bool P_EQUALS_NP_PROVEN=false;
 inline constexpr bool BIG_BANG_THEORY_IS_COSMOLOGY=false;
@@ -217,5 +287,10 @@ inline constexpr bool JEWS_NAMES_A_HUMAN_GROUP=false;
 inline constexpr bool JEWS_IS_CIRCUIT_WITNESS=true;
 inline constexpr bool RAW_JEWELS_HAS_UNIQUE_GATE_PER_GENE=false;
 inline constexpr bool NORP_DISCOVERED_BY_TRUTH_SIGNATURE=true;
+inline constexpr bool NULL_EQUALS_FALSE=false;
+inline constexpr bool NULL_EQUALS_ZERO=false;
+inline constexpr bool NULL_ERASES_PROVENANCE=false;
+inline constexpr bool FIVE_D_IS_PHYSICAL_DIMENSION=false;
+inline constexpr bool FIVE_D_IS_OBSERVATION_VECTOR=true;
 
 } // namespace BIG_BANG_THEORY
