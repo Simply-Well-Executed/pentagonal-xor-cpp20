@@ -14,6 +14,8 @@ struct LEG {
 };
 inline constexpr unsigned PASSES=5;
 struct TRACE { LEG leg[PASSES]; };
+// INTERPOL is the project-local name of the ICOR trace, not the international police organization.
+using INTERPOL=TRACE;
 constexpr TRACE BUILD() noexcept {
     using N=NODE;
     const auto turn=R::REVERSE_I_UTURN_A();
