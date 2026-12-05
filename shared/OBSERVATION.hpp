@@ -7,28 +7,45 @@
 // The observed model owns the observation and equality semantics.
 namespace OBSERVATION {
 
+inline constexpr unsigned VALIDATION_REPLAYS=99999u;
+
+enum class STATUS : unsigned char {
+    TEST_OBSERVATION,
+    VALID_OBSERVATION,
+    INVALID_OBSERVATION
+};
+
 struct RECEIPT {
     unsigned requested;
     unsigned completed;
     bool stable;
+    STATUS status;
 };
 
 template<unsigned N,class INPUT,class OBSERVER,class EQUAL>
 constexpr RECEIPT REPLAY(const INPUT& frozen,OBSERVER observe,EQUAL equal) noexcept {
-    const auto baseline=observe(frozen);
+    const auto baseline=observe(frozen); // TEST_OBSERVATION
     unsigned completed=0;
     for(unsigned i=0;i<N;++i) {
         const auto current=observe(frozen);
-        if(!equal(baseline,current))return {N,completed,false};
+        if(!equal(baseline,current))
+            return {N,completed,false,STATUS::INVALID_OBSERVATION};
         ++completed;
     }
-    return {N,completed,true};
+    const auto status=(N==VALIDATION_REPLAYS)
+        ? STATUS::VALID_OBSERVATION : STATUS::TEST_OBSERVATION;
+    return {N,completed,true,status};
 }
 
 template<unsigned N,class INPUT,class OBSERVER,class EQUAL>
 constexpr bool VERIFY(const INPUT& frozen,OBSERVER observe,EQUAL equal) noexcept {
     const auto r=REPLAY<N>(frozen,observe,equal);
     return r.stable&&r.completed==N;
+}
+
+template<class INPUT,class OBSERVER,class EQUAL>
+constexpr RECEIPT VALIDATE(const INPUT& frozen,OBSERVER observe,EQUAL equal) noexcept {
+    return REPLAY<VALIDATION_REPLAYS>(frozen,observe,equal);
 }
 
 inline constexpr bool REPLAY_IS_INDEPENDENT_EXPERIMENT=false;
