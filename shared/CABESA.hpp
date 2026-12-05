@@ -29,7 +29,7 @@ constexpr RECEIPT REVIEW(const PASS (&p)[MAX_PASSES],unsigned count) noexcept {
   seen=x.verdict;
   bool distinct=true;
   for(unsigned j=0;j<i;++j){
-   if(p[j].claim!=x.claim||p[j].revision!=x.revision||p[j].protocol!=x.protocol){r.conflict=true;return r;}
+   if((p[j].claim&&p[j].claim!=x.claim)||(p[j].revision&&p[j].revision!=x.revision)||(p[j].protocol&&p[j].protocol!=x.protocol)){r.conflict=true;return r;}
    if(p[j].evidence==x.evidence||p[j].reviewer==x.reviewer)distinct=false;
   }
   if(!distinct){stable=0;last=VERDICT::UNKNOWN;continue;}
@@ -47,7 +47,14 @@ constexpr bool GAP_CONFLICT() noexcept {
   x.current=true;x.independent=true;x.verdict=i?VERDICT::FALSE:VERDICT::TRUE;
   for(unsigned j=0;j<9;++j)x.answers[j]=LEGAL::COPYRIGHT::MCQ9::KEY[j];
  }
- return REVIEW(p,3).conflict;
+ p[1].claim=1;p[1].revision=1;p[1].protocol=1;
+ const auto opposed=REVIEW(p,3);
+ if(!opposed.conflict||opposed.examined!=3)return false;
+ p[2].verdict=VERDICT::TRUE;
+ const auto gap=REVIEW(p,3);
+ if(gap.conflict||gap.verdict!=VERDICT::UNKNOWN)return false;
+ p[1]={};
+ return !REVIEW(p,3).conflict&&REVIEW(p,3).verdict==VERDICT::UNKNOWN;
 }
 static_assert(GAP_CONFLICT());
 inline constexpr PASS EMPTY[MAX_PASSES]{};
