@@ -10,7 +10,7 @@ static_assert(CLOSURE(TOPIC::LOGISTIC)&BIT(TOPIC::GENERAL_LINEAR));
 static_assert(CLOSURE(TOPIC::ESTIMATION)&BIT(TOPIC::EXPERIMENTAL_DESIGN));
 constexpr MODULE fixture() noexcept {
     MODULE m{};
-    m.topic=TOPIC::PAIRED_T;m.revision_id=1;m.protocol_id=2;
+    m.topic=TOPIC::PAIRED_T;m.claim_id=20;m.revision_id=1;m.protocol_id=2;
     m.cornerstone={{N::CHECK::PASS,11},{N::CHECK::PASS,12},{N::CHECK::PASS,13}};
     m.evidence={{{1,10,20,31,N::SOURCE_KIND::ORIGINAL_RESEARCH,N::FINDING::SUPPORTS,true,true},
       {2,10,20,32,N::SOURCE_KIND::ENCYCLOPEDIA,N::FINDING::SUPPORTS,true,true},
@@ -30,6 +30,8 @@ constexpr bool gates() noexcept {
     if(REVIEW(m,deps).status!=STATUS::HOLD)return false;
     m=fixture();m.evidence.lane[3].finding=N::FINDING::CONTRADICTS;
     if(REVIEW(m,deps).status!=STATUS::CONFLICT)return false;
+    m=fixture();m.evidence.lane[3].claim_id=21;
+    if(REVIEW(m,deps).status!=STATUS::HOLD)return false;
     m=fixture();m.evidence.lane[3].id=1;
     return REVIEW(m,deps).status==STATUS::HOLD;
 }
