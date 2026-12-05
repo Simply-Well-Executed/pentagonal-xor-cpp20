@@ -58,7 +58,13 @@ constexpr bool has_unique_history(const BranchRecord& b) noexcept {
 
 constexpr Decision classify(const BranchRecord& b, Cargo cargo) noexcept {
     // Deletion is never inferred from absence, age, divergence, or a model.
-    if (!b.provenance_recorded)
+    if (!b.branch || !b.branch[0] || !b.provenance_recorded)
+        return Decision::review;
+
+    const Relation counted_relation = b.ahead != 0
+        ? (b.behind != 0 ? Relation::diverged : Relation::ahead_only)
+        : (b.behind != 0 ? Relation::behind_only : Relation::identical);
+    if (b.relation != counted_relation)
         return Decision::review;
 
     if (cargo == Cargo::evidence)
