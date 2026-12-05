@@ -33,7 +33,10 @@
 #include "../shared/TWERKY.hpp"
 #include "../shared/CLEARED_VIAL_LINE.hpp"
 #include "../shared/XQ.hpp"
+#include "../shared/STARLINES.hpp"
 int main() {
+ if(!SWE::STARLINES::GEOMETRY())return 8;
+ if(SWE::STARLINES::DOUBT::BE_CAREFUL_OR_YOU_DIE(SWE::STARLINES::DOUBT::FIXTURE).status!=SWE::STARLINES::DOUBT::STATUS::REVIEWABLE)return 9;
  if(!SWE::XQ::FIXTURE())return 7;
  if(!SWE::CLEARED_VIAL_LINE::FIXTURE())return 6;
  if(!SWE::CABESA::GAP_CONFLICT())return 1;
