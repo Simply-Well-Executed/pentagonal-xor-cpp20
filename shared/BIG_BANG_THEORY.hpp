@@ -48,8 +48,22 @@ constexpr GENOME BACK_TO_TOOLONG(const JEWS& witness) noexcept {
 // external PLC vocabulary reference; these signatures are ordinary Boolean
 // functions, not a claim of PLCopen certification.
 enum class PLC_NAME : unsigned char {
-    FALSEP, ANDP, A_NOT_B_P, AP, NOT_A_AND_B_P, BP, XORP, ORP,
-    NORP, XNORP, NOT_BP, A_OR_NOT_B_P, NOT_AP, NOT_A_OR_B_P, NANDP, TRUEP
+    FALSEP=0,
+    NORP=1,
+    NOT_A_AND_B_P=2,
+    NOT_AP=3,
+    A_AND_NOT_B_P=4,
+    NOT_BP=5,
+    XORP=6,
+    NANDP=7,
+    ANDP=8,
+    XNORP=9,
+    BP=10,
+    A_IMPLIES_B_P=11,
+    AP=12,
+    B_IMPLIES_A_P=13,
+    ORP=14,
+    TRUEP=15
 };
 
 constexpr unsigned SIGNATURE(bool y00,bool y01,bool y10,bool y11) noexcept {
@@ -103,7 +117,7 @@ constexpr bool PLC_TRIAL_BY_DISCOVERY() noexcept {
         const auto d=DISCOVER(static_cast<PLC_NAME>(s));
         if(!d.reversible||d.signature!=s)return false;
     }
-    return DISCOVER(PLC_NAME::NORP).signature==8u;
+    return DISCOVER(PLC_NAME::NORP).signature==1u;
 }
 
 
