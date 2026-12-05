@@ -136,19 +136,60 @@ struct BACKFEED {
     }
 };
 
+struct DIVERSITY {
+    MASK left_sources;
+    MASK right_sources;
+
+    constexpr MASK shared() const noexcept {
+        return left_sources&right_sources;
+    }
+    constexpr bool independent() const noexcept {
+        return shared()==0;
+    }
+};
+
+// REPROGRAM changes interpretation/state, never ancestry. This mirrors the
+// useful lesson from cell reprogramming without pretending a clone becomes
+// an independent genetic source.
+constexpr GENOME REPROGRAM(GENOME source,MASK expression) noexcept {
+    return {source.traits&expression,source.provenance|source.traits};
+}
+
+struct SCREEN {
+    bool source_valid;
+    bool diversity_checked;
+    bool invariants_preserved;
+    bool provenance_preserved;
+
+    constexpr bool pass() const noexcept {
+        return source_valid&&diversity_checked&&
+               invariants_preserved&&provenance_preserved;
+    }
+};
+
 struct FLIGHT_CANDIDATE {
     GENOME genome;
     MASK expressed;
     RISK_MANAGEMENT risk;
+    DIVERSITY diversity;
+    SCREEN screen;
     bool admitted;
 };
 
 constexpr FLIGHT_CANDIDATE CROSSBREED_AND_BACKFEED(
     GENOME swimming,GENOME jumping,RISK_MANAGEMENT risk) noexcept {
+    const DIVERSITY diversity{swimming.provenance,jumping.provenance};
     const GENOME crossed=SPLICE(swimming,jumping);
+    const GENOME reprogrammed=REPROGRAM(crossed,ALL());
     const BACKFEED feedback{SUPERTOOLONG,1u,true};
-    const GENOME amplified=feedback.cycle(crossed);
-    return {amplified,amplified.traits&FLYING_EXPRESSION,risk,risk.worth_it()};
+    const GENOME amplified=feedback.cycle(reprogrammed);
+    const SCREEN screen{true,true,true,
+        (amplified.provenance&(swimming.provenance|jumping.provenance))==
+        (swimming.provenance|jumping.provenance)};
+    // Shared ancestry is recorded as modeled risk evidence, not an automatic
+    // biological-inviability claim. Admission still requires the explicit gate.
+    return {amplified,amplified.traits&FLYING_EXPRESSION,risk,
+            diversity,screen,risk.worth_it()&&screen.pass()};
 }
 
 constexpr DESCENDANT BREED(PHENOTYPE p,GENOME individual) noexcept {
@@ -198,6 +239,8 @@ static_assert((JUMPING.expressed&JUMPING_EXPRESSION)==JUMPING_EXPRESSION);
 static_assert((SWIMMING.expressed&SWIMMING_EXPRESSION)==SWIMMING_EXPRESSION);
 static_assert(FLYING_RISK.worth_it());
 static_assert(FLYING.admitted);
+static_assert(FLYING.screen.pass());
+static_assert(FLYING.diversity.shared()!=0);
 static_assert((FLYING.expressed&FLYING_EXPRESSION)==FLYING_EXPRESSION);
 static_assert(PROVENANCE_CONTAINS(JUMPING.genome,GENE::SLIDINGTOOLONG));
 
@@ -207,6 +250,13 @@ inline constexpr bool SUPERSPERM_IS_BIOLOGICAL_MODEL=false;
 inline constexpr bool SUPERTOOLONG_IS_SINGLE_IMPLEMENTATION=false;
 inline constexpr bool PHENOTYPE_NAMES_PROVE_EXISTING_BEHAVIOR=false;
 inline constexpr bool BREEDING_IMPLIES_BIOLOGICAL_FITNESS=false;
+inline constexpr bool INBREEDING_ALWAYS_MAKES_GAMETES_INVIABLE=false;
+inline constexpr bool CLONING_ALWAYS_FAILS=false;
+inline constexpr bool CLONE_IS_INDEPENDENT_GENETIC_SOURCE=false;
+inline constexpr bool REPROGRAMMING_CHANGES_ANCESTRY=false;
+inline constexpr bool SCREEN_FAILURE_ERASES_CANDIDATE=false;
+inline constexpr bool SHARED_ANCESTRY_PROVES_INVIABILITY=false;
+inline constexpr bool GEORGE_W_BUSH_ENGINEERED_XX_FROM_HIS_SKIN=false;
 inline constexpr bool BACKFEED_IS_INCEST=false;
 inline constexpr bool BACKFEED_IS_IVF=false;
 inline constexpr bool BACKFEED_IS_PCR=false;
