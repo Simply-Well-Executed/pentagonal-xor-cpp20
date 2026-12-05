@@ -99,6 +99,41 @@ constexpr Technique FIFTHSTROKEAMENDMENT(Context c) noexcept {
     return out;
 }
 
+// Separate entitlement from implementation. Equal constitutional entitlement
+// does not imply equal exposure to procedural burdens or equal case outcomes.
+struct Implementation {
+    bool money_bail_or_credit_constraint;
+    bool detained_pretrial;
+    bool counsel_present;
+    bool holistic_defense;
+    bool immunity_litigated;
+    bool invocation_litigated;
+};
+
+struct ImplementationWitness {
+    unsigned burdens;
+    unsigned protections;
+    bool entitlement_changed;
+    bool outcome_difference_proven;
+};
+
+constexpr ImplementationWitness IMPLEMENTATION(Implementation x) noexcept {
+    ImplementationWitness w{0u,0u,false,false};
+    if(x.money_bail_or_credit_constraint) ++w.burdens;
+    if(x.detained_pretrial) ++w.burdens;
+    if(x.counsel_present) ++w.protections;
+    if(x.holistic_defense) ++w.protections;
+    if(x.immunity_litigated) ++w.protections;
+    if(x.invocation_litigated) ++w.protections;
+
+    // Empirical literature supports associations/causal effects for specified
+    // interventions such as detention, bail and defense models. This generic
+    // record cannot infer an individual's legal outcome from class metadata.
+    w.entitlement_changed=false;
+    w.outcome_difference_proven=false;
+    return w;
+}
+
 // Census quintiles may be used for empirical outcome studies, but never as a
 // switch controlling constitutional entitlement.
 constexpr bool SAME_RIGHT_ACROSS_CLASS(Context a,Context b) noexcept {
