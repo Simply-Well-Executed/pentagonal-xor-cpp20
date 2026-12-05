@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: 0BSD -->
 # PentagonalXOR XQ / YQ: Qualification Protocol
 
-Protocol XQ-388-001, revision 3 (supersedes XQ revision 2 and CQV revision 1), 2026-12-05. DRAFT FOR APPROVAL / RELEASE HOLD.
+Protocol XQ-388-001, revision 4 (supersedes XQ revision 3), 2026-12-05. DRAFT FOR APPROVAL / RELEASE HOLD.
 Prepared by ChatGPT as an internal protocol drafter, not an independent validation engineer or quality-unit approver.
 
 ## Intended use and boundaries
@@ -12,13 +12,13 @@ PR base: forecasting-uzumaki-centrix at 9de5863d0dde03b042cc65b37b8d268dc41d2c09
 The PR is stacked; main-to-candidate comparison is not the same scope as the PR diff. Documentation commits after candidate baseline require a separate change-impact receipt before qualification.
 
 ## XQ / YQ topology
-Project-owned terminology; no company affiliation or regulatory equivalence. Historical revision retained in Git. YANG XQ traverses IQ > OQ > PQ with CENTRIX XQ. YIN XQ traverses PQ > OQ > IQ with CENTRIX YQ. Each equilateral triangle is a presentation projection; reversal changes directed traversal, not the evidence or the undirected triangle. YIN is reverse traceability, never reverse execution of prerequisites.
+Project-owned terminology; no company affiliation or regulatory equivalence. Historical revision retained in Git. YANG XQ traverses IQ > OQ > PQ with CENTRIX XQ. YIN XQ traverses PQ > OQ > IQ with CENTRIX YQ. Each equilateral triangle is a presentation projection; Reflection changes directed traversal, not the evidence or the undirected triangle. YIN traces evidence from outcomes to foundations without changing prerequisite execution order.
 Five gates: IQ, OQ, PQ, distinct evidence identifiers, independent-review receipt. Pentagonal XOR is diagnostic parity only: odd parity is not qualification. All five gates must pass for local GOOD; a bound failure is CONFLICT; missing evidence remains HOLD. Distinct IDs do not authenticate independence. No self-certification or release.
 Implementation: [XQ.hpp](../shared/XQ.hpp). The 27 original checkpoints and all existing deviations remain in force for review. No execution results have been added.
 
 ## STARLINES / DOUBT / QQ
 The corrected symbol name is Star of David (hexagram). Geometry is inspiration only. Two equilateral triangles share a geometric centroid; XQ and YQ are distinct logical labels, with display offsets only.
-Unique diagram names (all end in Q): IQ installation, OQ operation, PQ performance; RPQ reverse performance, ROQ reverse operation, RIQ reverse installation; XQ forward center, YQ reverse center, DQ doubt question, TQ TING question, UQ TONG question, QQ butterfly junction. Reverse nodes reference the same canonical evidence, not duplicate qualifications. Forward IQ > OQ > PQ; reverse RPQ > ROQ > RIQ. TING_TONG swaps the two question records reversibly. BE_CAREFUL_OR_YOU_DIE is a symbolic review gate, not a safety guarantee. DOUBT 9:9:9:9 covers inquiry, scientific method, bias and bounded resolution; candidate Wikipedia references in STARLINES.hpp require source qualification. Rendering is static SVG and exact lattice geometry, not physical stellar simulation.
+Unique diagram names (all end in Q): IQ installation, OQ operation, PQ performance; FQ functional outcome, VQ verification, BQ basis; XQ forward center, YQ reflection center, DQ doubt question, TQ TING question, UQ TONG question, QQ butterfly junction. Reflection nodes reference the same canonical evidence, not duplicate qualifications. Forward IQ > OQ > PQ; reflection FQ > VQ > BQ. TING_TONG swaps the two question records reversibly. BE_CAREFUL_OR_YOU_DIE is a symbolic review gate, not a safety guarantee. DOUBT 9:9:9:9 covers inquiry, scientific method, bias and bounded resolution; candidate Wikipedia references in STARLINES.hpp require source qualification. Rendering is static SVG and exact lattice geometry, not physical stellar simulation.
 Attribution (project owner's account): The owner's skill development in manufacturing regulatory requirements and validation benefited from supervision by Nancy Huang, reading her unpublished guides, and mentorship while at PSC Biotech Corporation of Pomona, California. This acknowledges the owner's reported experience only; no unpublished text reproduced, independent verification, endorsement, or company qualification asserted.
 Implementation: [STARLINES.hpp](../shared/STARLINES.hpp).
 
