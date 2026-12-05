@@ -8,12 +8,12 @@ struct POINT { int x,y; };
 struct EDGE { POINT from,to; };
 inline constexpr POINT VERTEX[6]{{0,2},{1,1},{1,-1},{0,-2},{-1,-1},{-1,1}};
 inline constexpr unsigned TRIANGLE[2][3]{{0,2,4},{3,5,1}};
-// Distinct diagram identifiers. R-prefix denotes reverse traceability.
-inline constexpr const char* NAMES[]{"IQ","ROQ","PQ","RIQ","OQ","RPQ","XQ","YQ","DQ","TQ","UQ","QQ"};
+// Distinct diagram identifiers. FQ = functional outcome, VQ = verification, BQ = basis.
+inline constexpr const char* NAMES[]{"IQ","VQ","PQ","BQ","OQ","FQ","XQ","YQ","DQ","TQ","UQ","QQ"};
 constexpr bool NAMING() noexcept {
  for(unsigned i=0;i<12;++i){
   unsigned n=0;while(NAMES[i][n])++n;
-  if(!n||NAMES[i][n-1]!='Q')return false;
+  if(n!=2||NAMES[i][1]!='Q')return false;
   for(unsigned j=0;j<i;++j){
    unsigned k=0;while(NAMES[i][k]&&NAMES[i][k]==NAMES[j][k])++k;
    if(NAMES[i][k]==NAMES[j][k])return false;
@@ -80,16 +80,16 @@ inline constexpr bool SAFETY_GUARANTEED=false;
 // SVG viewBox projection uses display-only approximations of sqrt(3).
 inline constexpr POINT Q_RISE[2]{{0,0},{0,4}};
 inline constexpr POINT QQ_WING[2][4]{{{0,0},{-2,2},{-2,-2},{0,0}},{{0,0},{2,2},{2,-2},{0,0}}};
-// Vertex labels follow VERTEX order: IQ, ROQ, PQ, RIQ, OQ, RPQ.
+// Vertex labels follow VERTEX order: IQ, VQ, PQ, BQ, OQ, FQ.
 inline constexpr char HEXAGRAM_SVG[]=
  "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'>"
  "<g fill='none' stroke='currentColor' stroke-width='2'>"
  "<path d='M120 20 L206.603 170 L33.397 170 Z'/>"
  "<path d='M120 220 L33.397 70 L206.603 70 Z'/>"
  "</g><g fill='currentColor' font-size='10' text-anchor='middle'>"
- "<text x='120' y='15'>IQ</text><text x='216' y='65'>ROQ</text>"
- "<text x='216' y='181'>PQ</text><text x='120' y='234'>RIQ</text>"
- "<text x='24' y='181'>OQ</text><text x='24' y='65'>RPQ</text>"
+ "<text x='120' y='15'>IQ</text><text x='216' y='65'>VQ</text>"
+ "<text x='216' y='181'>PQ</text><text x='120' y='234'>BQ</text>"
+ "<text x='24' y='181'>OQ</text><text x='24' y='65'>FQ</text>"
  "<text x='105' y='116'>XQ</text><text x='135' y='116'>YQ</text>"
  "</g></svg>";
 inline constexpr char QQ_SVG[]=
