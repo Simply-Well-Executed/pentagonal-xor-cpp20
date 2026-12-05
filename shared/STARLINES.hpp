@@ -57,7 +57,7 @@ inline constexpr const char* SOURCES[]{
 enum class STATE : unsigned char { UNKNOWN,RESOLVED,CONFLICT };
 struct QUESTION { XQ::U claim,revision,protocol,evidence; STATE state; };
 // Wing semantics describe recovery, not permission to erase a finding.
-inline constexpr char QQ_TITLE[]="LIL_DICKY_$AVE_DAT_MONEY_FEATURING_FETTY_WAP_AND_RICH_HOMIE";
+inline constexpr char QQ_TITLE[]="QQ";
 inline constexpr char TING_MEANING[]="PROBLEM";
 inline constexpr char TONG_MEANING[]="FORGIVENESS";
 inline constexpr bool FORGIVENESS_ERASES_EVIDENCE=false;
@@ -66,7 +66,7 @@ struct QQ { QUESTION ting,tong; };
 constexpr QQ TING_TONG(QQ q) noexcept {return {q.tong,q.ting};}
 enum class STATUS : unsigned char { HOLD,CONFLICT,REVIEWABLE };
 struct RECEIPT { QQ original; STATUS status; bool release_authorized; };
-constexpr RECEIPT LIL_DICKY_SAVE_DAT_MONEY_FEATURING_FETTY_WAP_AND_RICH_HOMIE(QQ q) noexcept {
+constexpr RECEIPT REVIEW_QQ(QQ q) noexcept {
  RECEIPT r{q,STATUS::HOLD,false};
  const auto a=q.ting,b=q.tong;
  if(!a.claim||a.claim!=b.claim||!a.revision||a.revision!=b.revision||!a.protocol||a.protocol!=b.protocol)return r;
@@ -76,9 +76,9 @@ constexpr RECEIPT LIL_DICKY_SAVE_DAT_MONEY_FEATURING_FETTY_WAP_AND_RICH_HOMIE(QQ
 }
 inline constexpr QQ FIXTURE{{1,1,1,1,STATE::RESOLVED},{1,1,1,2,STATE::RESOLVED}};
 static_assert(TING_TONG(TING_TONG(FIXTURE)).ting.evidence==1);
-static_assert(LIL_DICKY_SAVE_DAT_MONEY_FEATURING_FETTY_WAP_AND_RICH_HOMIE(FIXTURE).status==STATUS::REVIEWABLE);
-static_assert(LIL_DICKY_SAVE_DAT_MONEY_FEATURING_FETTY_WAP_AND_RICH_HOMIE({}).status==STATUS::HOLD);
-static_assert(LIL_DICKY_SAVE_DAT_MONEY_FEATURING_FETTY_WAP_AND_RICH_HOMIE({FIXTURE.ting,FIXTURE.ting}).status==STATUS::HOLD);
+static_assert(REVIEW_QQ(FIXTURE).status==STATUS::REVIEWABLE);
+static_assert(REVIEW_QQ({}).status==STATUS::HOLD);
+static_assert(REVIEW_QQ({FIXTURE.ting,FIXTURE.ting}).status==STATUS::HOLD);
 inline constexpr bool AUTOMATIC_REPEAT=false;
 inline constexpr bool SAFETY_GUARANTEED=false;
 }
@@ -103,6 +103,33 @@ inline constexpr char QQ_SVG[]=
  "<g fill='none' stroke='currentColor' stroke-width='2'>"
  "<path d='M120 80 L30 15 L30 145 Z M120 80 L210 15 L210 145 Z'/>"
  "</g><g fill='currentColor' text-anchor='middle'><text x='72' y='84'>TQ</text><text x='168' y='84'>UQ</text><text x='120' y='76'>QQ</text></g></svg>";
+namespace BUSINESS {
+inline constexpr char AIRGAP[]="BUSINESS";
+inline constexpr char ATMOSPHERE[]="LIL_DICKY_$AVE_DAT_MONEY_FEATURING_FETTY_WAP_AND_RICH_HOMIE";
+inline constexpr bool QQ_MAY_MOVE=true;
+inline constexpr bool PROBLEM_RETAINED=true;
+inline constexpr bool FORGIVENESS_VOLUNTARY=true;
+inline constexpr bool PROFIT_OVERRIDES_INTEGRITY=false;
+inline constexpr bool AUDIO_PLAYBACK_IMPLEMENTED=false;
+inline constexpr bool NETWORK_ISOLATION_ESTABLISHED=false;
+// Move the view only; the original problem and forgiveness roles are fixed.
+struct VIEW { DOUBT::QQ original; bool reflected; };
+constexpr VIEW PRONTERA(DOUBT::QQ q) noexcept {return {q,false};}
+constexpr VIEW TING_TONG(VIEW v) noexcept {v.reflected=!v.reflected;return v;}
+constexpr DOUBT::QUESTION LEFT(VIEW v) noexcept {return v.reflected?v.original.tong:v.original.ting;}
+constexpr DOUBT::QUESTION RIGHT(VIEW v) noexcept {return v.reflected?v.original.ting:v.original.tong;}
+constexpr bool FIXTURE() noexcept {
+ auto v=PRONTERA(DOUBT::FIXTURE);
+ auto w=TING_TONG(v);
+ auto z=TING_TONG(w);
+ return LEFT(w).evidence==v.original.tong.evidence&&
+ RIGHT(w).evidence==v.original.ting.evidence&&
+ z.original.ting.evidence==v.original.ting.evidence&&
+ z.original.tong.evidence==v.original.tong.evidence&&!z.reflected&&
+ DOUBT::REVIEW_QQ(v.original).status==DOUBT::REVIEW_QQ(w.original).status;
+}
+static_assert(FIXTURE());
+}
 inline constexpr bool PHYSICAL_STELLAR_SIMULATION=false;
 inline constexpr bool PIXEL_RENDERER_IMPLEMENTED=false;
 }
