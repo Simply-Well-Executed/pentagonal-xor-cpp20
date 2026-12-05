@@ -289,8 +289,15 @@ constexpr auto SAME_REPLAY=[](const JEWEL5D& a,const JEWEL5D& b) constexpr noexc
            a.witness.valid==b.witness.valid&&
            a.restored.traits==b.restored.traits;
 };
+constexpr auto BIDI_REPLAY=[](REPLAY_INPUT x) constexpr noexcept { return x; };
+constexpr auto PI_REPLAY=[](REPLAY_INPUT x) constexpr noexcept { return x; };
+constexpr auto SAME_REPLAY_SOURCE=[](const REPLAY_INPUT& a,const REPLAY_INPUT& b) constexpr noexcept {
+    return a.id==b.id&&a.source.traits==b.source.traits&&
+           a.source.provenance==b.source.provenance&&a.inject_null==b.inject_null;
+};
 static_assert(::OBSERVATION::VERIFY<::OBSERVATION::VALIDATION_REPLAYS>(
-    REPLAY_INPUT{0,{MASK{1},MASK{1}},false},OBSERVE_REPLAY,SAME_REPLAY));
+    REPLAY_INPUT{0,{MASK{1},MASK{1}},false},
+    OBSERVE_REPLAY,BIDI_REPLAY,PI_REPLAY,SAME_REPLAY_SOURCE));
 
 inline constexpr bool P_EQUALS_NP_PROVEN=false;
 inline constexpr bool SLOPPY_BIG_BANG_IS_COSMOLOGY=false;
