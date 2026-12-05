@@ -37,6 +37,17 @@ struct LAM {
     bool loop;
 };
 
+// LAW is the practice-layer reading of the same loop decision.
+// It governs the next-pass boundary; it is not physical law, legislation,
+// moral law, or a claim that LAM is established PLC terminology.
+struct LAW {
+    bool continue_practice;
+
+    constexpr LAM circuit() const noexcept {
+        return {continue_practice};
+    }
+};
+
 struct MX_BUTTON {
     bool asserted;
 };
@@ -55,6 +66,27 @@ struct HAND_IN_HAND {
         return {button.asserted && control.state.loop};
     }
 };
+
+// Project-local philosophical bridge inspired by the linguistic structure of
+// a diphthong: two distinguishable targets participate in one continuous
+// trajectory. This is analogy only; linguistics does not define this circuit.
+struct DIPHTHONG {
+    bool first_distinct;
+    bool second_distinct;
+    bool continuous_motion;
+
+    constexpr bool coherent() const noexcept {
+        return first_distinct && second_distinct && continuous_motion;
+    }
+};
+
+constexpr LAW PRACTICE(const LAM lam) noexcept {
+    return {lam.loop};
+}
+
+constexpr DIPHTHONG PHILOSOPHY(const HAND_IN_HAND& pair) noexcept {
+    return {true,true,pair.effective_lam().loop};
+}
 
 struct ENGINEERING_HAT {
     HatState state;
@@ -175,8 +207,18 @@ static_assert(!ENGINEERING_HAT{HatState::off,{true}}.propeller_spins());
 static_assert(HAND_IN_HAND{{true},{{true}}}.effective_lam().loop);
 static_assert(!HAND_IN_HAND{{false},{{true}}}.effective_lam().loop);
 static_assert(!HAND_IN_HAND{{true},{{false}}}.effective_lam().loop);
+static_assert(PRACTICE(LAM{true}).continue_practice);
+static_assert(!PRACTICE(LAM{false}).continue_practice);
+static_assert(PHILOSOPHY(HAND_IN_HAND{{true},{{true}}}).coherent());
+static_assert(!PHILOSOPHY(HAND_IN_HAND{{true},{{false}}}).coherent());
 
 inline constexpr bool PLC_CIRCUIT_TOPOLOGY_PRESERVED=true;
+inline constexpr bool LAM_EQUALS_LAW=false;
+inline constexpr bool LAW_IS_PHYSICAL_LAW=false;
+inline constexpr bool LAW_IS_LEGISLATION=false;
+inline constexpr bool DIPHTHONG_IS_CIRCUIT_STANDARD=false;
+inline constexpr bool DIPHTHONG_MERGES_PARTICIPANTS=false;
+inline constexpr bool LINGUISTICS_DEFINES_PLC_CIRCUIT=false;
 inline constexpr bool LAM_REQUIRES_PHYSICAL_SWITCH=false;
 inline constexpr bool MX_BUTTON_EQUALS_MX_SWITCH=false;
 inline constexpr bool CONNECTION_MERGES_IDENTITY=false;
