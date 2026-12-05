@@ -16,24 +16,24 @@ CLEARNONE means no unexamined item is treated as cleared. No deletion, merge, re
 | Path | Audit disposition |
 |---|---|
 | CMakeLists.txt | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
-| docs/COLLEGE_HOMEWORK_AKA_DIRECTED_DISCOVERY.md | PENDING_REVIEW |
-| docs/CORNERSTONE.md | PENDING_REVIEW |
-| docs/DRAGON_BITE.md | PENDING_REVIEW |
-| docs/IDEA_TOPOLOGY.md | PENDING_REVIEW |
-| docs/KUNTING.md | PENDING_REVIEW |
-| docs/KUNTING_PRACTUM.md | PENDING_REVIEW |
-| docs/LASAGNA.md | PENDING_REVIEW |
-| docs/NEAT_PRIORITY_TOPICS.tsv | PENDING_REVIEW |
-| docs/NEAT_SOURCE_INVENTORY.tsv | PENDING_REVIEW |
-| docs/PHYSICAL_SCIENCES_TOPOLOGY.md | PENDING_REVIEW |
-| docs/PROCESSOR.md | PENDING_REVIEW |
-| docs/SCAFFOLD.md | PENDING_REVIEW |
-| docs/SCAFFOLD_SOURCES.tsv | PENDING_REVIEW |
-| docs/SCAFFOLD_TOPOLOGY.tsv | PENDING_REVIEW |
-| docs/STANDARDIZATION_NEAT.md | PENDING_REVIEW |
-| docs/STARS.md | PENDING_REVIEW |
-| docs/TIDY.md | PENDING_REVIEW |
-| docs/TIDY_PRIORITY_SCAFFOLD.tsv | PENDING_REVIEW |
+| docs/COLLEGE_HOMEWORK_AKA_DIRECTED_DISCOVERY.md | SOURCE_INSPECTED_PARTIAL; SOURCE_QUALIFICATION_PENDING |
+| docs/CORNERSTONE.md | SOURCE_INSPECTED_PARTIAL; SOURCE_QUALIFICATION_PENDING |
+| docs/DRAGON_BITE.md | SOURCE_INSPECTED_PARTIAL; SOURCE_QUALIFICATION_PENDING |
+| docs/IDEA_TOPOLOGY.md | SOURCE_INSPECTED_PARTIAL; SOURCE_QUALIFICATION_PENDING |
+| docs/KUNTING.md | SOURCE_INSPECTED_PARTIAL; SOURCE_QUALIFICATION_PENDING |
+| docs/KUNTING_PRACTUM.md | SOURCE_INSPECTED_PARTIAL; SOURCE_QUALIFICATION_PENDING |
+| docs/LASAGNA.md | SOURCE_INSPECTED_PARTIAL; SOURCE_QUALIFICATION_PENDING |
+| docs/NEAT_PRIORITY_TOPICS.tsv | SOURCE_INSPECTED_PARTIAL; SOURCE_QUALIFICATION_PENDING |
+| docs/NEAT_SOURCE_INVENTORY.tsv | SOURCE_INSPECTED_PARTIAL; SOURCE_QUALIFICATION_PENDING |
+| docs/PHYSICAL_SCIENCES_TOPOLOGY.md | SOURCE_INSPECTED_PARTIAL; SOURCE_QUALIFICATION_PENDING |
+| docs/PROCESSOR.md | SOURCE_INSPECTED_PARTIAL; SOURCE_QUALIFICATION_PENDING |
+| docs/SCAFFOLD.md | SOURCE_INSPECTED_PARTIAL; SOURCE_QUALIFICATION_PENDING |
+| docs/SCAFFOLD_SOURCES.tsv | SOURCE_INSPECTED_PARTIAL; SOURCE_QUALIFICATION_PENDING |
+| docs/SCAFFOLD_TOPOLOGY.tsv | SOURCE_INSPECTED_PARTIAL; SOURCE_QUALIFICATION_PENDING |
+| docs/STANDARDIZATION_NEAT.md | SOURCE_INSPECTED_PARTIAL; SOURCE_QUALIFICATION_PENDING |
+| docs/STARS.md | SOURCE_INSPECTED_PARTIAL; SOURCE_QUALIFICATION_PENDING |
+| docs/TIDY.md | SOURCE_INSPECTED_PARTIAL; SOURCE_QUALIFICATION_PENDING |
+| docs/TIDY_PRIORITY_SCAFFOLD.tsv | SOURCE_INSPECTED_PARTIAL; SOURCE_QUALIFICATION_PENDING |
 | shared/ACADEMIC_INTEGRITY.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
 | shared/BATCHING.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
 | shared/CABESA.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
@@ -106,3 +106,9 @@ New audit artifacts are outside the baseline count. All findings are provisional
 - CORNERSTONE preserves a valid contradiction when another lane is incomplete, and rejects out-of-range measurement domains. Implementation 14be921e990859dbe3ab309843c5086cf29b5328; regression 51fc24ab11b78029b65088fc14bc3f3f17ba5864.
 - All 30 inspected paths had no explicit std:: usage under the textual scan. 29 had an explicit 0BSD SPDX marker; tests/std_free_portable_probe.cpp did not. License provenance remains pending; no license was assigned by assumption.
 - Pending: full semantic review, independent source verification, test execution, license and dependency closure, whole repository enumeration and all 18 baseline documentation paths. No release or exception waiver.
+
+## LOT 03
+
+All remaining 18 baseline documentation paths retrieved and partially inspected. Baseline coverage 81/81; this is traversal completion, not semantic or native qualification. Five TSVs have consistent column counts and no duplicate full rows. Frozen NEAT inventory has 1147 unique path records, 1111 UNSCREENED and 36 RETIRED_EXCLUDED, all syntactically valid 40-hex blob IDs; current tree equivalence not established. SCAFFOLD has 63 unique source IDs and 34 routes with no dangling source IDs. NEAT and TIDY have 27 matching priority topics and no dangling TIDY module references. No source contents or rights inferred from ledger syntax. Existing broader inventory and qualification HOLD remains.
+
+RAINBONE = MANUFACTURING; CLEARNONE = MANUFACTURED; CLEARED_VIAL_LINE is a project-local evidence-disposition analogy, not an FDA-defined status. 9:9:9:9:8:1:2:3 totals 50 concepts. Line clearance, inspection and quality-unit release are separate controls. The new header is synthetic record review only and never authorizes product release. Commit ef91c50f66e615a4996843e6ed8e5f9d95e36785. Native probe authored, not executed.
