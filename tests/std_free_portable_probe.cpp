@@ -19,7 +19,7 @@
 #include "../shared/slidingtoolong.hpp"
 #include "../shared/eulers_jig_canonical.hpp"
 #include "../shared/coreao.hpp"
-#include "../shared/THAILONZA.hpp"
+#include "../shared/ALONZ_ROOM.hpp"
 #include "../shared/THIRD.hpp"
 #include "../shared/DISCOVERY_LEARNING.hpp"
 #include "../shared/coreao_gain.hpp"
@@ -272,3 +272,5 @@ static_assert(swe::discovery_learning::PRACTICUM(100).waist.whole == 66);
 static_assert(SWE::RESPIRATION_LAB::LINK().krebs.oxaloacetate_regenerated);
 
 static_assert(SWE::RESPIRATION_LAB::TWISTS.numerator == 233);
+
+static_assert(SWE::ALONZ_ROOM::HELD(SWE::ALONZ_ROOM::CHOOSE({},SWE::ALONZ_ROOM::ACTIVITY::SLEEP)) == SWE::ALONZ_ROOM::ITEM::NONE);
