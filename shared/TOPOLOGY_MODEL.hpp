@@ -33,7 +33,7 @@ constexpr REVIEW SYNTHESIZE(const QUADITIONARY& q) noexcept {
            (s.finding!=FINDING::SUPPORTS && s.finding!=FINDING::LIMITS &&
             s.finding!=FINDING::CONTRADICTS)) return REVIEW::HOLD;
         for(unsigned j=0;j<i;++j)
-            if(q.lanes[j].source_id==s.source_id) incomplete=true;
+            if(q.lanes[j].source_id==s.source_id) return REVIEW::HOLD;
         if(s.finding==FINDING::CONTRADICTS) conflict=true;
     }
     if(conflict) return REVIEW::CONFLICT;
