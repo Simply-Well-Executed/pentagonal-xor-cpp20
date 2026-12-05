@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
 
-// UZUMAKI / THREADED / GLINTING / TERARIUM
+// UZUMAKI / THREADED / GLINTING / TREELINE
 // EXPLORATORY LAB model distilled from the 2026-12-04 geometry thread.
 //
 // Standard mathematics kept distinct from project-local vocabulary:
@@ -11,7 +11,7 @@
 // * exp(x) is natural-base exponential growth; ln(x) is its inverse.
 // Project-local thetaTAN/thetan/thett/bobbafett are aliases for the angular
 // parameter only. They do NOT redefine the standard tan() function.
-// THREADED, GLINTING and TERARIUM below are project-local model names.
+// THREADED, GLINTING and TREELINE below are project-local model names.
 // CROSS_THREAD remains deliberately undefined: THREADED != CROSS_THREAD.
 
 namespace SWE::UZUMAKI_LAB {
@@ -144,37 +144,34 @@ struct THREADED_GLINTING_BIDI {
     }
 };
 
-// TERARIUM grows FORWARDS. It is intentionally not BiDi restoration.
-// The finite series is a deterministic rational approximation to exp(x):
-// 1 + x + x^2/2! + ... + x^Terms/Terms!.
-// It models a numeric growth factor only, not literal botany or biological law.
-template<unsigned Terms>
-constexpr Ratio NATURAL_FORWARD(Ratio x) noexcept {
-    Ratio sum=RATIO(1,1);
-    Ratio term=RATIO(1,1);
-    for(unsigned k=1;k<=Terms;++k){
-        term=MUL(term,RATIO(x.n,x.d*static_cast<S64>(k)));
-        sum=ADD(sum,term);
-    }
-    return sum;
-}
+// TREELINE is the capability boundary for forward tree growth.
+// Wikipedia's ecological concept is a boundary: inside it trees are capable
+// of growing; beyond it environmental conditions prevent tree growth.
+// Therefore TREELINE does not invent a universal exp(), log(), or Euler growth
+// law. Growth amount belongs to a separately evidenced biological model.
+enum class TreeLineState : unsigned { inside, boundary, beyond };
 
-template<unsigned Terms>
-struct TERARIUM {
-    Ratio acorn;
-    Ratio rate;
-    Ratio time;
-    Ratio growth;
-    Ratio tree;
-    bool forward;
+struct TREELINE {
+    Ratio position;
+    Ratio limit;
+    TreeLineState state;
+    bool growth_capable;
 };
 
-template<unsigned Terms>
-constexpr TERARIUM<Terms> GROW_TERARIUM(Ratio acorn,Ratio rate,Ratio time) noexcept {
-    const Ratio exponent=MUL(rate,time);
-    const Ratio growth=NATURAL_FORWARD<Terms>(exponent);
-    return {acorn,rate,time,growth,MUL(acorn,growth),
-            acorn.valid&&rate.valid&&time.valid&&growth.valid};
+constexpr TREELINE LOCATE_TREELINE(Ratio position,Ratio limit) noexcept {
+    if(!position.valid||!limit.valid) return {{0,1,false},{0,1,false},
+                                              TreeLineState::beyond,false};
+    const S64 left=position.n*limit.d;
+    const S64 right=limit.n*position.d;
+    if(left<right) return {position,limit,TreeLineState::inside,true};
+    if(left==right) return {position,limit,TreeLineState::boundary,true};
+    return {position,limit,TreeLineState::beyond,false};
+}
+
+// ACORN -> TREE remains ALONZ custody. TREELINE only answers whether a supplied
+// position is still in the zone capable of supporting forward tree growth.
+constexpr bool GROWS_FORWARDS(const TREELINE& line) noexcept {
+    return line.growth_capable && line.state!=TreeLineState::beyond;
 }
 
 static_assert(BIDI_RESTORES());
@@ -191,11 +188,14 @@ static_assert(EQ(ZERO_TANGENT.radius,RATIO(2,1)));
 static_assert(EQ(ZERO_TANGENT.m,RATIO(2,1)));
 static_assert(EQ(ZERO_TANGENT.b_line,RATIO(-4,1)));
 
-constexpr auto ACORN_ONE=GROW_TERARIUM<6>(RATIO(1,1),RATIO(1,1),RATIO(1,1));
-static_assert(ACORN_ONE.forward);
-static_assert(ACORN_ONE.tree.n>ACORN_ONE.acorn.n);
+constexpr TREELINE WITHIN_LINE=LOCATE_TREELINE(RATIO(9,1),RATIO(10,1));
+constexpr TREELINE AT_LINE=LOCATE_TREELINE(RATIO(10,1),RATIO(10,1));
+constexpr TREELINE BEYOND_LINE=LOCATE_TREELINE(RATIO(11,1),RATIO(10,1));
+static_assert(GROWS_FORWARDS(WITHIN_LINE));
+static_assert(GROWS_FORWARDS(AT_LINE));
+static_assert(!GROWS_FORWARDS(BEYOND_LINE));
 
 inline constexpr bool CROSS_THREAD_IMPLEMENTED=false;
-inline constexpr bool BIOLOGICAL_TREE_GROWTH_INFERRED=false;
-static_assert(!CROSS_THREAD_IMPLEMENTED && !BIOLOGICAL_TREE_GROWTH_INFERRED);
+inline constexpr bool UNIVERSAL_TREE_GROWTH_LAW_INFERRED=false;
+static_assert(!CROSS_THREAD_IMPLEMENTED && !UNIVERSAL_TREE_GROWTH_LAW_INFERRED);
 } // namespace SWE::UZUMAKI_LAB
