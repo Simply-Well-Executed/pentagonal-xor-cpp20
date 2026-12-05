@@ -1423,3 +1423,46 @@ if(MSVC AND BUILD_TESTING)
   add_test(NAME atomictoolong_integrity COMMAND atomictoolong_test)
 endif()
 install(FILES shared/ATOMICTOOLONG.hpp DESTINATION include/swe)
+
+# RAINBONE: native cross-laboratory compile and regression probe.
+if(MSVC AND BUILD_TESTING)
+  add_executable(rainbone_test tests/rainbone_test.cpp)
+  target_compile_features(rainbone_test PRIVATE cxx_std_20)
+  set_target_properties(rainbone_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(rainbone_test PRIVATE /W4 /permissive-)
+  add_test(NAME rainbone_cross_laboratory_integrity COMMAND rainbone_test)
+endif()
+install(FILES
+  shared/ACADEMIC_INTEGRITY.hpp
+  shared/BATCHING.hpp
+  shared/CABESA.hpp
+  shared/CARCADEAN_RHYTHYM.hpp
+  shared/CBT_HEAL.hpp
+  shared/CELL.hpp
+  shared/COPYRIGHT.hpp
+  shared/ERROR_RECOVERY.hpp
+  shared/EXPLOSION.hpp
+  shared/FACTORIO.hpp
+  shared/FOLDINGDATUM.hpp
+  shared/HUMANISM_COREAO.hpp
+  shared/INCLINATION.hpp
+  shared/INVEHICLES.hpp
+  shared/KINDOFNICE.hpp
+  shared/MANUFACTURING.hpp
+  shared/METRONOME.hpp
+  shared/OLIFACTORY.hpp
+  shared/ORPHAN.hpp
+  shared/PENTAGONAL_ACAS.hpp
+  shared/PHYSICAL_SCIENCES_SCALE.hpp
+  shared/PLATELETS.hpp
+  shared/POUNDS_PER_SQUARE_INCHES_CUBEDOFF.hpp
+  shared/REASONING.hpp
+  shared/RULER.hpp
+  shared/STAR_OF_ADVENTURE.hpp
+  shared/STAR_STRATEGY.hpp
+  shared/TALIS.hpp
+  shared/TISSUES_FAMILY_SYSTEMS.hpp
+  shared/TRYST.hpp
+  shared/TRYSTED.hpp
+  shared/TWERKY.hpp
+  DESTINATION include/swe)
