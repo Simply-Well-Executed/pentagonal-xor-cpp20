@@ -13,7 +13,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 Read the [canonical SURRENDER safety statement](docs/SURRENDER_SAFETY.md). Conceptual models do not authorize physical realization; the proposed 9D/8D review boundary is project-local, not a hardware specification. Physical qualification remains HOLD pending independent evidence and explicit review.
 
 
-This repository contains a small standalone numerical C++20 program with no network access or bundled dependencies.
+The repository's original core is a small standalone numerical C++20 program. The wider research tree contains additional experimental build, documentation, local-loopback, interoperability and third-party-tooling surfaces described by the README and their own scoped records. Do not infer repository-wide network isolation, dependency absence, production readiness or security certification from the original core's properties. Experimental network-related models and tests are not authorization to contact external systems; each surface retains its own evidence, provenance and release status.
 
 ## Report a security issue
 
