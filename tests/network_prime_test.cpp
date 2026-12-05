@@ -25,5 +25,23 @@ int main(){
   if(!N::COMMON_TIME::PING(a,c)||N::COMMON_TIME::RX(a).q!=q)return 7;
  }
  if(!N::QUANTUM::PING(N::QUANTUM::FLIP(N::QUANTUM::Q)))return 8;
+ // RAW preserves object identity, constness, array extent and payload.
+ unsigned raw[4]{0,107,255,~0u};
+ const unsigned frozen=107;
+ if(&N::DENISTHEGRIPPER(raw)!=&raw ||
+    &N::DENISTHEGRIPPER(frozen)!=&frozen)return 9;
+ for(unsigned v=0;v<256;++v)
+  if(N::VISTA::WORD(v,0)!=v)return 10;
+ for(unsigned q=0;q<4;++q){
+  if(N::VISTA::POWER(q,0)!=q ||
+     N::VISTA::WALK(q,0)!=q ||
+     N::VISTA::WALK(q,0,true)!=q)return 11;
+  if(N::VISTA::POWER(q,23)!=(q^3u))return 12;
+ }
+ if(raw[0]!=0||raw[1]!=107||raw[2]!=255||raw[3]!=~0u)return 13;
+ auto clock=N::COMMON_TIME::SERIAL(1);
+ if(&N::DENISTHEGRIPPER(clock)!=&clock ||
+    !clock.latched||clock.epoch!=1)return 14;
+ if(&N::DENISTHEGRIPPER(N::QUANTUM::Q)!=&N::QUANTUM::Q)return 15;
  return 0;
 }
