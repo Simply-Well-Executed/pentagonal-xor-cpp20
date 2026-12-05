@@ -62,6 +62,50 @@ namespace CLEANED {
    source&&source!=before.original.source_id;
   return {before,after,comparable,comparable&&after.proposed==ROUTE::REVIEW_FIT};
  }
+ // One-shot, synthetic-only repetition with explicit finite budget.
+ enum class END : unsigned char { HOLD, FAILURE, BUDGET };
+ struct STEP { G::CircleU environment; KIND::CONDITIONS conduct; U source; };
+ inline constexpr unsigned MAX_STEPS=16;
+ struct RUN {
+  RECEIPT checkpoint, failed;
+  RECEIPT history[MAX_STEPS];
+  unsigned attempted, accepted;
+  END end;
+  bool repeat_enabled, failure_recorded;
+ };
+ constexpr RUN PRACTUM(INPUT initial,const STEP* steps,unsigned count,
+                        bool one_shot_permission) noexcept {
+  RUN out{};
+  out.checkpoint=REVIEW(initial);
+  out.end=END::HOLD;
+  if(!one_shot_permission||!steps||!count||count>MAX_STEPS||
+     out.checkpoint.proposed!=ROUTE::REVIEW_FIT)return out;
+  out.repeat_enabled=true;
+  out.end=END::BUDGET;
+  for(unsigned i=0;i<count;++i){
+   auto next=out.checkpoint.original;
+   next.environment=steps[i].environment;
+   next.conduct=steps[i].conduct;
+   next.source_id=steps[i].source;
+   const auto candidate=REVIEW(next);
+   out.history[out.attempted++]=candidate;
+   bool fresh=next.source_id&&next.source_id!=initial.source_id;
+   for(unsigned j=0;j<i;++j)
+    if(steps[j].source==next.source_id)fresh=false;
+   // This fixture starts with a valid fit: any loss of fit, consent,
+   // safety, provenance or geometry is a stop, not a license to continue.
+   if(!fresh||candidate.proposed!=ROUTE::REVIEW_FIT){
+    out.failed=candidate;
+    out.failure_recorded=true;
+    out.end=END::FAILURE;
+    break; // checkpoint remains the preceding accepted receipt
+   }
+   out.checkpoint=candidate;
+   ++out.accepted;
+  }
+  out.repeat_enabled=false;
+  return out;
+ }
  inline constexpr bool AUTOMATIC_REPEAT=false;
  inline constexpr bool SHAPE_MUTATION_AUTHORIZED=false;
 }
@@ -79,6 +123,20 @@ static_assert(!CLEANED::RECHECK(REVIEW({G::FACE,G::HEIGHT_CIRCLE,EXAMPLE,1}),
  G::ENCLOSING_CIRCLE,EXAMPLE,1).fit_resolved);
 static_assert(!CLEANED::RECHECK(REVIEW({G::FACE,G::HEIGHT_CIRCLE,EXAMPLE,1}),
  G::ENCLOSING_CIRCLE,{},2).fit_resolved);
+inline constexpr CLEANED::STEP SYNTHETIC_STEPS[]{
+ { {60,32,4900},EXAMPLE,2 },
+ { {60,32,4624},EXAMPLE,3 },
+ { {60,32,0},EXAMPLE,4 },
+ { {60,32,6400},EXAMPLE,5 }
+};
+inline constexpr auto SYNTHETIC_RUN=CLEANED::PRACTUM(
+ {G::FACE,G::ENCLOSING_CIRCLE,EXAMPLE,1},SYNTHETIC_STEPS,4,true);
+static_assert(SYNTHETIC_RUN.attempted==3&&SYNTHETIC_RUN.accepted==2);
+static_assert(SYNTHETIC_RUN.failure_recorded&&SYNTHETIC_RUN.failed.original.source_id==4);
+static_assert(SYNTHETIC_RUN.checkpoint.original.source_id==3);
+static_assert(SYNTHETIC_RUN.end==CLEANED::END::FAILURE&&!SYNTHETIC_RUN.repeat_enabled);
+static_assert(CLEANED::PRACTUM({G::FACE,G::ENCLOSING_CIRCLE,EXAMPLE,1},
+ SYNTHETIC_STEPS,4,false).attempted==0);
 inline constexpr bool GEOMETRY_MEASURES_HUMAN_WORTH=false;
 inline constexpr bool CONDUCT_LABEL_IS_PERSON_CLASSIFICATION=false;
 inline constexpr bool AUTOMATIC_INTERVENTION_AUTHORIZED=false;
