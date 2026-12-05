@@ -54,4 +54,58 @@ static_assert(LENGTH_TO_METRES(REDUX::limit,UNIT::NAUTICAL_MILE).status==REDUX::
 // Affine/logarithmic conversions and uncertainty propagation pending.
 inline constexpr bool COMPLETE_WORLD_UNIT_CATALOGUE=false;
 inline constexpr bool INDEPENDENT_QUALIFICATION=false;
+
+// Mathematical classifications are not measurement units or human labels.
+namespace NONLINEAR {
+ inline constexpr char SERIALIZED[]=
+  "NONLINEAR/1|DOMAIN>OPERATION>EXACTNESS>AFFINE_TEST>STATUS>PROVENANCE";
+ inline constexpr char SOURCES[]=
+  "FORMAL_PROOF|https://isa-afp.org/entries/Unsolvable_Quintic.html\n"
+  "REFERENCE|https://encyclopediaofmath.org/wiki/Algebraic_equation\n"
+  "TERTIARY_1|https://en.wikipedia.org/wiki/Abel%E2%80%93Ruffini_theorem\n"
+  "TERTIARY_2|https://en.wikipedia.org/wiki/Fixed-point_theorem\n";
+ enum class CLASS : unsigned char {
+  RATIONAL, ALGEBRAIC_IRRATIONAL, TRANSCENDENTAL, UNKNOWN
+ };
+ enum class RADICAL_STATUS : unsigned char {
+  UNKNOWN, EXPRESSIBLE, NOT_EXPRESSIBLE_OVER_RATIONALS
+ };
+ enum class OPERATION_STATUS : unsigned char {
+  UNKNOWN, DEFINED, UNDEFINED, OUTSIDE_DOMAIN, OVERFLOW
+ };
+ enum class AFFINE_STATUS : unsigned char {
+  UNKNOWN, CONSISTENT_ON_SAMPLES, CONTRADICTED, OVERFLOW
+ };
+ struct SYMBOL { const char* name; CLASS kind; RADICAL_STATUS radicals; };
+ inline constexpr SYMBOL EXAMPLES[]{
+  {"sqrt(2)",CLASS::ALGEBRAIC_IRRATIONAL,RADICAL_STATUS::EXPRESSIBLE},
+  {"phi",CLASS::ALGEBRAIC_IRRATIONAL,RADICAL_STATUS::EXPRESSIBLE},
+  {"pi",CLASS::TRANSCENDENTAL,RADICAL_STATUS::NOT_EXPRESSIBLE_OVER_RATIONALS},
+  {"e",CLASS::TRANSCENDENTAL,RADICAL_STATUS::NOT_EXPRESSIBLE_OVER_RATIONALS}
+ };
+ // Equal-spaced sample test, nonnegative integer outputs only.
+ // Equal successive differences do not prove global affinity.
+ constexpr AFFINE_STATUS TEST_EQUAL_SPACING(U y0,U y1,U y2) noexcept {
+  if(y1>=y0){
+   if(y2<y1)return AFFINE_STATUS::CONTRADICTED;
+   return y1-y0==y2-y1?AFFINE_STATUS::CONSISTENT_ON_SAMPLES:AFFINE_STATUS::CONTRADICTED;
+  }
+  if(y2>y1)return AFFINE_STATUS::CONTRADICTED;
+  return y0-y1==y1-y2?AFFINE_STATUS::CONSISTENT_ON_SAMPLES:AFFINE_STATUS::CONTRADICTED;
+ }
+ constexpr bool FIXED_POINT(U input,U output) noexcept {return input==output;}
+ constexpr OPERATION_STATUS DIVISION(U denominator) noexcept {
+  return denominator?OPERATION_STATUS::DEFINED:OPERATION_STATUS::UNDEFINED;
+ }
+ // Degree alone cannot classify an individual polynomial's radical solvability.
+ inline constexpr bool GENERAL_QUINTIC_RADICAL_FORMULA_EXISTS=false;
+ inline constexpr bool ALL_QUINTICS_UNSOLVABLE=false;
+ inline constexpr bool SAMPLE_AFFINITY_PROVES_GLOBAL_AFFINITY=false;
+ inline constexpr bool INDEPENDENT_QUALIFICATION=false;
+ static_assert(TEST_EQUAL_SPACING(1,3,5)==AFFINE_STATUS::CONSISTENT_ON_SAMPLES);
+ static_assert(TEST_EQUAL_SPACING(0,1,4)==AFFINE_STATUS::CONTRADICTED);
+ static_assert(TEST_EQUAL_SPACING(5,3,1)==AFFINE_STATUS::CONSISTENT_ON_SAMPLES);
+ static_assert(FIXED_POINT(0,0));
+ static_assert(DIVISION(0)==OPERATION_STATUS::UNDEFINED);
+}
 }
