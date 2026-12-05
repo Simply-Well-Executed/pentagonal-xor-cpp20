@@ -21,6 +21,7 @@
 #include "../shared/coreao.hpp"
 #include "../shared/CORNERSTONE.hpp"
 #include "../shared/STARS.hpp"
+#include "../shared/IDEA.hpp"
 #include "../shared/ALONZ_ROOM.hpp"
 #include "../shared/THIRD.hpp"
 #include "../shared/DISCOVERY_LEARNING.hpp"
@@ -298,3 +299,5 @@ static_assert(SWE::kunting::REVIEW({}).status==SWE::kunting::STATUS::HOLD);
 
 static_assert(SWE::stars::VALID_MAP());
 static_assert(SWE::stars::REFLECT({}).status==SWE::psychoanalysis::STATUS::HOLD);
+
+static_assert(SWE::idea::REVIEW({})==SWE::idea::STATUS::HOLD);
