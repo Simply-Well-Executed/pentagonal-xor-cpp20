@@ -8,7 +8,7 @@ inline constexpr char PROVENANCE[]="shared/STAR_OF_ADVENTURE.hpp|8df567f93021752
 inline constexpr char NAMING_INSPIRATION[]="https://www.ea.com/amp/news/female-character-profiles-tali";
 inline constexpr unsigned COUNT=6, AXES=4, WIDTH=9, TOTAL=216;
 enum class AXIS : unsigned char { STRUCTURE, CONTEXT, INQUIRY, ASSURANCE };
-struct DOMAIN { const char* name; const char* concept[9]; const char* reference[3]; unsigned references; };
+struct DOMAIN { const char* name; const char* topic[9]; const char* reference[3]; unsigned references; };
 inline constexpr DOMAIN DOMAINS[]{
 {"MOBA",{"ROLE","PARTICIPATION","ACCESSIBILITY","COMMUNICATION","FEEDBACK","LEARNING","COOPERATION","INTERFACE","REVIEW"},{"https://www.leagueoflegends.com/en-us/how-to-play/","https://www.dota2.com/heroes"},2},
 {"ONLINE_RPG",{"JOB","PROFESSION","BUILD","PARTY","QUEST","PROGRESSION","INVENTORY","SOCIAL_CONTEXT","CONTINUITY"},{"https://na.finalfantasyxiv.com/game_manual/pp/","https://wiki.guildwars.com/wiki/Profession","https://wiki.guildwars.com/wiki/Skill"},3},
@@ -30,7 +30,7 @@ constexpr unsigned ID(COORDINATE c) noexcept {
 constexpr RECORD LOCATE(unsigned id) noexcept {
  if(!id||id>TOTAL)return {{},nullptr,nullptr,false};
  unsigned n=id-1;COORDINATE c{n/36,(n%36)/9,n%9};
- return {c,DOMAINS[c.tali].concept[c.ordinal],QUESTIONS[c.axis],true};
+ return {c,DOMAINS[c.tali].topic[c.ordinal],QUESTIONS[c.axis],true};
 }
 constexpr bool CHECK() noexcept {
  for(unsigned i=1;i<=TOTAL;++i){auto r=LOCATE(i);if(!r.valid||ID(r.coordinate)!=i||!r.topic||!r.question)return false;}
