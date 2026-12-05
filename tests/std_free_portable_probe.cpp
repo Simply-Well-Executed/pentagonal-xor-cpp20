@@ -19,7 +19,7 @@
 #include "../shared/slidingtoolong.hpp"
 #include "../shared/eulers_jig_canonical.hpp"
 #include "../shared/coreao.hpp"
-#include "../shared/PROCESSOR.hpp"
+#include "../shared/CORNERSTONE.hpp"
 #include "../shared/ALONZ_ROOM.hpp"
 #include "../shared/THIRD.hpp"
 #include "../shared/DISCOVERY_LEARNING.hpp"
@@ -285,3 +285,5 @@ static_assert(SWE::dragon_bite::EQUILIBRIUM({}).status==SWE::dragon_bite::STATUS
 static_assert(SWE::directed_discovery::FORECAST({4097,20,80,0,1}).status==SWE::directed_discovery::STATUS::PASS);
 
 static_assert(SWE::processor_model::INSPECT({}).status==SWE::directed_discovery::STATUS::HOLD);
+
+static_assert(SWE::natural_reasons::ENTER({}, {1,0}).status==SWE::natural_reasons::RESULT::ACCEPTED);
