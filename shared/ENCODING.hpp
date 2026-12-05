@@ -4,39 +4,30 @@
 
 // ENCODING C++20
 //
-// Two independent reversible ZIPPERS can be joined by a third composite
-// zipper, project-locally named VAGINA. The name is a topology metaphor only;
-// this model makes no anatomical or biological claim.
+// Two independent reversible ZIPPERS are joined by a third project-local
+// join token I. I identifies the composite zipper and carries the two zipper
+// modes required for self-describing decode. It is not anatomy and is not
+// automatically the mathematical imaginary unit.
 //
-// Each zipper preserves lane identity and records its interleave mode.
-// VAGINA joins the two zipper receipts without flattening provenance.
+// ENCODE stores only joined data + I metadata. DECODE reconstructs the four
+// original lanes from that encoded receipt alone.
 namespace ENCODING {
 
-enum class MODE : unsigned char {
-    ABAB,   // A0 B0 A1 B1 ...
-    BABA,   // B0 A0 B1 A1 ...
-    AABB,   // pairwise A then B
-    BBAA    // pairwise B then A
-};
+enum class MODE : unsigned char { ABAB,BABA,AABB,BBAA };
 inline constexpr unsigned MODES=4u;
 
 template<unsigned N>
-struct LANES final {
-    unsigned value[N];
-};
+struct LANES final { unsigned value[N]; };
 
 template<unsigned N>
 struct ZIPPER final {
-    LANES<N> a;
-    LANES<N> b;
     unsigned zipped[2u*N];
     MODE mode;
-    bool reversible;
 };
 
 template<unsigned N>
 constexpr ZIPPER<N> ZIP(LANES<N> a,LANES<N> b,MODE mode) noexcept {
-    ZIPPER<N> out{a,b,{},mode,true};
+    ZIPPER<N> out{{},mode};
     for(unsigned i=0u;i<N;++i) {
         switch(mode) {
             case MODE::ABAB:
@@ -48,15 +39,13 @@ constexpr ZIPPER<N> ZIP(LANES<N> a,LANES<N> b,MODE mode) noexcept {
                 out.zipped[2u*i+1u]=a.value[i];
                 break;
             case MODE::AABB: {
-                const unsigned pair=(i/2u)*4u;
-                const unsigned within=i%2u;
+                const unsigned pair=(i/2u)*4u,within=i%2u;
                 out.zipped[pair+within]=a.value[i];
                 out.zipped[pair+2u+within]=b.value[i];
                 break;
             }
             case MODE::BBAA: {
-                const unsigned pair=(i/2u)*4u;
-                const unsigned within=i%2u;
+                const unsigned pair=(i/2u)*4u,within=i%2u;
                 out.zipped[pair+within]=b.value[i];
                 out.zipped[pair+2u+within]=a.value[i];
                 break;
@@ -67,10 +56,7 @@ constexpr ZIPPER<N> ZIP(LANES<N> a,LANES<N> b,MODE mode) noexcept {
 }
 
 template<unsigned N>
-struct UNZIPPED final {
-    LANES<N> a;
-    LANES<N> b;
-};
+struct UNZIPPED final { LANES<N> a; LANES<N> b; };
 
 template<unsigned N>
 constexpr UNZIPPED<N> UNZIP(const ZIPPER<N>& z) noexcept {
@@ -102,27 +88,29 @@ constexpr UNZIPPED<N> UNZIP(const ZIPPER<N>& z) noexcept {
     return out;
 }
 
-template<unsigned N>
-constexpr bool SAME(LANES<N> a,LANES<N> b) noexcept {
-    for(unsigned i=0u;i<N;++i)if(a.value[i]!=b.value[i])return false;
-    return true;
-}
-
-template<unsigned N>
-struct VAGINA final {
-    ZIPPER<N> zipper_left;
-    ZIPPER<N> zipper_right;
-    unsigned joined[4u*N];
+// I is the self-description of the third zipper.
+struct I final {
+    MODE left_mode;
+    MODE right_mode;
     bool provenance_preserved;
 };
 
 template<unsigned N>
-constexpr VAGINA<N> JOIN(ZIPPER<N> left,ZIPPER<N> right) noexcept {
-    VAGINA<N> out{left,right,{},true};
-    // Third zipper interleaves the already-zipped receipts.
-    for(unsigned i=0u;i<2u*N;++i) {
-        out.joined[2u*i]=left.zipped[i];
-        out.joined[2u*i+1u]=right.zipped[i];
+struct ENCODED final {
+    unsigned joined[4u*N];
+    I i;
+};
+
+template<unsigned N>
+constexpr ENCODED<N> ENCODE(LANES<N> a,LANES<N> b,
+                            LANES<N> c,LANES<N> d,
+                            MODE left_mode,MODE right_mode) noexcept {
+    const auto left=ZIP(a,b,left_mode);
+    const auto right=ZIP(c,d,right_mode);
+    ENCODED<N> out{{},{left_mode,right_mode,true}};
+    for(unsigned n=0u;n<2u*N;++n) {
+        out.joined[2u*n]=left.zipped[n];
+        out.joined[2u*n+1u]=right.zipped[n];
     }
     return out;
 }
@@ -131,23 +119,26 @@ template<unsigned N>
 struct DECODED final {
     UNZIPPED<N> left;
     UNZIPPED<N> right;
+    I i;
     bool valid;
 };
 
 template<unsigned N>
-constexpr DECODED<N> DECODE(const VAGINA<N>& v) noexcept {
-    auto l=v.zipper_left;
-    auto r=v.zipper_right;
-    // Recover both third-zipper lanes first, then unzip each original zipper.
-    for(unsigned i=0u;i<2u*N;++i) {
-        l.zipped[i]=v.joined[2u*i];
-        r.zipped[i]=v.joined[2u*i+1u];
+constexpr DECODED<N> DECODE(const ENCODED<N>& encoded) noexcept {
+    ZIPPER<N> left{{},encoded.i.left_mode};
+    ZIPPER<N> right{{},encoded.i.right_mode};
+    for(unsigned n=0u;n<2u*N;++n) {
+        left.zipped[n]=encoded.joined[2u*n];
+        right.zipped[n]=encoded.joined[2u*n+1u];
     }
-    const auto left=UNZIP(l);
-    const auto right=UNZIP(r);
-    return {left,right,
-            SAME(left.a,v.zipper_left.a)&&SAME(left.b,v.zipper_left.b)&&
-            SAME(right.a,v.zipper_right.a)&&SAME(right.b,v.zipper_right.b)};
+    return {UNZIP(left),UNZIP(right),encoded.i,
+            encoded.i.provenance_preserved};
+}
+
+template<unsigned N>
+constexpr bool SAME(LANES<N> a,LANES<N> b) noexcept {
+    for(unsigned i=0u;i<N;++i)if(a.value[i]!=b.value[i])return false;
+    return true;
 }
 
 constexpr bool REGRESSION() noexcept {
@@ -157,20 +148,25 @@ constexpr bool REGRESSION() noexcept {
     constexpr LANES<4> d{{13u,14u,15u,16u}};
     for(unsigned lm=0u;lm<MODES;++lm)
         for(unsigned rm=0u;rm<MODES;++rm) {
-            const auto left=ZIP(a,b,static_cast<MODE>(lm));
-            const auto right=ZIP(c,d,static_cast<MODE>(rm));
-            const auto vagina=JOIN(left,right);
-            const auto decoded=DECODE(vagina);
-            if(!decoded.valid)return false;
+            const auto encoded=ENCODE(
+                a,b,c,d,static_cast<MODE>(lm),static_cast<MODE>(rm));
+            const auto decoded=DECODE(encoded);
+            if(!decoded.valid||
+               !SAME(decoded.left.a,a)||!SAME(decoded.left.b,b)||
+               !SAME(decoded.right.a,c)||!SAME(decoded.right.b,d))
+                return false;
         }
     return true;
 }
 static_assert(REGRESSION());
 
 inline constexpr unsigned TWO_ZIPPER_FORMATIONS=MODES*MODES;
-inline constexpr bool THIRD_ZIPPER_IS_VAGINA=true;
-inline constexpr bool VAGINA_IS_PROJECT_TOPOLOGY_METAPHOR=true;
-inline constexpr bool VAGINA_IS_ANATOMY_MODEL=false;
+inline constexpr bool THIRD_ZIPPER_TOKEN_IS_I=true;
+inline constexpr bool I_IS_SELF_DESCRIBING_JOIN_METADATA=true;
+inline constexpr bool I_IS_ANATOMY=false;
+inline constexpr bool I_IS_MATHEMATICAL_IMAGINARY_UNIT=false;
+inline constexpr bool DECODE_REQUIRES_ORIGINAL_ZIPPER_OBJECTS=false;
+inline constexpr bool DECODE_OPERATES_FROM_ENCODED_RECEIPT_ALONE=true;
 inline constexpr bool ALL_16_TWO_ZIPPER_MODE_PAIRS_TESTED=true;
 inline constexpr bool ENCODE_DECODE_PRESERVES_LANES=true;
 inline constexpr bool JOIN_MERGES_IDENTITIES=false;
