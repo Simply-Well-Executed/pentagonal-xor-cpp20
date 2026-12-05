@@ -29,3 +29,18 @@ People can inspect the receipts and discuss interpretations without changing the
 If GitHub Discussions is enabled for the repository, observers may use it for conversation about the experiment. The laboratory does not automatically publish personal experiences or private information to Discussions. A human chooses what to disclose.
 
 Native MSVC/CTest execution: NOT_TESTED in this connector session.
+
+
+## Full JEWELS and PLC trial-by-discovery
+
+All 17 SUPERTOOLONG gene channels now have stable JEWELS display names: TOOLONG_JEWEL, Q62_JEWEL, BITS_JEWEL, RATIO_JEWEL, PHOTON_JEWEL, ARIARI_JEWEL, SLIDING_JEWEL, SLIPSLIDING_JEWEL, SLIPPING12D_JEWEL, SLIPPING100D_JEWEL, FRACTIONS_JEWEL, FRACTIONS_EXPANSION_JEWEL, FOLDING_JEWEL, HALTED_JEWEL, ATOMIC_JEWEL, EXACT_JEWEL, and ELECTION_JEWEL.
+
+A raw JEWELS bit is a unary complement, so every raw JEWELS channel has NOT behavior. Distinct Boolean gate names are awarded only after a complete two-input truth-signature trial.
+
+J.E.W.S. means Junction Evidence Witness State in this laboratory. It is a circuit-witness acronym only and does not denote Jewish people, Judaism, ethnicity, ancestry, or human identity. PUNCH_OUT records the jewel and provenance; BACK_TO_TOOLONG complements the trait field again while retaining provenance. A compile-time trial checks the round trip for every gene channel.
+
+PLC trial-by-discovery enumerates all 16 two-input Boolean truth signatures using bit order 00, 01, 10, 11. The names are FALSEP, NORP, NOT_A_AND_B_P, NOT_AP, A_AND_NOT_B_P, NOT_BP, XORP, NANDP, ANDP, XNORP, BP, A_IMPLIES_B_P, AP, B_IMPLIES_A_P, ORP, and TRUEP.
+
+NORP is therefore earned by signature 0001 binary (numeric signature 1): it is true only for input 00.
+
+IEC 61131-3 is used only as external PLC programming-language context. This repository experiment is not a claim of PLCopen or IEC certification.
