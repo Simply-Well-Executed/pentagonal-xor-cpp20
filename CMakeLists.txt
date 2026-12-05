@@ -169,6 +169,7 @@ if(SWE_STD_FREE_CORE_ONLY)
     shared/ARTISM.hpp
     shared/FORECASTING.hpp
     shared/TOPOLOGY_MODEL.hpp
+    shared/THREAD_TOPOLOGY.hpp
     shared/STRINGYTOOLONG_SHINYJEWEL.hpp
     shared/COLLEGE_HOMEWORK_AKA_DIRECTED_DISCOVERY.hpp
     shared/PROCESSOR.hpp
@@ -281,8 +282,8 @@ include(CTest)
 install(FILES shared/JUSTICE.hpp shared/POLICEWORK.hpp shared/UNKNOWN_PRESERVED.hpp shared/ICOR.hpp shared/LASAGNA.hpp shared/FORENSIC_SCIENCES.hpp shared/FORENSICS_CIA_NINE.hpp shared/DIGITAL_FORENSICS.hpp shared/HUMAN_QUESTION.hpp shared/SCALPULA.hpp shared/physics_lab_formulium.hpp DESTINATION include/swe)
 install(FILES shared/PSYCHOANALYSIS.hpp shared/STARS.hpp shared/IDEA.hpp shared/COMMON_LAW.hpp shared/KUNTING.hpp shared/TIDY.hpp shared/SCAFFOLD.hpp shared/NEAT.hpp shared/STANDARDIZATION.hpp shared/CORNERSTONE.hpp shared/PROCESSOR.hpp shared/COLLEGE_HOMEWORK_AKA_DIRECTED_DISCOVERY.hpp shared/coreao.hpp shared/tri_pi.hpp shared/deca_sigma.hpp shared/redux.hpp DESTINATION include/swe)
 # FORECASTING: exact half-unit aesthetic coordinates and provenance.
-install(FILES shared/ARTISM.hpp shared/FORECASTING.hpp shared/TOPOLOGY_MODEL.hpp DESTINATION include/swe)
-install(FILES shared/ARTISM.hpp shared/FORECASTING.hpp shared/TOPOLOGY_MODEL.hpp
+install(FILES shared/ARTISM.hpp shared/FORECASTING.hpp shared/TOPOLOGY_MODEL.hpp shared/THREAD_TOPOLOGY.hpp DESTINATION include/swe)
+install(FILES shared/ARTISM.hpp shared/FORECASTING.hpp shared/TOPOLOGY_MODEL.hpp shared/THREAD_TOPOLOGY.hpp
   shared/STRINGYTOOLONG_SHINYJEWEL.hpp shared/toolong_q62_core.hpp shared/slidingtoolong.hpp shared/eulers_jig_canonical.hpp DESTINATION include/swe)
 if(BUILD_TESTING)
     add_executable(forecasting_test tests/forecasting_test.cpp)
@@ -291,6 +292,9 @@ if(BUILD_TESTING)
     add_executable(topology_model_test tests/topology_model_test.cpp)
     target_compile_features(topology_model_test PRIVATE cxx_std_20)
     add_test(NAME topology_quaditionary_fielding COMMAND topology_model_test)
+    add_executable(thread_topology_test tests/thread_topology_test.cpp)
+    target_compile_features(thread_topology_test PRIVATE cxx_std_20)
+    add_test(NAME thread_topology_999 COMMAND thread_topology_test)
     add_executable(dragon_bite_test tests/dragon_bite_test.cpp)
     target_compile_features(dragon_bite_test PRIVATE cxx_std_20)
     add_test(NAME dragon_bite_equal_representations COMMAND dragon_bite_test)
