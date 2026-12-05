@@ -15,10 +15,12 @@ constexpr DRAW RENDER() noexcept {
  d.line[t*3+j]={VERTEX[TRIANGLE[t][j]],VERTEX[TRIANGLE[t][(j+1)%3]]};
  return d;
 }
-constexpr int LENGTH4(EDGE e) noexcept {int x=e.to.x-e.from.x,y=e.to.y-e.from.y;return 3*x*x+y*y;}
+constexpr int LENGTH4(EDGE e) noexcept {
+ if(e.from.x < -2||e.from.x>2||e.from.y < -2||e.from.y>2||e.to.x < -2||e.to.x>2||e.to.y < -2||e.to.y>2)return -1;
+ int x=e.to.x-e.from.x,y=e.to.y-e.from.y;return 3*x*x+y*y;
+}
 constexpr bool GEOMETRY() noexcept {
  for(auto e:RENDER().line)if(LENGTH4(e)!=12)return false;
- for(auto t:TRIANGLE){(void)t;}
  for(unsigned i=0;i<2;++i){int x=0,y=0;for(unsigned j=0;j<3;++j){auto p=VERTEX[TRIANGLE[i][j]];x+=p.x;y+=p.y;}if(x||y)return false;}
  return true;
 }
@@ -60,6 +62,21 @@ static_assert(BE_CAREFUL_OR_YOU_DIE({FIXTURE.ting,FIXTURE.ting}).status==STATUS:
 inline constexpr bool AUTOMATIC_REPEAT=false;
 inline constexpr bool SAFETY_GUARANTEED=false;
 }
+// Exact lattice paths for a shared-center hexagram and QQ butterfly.
+// SVG viewBox projection uses display-only approximations of sqrt(3).
+inline constexpr POINT Q_RISE[2]{{0,0},{0,4}};
+inline constexpr POINT QQ_WING[2][4]{{{0,0},{-2,2},{-2,-2},{0,0}},{{0,0},{2,2},{2,-2},{0,0}}};
+inline constexpr char HEXAGRAM_SVG[]=
+ "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'>"
+ "<g fill='none' stroke='currentColor' stroke-width='2'>"
+ "<path d='M120 20 L206.603 170 L33.397 170 Z'/>"
+ "<path d='M120 220 L33.397 70 L206.603 70 Z'/>"
+ "</g></svg>";
+inline constexpr char QQ_SVG[]=
+ "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 160'>"
+ "<g fill='none' stroke='currentColor' stroke-width='2'>"
+ "<path d='M120 80 L30 15 L30 145 Z M120 80 L210 15 L210 145 Z'/>"
+ "</g><g fill='currentColor' text-anchor='middle'><text x='72' y='84'>Q</text><text x='168' y='84'>Q</text></g></svg>";
 inline constexpr bool PHYSICAL_STELLAR_SIMULATION=false;
 inline constexpr bool PIXEL_RENDERER_IMPLEMENTED=false;
 }
