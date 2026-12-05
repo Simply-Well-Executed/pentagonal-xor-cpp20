@@ -29,12 +29,31 @@ enum class HatState : unsigned char {
     engineering
 };
 
-// LAM is the project-local PLC-style loop switch.
+// LAM preserves the PLC circuit semantics as an abstract logical control.
+// It is not a claim about a physical switch, contact, relay, or pushbutton.
 // true  = after a completed pass, permit another pass.
 // false = finish the current pass, preserve its record, then stop.
-// LAM does not interrupt a pass and does not erase state.
 struct LAM {
     bool loop;
+};
+
+struct MX_BUTTON {
+    bool asserted;
+};
+
+struct MX_SWITCH {
+    LAM state;
+};
+
+// "Holding hands" is an explicit project-local connection between two
+// independent abstractions. It does not merge them or transfer identity.
+struct HAND_IN_HAND {
+    MX_BUTTON button;
+    MX_SWITCH control;
+
+    constexpr LAM effective_lam() const noexcept {
+        return {button.asserted && control.state.loop};
+    }
 };
 
 struct ENGINEERING_HAT {
@@ -153,7 +172,15 @@ static_assert(!ENGINEERING_HAT{HatState::engineering,{true}}.remove().worn());
 static_assert(ENGINEERING_HAT{HatState::engineering,{true}}.propeller_spins());
 static_assert(!ENGINEERING_HAT{HatState::engineering,{false}}.propeller_spins());
 static_assert(!ENGINEERING_HAT{HatState::off,{true}}.propeller_spins());
+static_assert(HAND_IN_HAND{{true},{{true}}}.effective_lam().loop);
+static_assert(!HAND_IN_HAND{{false},{{true}}}.effective_lam().loop);
+static_assert(!HAND_IN_HAND{{true},{{false}}}.effective_lam().loop);
 
+inline constexpr bool PLC_CIRCUIT_TOPOLOGY_PRESERVED=true;
+inline constexpr bool LAM_REQUIRES_PHYSICAL_SWITCH=false;
+inline constexpr bool MX_BUTTON_EQUALS_MX_SWITCH=false;
+inline constexpr bool CONNECTION_MERGES_IDENTITY=false;
+inline constexpr bool CONNECTION_IMPLIES_OWNERSHIP=false;
 inline constexpr bool EVERY_ENGINEERING_PROCESS_HAS_FEEDBACK_PATH=true;
 inline constexpr bool LAM_FALSE_ERASES_COMPLETED_PASS=false;
 inline constexpr bool LAM_FALSE_INTERRUPTS_CURRENT_PASS=false;
