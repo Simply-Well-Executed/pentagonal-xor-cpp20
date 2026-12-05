@@ -36,4 +36,15 @@ constexpr C::P::INPUT p{{C::P::MODE::SINGLE_WORKER,1,101,102,103},
     {{{1,2,100,10}},{{1,2,100,35}}},77,swe::deca_sigma::run(2.0),{301,302,303,true,true}};
 static_assert(Q::BOND(C::BOND(p,cs,ee,stat),b.after).status==D::STATUS::PASS);
 }
+constexpr bool rainbone_cornerstone() noexcept {
+    namespace C=SWE::cornerstone;
+    namespace D=SWE::directed_discovery;
+    auto q=C::CS_RESEARCH;
+    q.lanes[0]={};
+    q.lanes[3].finding=C::FINDING::CONTRADICTS;
+    if(C::REVIEW(q)!=D::STATUS::CONFLICT)return false;
+    constexpr auto invalid=static_cast<C::DOMAIN>(255);
+    return !C::MEASURE({1,1,1,1,invalid},invalid).valid;
+}
+static_assert(rainbone_cornerstone());
 int main(){return 0;}
