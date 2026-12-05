@@ -1,8 +1,48 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
+#include "SUPERTOOLONG.hpp"
 // PHYSICS-LAB/FORMULIUM-1: exact discrete experimental models, NOT legal decisions.
 namespace SWE::PHYSICS_LAB::FORMULIUM {
 using u64=unsigned long long;
+
+// TOOLONG_LAB is a capability/provenance bridge. It does not redefine any
+// physical equation and does not turn SUPERTOOLONG's genetics metaphor into
+// biological or physical evidence.
+struct TOOLONG_LAB final {
+    struct SPECIMEN {
+        SUPERTOOLONG::GENOME supertoolong;
+        SUPERTOOLONG::DESCENDANT resting;
+        SUPERTOOLONG::DESCENDANT sleeping;
+        SUPERTOOLONG::DESCENDANT jumping;
+        SUPERTOOLONG::DESCENDANT swimming;
+        SUPERTOOLONG::FLIGHT_CANDIDATE flying;
+        bool valid;
+    };
+
+    static constexpr SPECIMEN OBSERVE() noexcept {
+        return {SUPERTOOLONG::SUPERTOOLONG,
+                SUPERTOOLONG::RESTING,
+                SUPERTOOLONG::SLEEPING,
+                SUPERTOOLONG::JUMPING,
+                SUPERTOOLONG::SWIMMING,
+                SUPERTOOLONG::FLYING,
+                SUPERTOOLONG::FLYING.admitted &&
+                SUPERTOOLONG::FLYING.screen.pass()};
+    }
+
+    static constexpr bool VERIFY(const SPECIMEN& s) noexcept {
+        return s.valid &&
+               s.supertoolong.traits==SUPERTOOLONG::ALL() &&
+               s.supertoolong.provenance==SUPERTOOLONG::ALL() &&
+               (s.resting.expressed&SUPERTOOLONG::RESTING_EXPRESSION)==SUPERTOOLONG::RESTING_EXPRESSION &&
+               (s.sleeping.expressed&SUPERTOOLONG::SLEEPING_EXPRESSION)==SUPERTOOLONG::SLEEPING_EXPRESSION &&
+               (s.jumping.expressed&SUPERTOOLONG::JUMPING_EXPRESSION)==SUPERTOOLONG::JUMPING_EXPRESSION &&
+               (s.swimming.expressed&SUPERTOOLONG::SWIMMING_EXPRESSION)==SUPERTOOLONG::SWIMMING_EXPRESSION &&
+               (s.flying.expressed&SUPERTOOLONG::FLYING_EXPRESSION)==SUPERTOOLONG::FLYING_EXPRESSION;
+    }
+};
+static_assert(TOOLONG_LAB::VERIFY(TOOLONG_LAB::OBSERVE()));
+
 struct LADDERDI final {
     static_assert(~0u==0xffffffffu);
     struct Fraction { unsigned n,d; };

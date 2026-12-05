@@ -142,3 +142,10 @@ not a change to the original DecaSigma COREAO audit,
 Pentagonal XOR parity, or audio Stability.
 
 [Full RF gain constraints and numeric tests](../docs/COREAO_GAIN.md).
+
+
+## OBSERVATION C++20 replay contract
+
+[OBSERVATION.hpp](OBSERVATION.hpp) provides the shared C++20 METHOD for deterministic observation replay: freeze input, establish a baseline, replay, compare model-owned invariants, and emit a stability receipt. BIG_BANG_THEORY, SLOPPY_BIG_BANG, and THE_ORIGINAL_BIG_BANG_MODEL currently use the contract with 999 compile-time replays.
+
+Repeatability is not treated as independent evidence, causation, or proof of a theorem. See [OBSERVATION C++20](../docs/OBSERVATION.md).

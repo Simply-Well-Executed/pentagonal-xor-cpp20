@@ -6,6 +6,7 @@ namespace FLYORFLEE {
 using NUMBER=ROLLAPONG::NUMBER;
 using U64=unsigned long long;
 using COREAO=SWE::PHYSICS_LAB::FORMULIUM::SILVERHAND_JUSTICE;
+using TOOLONG_LAB=SWE::PHYSICS_LAB::FORMULIUM::TOOLONG_LAB;
 enum class MEDIUM { WIND,WATER };
 enum class STATUS { HOLD,RECONCILED,DISAGREEMENT };
 struct YIN { NUMBER input{}; bool initiated{}; U64 witness{}; };
@@ -24,7 +25,8 @@ inline RECEIPT QUALIFY(const YIN& y,const YANG& a,const WIND_RESISTENCE& g,U64 e
     RECEIPT out{y,a,g,core,STATUS::HOLD};
     if(!y.initiated||g.loss.numerator().negative()||
        (g.medium!=MEDIUM::WIND&&g.medium!=MEDIUM::WATER)||
-       !DRYWETLAB::OBSERVE(n,rank,key).valid)return out;
+       !DRYWETLAB::OBSERVE(n,rank,key).valid||
+       !TOOLONG_LAB::VERIFY(TOOLONG_LAB::OBSERVE()))return out;
     // Preserve full rational observations; OR cannot certify their equality.
     out.status=(y.input==a.response+g.loss)?STATUS::RECONCILED:STATUS::DISAGREEMENT;
     return out;
@@ -36,6 +38,7 @@ constexpr bool CORE_WITNESS() {
     return w.shell==7&&w.standard==15&&w.changed==8;
 }
 static_assert(CORE_WITNESS());
+static_assert(TOOLONG_LAB::VERIFY(TOOLONG_LAB::OBSERVE()));
 }
 
 // BARREL_ROLL: reversible symbolic register traversal only.

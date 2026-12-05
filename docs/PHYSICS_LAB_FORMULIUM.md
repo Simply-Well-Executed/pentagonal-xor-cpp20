@@ -181,3 +181,14 @@ Middle Dot PR #378 integrates a discrete symbolic animation into the existing ph
 ## DRYWETLAB / EXACTTOOLONG
 
 [EXACTTOOLONG.hpp](../shared/EXACTTOOLONG.hpp) directly includes SLIDINGTOOLONG, FOLDINGTOOLONG and ATOMICTOOLONG. [ADDITIONALIS PAUL ALLENZ](../diaery/ADDITIONALIS_PAUL_ALLENZ.md) supplies the design provenance. DRY observes the discrete molecule, WET realizes caller-supplied exact rational bindings and reconciles folded and independent tree evaluations. Symbolic molecule only; no chemical substance, physical reaction, or empirical qualification. Native MSVC execution HOLD.
+
+
+## SUPERTOOLONG capability specimen
+
+The physical laboratory now exposes `FORMULIUM::TOOLONG_LAB` as the single integration boundary for the fresh TOOLONG mutation/splicing family. It observes SUPERTOOLONG, RESTINGTOOLONG, SLEEPINGTOOLONG, JUMPINGTOOLONG, SWIMMINGTOOLONG, and the screened/risk-admitted FLYINGTOOLONG candidate.
+
+This is capability and provenance plumbing only. It does not change physical equations, promote the genetics vocabulary into biological evidence, or make a computational phenotype a physical measurement. Existing laboratory witnesses remain authoritative for their own domains.
+
+FLYORFLEE now requires a verified TOOLONG_LAB specimen in addition to its existing DRYWETLAB witness before reconciliation can proceed. This keeps the integration centralized instead of duplicating SUPERTOOLONG trait tables across laboratories.
+
+Native MSVC/CTest validation of this integration remains NOT_TESTED in the connector session; RELEASE remains HOLD.
