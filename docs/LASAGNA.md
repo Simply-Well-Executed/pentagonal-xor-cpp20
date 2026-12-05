@@ -35,9 +35,7 @@ during the illustrative handoff; custody changes. The original from/to
 vectors remain intact. Both tagged SLIDING_VECTOR views and the
 TOOLONGA_VECTOR are verified against the originals. Existing bounded
 reforging can reject an out-of-range transformation; HOLD preserves
-raw IDs and does not truncate them. Canonical ROUTE paths are the
-three ordinary one-step forward paths plus the existing reverse-I
-U-turn to A. Termination of the route controller is not deletion or
+raw IDs and does not truncate them. The original ROUTE primitives remain available, but LASAGNA now requires the complete ICOR/2 trace described below. Termination of the route controller is not deletion or
 legal disposition. Source/destination IDs are not authenticated by
 these structural checks.
 
@@ -69,7 +67,7 @@ review or independent empirical qualification was performed here.
 
 ## Regression plan
 
-- Canonical three forward paths and reverse-I U-turn.
+- Five ordered ICOR/2 passes, all node slots, pass and origin tags; reversed fourth pass required; omitted return through I rejected.
 - Six-lane original binding, packed lane tag and oriented witness mutation.
 - Changed immutable ID, same custody, invalid route, out-of-range word.
 - Route termination once; no evidence mutation.
@@ -86,3 +84,17 @@ headers. Therefore LASAGNA belongs in the normal native MSVC build,
 not the STD-free core probe. Tests are authored; native compile,
 CTest, transitive installation and runtime import audit remain NOT_TESTED.
 No claim of GMP compliance, independent legal authority or release.
+
+## ICOR/2 — AC/DC correction
+
+The earlier isolated route and ICOR/1 duplicate A-to-C fourth pass are superseded, retained in Git history. Interpreting the user's AC/DC clue as a direction reversal, not as a physical electrical circuit, ICOR/2 is:
+
+| Pass | Nodes | Origin |
+|---|---|---|
+| 1 | C -> I -> A | Initial |
+| 2 | C -> A | Re-origin at C |
+| 3 | A -> C | Continue |
+| 4 | C -> A | Continue; reverse pass 3 |
+| 5 | I -> C -> I -> A | Re-origin at I, U-turn at C |
+
+Five passes, eight directed edges, two explicit re-originations; no invented connecting edge. Passes 2 and 4 are distinct even though their directed endpoints coincide. One unchanged logical evidence payload and the existing endpoint custody records are retained; no fabricated intermediate custody. ICOR/2 is a new protocol revision, not a comparable execution result for ICOR/1. Native MSVC/CTest NOT_TESTED. The corrected sequence is an interpretation of the AC/DC clue and remains subject to user review.
