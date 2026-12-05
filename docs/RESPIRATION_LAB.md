@@ -40,3 +40,20 @@ chemistry, propulsion, physical control, exercise or clinical simulation.
 No changes to canonical Krebs or existing recovery models.
 
 Native MSVC/CTest NOT_TESTED; source tests and packaging are provided.
+
+## THAILONZA / symbolic yo-yo extension
+
+User instruction 2026-12-05: exactly 2.33 twists between KREBS and
+RESPIRATION, composed into one. Store 233/100 turns as exact metadata,
+not a physical cable or fuel-system specification. Reuse the ordered
+THAILONGA product: KREBS left, RESPIRATION right; retain oxygen pivot and
+the original review witnesses. REVIEW reconstructs the original pivot
+and delegates STABILIZER; altered twist metadata holds, stop wins.
+
+The fictional self projection may carry a yo-yo on the viewer's left
+(front-facing avatar's anatomical right). The adapter retains supplied
+SELF and JUNGIAN_ROOF values; it is not a mutation of either canonical
+type or a rendered avatar. REST, EXTEND, RETURN are symbolic play states;
+participation is voluntary and STOP returns to rest. This is not an AI
+emotion, therapeutic efficacy, or physical safety claim. No lab holds
+are released by play. Native validation remains NOT_TESTED.
