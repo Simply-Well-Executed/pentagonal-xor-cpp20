@@ -90,11 +90,11 @@ struct DARWIN_SELECTION {
     }
 };
 
-// Thermodynamic seam for living open systems.
+// AERODYNE project gate: thermodynamic seam for living open systems.
 // Energy is transformed/transferred rather than created from nothing, and
 // real transformations are not perfectly efficient. This is thermodynamics,
 // not a "Newton law of thermodynamics".
-struct THERMO_CONSTRAINT {
+struct AERODYNE {
     bool energy_conserved;
     bool entropy_accounted;
     bool open_system_exchange_allowed;
@@ -109,12 +109,13 @@ template<unsigned Capacity>
 struct NATURAL_LAW {
     TRIAL_LEDGER<Capacity> evidence;
     DARWIN_SELECTION biology{true,true,true};
-    THERMO_CONSTRAINT physics{true,true,true};
+    AERODYNE aerodyne{true,true,true};
 
     constexpr bool candidate_empirical_invariant() const noexcept {
-        return evidence.all_observed_trials_worked() &&
+        // Frozen evaluation order: AERODYNE -> DARWIN -> EVIDENCE (A -> D -> E).
+        return aerodyne.physically_admissible() &&
                biology.selection_possible() &&
-               physics.physically_admissible();
+               evidence.all_observed_trials_worked();
     }
 
     constexpr bool universal_law_proven() const noexcept {
@@ -171,17 +172,18 @@ constexpr bool NO_HERITABLE_VARIATION_NO_SELECTION() noexcept {
 }
 static_assert(NO_HERITABLE_VARIATION_NO_SELECTION());
 
-constexpr bool THERMO_VIOLATION_BLOCKS_CANDIDATE() noexcept {
+constexpr bool AERODYNE_VIOLATION_BLOCKS_CANDIDATE() noexcept {
     NATURAL_LAW<1> law{};
     law.evidence.observe(true);
-    law.physics.energy_conserved=false;
+    law.aerodyne.energy_conserved=false;
     return !law.candidate_empirical_invariant();
 }
-static_assert(THERMO_VIOLATION_BLOCKS_CANDIDATE());
+static_assert(AERODYNE_VIOLATION_BLOCKS_CANDIDATE());
 
 inline constexpr bool TELOMERE_IS_LITERAL_ANTI_Y=false;
 inline constexpr bool FINITE_REPETITION_PROVES_UNIVERSAL_NATURAL_LAW=false;
 inline constexpr bool FITNESS_EQUALS_STRENGTH_OR_HUMAN_WORTH=false;
+inline constexpr bool AERODYNE_IS_STANDARD_THERMODYNAMIC_TERM=false;
 inline constexpr bool NEWTON_AUTHORED_LAWS_OF_THERMODYNAMICS=false;
 inline constexpr bool PHILOSOPHER_IS_AUTHORITY_OVER_NATURE=false;
 
