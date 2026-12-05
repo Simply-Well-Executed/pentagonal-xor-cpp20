@@ -72,6 +72,7 @@ constexpr bool CLUNG(const CLING& c) noexcept {
 // Connection is a separate edge; neither endpoint is changed or merged.
 // No gender identity or attachment style inferred from culture or choice.
 struct IDEA {
+    SWE::stars::INPUT stars;
     NUANCE nuance;
     FREEDOM freedom;
     SEXTANT sextant;
@@ -79,8 +80,9 @@ struct IDEA {
     U hypothesis_id, counterexample_id;
 };
 constexpr STATUS REVIEW(const IDEA& i) noexcept {
-    if(i.nuance.status==STATUS::CONFLICT)return STATUS::CONFLICT;
-    return i.nuance.status==STATUS::REVIEWABLE&&COVERED(i.freedom)&&
+    const auto stars=SWE::stars::REFLECT(i.stars);
+    if(i.nuance.status==STATUS::CONFLICT||stars.status==SWE::psychoanalysis::STATUS::CONFLICT)return STATUS::CONFLICT;
+    return stars.status==SWE::psychoanalysis::STATUS::PASS&&i.nuance.status==STATUS::REVIEWABLE&&COVERED(i.freedom)&&
            COVERED(i.sextant)&&CLUNG(i.connection)&&i.hypothesis_id&&i.counterexample_id?
            STATUS::REVIEWABLE:STATUS::HOLD;
 }
