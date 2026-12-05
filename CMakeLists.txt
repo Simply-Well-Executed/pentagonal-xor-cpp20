@@ -1472,3 +1472,13 @@ install(FILES shared/CLEARED_VIAL_LINE.hpp DESTINATION include/swe)
 install(FILES shared/XQ.hpp DESTINATION include/swe)
 
 install(FILES shared/STARLINES.hpp DESTINATION include/swe)
+
+# SIGNAL: independent native regression; existing COREAO remains unchanged.
+if(MSVC AND BUILD_TESTING)
+  add_executable(signal_septogonal_test tests/signal_septogonal_test.cpp)
+  target_compile_features(signal_septogonal_test PRIVATE cxx_std_20)
+  set_target_properties(signal_septogonal_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(signal_septogonal_test PRIVATE /W4 /permissive-)
+  add_test(NAME signal_septogonal_integrity COMMAND signal_septogonal_test)
+endif()
+install(FILES shared/SIGNAL.hpp shared/SEPTOGONAL_XOR.hpp DESTINATION include/swe)
