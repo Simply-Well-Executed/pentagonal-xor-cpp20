@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "SUPERTOOLONG.hpp"
+#include "OBSERVATION.hpp"
 
 // SLOPPY_BIG_BANG C++20
 // Twin laboratory carrying the exploratory TOOLONG/JEWELS/NULL/PLC machinery
@@ -276,6 +277,20 @@ static_assert(JEWELS_IS_NOT());
 static_assert(ROUND_TRIP_ALL_JEWELS());
 static_assert(PLC_TRIAL_BY_DISCOVERY());
 static_assert(NORP_5D_WITNESS());
+
+struct REPLAY_INPUT { unsigned id; GENOME source; bool inject_null; };
+constexpr auto OBSERVE_REPLAY=[](const REPLAY_INPUT& x) constexpr noexcept {
+    return OBSERVE_5D(x.id,x.source,x.inject_null);
+};
+constexpr auto SAME_REPLAY=[](const JEWEL5D& a,const JEWEL5D& b) constexpr noexcept {
+    return a.source.traits==b.source.traits&&
+           a.jewel.traits==b.jewel.traits&&
+           a.null_state.present==b.null_state.present&&
+           a.witness.valid==b.witness.valid&&
+           a.restored.traits==b.restored.traits;
+};
+static_assert(::OBSERVATION::VERIFY<999>(
+    REPLAY_INPUT{0,{MASK{1},MASK{1}},false},OBSERVE_REPLAY,SAME_REPLAY));
 
 inline constexpr bool P_EQUALS_NP_PROVEN=false;
 inline constexpr bool SLOPPY_BIG_BANG_IS_COSMOLOGY=false;
