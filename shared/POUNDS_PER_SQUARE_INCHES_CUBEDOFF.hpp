@@ -87,4 +87,40 @@ static_assert(MEASURE({{1},{3},{1}}).psi.denominator==3&&
 inline constexpr bool LIVE_SENSOR_MEASUREMENT=false;
 inline constexpr bool EQUIPMENT_RATING_AUTHORIZED=false;
 inline constexpr bool ACADEMIC_QUALIFICATION_ESTABLISHED=false;
+
+// Equal-edge hypercube measure chain; '=' denotes adjacency, not equality.
+namespace SQUAREOFSELF {
+ inline constexpr unsigned DIMENSIONS=16;
+ inline constexpr char SERIALIZED[]=
+  "1D=2D=3D=4D=5D=6D=7D=8D=9D=10D=11D=12D=13D=14D=15D=16D";
+ struct STAGE { unsigned dimension; STATUS status; U measure; };
+ struct TRACE { U original; STAGE stage[DIMENSIONS]; };
+ constexpr TRACE EXPAND(U x) noexcept {
+  TRACE t{x,{}};
+  U value=1;
+  bool overflow=false;
+  for(unsigned i=0;i<DIMENSIONS;++i){
+   if(!overflow&&!MULTIPLY_FITS(value,x))overflow=true;
+   if(!overflow)value*=x;
+   t.stage[i]={i+1,overflow?STATUS::overflow:STATUS::ok,overflow?0:value};
+  }
+  return t;
+ }
+ inline constexpr auto TWO=EXPAND(2);
+ constexpr bool VERIFY_TWO() noexcept {
+  for(unsigned i=0;i<DIMENSIONS;++i)
+   if(TWO.stage[i].dimension!=i+1||
+      TWO.stage[i].status!=STATUS::ok||
+      TWO.stage[i].measure!=(U{1}<<(i+1)))return false;
+  return true;
+ }
+ static_assert(VERIFY_TWO());
+ static_assert(EXPAND(0).stage[15].measure==0);
+ static_assert(EXPAND(1).stage[15].measure==1);
+ static_assert(EXPAND(REDUX::limit).stage[0].status==STATUS::ok);
+ static_assert(EXPAND(REDUX::limit).stage[1].status==STATUS::overflow);
+ static_assert(EXPAND(REDUX::limit).stage[15].status==STATUS::overflow);
+ inline constexpr bool DIMENSIONAL_EQUALITY_ASSERTED=false;
+ inline constexpr bool ADDITIONAL_PHYSICAL_DIMENSIONS_ASSERTED=false;
+}
 }
