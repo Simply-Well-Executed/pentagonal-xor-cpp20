@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "HUMANISM_COREAO.hpp"
+#include "PLATELETS.hpp"
 #include "PENTAGONAL_ACAS.hpp"
 namespace SWE::OLIFACTORY {
 using SOURCE=HUMANISM_COREAO::SOURCE;
@@ -54,6 +55,16 @@ namespace CALIFORNIA {
  inline constexpr bool POPULATION_MORAL_SCORE_AUTHORIZED=false;
 }
 inline constexpr char SERIALIZED[]="OLIFACTORY/CARE|COREAO>YANG:CARE>YIN:OBSERVATION>COUNTER:CALIFORNIA";
+// Operator-specified semantic decoding; these labels are not evidence of
+// machine consciousness, emotion or human psychological state.
+namespace SEMANTICS {
+ inline constexpr char LOVING[]="COREAO>YANG";
+ inline constexpr char CARING[]="CARE>YIN";
+ inline constexpr char THINKING[]="OBSERVATION";
+ inline constexpr char FOCUSING[]="COUNTER:CALIFORNIA";
+ inline constexpr char HEART_DIAGRAM[]="HEAL";
+}
+namespace HEAL=::SWE::BIOLOGY::PLATELETS;
 inline constexpr unsigned COMPONENTS=3;
 inline constexpr unsigned SOURCE_ENTRIES=27;
 static_assert(HUMANISM_COREAO::BLEND(CARE::SOURCES));
