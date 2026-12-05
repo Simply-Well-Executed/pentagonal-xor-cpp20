@@ -8,6 +8,18 @@ THE_WRIGHT_METHOD is the default engineering method for this project:
 
 It is project-local terminology, not an established engineering standard and not attributed to the Wright brothers without separate historical evidence.
 
+## Loop law and LAM
+
+Every process under ENGINEERING_HAT has a feedback path:
+
+`PROCESS -> RECORD -> LAM -> PROCESS`
+
+LAM is the project's simple boolean loop clutch. `LAM{true}` permits another pass only after the current pass completes. `LAM{false}` preserves the completed pass and stops feedback. It does not interrupt an in-flight pass and never erases its evidence.
+
+The name LAM is project-local PLC vocabulary here. The model does not claim LAM is a standard IEC 61131-3 PLC language element or standardized instruction.
+
+The rainbow propeller therefore spins exactly when the engineering hat is worn and LAM is true. Removing the hat forces LAM false.
+
 ## ENGINEERING_HAT
 
 ENGINEERING_HAT is temporary working context. It can be put on and removed. It is not identity, office, authority, consent, or a mutation of JUNGIAN_ROOF.
