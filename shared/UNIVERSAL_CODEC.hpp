@@ -2,24 +2,20 @@
 #pragma once
 #include "physics_lab_units.hpp"
 #include "REPORT.hpp"
+#include "MEDIA_HVEC.hpp"
 
-// UNIVERSAL_CODEC: project-local bidirectional evidence codec.
-// LEFT=DECODE, RIGHT=ENCODE. Cross-product evidence is reduced without
-// converting UNKNOWN or FAIL into PASS. This is not a universal real-world
-// media codec and does not claim MPEG conformance.
 namespace UNIVERSAL_CODEC {
 
 using MEASUREMENT=CULTURES::MEASUREMENT;
 using ALARM=CULTURES::ALARM;
 using CROSS=CULTURES::CROSS_PRODUCT_MULTIPLY;
+using WORD_VECTOR=MEDIA_HVEC::WORD_VECTOR;
 
 struct DECODE { CROSS::POLE evidence; };
 struct ENCODE { CROSS::POLE evidence; };
 
 struct NORP {
     static constexpr MEASUREMENT REDUCE(MEASUREMENT left,MEASUREMENT right) noexcept {
-        // Evidence-preserving NORP reduction:
-        // contradiction dominates, uncertainty survives, only PASS+PASS passes.
         if(left==MEASUREMENT::FAIL||right==MEASUREMENT::FAIL)return MEASUREMENT::FAIL;
         if(left==MEASUREMENT::UNKNOWN||right==MEASUREMENT::UNKNOWN)return MEASUREMENT::UNKNOWN;
         return MEASUREMENT::PASS;
@@ -37,10 +33,9 @@ struct WITNESS {
 };
 
 constexpr WITNESS MARRY(DECODE left,ENCODE right) noexcept {
-    WITNESS w{left,right,
-              CROSS::CAST(left.evidence,right.evidence),
-              CROSS::CAST(right.evidence,left.evidence),
-              {},ALARM::HOLD,false};
+    WITNESS w{left,right,CROSS::CAST(left.evidence,right.evidence),
+              CROSS::CAST(right.evidence,left.evidence),{},
+              ALARM::HOLD,false};
     w.transpose=CROSS::VERIFY_TRANSPOSE(w.decode_x_encode,w.encode_x_decode);
     MEASUREMENT eyes[CROSS::WIDTH*CROSS::WIDTH]{};
     for(unsigned i=0;i<CROSS::WIDTH;++i)
@@ -55,8 +50,19 @@ constexpr WITNESS MARRY(DECODE left,ENCODE right) noexcept {
     return w;
 }
 
-// Existing nine-stage bidirectional fold adapter. "MPEG" is a project nickname
-// for this integration seam only; REPORT::INVERSE::FOLDLONGA is not MPEG.
+// Backported HVEC seam for either logical CODEC direction.
+// mask selects each of the four HVEC types zero or one time.
+struct HVEC_STEP final {
+    MEDIA_HVEC::FORMATION formation;
+    bool valid;
+};
+constexpr HVEC_STEP APPLY_HVECS(unsigned mask,
+                                const WORD_VECTOR& from,
+                                const WORD_VECTOR& to) noexcept {
+    const auto f=MEDIA_HVEC::MAKE(mask,from,to);
+    return {f,f.valid};
+}
+
 template<auto& TEXT>
 constexpr REPORT::INVERSE::BIDI MPEG_FOLD(
     REPORT::INVERSE::BIDI seed,
@@ -77,15 +83,25 @@ constexpr bool REGRESSION() noexcept {
     if(!pass.transpose||pass.status!=ALARM::CALIBRATED)return false;
     constexpr ENCODE bad{{{p,p,f,p,p}}};
     const auto fail=MARRY(good,bad);
-    return fail.transpose&&fail.status==ALARM::CORRECTION_REQUIRED;
+    if(!fail.transpose||fail.status!=ALARM::CORRECTION_REQUIRED)return false;
+
+    constexpr WORD_VECTOR a{{1u,2u,3u,4u,5u,6u}};
+    constexpr WORD_VECTOR b{{6u,5u,4u,3u,2u,1u}};
+    for(unsigned mask=0u;mask<MEDIA_HVEC::FORMATIONS;++mask)
+        if(!APPLY_HVECS(mask,a,b).valid)return false;
+    return true;
 }
 static_assert(REGRESSION());
 
 inline constexpr bool LEFT_IS_DECODE=true;
 inline constexpr bool RIGHT_IS_ENCODE=true;
+inline constexpr bool ENCODE_SUPPORTS_ALL_16_HVEC_FORMATIONS=true;
+inline constexpr bool DECODE_SUPPORTS_ALL_16_HVEC_FORMATIONS=true;
+inline constexpr bool EACH_HVEC_TYPE_AT_MOST_ONCE_PER_STEP=true;
 inline constexpr bool NORP_IS_PROJECT_LOCAL=true;
 inline constexpr bool UNIVERSAL_MEANS_ALL_REAL_CODECS=false;
 inline constexpr bool MPEG_CONFORMANCE_CLAIM=false;
+inline constexpr bool ITU_H_SERIES_CONFORMANCE=false;
 inline constexpr bool CROSS_PRODUCT_PROVES_INVERTIBILITY=false;
 inline constexpr bool REDUCTION_ERASES_UNKNOWN=false;
 inline constexpr bool REDUCTION_ERASES_FAILURE=false;
