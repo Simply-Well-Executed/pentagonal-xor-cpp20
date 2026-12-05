@@ -32,7 +32,9 @@
 #include "../shared/TRYSTED.hpp"
 #include "../shared/TWERKY.hpp"
 #include "../shared/CLEARED_VIAL_LINE.hpp"
+#include "../shared/XQ.hpp"
 int main() {
+ if(!SWE::XQ::FIXTURE())return 7;
  if(!SWE::CLEARED_VIAL_LINE::FIXTURE())return 6;
  if(!SWE::CABESA::GAP_CONFLICT())return 1;
  if(!SWE::TALIS::CHECK()||!SWE::STAR_OF_ADVENTURE::CHECK())return 2;
