@@ -40,61 +40,69 @@ CLEARNONE means no unexamined item is treated as cleared. No deletion, merge, re
 | shared/CARCADEAN_RHYTHYM.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
 | shared/CBT_HEAL.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
 | shared/CELL.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
-| shared/COLLEGE_HOMEWORK_AKA_DIRECTED_DISCOVERY.hpp | PENDING_REVIEW |
+| shared/COLLEGE_HOMEWORK_AKA_DIRECTED_DISCOVERY.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
 | shared/COPYRIGHT.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
-| shared/CORNERSTONE.hpp | PENDING_REVIEW |
+| shared/CORNERSTONE.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
 | shared/ERROR_RECOVERY.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
 | shared/EXPLOSION.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
 | shared/FACTORIO.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
 | shared/FOLDINGDATUM.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
-| shared/FORENSICS_CIA_NINE.hpp | PENDING_REVIEW |
+| shared/FORENSICS_CIA_NINE.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
 | shared/HUMANISM_COREAO.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
-| shared/ICOR.hpp | PENDING_REVIEW |
-| shared/IDEA.hpp | PENDING_REVIEW |
+| shared/ICOR.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
+| shared/IDEA.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
 | shared/INCLINATION.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
 | shared/INVEHICLES.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
-| shared/JUSTICE.hpp | PENDING_REVIEW |
+| shared/JUSTICE.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
 | shared/KINDOFNICE.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
-| shared/KUNTING.hpp | PENDING_REVIEW |
-| shared/LASAGNA.hpp | PENDING_REVIEW |
+| shared/KUNTING.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
+| shared/LASAGNA.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
 | shared/MANUFACTURING.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
 | shared/METRONOME.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
-| shared/NEAT.hpp | PENDING_REVIEW |
+| shared/NEAT.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
 | shared/OLIFACTORY.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
 | shared/ORPHAN.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
 | shared/PENTAGONAL_ACAS.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
 | shared/PHYSICAL_SCIENCES_SCALE.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
 | shared/PLATELETS.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
-| shared/POLICEWORK.hpp | PENDING_REVIEW |
+| shared/POLICEWORK.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
 | shared/POUNDS_PER_SQUARE_INCHES_CUBEDOFF.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
-| shared/PROCESSOR.hpp | PENDING_REVIEW |
-| shared/PSYCHOANALYSIS.hpp | PENDING_REVIEW |
+| shared/PROCESSOR.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
+| shared/PSYCHOANALYSIS.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
 | shared/REASONING.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
 | shared/RULER.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
-| shared/SCAFFOLD.hpp | PENDING_REVIEW |
-| shared/STANDARDIZATION.hpp | PENDING_REVIEW |
-| shared/STARS.hpp | PENDING_REVIEW |
+| shared/SCAFFOLD.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
+| shared/STANDARDIZATION.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
+| shared/STARS.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
 | shared/STAR_OF_ADVENTURE.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
 | shared/STAR_STRATEGY.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
-| shared/STRINGYTOOLONG_SHINYJEWEL.hpp | PENDING_REVIEW |
+| shared/STRINGYTOOLONG_SHINYJEWEL.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
 | shared/TALIS.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
-| shared/TIDY.hpp | PENDING_REVIEW |
+| shared/TIDY.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
 | shared/TISSUES_FAMILY_SYSTEMS.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
 | shared/TRYST.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
 | shared/TRYSTED.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
 | shared/TWERKY.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
-| shared/UNKNOWN_PRESERVED.hpp | PENDING_REVIEW |
-| tests/cornerstone_test.cpp | PENDING_REVIEW |
-| tests/directed_discovery_test.cpp | PENDING_REVIEW |
-| tests/dragon_bite_test.cpp | PENDING_REVIEW |
-| tests/idea_test.cpp | PENDING_REVIEW |
-| tests/kunting_test.cpp | PENDING_REVIEW |
-| tests/lasagna_test.cpp | PENDING_REVIEW |
-| tests/neat_test.cpp | PENDING_REVIEW |
-| tests/processor_test.cpp | PENDING_REVIEW |
-| tests/scaffold_test.cpp | PENDING_REVIEW |
-| tests/stars_test.cpp | PENDING_REVIEW |
-| tests/std_free_portable_probe.cpp | PENDING_REVIEW |
-| tests/tidy_test.cpp | PENDING_REVIEW |
+| shared/UNKNOWN_PRESERVED.hpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
+| tests/cornerstone_test.cpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
+| tests/directed_discovery_test.cpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
+| tests/dragon_bite_test.cpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
+| tests/idea_test.cpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
+| tests/kunting_test.cpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
+| tests/lasagna_test.cpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
+| tests/neat_test.cpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
+| tests/processor_test.cpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
+| tests/scaffold_test.cpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
+| tests/stars_test.cpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
+| tests/std_free_portable_probe.cpp | SOURCE_INSPECTED_PARTIAL; SPDX_MARKER_MISSING; LICENSE_PROVENANCE_PENDING; NATIVE_UNVERIFIED |
+| tests/tidy_test.cpp | SOURCE_INSPECTED_PARTIAL; NATIVE_UNVERIFIED |
 
 New audit artifacts are outside the baseline count. All findings are provisional and reviewable.
+
+## LOT 02 (baseline source inspection)
+
+- 30 additional baseline paths inspected: remaining 18 implementation headers and 12 test sources. Cumulative 63/81; 18 documentation/TSV paths remain. All inspections are source-level, depth varies. No compiler or test execution.
+- IDEA rejects out-of-range FINDING values that previously passed the non-UNKNOWN filter. Implementation bfadc18e210f488113e4ae806c5b3f643faa9f7a; regression d95440839de71484d1a76ccdbed2bc5834aa82e2.
+- CORNERSTONE preserves a valid contradiction when another lane is incomplete, and rejects out-of-range measurement domains. Implementation 14be921e990859dbe3ab309843c5086cf29b5328; regression 51fc24ab11b78029b65088fc14bc3f3f17ba5864.
+- All 30 inspected paths had no explicit std:: usage under the textual scan. 29 had an explicit 0BSD SPDX marker; tests/std_free_portable_probe.cpp did not. License provenance remains pending; no license was assigned by assumption.
+- Pending: full semantic review, independent source verification, test execution, license and dependency closure, whole repository enumeration and all 18 baseline documentation paths. No release or exception waiver.
