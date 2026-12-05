@@ -24,7 +24,7 @@ struct ROUTE_LAYER {
     U route_id;
     WORD_VECTOR from,to;
     V::SLIDING_VECTOR packed_from,packed_to;
-    I::TRACE icor;
+    I::INTERPOL icor;
     VECTOR carried;
 };
 constexpr ROUTE_LAYER CARRY(U route_id,I::TRACE route,
