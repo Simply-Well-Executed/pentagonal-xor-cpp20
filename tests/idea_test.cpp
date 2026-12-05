@@ -4,6 +4,10 @@ namespace {
 using namespace SWE::idea;
 constexpr IDEA fixture() noexcept {
     IDEA i{};
+    i.stars.revision_id=1;i.stars.protocol_id=2;
+    for(unsigned j=0;j<5;++j)i.stars.pentagon.vertex[j]={j+1,1,2,SWE::psychoanalysis::STATUS::PASS};
+    i.stars.league_review={6,1,2,SWE::psychoanalysis::STATUS::PASS};
+    i.stars.nuance_review={7,1,2,SWE::psychoanalysis::STATUS::PASS};
     i.nuance=ABEXTRACTIZING({1,2,3,FINDING::SUPPORTS},{4,2,3,FINDING::LIMITS},
                             {5,6,7,8},9,10);
     for(unsigned j=0;j<5;++j)for(unsigned k=0;k<4;++k){
@@ -21,7 +25,9 @@ static_assert(REVIEW(fixture())==STATUS::REVIEWABLE);
 static_assert(fixture().connection.right.self_described==CULTURAL_ROUTE::OTHER);
 static_assert(SEXTANT_ARC_DEGREES!=PENTAGON_STEP_DEGREES);
 constexpr bool negative() noexcept {
-    auto i=fixture();i.connection.right_choice=CHOICE::WITHDRAWN;
+    auto i=fixture();i.stars.nuance_review={};
+    if(REVIEW(i)!=STATUS::HOLD)return false;
+    i=fixture();i.connection.right_choice=CHOICE::WITHDRAWN;
     if(REVIEW(i)!=STATUS::HOLD)return false;
     i=fixture();i.connection.left_choice=CHOICE::UNKNOWN;
     if(REVIEW(i)!=STATUS::HOLD)return false;
