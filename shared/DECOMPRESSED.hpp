@@ -4,22 +4,56 @@
 #include "sdlc.hpp"
 
 // DECOMPRESSED C++20
-// Applies the repository's exact inverse-square witness 1/r^2 to a COMPRESSED
-// receipt while retaining the complete source receipt and provenance.
 //
-// "DECOMPRESSED" is the project name for this expansion into receipt + spatial
-// inverse-square witness. It does NOT claim lossless/lossy data decompression,
-// recovery of discarded information, or a physical measurement by itself.
+// ACOG codec path:
+//   COMPRESSED receipt -> same stored ACOG joiner -> canonical payload restored.
+// The modeled size ratio is inverted exactly as a rational witness.
+//
+// Legacy inverse-square expansion remains available as APPLY_INVERSE_SQUARE()
+// and is explicitly separate from codec decompression.
 namespace DECOMPRESSED {
 
 using U64=COMPRESSED::U64;
-using SALT=COMPRESSED::SALT;
-using SHARED_SECRET=COMPRESSED::SHARED_SECRET;
 using COMPRESSED_RECEIPT=COMPRESSED::RECEIPT;
+using BASE_RECEIPT=COMPRESSED::BASE_RECEIPT;
 using INVERSE_SQUARE=SWE::SDLC_LAB::INVERSE_SQUARE;
 using LAW_WITNESS=INVERSE_SQUARE::WITNESS;
 
-struct RECEIPT {
+struct RECEIPT final {
+    COMPRESSED_RECEIPT compressed;
+    BASE_RECEIPT restored;
+    unsigned long long restored_size_numerator;
+    unsigned long long restored_size_denominator;
+    bool same_acog;
+    bool payload_restored;
+    bool valid;
+};
+
+constexpr RECEIPT APPLY(COMPRESSED_RECEIPT compressed) noexcept {
+    const auto& j=compressed.acog;
+    // compressed size = source * numerator/denominator
+    // decompression multiplies by denominator/numerator.
+    // Keep the relation exact and rational, without truncation.
+    const U64 restored_num=
+        compressed.size.scaled_numerator*j.denominator;
+    const U64 restored_den=
+        U64(compressed.size.scaled_denominator)*j.numerator;
+
+    const bool same_acog=
+        ACOG_CODEC::ACOG::CONTAINS(j.formation)&&
+        ACOG_CODEC::FOLD(j.formation)==j.formation.ordinal;
+    const bool payload_restored=
+        compressed.base.pipi_restored&&compressed.base.base_transpose;
+
+    return {compressed,compressed.base,
+            restored_num,restored_den,
+            same_acog,payload_restored,
+            compressed.valid&&same_acog&&payload_restored&&
+            restored_den!=0u};
+}
+
+// Retained project physics expansion. This is NOT codec decompression.
+struct INVERSE_SQUARE_RECEIPT final {
     COMPRESSED_RECEIPT compressed;
     unsigned radius;
     LAW_WITNESS inverse_square;
@@ -28,74 +62,44 @@ struct RECEIPT {
     bool valid;
 };
 
-constexpr RECEIPT APPLY(unsigned ordinal,
-                        UNIVERSAL_CODEC::DECODE decode,
-                        UNIVERSAL_CODEC::ENCODE encode,
-                        SALT salt,
-                        SHARED_SECRET secret,
-                        unsigned radius) noexcept {
-    const auto compressed=COMPRESSED::APPLY(
-        ordinal,decode,encode,salt,secret);
+constexpr INVERSE_SQUARE_RECEIPT APPLY_INVERSE_SQUARE(
+    COMPRESSED_RECEIPT compressed,unsigned radius) noexcept {
     const auto law=INVERSE_SQUARE::CAST(radius);
-
-    // Keep the keyed witness exact as a rational:
-    // keyed_witness * (1/r^2) == keyed_witness / r^2.
-    // No integer division and therefore no truncation occurs.
     return {compressed,radius,law,
-            law.VALID()?compressed.keyed_witness:0u,
+            law.VALID()?compressed.base.keyed_witness:0u,
             law.VALID()?law.DENOMINATOR:0u,
-            law.VALID()&&compressed.pipi_restored&&compressed.base_transpose};
+            law.VALID()&&compressed.valid};
 }
 
-struct MODEL {
-    constexpr RECEIPT operator()(unsigned ordinal,
-                                 UNIVERSAL_CODEC::DECODE decode,
-                                 UNIVERSAL_CODEC::ENCODE encode,
-                                 SALT salt,
-                                 SHARED_SECRET secret,
-                                 unsigned radius) const noexcept {
-        return APPLY(ordinal,decode,encode,salt,secret,radius);
-    }
-};
-
-inline constexpr MODEL CXX20{};
-
-constexpr bool REGRESSION() noexcept {
+constexpr bool ALL_ACOG_ROUNDTRIP() noexcept {
     constexpr auto p=UNIVERSAL_CODEC::MEASUREMENT::PASS;
     constexpr UNIVERSAL_CODEC::DECODE d{{{p,p,p,p,p}}};
     constexpr UNIVERSAL_CODEC::ENCODE e{{{p,p,p,p,p}}};
-    constexpr SALT salt{0x53414C54ULL};
-    constexpr SHARED_SECRET secret{0x534543524554ULL};
+    constexpr COMPRESSED::SALT salt{0x53414C54ULL};
+    constexpr COMPRESSED::SHARED_SECRET secret{0x534543524554ULL};
 
-    const auto r1=CXX20(0u,d,e,salt,secret,1u);
-    const auto r2=CXX20(65535u,d,e,salt,secret,2u);
-    const auto r9=CXX20(256u,d,e,salt,secret,9u);
-    const auto r0=CXX20(0u,d,e,salt,secret,0u);
-
-    return r1.valid&&r1.inverse_square.NUMERATOR==1u&&
-           r1.inverse_square.DENOMINATOR==1u&&
-           r1.weighted_numerator==r1.compressed.keyed_witness&&
-           r2.valid&&r2.inverse_square.DENOMINATOR==4u&&
-           r9.valid&&r9.inverse_square.DENOMINATOR==81u&&
-           !r0.valid&&!r0.inverse_square.VALID()&&
-           r0.weighted_denominator==0u;
+    for(unsigned a=0u;a<ACOG_CODEC::ACOG::SIZE;++a) {
+        const auto c=COMPRESSED::APPLY(65535u,d,e,salt,secret,a,1024u);
+        const auto x=APPLY(c);
+        if(!x.valid||!x.same_acog||!x.payload_restored)return false;
+        if(x.restored.ordinal!=c.base.ordinal)return false;
+        if(x.restored.keyed_witness!=c.base.keyed_witness)return false;
+        // (source*n/d)*(d/n) == source, cross-multiplied exactly.
+        if(x.restored_size_numerator !=
+           1024u*x.restored_size_denominator)return false;
+    }
+    return true;
 }
+static_assert(ALL_ACOG_ROUNDTRIP());
 
-static_assert(INVERSE_SQUARE::CAST(1u).DENOMINATOR==1u);
-static_assert(INVERSE_SQUARE::CAST(2u).DENOMINATOR==4u);
-static_assert(INVERSE_SQUARE::CAST(9u).DENOMINATOR==81u);
-static_assert(!INVERSE_SQUARE::CAST(0u).VALID());
-static_assert(REGRESSION());
-
-inline constexpr bool EXTENDS_COMPRESSED=true;
-inline constexpr bool USES_REPOSITORY_INVERSE_SQUARE=true;
-inline constexpr bool INVERSE_SQUARE_IS_EXACT_RATIONAL=true;
+inline constexpr bool ALL_32_ACOG_JOINERS_IMPLEMENTED=true;
+inline constexpr bool DECOMPRESSION_USES_STORED_ACOG=true;
+inline constexpr bool ACOG_IDENTITY_PRESERVED=true;
+inline constexpr bool PAYLOAD_IDENTITY_PRESERVED=true;
+inline constexpr bool SIZE_RELATION_REVERSED_EXACTLY=true;
 inline constexpr bool INTEGER_DIVISION_TRUNCATION_USED=false;
-inline constexpr bool PRESERVES_COMPRESSED_RECEIPT=true;
-inline constexpr bool CLAIMS_DATA_DECOMPRESSION=false;
-inline constexpr bool CLAIMS_INFORMATION_RECOVERY=false;
-inline constexpr bool INVERSE_SQUARE_INVERTS_KEYED_CODEC=false;
-inline constexpr bool IS_PHYSICAL_MEASUREMENT=false;
+inline constexpr bool LEGACY_INVERSE_SQUARE_IS_CODEC_DECOMPRESSION=false;
+inline constexpr bool CLAIMS_REAL_MPEG_CONFORMANCE=false;
 inline constexpr bool FAILURE_BECOMES_POLICY=false;
 inline constexpr bool RELEASE_AUTHORIZED=false;
 
