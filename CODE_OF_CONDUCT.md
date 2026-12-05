@@ -25,6 +25,10 @@ Project-local code of conduct, requested December 3, 2026. Informed by the IEEE 
 8. Reject harassment, bullying and sexual harassment. Respect boundaries, withdrawal, rest and voluntary participation.
 9. Avoid injury to people, property, reputation or employment through malicious or false claims or abusive conduct. Investigate concerns using evidence, not rumor.
 
+## Human-rights invariant
+
+Engineering shorthand, optimization, aggregation, routing, symbolic names and project-local operators apply to models and computational routes, never to the intrinsic worth or rights of people. No model result may authorize persecution, collective punishment, genocide, forced disappearance, enslavement, or discriminatory denial of safety or participation. Protected-class identity, including religion or ancestry, must not be used to infer guilt, collective responsibility, consent, dangerousness, expendability, or a predetermined human outcome. Aggregation must preserve source provenance and must not merge distinct people into a single moral or legal actor. A computational shortcut may shorten a route; it may not shortcut dignity, agency, consent, evidence, due process, or safety.
+
 ## III. Support coworkers and protect reporting
 
 10. Help collaborators uphold these commitments. Protect good-faith reporting from retaliation; preserve dissent, acknowledge concerns, and arrange appropriate review rather than suppressing evidence.
