@@ -18,13 +18,15 @@ struct RECEIPT { PASS history[MAX_PASSES]; unsigned examined; VERDICT verdict; b
 constexpr RECEIPT REVIEW(const PASS (&p)[MAX_PASSES],unsigned count) noexcept {
  RECEIPT r{};r.stopped=true;
  if(count>MAX_PASSES)return r;
- unsigned stable=0; VERDICT last=VERDICT::UNKNOWN;
+ unsigned stable=0; VERDICT last=VERDICT::UNKNOWN, seen=VERDICT::UNKNOWN;
  for(unsigned i=0;i<count;++i){
   const auto& x=p[i];r.history[r.examined++]=x;
   if(x.contradiction){r.conflict=true;return r;}
   if(!x.claim||!x.revision||!x.protocol||!x.evidence||!x.reviewer||!x.current||!x.independent||
      (x.verdict!=VERDICT::TRUE&&x.verdict!=VERDICT::FALSE)||
      LEGAL::COPYRIGHT::MCQ9::SCORE(x.answers)!=9){stable=0;last=VERDICT::UNKNOWN;continue;}
+  if(seen!=VERDICT::UNKNOWN&&seen!=x.verdict){r.conflict=true;return r;}
+  seen=x.verdict;
   bool distinct=true;
   for(unsigned j=0;j<i;++j){
    if(p[j].claim!=x.claim||p[j].revision!=x.revision||p[j].protocol!=x.protocol){r.conflict=true;return r;}
@@ -37,6 +39,17 @@ constexpr RECEIPT REVIEW(const PASS (&p)[MAX_PASSES],unsigned count) noexcept {
  if(stable>=2&&!r.conflict)r.verdict=last;
  return r;
 }
+// A missing pass cannot erase an earlier qualifying opposing verdict.
+constexpr bool GAP_CONFLICT() noexcept {
+ PASS p[MAX_PASSES]{};
+ for(unsigned i=0;i<3;i+=2){
+  auto& x=p[i];x.claim=1;x.revision=1;x.protocol=1;x.evidence=i+1;x.reviewer=i+1;
+  x.current=true;x.independent=true;x.verdict=i?VERDICT::FALSE:VERDICT::TRUE;
+  for(unsigned j=0;j<9;++j)x.answers[j]=LEGAL::COPYRIGHT::MCQ9::KEY[j];
+ }
+ return REVIEW(p,3).conflict;
+}
+static_assert(GAP_CONFLICT());
 inline constexpr PASS EMPTY[MAX_PASSES]{};
 static_assert(REVIEW(EMPTY,9).verdict==VERDICT::UNKNOWN);
 static_assert(REVIEW(EMPTY,9).examined==9);
