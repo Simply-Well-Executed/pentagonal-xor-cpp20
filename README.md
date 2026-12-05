@@ -32,7 +32,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 
 ## Engineering ethics
 
-Read the [engineering coworking charter](CODE_OF_CONDUCT.md). Public safety, honest evidence, fair treatment, accessibility and nonretaliation govern project review. Unresolved material concerns remain HOLD.
+Read the [engineering coworking charter](CODE_OF_CONDUCT.md). Public safety, honest evidence, fair treatment, accessibility and nonretaliation govern project review. Unresolved material concerns remain HOLD. Computational shortcuts and symbolic models may simplify routes, never people: dignity, agency, consent, individual identity and equal protection remain outside optimization, and no model result authorizes persecution, collective punishment, genocide, enslavement or protected-class discrimination.
 
 ## Attribution and documentation
 
