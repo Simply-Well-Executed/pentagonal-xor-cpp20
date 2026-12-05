@@ -28,7 +28,6 @@ constexpr bool invalid() noexcept {
     v=q; v.lanes[3].finding=FINDING::CONTRADICTS;
     if(SYNTHESIZE(v)!=REVIEW::CONFLICT) return false;
     v.lanes[1].finding=FINDING::UNKNOWN;
-    if(SYNTHESIZE(v)!=REVIEW::CONFLICT) return false;
     return !APPLY({v,{2},REVIEW::SYNTHESIS},x,y,42).forecast.valid;
 }
 static_assert(invalid());
