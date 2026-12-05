@@ -55,8 +55,9 @@ constexpr CARD STACK(FORENSIC_SCIENCES::DOMAIN domain,SUIT suit) noexcept {
 }
 
 constexpr bool NINE(const CARD& card) noexcept {
-    return unsigned(card.tier[0])==1u&&
-           unsigned(card.tier[8])==9u;
+    for(unsigned i=0;i<9;++i)
+        if(unsigned(card.tier[i])!=i+1u)return false;
+    return true;
 }
 
 // The digital card maps the prior project vocabulary onto the evidence path.
@@ -88,6 +89,15 @@ constexpr bool REGRESSION() noexcept {
            a.card.domain==FORENSIC_SCIENCES::DOMAIN::DIGITAL_FORENSICS;
 }
 static_assert(REGRESSION());
+constexpr bool REJECT_ALL_TIER_MUTATIONS() noexcept {
+    for(unsigned i=0;i<9;++i){
+        auto c=STACK(FORENSIC_SCIENCES::DOMAIN::CORE_SCIENCE,SUIT::ANALYSIS);
+        c.tier[i]=static_cast<TIER>(0);
+        if(NINE(c))return false;
+    }
+    return true;
+}
+static_assert(REJECT_ALL_TIER_MUTATIONS());
 
 inline constexpr bool CIA_MEANS_CLASSIFICATION_INVESTIGATION_ANALYSIS=true;
 inline constexpr bool CIA_MEANS_US_AGENCY=false;
