@@ -30,3 +30,7 @@ COMMON_TIME is a classical nonzero logical epoch, initialized serially and retai
 - https://en.wikipedia.org/wiki/Serial_communication
 
 Provenance: user-directed project-local names and fold sequence; assistant selected group reversal, affine permutation, endpoint and scratch semantics. No legal copyright ownership determination. New files marked 0BSD in source, independent rights qualification remains pending.
+
+## DENISTHEGRIPPER: VISTA zero
+
+VISTA^0 is the identity, not a nine-fold walk. DENISTHEGRIPPER is a single inline constexpr namespace-scope callable object; its generic lvalue overload returns the original reference without copy, conversion or mutation and rejects temporaries. RAW means the supplied representation unchanged, not automatic decoding or decryption. Bounded VISTA coordinate/word APIs retain range validation. POWER supports the algebraic endpoint at power 23; WALK retains its explicit bound of five. Zero-power WALK is valid in both directions. New native regression fixtures cover all 256 word values, four coordinates, arrays, const objects, COMMON_TIME and QUBIT references; native execution remains pending.
