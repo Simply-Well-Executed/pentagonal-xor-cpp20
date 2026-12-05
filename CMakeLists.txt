@@ -169,6 +169,7 @@ if(SWE_STD_FREE_CORE_ONLY)
     shared/THAILONGA_KREBS.hpp
     shared/RESPIRATION_LAB.hpp
     shared/THAILONZA.hpp
+    shared/ALONZ_ROOM.hpp
     shared/THAILONGA.hpp
     shared/JUNGIAN_ROOF.hpp
     shared/THIRD.hpp
@@ -263,11 +264,14 @@ install(FILES shared/INNOVATION.hpp shared/SDLC_VARIABLE_BEST_PRACTICES_MODEL.hp
 include(CTest)
 # RESPIRATION LAB: abstract evidence pivot, no physical control.
 install(FILES shared/THAILONGA_KREBS.hpp shared/RESPIRATION_LAB.hpp
-  shared/THAILONZA.hpp shared/THAILONGA.hpp shared/JUNGIAN_ROOF.hpp DESTINATION include/swe)
+  shared/THAILONZA.hpp shared/THAILONGA.hpp shared/JUNGIAN_ROOF.hpp shared/ALONZ_ROOM.hpp DESTINATION include/swe)
 if(BUILD_TESTING)
     add_executable(respiration_lab_test tests/respiration_lab_test.cpp)
     target_compile_features(respiration_lab_test PRIVATE cxx_std_20)
     add_test(NAME respiration_lab_evidence_pivot COMMAND respiration_lab_test)
+    add_executable(alonz_room_test tests/alonz_room_test.cpp)
+    target_compile_features(alonz_room_test PRIVATE cxx_std_20)
+    add_test(NAME alonz_room_stratifiar COMMAND alonz_room_test)
 endif()
 # THIRD: exact rational proportion and ARTISM geometry.
 install(FILES shared/THIRD.hpp shared/DISCOVERY_LEARNING.hpp DESTINATION include/swe)
