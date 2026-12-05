@@ -19,7 +19,7 @@
 #include "../shared/slidingtoolong.hpp"
 #include "../shared/eulers_jig_canonical.hpp"
 #include "../shared/coreao.hpp"
-#include "../shared/STRINGYTOOLONG_SHINYJEWEL.hpp"
+#include "../shared/COLLEGE_HOMEWORK_AKA_DIRECTED_DISCOVERY.hpp"
 #include "../shared/ALONZ_ROOM.hpp"
 #include "../shared/THIRD.hpp"
 #include "../shared/DISCOVERY_LEARNING.hpp"
@@ -281,3 +281,5 @@ static_assert(SWE::forecasting::FORECASTING({1,{-6,-3},SWE::forecasting::ORIGIN:
 static_assert(SWE::topology_model::BUILD({}, {2}).review==SWE::topology_model::REVIEW::HOLD);
 
 static_assert(SWE::dragon_bite::EQUILIBRIUM({}).status==SWE::dragon_bite::STATUS::HOLD);
+
+static_assert(SWE::directed_discovery::FORECAST({4097,20,80,0,1}).status==SWE::directed_discovery::STATUS::PASS);
