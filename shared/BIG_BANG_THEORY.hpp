@@ -82,8 +82,15 @@ constexpr auto OBSERVE_STAR=[](const STAR& star) constexpr noexcept { return OBS
 constexpr auto SAME_STAR=[](const OBSERVATION& a,const OBSERVATION& b) constexpr noexcept {
     return SAME_OBSERVATION(a,b);
 };
+constexpr auto BIDI_STAR=[](STAR x) constexpr noexcept { return x; };
+constexpr auto PI_STAR=[](STAR x) constexpr noexcept { return x; };
+constexpr auto SAME_STAR_SOURCE=[](const STAR& a,const STAR& b) constexpr noexcept {
+    return a.mass_units==b.mass_units&&a.fuel_units==b.fuel_units&&
+           a.pressure_units==b.pressure_units&&a.temperature_units==b.temperature_units&&
+           a.state==b.state;
+};
 static_assert(::OBSERVATION::VERIFY<::OBSERVATION::VALIDATION_REPLAYS>(
-    STAR{1,1,1,1,STAR_STATE::PROTOSTAR},OBSERVE_STAR,SAME_STAR));
+    STAR{1,1,1,1,STAR_STATE::PROTOSTAR},OBSERVE_STAR,BIDI_STAR,PI_STAR,SAME_STAR_SOURCE));
 
 inline constexpr bool ABOUT_STARS=true;
 inline constexpr bool PRECISION_ASTROPHYSICS=false;
