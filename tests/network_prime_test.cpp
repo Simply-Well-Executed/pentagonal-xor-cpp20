@@ -1,0 +1,29 @@
+// SPDX-License-Identifier: 0BSD
+#include "../shared/NETWORK_PRIME.hpp"
+int main(){
+ namespace N=SWE::NETWORK_PRIME;
+ for(unsigned v=0;v<256;++v){
+  if(N::DUTCH_FOLD::SEAL(v)!=N::DUTCH_FOLD::PRIME(v))return 1;
+  for(unsigned m=0;m<256;++m){
+   auto r=N::MPEG_LAB::TX(v,m,1);
+   if(N::MPEG_LAB::RX(r,1)!=v||!N::MPEG_LAB::UNCOMPUTE(r,1))return 2;
+   r.symbol^=1;
+   if(N::MPEG_LAB::RX(r,1)!=256)return 3;
+  }
+ }
+ for(unsigned q=0;q<4;++q)for(unsigned d=1;d<=5;++d){
+  auto v=N::VISTA::WALK(q,d);
+  if(v!=N::VISTA::POWER(q,d)||N::VISTA::WALK(v,d,true)!=q)return 4;
+ }
+ for(unsigned v=0;v<128;++v)for(unsigned m=0;m<2;++m){
+  auto w=N::HEXAGONAL_XOR::TING(v,m);
+  if(N::HEXAGONAL_XOR::TONG(w,m)!=v)return 5;
+  for(unsigned b=0;b<8;++b)if(N::HEXAGONAL_XOR::PING(w^(1u<<b),m))return 6;
+ }
+ for(unsigned q=1;q<=9;++q)for(unsigned x=1;x<=9;++x)for(unsigned y=1;y<=9;++y)for(unsigned z=1;z<=9;++z){
+  auto c=N::COMMON_TIME::SERIAL(q);auto a=N::COMMON_TIME::PARALLEL(c,x,y,z);
+  if(!N::COMMON_TIME::PING(a,c)||N::COMMON_TIME::RX(a).q!=q)return 7;
+ }
+ if(!N::QUANTUM::PING(N::QUANTUM::FLIP(N::QUANTUM::Q)))return 8;
+ return 0;
+}
