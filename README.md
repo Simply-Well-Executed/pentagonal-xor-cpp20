@@ -151,7 +151,9 @@ The [pre-refactor 624-line README snapshot](docs/README_SNAPSHOT_PRE_CURRENT_MAP
 
 **Original source → route → witness → ledger → review.**
 
-**Draft PR #95 | RELEASE=HOLD | Chosen, never assumed.** 🏁
+**Chosen, never assumed.**
+
+**Draft PR #95 | RELEASE=HOLD.** 🏁
 
 </div>
 
