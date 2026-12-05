@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
-#include "ROUTE.hpp"
+#include "ICOR.hpp"
 #include "UNKNOWN_PRESERVED.hpp"
 
 namespace SWE::lasagna {
 namespace R=swe::routing;
+namespace I=SWE::icor;
 namespace V=SWE::VECTORING::LONGAS;
 namespace J=SWE::justice;
 namespace P=SWE::policework;
@@ -23,24 +24,17 @@ struct ROUTE_LAYER {
     U route_id;
     WORD_VECTOR from,to;
     V::SLIDING_VECTOR packed_from,packed_to;
-    R::VECTOR_ROUTE_TRACE carried;
+    I::TRACE icor;
+    VECTOR carried;
 };
-constexpr bool SAME(R::ROUTE_TRACE a,R::ROUTE_TRACE b) noexcept {
-    return a.start==b.start&&a.first==b.first&&a.uturn==b.uturn&&a.hit==b.hit&&
-        a.reversed==b.reversed&&a.uturned==b.uturned&&a.hit_a==b.hit_a;
-}
-constexpr bool CANONICAL(R::ROUTE_TRACE t) noexcept {
-    if(static_cast<unsigned>(t.start)>static_cast<unsigned>(R::ROUTE_NODE::A))return false;
-    return SAME(t,R::GO_FORWARD(t.start))||SAME(t,R::REVERSE_I_UTURN_A());
-}
-constexpr ROUTE_LAYER CARRY(U route_id,R::ROUTE_TRACE route,
+constexpr ROUTE_LAYER CARRY(U route_id,I::TRACE route,
                            WORD_VECTOR from,WORD_VECTOR to) noexcept {
-    // STRINGYTOOLONG pattern: original + reversible tagged views.
-    return {route_id,from,to,V::PACK(from),V::PACK(to),R::CARRY(route,from,to)};
+    // One logical payload across five passes, no invented intermediate custody.
+    return {route_id,from,to,V::PACK(from),V::PACK(to),route,R::MAKE_UNIT(from,to)};
 }
 constexpr bool VERIFY(const ROUTE_LAYER& r) noexcept {
-    if(!r.route_id||!CANONICAL(r.carried.route)||!R::VALID(r.carried)||
-       !R::VERIFY_UNIT(r.from,r.to,r.carried.unit)||
+    if(!r.route_id||!I::VERIFY(r.icor)||
+       !R::VERIFY_UNIT(r.from,r.to,r.carried)||
        !V::VERIFY(r.from,r.packed_from)||!V::VERIFY(r.to,r.packed_to))return false;
     for(unsigned i=0;i<COUNT;++i) {
         if(!r.from.lane[i]||!r.to.lane[i])return false;
