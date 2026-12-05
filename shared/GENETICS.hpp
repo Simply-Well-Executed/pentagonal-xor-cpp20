@@ -155,4 +155,10 @@ static_assert(ZYGOSITY(W.field.v[1])==Zygosity::heterozygous);
 inline constexpr bool TWO_BY_THREED_TO_NINE_IS_BIOLOGICAL_LAW=false;
 inline constexpr bool BUTTERFLY_CHANGES_CANONICAL_CELL_IDENTITY=false;
 
+// The accessible Mendelian 2 x 2 teaching surface is intentionally separate
+// from this project-local 3 x 3 BUTTERFLY topology. Do not silently reinterpret
+// 2 x 3D -> 9 as Mendel's biological Punnett square.
+inline constexpr bool BUTTERFLY_IS_MENDELIAN_TWO_BY_TWO=false;
+inline constexpr bool PUNNETT_SQUARE_IDENTIFIES_PARENTAGE=false;
+
 } // namespace SWE::GENETICS
