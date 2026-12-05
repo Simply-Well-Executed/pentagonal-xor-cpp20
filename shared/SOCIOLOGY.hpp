@@ -14,6 +14,20 @@
 // Bounded outputs are model scores, not empirical facts, legal findings,
 // sociological certifications, or evidence of causation.
 //
+// Repository-wide second-pass reconciliation (2026-12-04):
+// COREAO is already established elsewhere in this repository and is NOT
+// redefined by SOCIOLOGY. Main contains, among other distinct scopes:
+//   - swe::coreao::inspect(...): read-only TriPi/DecaSigma audit;
+//   - SWE::PHYSICS_LAB::FORMULIUM::SILVERHAND_JUSTICE::COREAO(...):
+//     XOR/OR witness standardization;
+//   - COREAO STANDARDIZER/1: ENVELOPE OR (LEFT XOR (RIGHT XOR CORE));
+//   - COREAO-365: YIN-only, YANG-only, shared-path COREAO reconciliation;
+//   - OPENBSD serial evidence: stage 08 YIN -> stage 09 YANG -> stage 10 COREAO.
+// These names are related by project vocabulary/provenance, not automatically
+// equivalent algorithms. SOCIOLOGY therefore treats COREAO as a reconciliation
+// METHOD boundary: preserve both opposing witnesses, retain source provenance,
+// and derive a bounded result without mutating either witness.
+//
 // This header keeps the numerical kernel dependency-free. Rendering and source
 // acquisition stay outside the model so recorded observations/provenance can
 // be audited independently of presentation.
@@ -147,6 +161,27 @@ constexpr double formula_reverse_thailon_gd(
     return open_clamp_50(val);
 }
 
+// A two-sided witness records the YIN and YANG views independently.
+// No majority vote, overwrite, or averaging occurs at capture time.
+struct CoreaoWitness {
+    double yin;
+    double yang;
+    double airgap;
+};
+
+constexpr CoreaoWitness coreao_witness(
+    double yin, double yang) noexcept {
+    return {open_clamp_50(yin), open_clamp_50(yang),
+            open_clamp_50(yang - yin)};
+}
+
+// Reconciliation is deliberately downstream of witness preservation.
+// This mirrors the repository's established YIN -> YANG -> COREAO ordering
+// without claiming equivalence to swe::coreao::inspect or SILVERHAND COREAO.
+constexpr double coreao_reconcile(const CoreaoWitness& w) noexcept {
+    return open_clamp_50((w.yin + w.yang) * 0.5);
+}
+
 struct Evaluation {
     double water;
     double fire;
@@ -185,6 +220,9 @@ inline constexpr double f_2022 =
 inline constexpr double e_2022 =
     formula_earth_gd(w_2022, f_2022, 0.0, b_off);
 inline constexpr Evaluation example = evaluate_2026_example();
+inline constexpr CoreaoWitness opposing =
+    coreao_witness(example.hindi, example.reverse_thailon);
+inline constexpr double reconciled = coreao_reconcile(opposing);
 
 static_assert(open_abs(-3.0) == 3.0);
 static_assert(open_pow10_int(0) == 1.0);
@@ -201,6 +239,10 @@ static_assert(example.wind >= -50.0 && example.wind <= 50.0);
 static_assert(example.hindi >= -50.0 && example.hindi <= 50.0);
 static_assert(example.reverse_thailon >= -50.0 &&
               example.reverse_thailon <= 50.0);
+static_assert(opposing.yin == example.hindi);
+static_assert(opposing.yang == example.reverse_thailon);
+static_assert(opposing.airgap >= -50.0 && opposing.airgap <= 50.0);
+static_assert(reconciled >= -50.0 && reconciled <= 50.0);
 }
 
 // The surrendered monolith's loose HTML <eval> renderer is intentionally not
