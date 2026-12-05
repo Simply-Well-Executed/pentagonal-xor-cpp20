@@ -169,6 +169,7 @@ if(SWE_STD_FREE_CORE_ONLY)
     shared/ARTISM.hpp
     shared/FORECASTING.hpp
     shared/TOPOLOGY_MODEL.hpp
+    shared/STRINGYTOOLONG_SHINYJEWEL.hpp
     shared/THAILONGA_KREBS.hpp
     shared/RESPIRATION_LAB.hpp
     shared/THAILONZA.hpp
@@ -266,7 +267,8 @@ install(FILES shared/tsar.hpp DESTINATION include/swe)
 install(FILES shared/INNOVATION.hpp shared/SDLC_VARIABLE_BEST_PRACTICES_MODEL.hpp DESTINATION include/swe)
 include(CTest)
 # FORECASTING: exact half-unit aesthetic coordinates and provenance.
-install(FILES shared/ARTISM.hpp shared/FORECASTING.hpp shared/TOPOLOGY_MODEL.hpp DESTINATION include/swe)
+install(FILES shared/ARTISM.hpp shared/FORECASTING.hpp shared/TOPOLOGY_MODEL.hpp
+  shared/STRINGYTOOLONG_SHINYJEWEL.hpp shared/toolong_q62_core.hpp shared/slidingtoolong.hpp shared/eulers_jig_canonical.hpp DESTINATION include/swe)
 if(BUILD_TESTING)
     add_executable(forecasting_test tests/forecasting_test.cpp)
     target_compile_features(forecasting_test PRIVATE cxx_std_20)
@@ -274,6 +276,9 @@ if(BUILD_TESTING)
     add_executable(topology_model_test tests/topology_model_test.cpp)
     target_compile_features(topology_model_test PRIVATE cxx_std_20)
     add_test(NAME topology_quaditionary_fielding COMMAND topology_model_test)
+    add_executable(dragon_bite_test tests/dragon_bite_test.cpp)
+    target_compile_features(dragon_bite_test PRIVATE cxx_std_20)
+    add_test(NAME dragon_bite_equal_representations COMMAND dragon_bite_test)
 endif()
 # RESPIRATION LAB: abstract evidence pivot, no physical control.
 install(FILES shared/THAILONGA_KREBS.hpp shared/RESPIRATION_LAB.hpp
