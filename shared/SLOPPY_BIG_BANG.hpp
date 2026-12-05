@@ -289,7 +289,7 @@ constexpr auto SAME_REPLAY=[](const JEWEL5D& a,const JEWEL5D& b) constexpr noexc
            a.witness.valid==b.witness.valid&&
            a.restored.traits==b.restored.traits;
 };
-static_assert(::OBSERVATION::VERIFY<999>(
+static_assert(::OBSERVATION::VERIFY<::OBSERVATION::VALIDATION_REPLAYS>(
     REPLAY_INPUT{0,{MASK{1},MASK{1}},false},OBSERVE_REPLAY,SAME_REPLAY));
 
 inline constexpr bool P_EQUALS_NP_PROVEN=false;
