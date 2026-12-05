@@ -68,16 +68,17 @@ struct RECEIPT {
 constexpr bool BOUND(const LASAGNA& l) noexcept {
     const auto& v=l.route.from.lane;
     return v[CASE_ID]==l.trial.case_id&&v[CLAIM_ID]==l.trial.claim_id&&
-           v[CLAIM_ID]==l.policework.claim_id&&
+           v[CLAIM_ID]==l.policework.claim_id&&v[CLAIM_ID]==l.justice.nuance.theory.claim_id&&
            v[OBSERVATION_ID]==l.policework.wing.observation_id&&
            v[PROVENANCE_ID]==l.policework.wing.provenance_id&&
-           v[PROTOCOL_ID]==l.trial.protocol_id&&v[PROTOCOL_ID]==l.policework.protocol_id;
+           v[PROTOCOL_ID]==l.trial.protocol_id&&v[PROTOCOL_ID]==l.policework.protocol_id&&
+           v[PROTOCOL_ID]==l.justice.nuance.theory.protocol_id;
 }
 constexpr RECEIPT REVIEW(const LASAGNA& l) noexcept {
     const auto t=T::PRESERVE(l.trial);
     RECEIPT r{l,t,J::REVIEW(l.justice),
        P::REVIEW(l.policework)==P::STATUS::REVIEWABLE,VERIFY(l.route),BOUND(l),STATUS::HOLD};
-    if(t.status==T::STATUS::CONFLICT){r.status=STATUS::CONFLICT;return r;}
+    if(l.trial.evidence.proves_yes&&l.trial.evidence.proves_no){r.status=STATUS::CONFLICT;return r;}
     if(t.answer==HUMAN_QUESTION::ANSWER::UNKNOWN){r.status=STATUS::UNKNOWN;return r;}
     if(r.justice_reviewable&&r.policework_reviewable&&r.route_verified&&r.binding_verified&&
        t.status==T::STATUS::REVIEWABLE)r.status=STATUS::REVIEWABLE;
