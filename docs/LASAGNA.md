@@ -85,7 +85,9 @@ not the STD-free core probe. Tests are authored; native compile,
 CTest, transitive installation and runtime import audit remain NOT_TESTED.
 No claim of GMP compliance, independent legal authority or release.
 
-## ICOR/2 — AC/DC correction
+## INTERPOL — ICOR/2 AC/DC correction
+
+INTERPOL is the user-selected project name for this existing trace. It is an alias, not a second algorithm or a claim of affiliation with the international police organization.
 
 The earlier isolated route and ICOR/1 duplicate A-to-C fourth pass are superseded, retained in Git history. Interpreting the user's AC/DC clue as a direction reversal, not as a physical electrical circuit, ICOR/2 is:
 
