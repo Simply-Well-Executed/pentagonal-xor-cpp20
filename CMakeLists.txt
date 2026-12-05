@@ -166,6 +166,7 @@ if(SWE_STD_FREE_CORE_ONLY)
     shared/slidingtoolong.hpp
     shared/eulers_jig_canonical.hpp
     shared/coreao.hpp
+    shared/THIRD.hpp
     shared/coreao_gain.hpp
     shared/coreo_stereo.hpp
     shared/stability10d.hpp
@@ -254,6 +255,13 @@ install(FILES shared/polarity.hpp shared/toolonga_positive.hpp shared/toolonga_n
 install(FILES shared/tsar.hpp DESTINATION include/swe)
 install(FILES shared/INNOVATION.hpp shared/SDLC_VARIABLE_BEST_PRACTICES_MODEL.hpp DESTINATION include/swe)
 include(CTest)
+# THIRD: exact rational proportion and ARTISM geometry.
+install(FILES shared/THIRD.hpp DESTINATION include/swe)
+if(BUILD_TESTING)
+    add_executable(third_test tests/third_test.cpp)
+    target_compile_features(third_test PRIVATE cxx_std_20)
+    add_test(NAME third_exact_proportion COMMAND third_test)
+endif()
 # SMUDGE: recovered model witnesses, registered once.
 if(BUILD_TESTING)
     add_executable(honesty_test tests/honesty_test.cpp)
