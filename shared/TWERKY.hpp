@@ -58,7 +58,7 @@ inline constexpr bool INDEPENDENT_QUALIFICATION=false;
 // Mathematical classifications are not measurement units or human labels.
 namespace NONLINEAR {
  inline constexpr char SERIALIZED[]=
-  "NONLINEAR/1|DOMAIN>OPERATION>EXACTNESS>AFFINE_TEST>STATUS>PROVENANCE";
+  "NONLINEAR/KINDOFNICE|DOMAIN>OPERATION>EXACTNESS>AFFINE_TEST>STATUS>PROVENANCE";
  inline constexpr char SOURCES[]=
   "FORMAL_PROOF|https://isa-afp.org/entries/Unsolvable_Quintic.html\n"
   "REFERENCE|https://encyclopediaofmath.org/wiki/Algebraic_equation\n"
