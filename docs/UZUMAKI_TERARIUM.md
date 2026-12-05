@@ -1,4 +1,4 @@
-# UZUMAKI VARIANT, THREADED, GLINTING and TERARIUM
+# UZUMAKI VARIANT, THREADED, GLINTING and TREELINE
 
 **Status: EXPLORATORY / LAB / RELEASE=HOLD**
 
@@ -34,15 +34,21 @@ A second reversal restores the original route. The dash is traversal notation; e
 
 The earlier construction was explicitly corrected by the author: it is **THREADED**, not **CROSS_THREAD**. Therefore `CROSS_THREAD` remains reserved and unimplemented.
 
-## TERARIUM grows FORWARDS
+## TREELINE grows FORWARDS
 
-TERARIUM is the forward-growth sibling rather than a restoration loop. Standard mathematics distinguishes natural-base exponential growth `e^x` from logarithmic growth/inversion `ln(x)`. TERARIUM uses a bounded rational Taylor-series approximation to `exp(rate*time)`:
+Wikipedia defines the tree line as the edge of habitat at which trees are capable of growing and beyond which they cannot. It can be sharp or gradual, and tree growth near it may become sparse, shorter or deformed as environmental limits are approached.
 
-`tree = acorn * (1 + x + x^2/2! + ... + x^N/N!)`, where `x=rate*time`.
+That makes TREELINE a better contract than the earlier TERARIUM exponential surrogate. The previous Taylor-series `exp(rate*time)` growth law is retired from this model rather than relabeled.
 
-This is a numeric growth model. It does not claim to simulate real tree biology.
+TREELINE therefore records a supplied position relative to a supplied growth-capability limit:
 
-The existing `shared/alonz_acorn_tree.hpp` remains authoritative for the established ALONZ ACORN→TREE byte-custody feature. TERARIUM does not rename, replace, or certify ALONZ. An adapter may consume an independently accepted ALONZ witness in a later protocol, but that bridge is not assumed here.
+- `inside`: forward tree growth is permitted by this boundary model.
+- `boundary`: still at the capability edge.
+- `beyond`: growth is not permitted by this boundary model.
+
+This is a capability gate, not a biological growth-rate equation. Actual trees have primary vertical growth associated with apical meristems and secondary radial growth through cambium, and growth can occur in active periods separated by dormancy. Those processes require their own evidence and are not fabricated here.
+
+The existing `shared/alonz_acorn_tree.hpp` remains authoritative for established ALONZ ACORN→TREE byte custody. TREELINE answers only whether a supplied state is within the modeled growth-capable zone. It does not rename or replace ALONZ.
 
 ## Existing repository relations
 
