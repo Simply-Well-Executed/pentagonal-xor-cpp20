@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: 0BSD -->
-# CQV: Installation, Operational and Performance Qualification
+# PentagonalXOR XQ / YQ: Qualification Protocol
 
-Protocol CQV-388-001, revision 1, 2026-12-05. DRAFT FOR APPROVAL / RELEASE HOLD.
-Prepared by ChatGPT as an internal protocol drafter, not an independent validation engineer, PSC Biotech representative, or quality-unit approver.
+Protocol XQ-388-001, revision 2 (supersedes CQV-388-001 revision 1), 2026-12-05. DRAFT FOR APPROVAL / RELEASE HOLD.
+Prepared by ChatGPT as an internal protocol drafter, not an independent validation engineer or quality-unit approver.
 
 ## Intended use and boundaries
 Native offline C++20 research and evidence-bookkeeping software. No clinical, manufacturing equipment, flight-control, regulatory release or physical-process authorization. GOOD applies to completed RAINBONE baseline traversal only. No self-authored GMP certification.
@@ -10,6 +10,11 @@ Main baseline: 65718862572abdaac7d4cccd5d06f667440809da.
 Candidate baseline: 3ad6958e374c0bb2c8b6799f0033c9b434300cea.
 PR base: forecasting-uzumaki-centrix at 9de5863d0dde03b042cc65b37b8d268dc41d2c09.
 The PR is stacked; main-to-candidate comparison is not the same scope as the PR diff. Documentation commits after candidate baseline require a separate change-impact receipt before qualification.
+
+## XQ / YQ topology
+Project-owned terminology; no company affiliation or regulatory equivalence. Historical revision retained in Git. YANG XQ traverses IQ > OQ > PQ with CENTRIX XQ. YIN XQ traverses PQ > OQ > IQ with CENTRIX YQ. Each equilateral triangle is a presentation projection; reversal changes directed traversal, not the evidence or the undirected triangle. YIN is reverse traceability, never reverse execution of prerequisites.
+Five gates: IQ, OQ, PQ, distinct evidence identifiers, independent-review receipt. Pentagonal XOR is diagnostic parity only: odd parity is not qualification. All five gates must pass for local GOOD; a bound failure is CONFLICT; missing evidence remains HOLD. Distinct IDs do not authenticate independence. No self-certification or release.
+Implementation: [XQ.hpp](../shared/XQ.hpp). The 27 original checkpoints and all existing deviations remain in force for review. No execution results have been added.
 
 ## IQ (9)
 | ID | Test | Acceptance criterion | Status | Evidence / outstanding receipt |
