@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>Accessible Genetics Laboratory | Mendelian Punnett Square</title>
+<meta http-equiv="Content-Type" content="application/xhtml+xml; charset=UTF-8" />
+<style type="text/css">
+body { font-family: sans-serif; font-size: 120%; line-height: 1.5; max-width: 64em; margin: 1em auto; padding: 0 1em; }
+a { text-decoration: underline; }
+a:focus { outline: 0.2em solid; }
+table { border-collapse: collapse; margin: 1em 0; width: 100%; }
+th, td { border: 0.12em solid; padding: 1em; text-align: center; vertical-align: top; }
+caption { font-weight: bold; text-align: left; padding-bottom: 0.5em; }
+.note { border: 0.12em solid; padding: 1em; margin: 1em 0; }
+nav { margin: 1em 0; }
+</style>
+</head>
+<body>
+<div id="top">
+<h1>Accessible Genetics Laboratory</h1>
+<p>This offline XHTML 1.0 Strict page teaches a simple Mendelian Punnett square. Every relationship shown in the table is also written in text. Color, sound, animation, dragging, pointing, vision, hearing, speech, or fine motor control are not required to read the lesson.</p>
+</div>
+
+<div class="note">
+<h2>Important boundary</h2>
+<p>A Punnett square models possible allele combinations. It does not identify a biological parent, determine a person's identity or worth, or prove that a candidate parent contributed a gamete. Unknown provenance remains unknown.</p>
+<p>In ordinary fertilization, the model selects one sperm gamete and one ovum gamete. Sperm from different sources do not blend their genomes into a single ordinary fertilizing sperm.</p>
+</div>
+
+<div id="navigation">
+<h2>Navigation</h2>
+<p><a href="#lesson">Start lesson</a> | <a href="#square">Go to Punnett square</a> | <a href="#cells">Explore cells as text</a> | <a href="#provenance">Read provenance rules</a> | <a href="#access">Accessibility notes</a></p>
+</div>
+
+<div id="lesson">
+<h2>1. Simple Mendelian example</h2>
+<p>Example cross: Aa by Aa. Each source can contribute allele A or allele a. The four cells preserve the two contributing gametes separately.</p>
+<p>Resulting cells: AA, Aa, aA, aa. For this single-locus example, Aa and aA have the same unordered genotype, while their displayed order preserves route provenance.</p>
+</div>
+
+<div id="square">
+<h2>2. Punnett square</h2>
+<table summary="A two by two Punnett square. Columns are sperm-source gametes A and a. Rows are ovum-source gametes A and a. The four intersections are AA, Aa, aA, and aa.">
+<caption>Cross Aa by Aa. Read a row label and a column label, then their intersection.</caption>
+<thead>
+<tr>
+<th scope="col">Ovum gamete / sperm gamete</th>
+<th scope="col">A</th>
+<th scope="col">a</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">A</th>
+<td><strong>AA</strong><br />Ovum A with sperm A.<br />Cell 1 of 4.</td>
+<td><strong>Aa</strong><br />Ovum A with sperm a.<br />Cell 2 of 4.</td>
+</tr>
+<tr>
+<th scope="row">a</th>
+<td><strong>aA</strong><br />Ovum a with sperm A.<br />Cell 3 of 4.</td>
+<td><strong>aa</strong><br />Ovum a with sperm a.<br />Cell 4 of 4.</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<div id="cells">
+<h2>3. Explore the same four cells without a grid</h2>
+<ol>
+<li id="cell1"><strong>Cell 1 of 4, AA.</strong> Left/source-one allele A; right/source-two allele A. Homozygous in this example. <a href="#cell2">Next cell</a>.</li>
+<li id="cell2"><strong>Cell 2 of 4, Aa.</strong> Left/source-one allele A; right/source-two allele a. Heterozygous in this example. <a href="#cell1">Previous cell</a> | <a href="#cell3">Next cell</a>.</li>
+<li id="cell3"><strong>Cell 3 of 4, aA.</strong> Left/source-one allele a; right/source-two allele A. Heterozygous in this example. <a href="#cell2">Previous cell</a> | <a href="#cell4">Next cell</a>.</li>
+<li id="cell4"><strong>Cell 4 of 4, aa.</strong> Left/source-one allele a; right/source-two allele a. Homozygous in this example. <a href="#cell3">Previous cell</a>.</li>
+</ol>
+<p><a href="#square">Return to grid</a> | <a href="#top">Return to top</a>.</p>
+</div>
+
+<div id="provenance">
+<h2>4. Candidate-source and provenance rules</h2>
+<p>If more than one sperm source is possible, explore each candidate as a separate hypothetical cross. Do not combine candidate genomes into one synthetic parent. Do not convert a Punnett probability into evidence of parentage.</p>
+<ul>
+<li><strong>Known:</strong> supported by independent provenance evidence outside this teaching square.</li>
+<li><strong>Candidate:</strong> a hypothetical source being explored.</li>
+<li><strong>Unknown:</strong> evidence is insufficient. The model must preserve UNKNOWN rather than guess.</li>
+</ul>
+<p>Candidate source A, candidate source B, and candidate source C therefore produce three separate educational scenarios, each with its own four-cell square.</p>
+</div>
+
+<div id="access">
+<h2>5. Accessibility contract</h2>
+<ul>
+<li>Logical headings and ordinary document reading order.</li>
+<li>Real table headers with scope attributes plus a complete linear text equivalent.</li>
+<li>Descriptive links and direct section navigation; no pointer-only route.</li>
+<li>No JavaScript, network dependency, automatic animation, timed interaction, hover requirement, audio requirement, or drag gesture.</li>
+<li>No color-only meaning. Text remains the authority.</li>
+<li>Relative sizing supports browser zoom and text enlargement.</li>
+<li>No gaze, silence, timeout, or assistive-device event is treated as consent or selection.</li>
+<li>The page does not claim WCAG, ADA, screen-reader, switch, voice, eye-control, browser, or XHTML-validator certification until those are actually tested.</li>
+</ul>
+</div>
+
+<div class="note">
+<h2>Laboratory status</h2>
+<p>EXPLORATORY. RELEASE=HOLD. XHTML 1.0 Strict source profile authored; formal DTD validation and assistive-technology qualification have not been executed in this change.</p>
+</div>
+
+<p><a href="#top">Return to top</a>.</p>
+</body>
+</html>
