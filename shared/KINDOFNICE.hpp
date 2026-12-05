@@ -10,7 +10,7 @@ namespace SWE::physical_sciences::TWERKY::NONLINEAR::KINDOFNICE {
 namespace G=swe::u_circle_fit;
 using U=G::u64;
 inline constexpr char SERIALIZED[]=
- "KINDOFNICE/CLEAVED|SOURCE>CONSENT>SAFETY>VALID_GEOMETRY>FIT>ADAPT_ENVIRONMENT>REVIEW";
+ "KINDOFNICE/CLEANED|SOURCE>CONSENT>SAFETY>VALID_GEOMETRY>FIT>ADAPT_ENVIRONMENT>REVIEW";
 inline constexpr char PROVENANCE[]=
  "KIND|shared/KIND.hpp|60d5c5ca3b28774ab74143964f8e0c75c09d3c42\n"
  "NICE|shared/u_circle_fit.hpp|3775373323e1032e9f8b4372a215db8e7d750f71\n"
@@ -44,9 +44,9 @@ constexpr RECEIPT REVIEW(INPUT in) noexcept {
  r.proposed=r.geometry==FIT::OUTSIDE?ROUTE::ADAPT_ENVIRONMENT:ROUTE::REVIEW_FIT;
  return r;
 }
-// CLEAVED is a bounded feedback edge, not a forced transformation.
+// CLEANED is a bounded feedback edge, not a forced transformation.
 // A fresh review retains both witnesses; the caller supplies the new environment.
-namespace CLEAVED {
+namespace CLEANED {
  inline constexpr unsigned WIRE_REVISION=2;
  inline constexpr char FEEDBACK[]="ADAPT_ENVIRONMENT>REVIEW>FIT";
  struct FOLD { RECEIPT before,after; bool comparable,fit_resolved; };
@@ -73,11 +73,11 @@ static_assert(REVIEW({G::DEGENERATE,G::ENCLOSING_CIRCLE,EXAMPLE,1}).geometry==FI
 static_assert(REVIEW({G::FACE,G::ENCLOSING_CIRCLE,{},1}).proposed==ROUTE::HOLD);
 static_assert(REVIEW({G::FACE,G::ENCLOSING_CIRCLE,{E::YES,E::YES,E::YES,E::NO,E::YES,false},1}).proposed==ROUTE::STOP);
 static_assert(!REVIEW({G::FACE,G::ENCLOSING_CIRCLE,EXAMPLE,1}).transformation_authorized);
-static_assert(CLEAVED::RECHECK(REVIEW({G::FACE,G::HEIGHT_CIRCLE,EXAMPLE,1}),
+static_assert(CLEANED::RECHECK(REVIEW({G::FACE,G::HEIGHT_CIRCLE,EXAMPLE,1}),
  G::ENCLOSING_CIRCLE,EXAMPLE,2).fit_resolved);
-static_assert(!CLEAVED::RECHECK(REVIEW({G::FACE,G::HEIGHT_CIRCLE,EXAMPLE,1}),
+static_assert(!CLEANED::RECHECK(REVIEW({G::FACE,G::HEIGHT_CIRCLE,EXAMPLE,1}),
  G::ENCLOSING_CIRCLE,EXAMPLE,1).fit_resolved);
-static_assert(!CLEAVED::RECHECK(REVIEW({G::FACE,G::HEIGHT_CIRCLE,EXAMPLE,1}),
+static_assert(!CLEANED::RECHECK(REVIEW({G::FACE,G::HEIGHT_CIRCLE,EXAMPLE,1}),
  G::ENCLOSING_CIRCLE,{},2).fit_resolved);
 inline constexpr bool GEOMETRY_MEASURES_HUMAN_WORTH=false;
 inline constexpr bool CONDUCT_LABEL_IS_PERSON_CLASSIFICATION=false;
