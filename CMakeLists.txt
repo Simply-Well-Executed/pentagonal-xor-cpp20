@@ -166,6 +166,8 @@ if(SWE_STD_FREE_CORE_ONLY)
     shared/slidingtoolong.hpp
     shared/eulers_jig_canonical.hpp
     shared/coreao.hpp
+    shared/ARTISM.hpp
+    shared/FORECASTING.hpp
     shared/THAILONGA_KREBS.hpp
     shared/RESPIRATION_LAB.hpp
     shared/THAILONZA.hpp
@@ -262,6 +264,13 @@ install(FILES shared/polarity.hpp shared/toolonga_positive.hpp shared/toolonga_n
 install(FILES shared/tsar.hpp DESTINATION include/swe)
 install(FILES shared/INNOVATION.hpp shared/SDLC_VARIABLE_BEST_PRACTICES_MODEL.hpp DESTINATION include/swe)
 include(CTest)
+# FORECASTING: exact half-unit aesthetic coordinates and provenance.
+install(FILES shared/ARTISM.hpp shared/FORECASTING.hpp DESTINATION include/swe)
+if(BUILD_TESTING)
+    add_executable(forecasting_test tests/forecasting_test.cpp)
+    target_compile_features(forecasting_test PRIVATE cxx_std_20)
+    add_test(NAME forecasting_centrix_trace COMMAND forecasting_test)
+endif()
 # RESPIRATION LAB: abstract evidence pivot, no physical control.
 install(FILES shared/THAILONGA_KREBS.hpp shared/RESPIRATION_LAB.hpp
   shared/THAILONZA.hpp shared/THAILONGA.hpp shared/JUNGIAN_ROOF.hpp shared/ALONZ_ROOM.hpp DESTINATION include/swe)
