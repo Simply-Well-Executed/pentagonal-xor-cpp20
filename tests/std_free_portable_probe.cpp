@@ -19,7 +19,7 @@
 #include "../shared/slidingtoolong.hpp"
 #include "../shared/eulers_jig_canonical.hpp"
 #include "../shared/coreao.hpp"
-#include "../shared/RESPIRATION_LAB.hpp"
+#include "../shared/THAILONZA.hpp"
 #include "../shared/THIRD.hpp"
 #include "../shared/DISCOVERY_LEARNING.hpp"
 #include "../shared/coreao_gain.hpp"
@@ -270,3 +270,5 @@ static_assert(swe::proportion::CHIBI(100).waist.remainder == 4);
 static_assert(swe::discovery_learning::PRACTICUM(100).waist.whole == 66);
 
 static_assert(SWE::RESPIRATION_LAB::LINK().krebs.oxaloacetate_regenerated);
+
+static_assert(SWE::RESPIRATION_LAB::TWISTS.numerator == 233);
