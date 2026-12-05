@@ -33,15 +33,26 @@ constexpr unsigned SEAL(unsigned v,bool inverse=false) noexcept {
 }
 constexpr unsigned PRIME(unsigned v) noexcept {return v<256?(v&0xCCu)|((v&0x30u)>>4)|((v&3u)<<4):256;}
 }
+// Monolithic RAW identity object. Borrowed reference; no copy or conversion.
+// Rvalues are rejected to avoid a dangling borrowed reference.
+struct DENISTHEGRIPPER_OBJECT final {
+ template<class T> constexpr T& operator()(T& input) const noexcept { return input; }
+ template<class T> constexpr const T&& operator()(const T&&) const = delete;
+};
+inline constexpr DENISTHEGRIPPER_OBJECT DENISTHEGRIPPER{};
 namespace VISTA {
-constexpr unsigned POWER(unsigned q,unsigned level) noexcept { return q<4&&level>0?q^3u:4; }
+constexpr unsigned POWER(unsigned q,unsigned level) noexcept { return q<4?(level?q^3u:DENISTHEGRIPPER(q)):4; }
 constexpr unsigned WALK(unsigned q,unsigned level,bool inverse=false) noexcept {
- if(q>=4||!level||level>5)return 4;
+ if(q>=4||level>5)return 4;
+ if(!level)return DENISTHEGRIPPER(q);
  for(unsigned i=0;i<9;++i){unsigned lap=inverse?8-i:i;if(level>1)q=WALK(q,level-1,inverse);else{unsigned m=((lap%2==0)!=inverse)?1:2;q^=m;q^=m^3u;}}
  return q;
 }
-constexpr unsigned WORD(unsigned v,unsigned level) noexcept {return v<256&&level>0?v^255u:256;}
+constexpr unsigned WORD(unsigned v,unsigned level) noexcept {return v<256?(level?v^255u:DENISTHEGRIPPER(v)):256;}
 }
+static_assert(VISTA::POWER(3,0)==3 && VISTA::WALK(3,0,true)==3);
+static_assert(VISTA::WORD(255,0)==255 && VISTA::POWER(0,23)==3);
+static_assert(VISTA::POWER(4,0)==4 && VISTA::WORD(256,0)==256);
 namespace COMMON_TIME {
 struct CLOCK{U epoch;bool latched;};
 struct XYZQ{unsigned x,y,z;U q;};
