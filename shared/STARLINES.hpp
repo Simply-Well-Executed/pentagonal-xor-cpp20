@@ -1,0 +1,65 @@
+// SPDX-License-Identifier: 0BSD
+#pragma once
+#include "XQ.hpp"
+namespace SWE::STARLINES {
+// Exact coordinates in basis (sqrt(3)/2, 1/2), not pixel coordinates.
+// Shared geometric centroid at (0,0); logical XQ/YQ identities distinct.
+struct POINT { int x,y; };
+struct EDGE { POINT from,to; };
+inline constexpr POINT VERTEX[6]{{0,2},{1,1},{1,-1},{0,-2},{-1,-1},{-1,1}};
+inline constexpr unsigned TRIANGLE[2][3]{{0,2,4},{3,5,1}};
+struct DRAW { EDGE line[6]; };
+constexpr DRAW RENDER() noexcept {
+ DRAW d{};
+ for(unsigned t=0;t<2;++t)for(unsigned j=0;j<3;++j)
+ d.line[t*3+j]={VERTEX[TRIANGLE[t][j]],VERTEX[TRIANGLE[t][(j+1)%3]]};
+ return d;
+}
+constexpr int LENGTH4(EDGE e) noexcept {int x=e.to.x-e.from.x,y=e.to.y-e.from.y;return 3*x*x+y*y;}
+constexpr bool GEOMETRY() noexcept {
+ for(auto e:RENDER().line)if(LENGTH4(e)!=12)return false;
+ for(auto t:TRIANGLE){(void)t;}
+ for(unsigned i=0;i<2;++i){int x=0,y=0;for(unsigned j=0;j<3;++j){auto p=VERTEX[TRIANGLE[i][j]];x+=p.x;y+=p.y;}if(x||y)return false;}
+ return true;
+}
+static_assert(GEOMETRY());
+namespace DOUBT {
+inline constexpr char SERIALIZED[]="DOUBT/9:9:9:9";
+inline constexpr const char* TOPICS[4][9]{
+{"QUESTION","CLAIM","ASSUMPTION","MEANING","SCOPE","JUSTIFICATION","ALTERNATIVE","COUNTEREXAMPLE","LIMIT"},
+{"OBSERVE","MEASURE","HYPOTHESIZE","TEST","FALSIFY","REPLICATE","COMPARE","UNCERTAINTY","REVISE"},
+{"SELECTION","CONFIRMATION","ANCHORING","AUTHORITY","DEPENDENCE","MISSINGNESS","CONFOUNDING","OVERCONFIDENCE","DISSENT"},
+{"HAZARD","EVIDENCE","PREREQUISITE","HOLD","CORRECT","REVIEW","RESOLVE","STOP","REOPEN"}
+};
+inline constexpr const char* SOURCES[]{
+"https://en.wikipedia.org/wiki/Doubt",
+"https://en.wikipedia.org/wiki/Philosophical_skepticism",
+"https://en.wikipedia.org/wiki/Fallibilism",
+"https://en.wikipedia.org/wiki/Epistemology",
+"https://en.wikipedia.org/wiki/Scientific_method"
+};
+enum class STATE : unsigned char { UNKNOWN,RESOLVED,CONFLICT };
+struct QUESTION { XQ::U claim,revision,protocol,evidence; STATE state; };
+struct QQ { QUESTION ting,tong; };
+constexpr QQ TING_TONG(QQ q) noexcept {return {q.tong,q.ting};}
+enum class STATUS : unsigned char { HOLD,CONFLICT,REVIEWABLE };
+struct RECEIPT { QQ original; STATUS status; bool release_authorized; };
+constexpr RECEIPT BE_CAREFUL_OR_YOU_DIE(QQ q) noexcept {
+ RECEIPT r{q,STATUS::HOLD,false};
+ const auto a=q.ting,b=q.tong;
+ if(!a.claim||a.claim!=b.claim||!a.revision||a.revision!=b.revision||!a.protocol||a.protocol!=b.protocol)return r;
+ if(a.state==STATE::CONFLICT||b.state==STATE::CONFLICT){r.status=STATUS::CONFLICT;return r;}
+ if(a.evidence&&b.evidence&&a.evidence!=b.evidence&&a.state==STATE::RESOLVED&&b.state==STATE::RESOLVED)r.status=STATUS::REVIEWABLE;
+ return r;
+}
+inline constexpr QQ FIXTURE{{1,1,1,1,STATE::RESOLVED},{1,1,1,2,STATE::RESOLVED}};
+static_assert(TING_TONG(TING_TONG(FIXTURE)).ting.evidence==1);
+static_assert(BE_CAREFUL_OR_YOU_DIE(FIXTURE).status==STATUS::REVIEWABLE);
+static_assert(BE_CAREFUL_OR_YOU_DIE({}).status==STATUS::HOLD);
+static_assert(BE_CAREFUL_OR_YOU_DIE({FIXTURE.ting,FIXTURE.ting}).status==STATUS::HOLD);
+inline constexpr bool AUTOMATIC_REPEAT=false;
+inline constexpr bool SAFETY_GUARANTEED=false;
+}
+inline constexpr bool PHYSICAL_STELLAR_SIMULATION=false;
+inline constexpr bool PIXEL_RENDERER_IMPLEMENTED=false;
+}
