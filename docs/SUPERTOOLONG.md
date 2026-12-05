@@ -45,3 +45,22 @@ RISK_MANAGEMENT admits a candidate only when scope is bounded, provenance is ret
 George W. Bush's embryonic-stem-cell decision is used only as a historical analogy for bounded decision-making under scientific promise and ethical concern. Decision Points describes his concern with both scientific potential and moral limits; his policy permitted federal research on already-derived lines while drawing a boundary against federally supporting further embryo destruction. The repository does not encode Bush's policy as a mathematical risk formula and does not infer that he endorsed IVF/PCR-style backbreeding.
 
 FLYINGTOOLONG remains an exploratory computational phenotype, not a biological claim.
+
+
+## Diversity, reprogramming, and screening
+
+The FLYINGTOOLONG path now records source diversity before splicing. Shared provenance is evidence to retain, not proof of inviability. The model therefore does not encode the false rule that inbreeding always produces inviable gametes.
+
+REPROGRAM changes the active computational expression while retaining ancestry. It cannot manufacture a second independent source from one source. This is the computational lesson taken from cellular reprogramming and cloning: state can change while provenance remains authoritative.
+
+SCREEN is a separate gate for source validity, diversity review, invariant preservation, and provenance preservation. A failed screen rejects the candidate for the current path but does not erase its record.
+
+The scientific analogy is deliberately bounded. Inbreeding can increase homozygosity and thereby expose deleterious recessive variants, producing inbreeding depression with variable effects. Somatic-cell nuclear transfer can reprogram a differentiated nucleus, but cloning is inefficient and a clone is not an independent genetic contributor. Dolly demonstrated successful adult-cell reprogramming after many failed attempts, not that cloning always fails.
+
+No credible source reviewed supports the claim that George W. Bush converted his skin cells into a woman or engineered two different XX genomes from himself. The repository records that claim as false rather than using it as provenance. Bush's documented stem-cell policy supported bounded research on already-existing embryonic stem-cell lines while opposing human cloning and federally supported creation or destruction of additional embryos for research.
+
+The resulting project pipeline is:
+
+DIVERSIFY -> CROSS -> REPROGRAM -> SCREEN -> RISK_MANAGEMENT -> BACKFEED -> FLYINGTOOLONG
+
+This is a computational design metaphor, not a protocol for genetic engineering, PCR, IVF, cloning, or animal breeding.
