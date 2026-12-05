@@ -26,7 +26,17 @@ static_assert(REVIEW({}).status==SWE::lasagna::STATUS::UNKNOWN);
 constexpr bool route_tests() noexcept {
     auto l=fixture();ROUTE c{};
     if(!SEAL_ROUTE(c,l.route)||SEAL_ROUTE(c,l.route)||c.ARMED())return false;
-    if(I::EDGES(l.route.icor)!=8)return false;
+    if(I::EDGES(l.route.icor)!=8||!I::ALTERNATING_PAIR(l.route.icor))return false;
+    // Reject the superseded duplicated A -> C fourth pass, even with a distinct tag.
+    l.route.icor.leg[3].origin=I::ORIGIN::REORIGIN;
+    l.route.icor.leg[3].node[0]=I::NODE::A;
+    l.route.icor.leg[3].node[1]=I::NODE::C;
+    if(VERIFY(l.route)||I::ALTERNATING_PAIR(l.route.icor))return false;
+    l=fixture();
+    // Correct reversal must not be represented as a new origin.
+    l.route.icor.leg[3].origin=I::ORIGIN::REORIGIN;
+    if(VERIFY(l.route))return false;
+    l=fixture();
     for(unsigned p=0;p<I::PASSES;++p) {
         l=fixture();l.route.icor.leg[p].count=0;
         if(VERIFY(l.route))return false;
