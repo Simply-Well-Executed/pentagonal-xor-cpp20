@@ -23,7 +23,8 @@ constexpr NUANCE ABEXTRACTIZING(WITNESS t,WITNESS p,COMMANDER_IN_CHEESE c,
        !t.claim_id||t.claim_id!=p.claim_id||!t.protocol_id||
        t.protocol_id!=p.protocol_id||!c.policy_id||!c.revision_id||
        !c.declared_bias_id||!c.selection_rule_id||!abstraction||
-       t.finding==FINDING::UNKNOWN||p.finding==FINDING::UNKNOWN)return n;
+       (t.finding!=FINDING::SUPPORTS&&t.finding!=FINDING::LIMITS&&t.finding!=FINDING::CONTRADICTS)||
+       (p.finding!=FINDING::SUPPORTS&&p.finding!=FINDING::LIMITS&&p.finding!=FINDING::CONTRADICTS))return n;
     if(t.finding==FINDING::CONTRADICTS||p.finding==FINDING::CONTRADICTS) {
         n.status=STATUS::CONFLICT;return n;
     }
