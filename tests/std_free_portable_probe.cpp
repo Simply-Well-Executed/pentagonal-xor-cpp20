@@ -20,7 +20,7 @@
 #include "../shared/eulers_jig_canonical.hpp"
 #include "../shared/coreao.hpp"
 #include "../shared/CORNERSTONE.hpp"
-#include "../shared/STANDARDIZATION.hpp"
+#include "../shared/SCAFFOLD.hpp"
 #include "../shared/ALONZ_ROOM.hpp"
 #include "../shared/THIRD.hpp"
 #include "../shared/DISCOVERY_LEARNING.hpp"
@@ -290,3 +290,6 @@ static_assert(SWE::processor_model::INSPECT({}).status==SWE::directed_discovery:
 static_assert(SWE::natural_reasons::ENTER({}, {1,0}).status==SWE::natural_reasons::RESULT::ACCEPTED);
 
 static_assert(SWE::standardization::REVIEW(SWE::standardization::INITIAL)==SWE::standardization::STATUS::HOLD);
+
+static_assert(SWE::scaffold::ACYCLIC());
+static_assert(SWE::tidy::ROUTE({})==SWE::tidy::FAMILY::HOLD);
