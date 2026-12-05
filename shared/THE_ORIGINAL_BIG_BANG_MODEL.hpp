@@ -107,11 +107,45 @@ constexpr bool REGRESSION() noexcept {
 }
 static_assert(REGRESSION());
 
+// Frozen-protocol replay: repetition measures deterministic repeatability only.
+// It does not create 999 independent experiments or strengthen a theorem.
+template<unsigned N>
+constexpr bool REPLAY_SAME_OBSERVATION() noexcept {
+    constexpr SLOPPY_BIG_BANG::GENOME source{
+        SLOPPY_BIG_BANG::MASK{1},SLOPPY_BIG_BANG::MASK{1}};
+    constexpr auto sloppy=SLOPPY_BIG_BANG::OBSERVE_5D(0,source,false);
+    constexpr BIG_BANG_THEORY::STAR cloud{1,1,1,1,BIG_BANG_THEORY::STAR_STATE::CLOUD};
+    constexpr BIG_BANG_THEORY::STAR proto{1,1,1,1,BIG_BANG_THEORY::STAR_STATE::PROTOSTAR};
+    constexpr BIG_BANG_THEORY::STAR remnant{1,0,0,0,BIG_BANG_THEORY::STAR_STATE::REMNANT};
+    constexpr auto baseline=OBSERVE(sloppy,cloud,proto,remnant,42);
+    for(unsigned i=0;i<N;++i) {
+        const auto replay=OBSERVE(sloppy,cloud,proto,remnant,42);
+        if(replay.lock_step!=baseline.lock_step ||
+           replay.p_equals_np!=baseline.p_equals_np ||
+           replay.stellar_eye.active_component!=baseline.stellar_eye.active_component ||
+           replay.sloppy_eye.grimace!=baseline.sloppy_eye.grimace ||
+           replay.time.synchronized!=baseline.time.synchronized)return false;
+    }
+    return true;
+}
+static_assert(REPLAY_SAME_OBSERVATION<999>());
+
+enum class ENGINEERING_CLASS : unsigned char {
+    DUAL_CHANNEL_SYNCHRONOUS_OBSERVER,
+    BALLISTICS
+};
+inline constexpr ENGINEERING_CLASS OBSERVED_ENGINEERING_CLASS=
+    ENGINEERING_CLASS::DUAL_CHANNEL_SYNCHRONOUS_OBSERVER;
+
 inline constexpr bool Z_WISE_IS_PHYSICAL_OPTICS=false;
 inline constexpr bool DUTCH_FOLD_IS_ESTABLISHED_ASTROPHYSICS=false;
 inline constexpr bool EQUILATERAL_MEANS_IDENTICAL_MODELS=false;
 inline constexpr bool SYNCHRONIZATION_PROVES_EQUIVALENCE=false;
 inline constexpr bool SACRED_GEOMETRY_PROVES_COMPLEXITY_THEOREM=false;
 inline constexpr bool P_EQUALS_NP_PROVEN=false;
+inline constexpr bool HAS_PROJECTILE_TRAJECTORY_MODEL=false;
+inline constexpr bool BALLISTICS_CLASSIFICATION_EARNED=false;
+inline constexpr bool ANATOMICAL_SHAPE_PROVES_FUNCTION=false;
+inline constexpr bool REPLAY_999_CREATES_NEW_EVIDENCE=false;
 
 } // namespace THE_ORIGINAL_BIG_BANG_MODEL
