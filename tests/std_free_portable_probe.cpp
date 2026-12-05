@@ -20,7 +20,7 @@
 #include "../shared/eulers_jig_canonical.hpp"
 #include "../shared/coreao.hpp"
 #include "../shared/CORNERSTONE.hpp"
-#include "../shared/KUNTING.hpp"
+#include "../shared/STARS.hpp"
 #include "../shared/ALONZ_ROOM.hpp"
 #include "../shared/THIRD.hpp"
 #include "../shared/DISCOVERY_LEARNING.hpp"
@@ -295,3 +295,6 @@ static_assert(SWE::scaffold::ACYCLIC());
 static_assert(SWE::tidy::ROUTE({})==SWE::tidy::FAMILY::HOLD);
 
 static_assert(SWE::kunting::REVIEW({}).status==SWE::kunting::STATUS::HOLD);
+
+static_assert(SWE::stars::VALID_MAP());
+static_assert(SWE::stars::REFLECT({}).status==SWE::psychoanalysis::STATUS::HOLD);
