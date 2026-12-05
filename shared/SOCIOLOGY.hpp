@@ -163,16 +163,51 @@ constexpr double formula_reverse_thailon_gd(
 
 // A two-sided witness records the YIN and YANG views independently.
 // No majority vote, overwrite, or averaging occurs at capture time.
+enum class CoreaoSignal : unsigned {
+    TING, TANG, PING, PONG, YING, YAN, TONG
+};
+
+// Repository-grounded signal ledger. TING..YAN are the six FLYORFLEE
+// configurations. TONG is closure evidence only, never a seventh configuration.
+// YIN/YANG remain the two opposing analytical witnesses and AIRGAP preserves
+// their separation. Values are copied into the ledger, never renamed or merged.
 struct CoreaoWitness {
     double yin;
     double yang;
     double airgap;
+    double ting;
+    double tang;
+    double ping;
+    double pong;
+    double ying;
+    double yan;
+    double tong;
+    bool tong_closed;
 };
 
 constexpr CoreaoWitness coreao_witness(
     double yin, double yang) noexcept {
-    return {open_clamp_50(yin), open_clamp_50(yang),
-            open_clamp_50(yang - yin)};
+    const double y0 = open_clamp_50(yin);
+    const double y1 = open_clamp_50(yang);
+    const double gap = open_clamp_50(y1 - y0);
+    // SOCIOLOGY has not empirically assigned independent measurements to the
+    // six FLYORFLEE labels. Preserve slots without fabricating observations.
+    // TONG records closure status separately from its neutral display value.
+    return {y0, y1, gap, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, false};
+}
+
+constexpr CoreaoWitness coreao_signals(
+    double yin, double yang,
+    double ting, double tang, double ping, double pong,
+    double ying, double yan, bool tong_closed) noexcept {
+    return {
+        open_clamp_50(yin), open_clamp_50(yang),
+        open_clamp_50(yang - yin),
+        open_clamp_50(ting), open_clamp_50(tang),
+        open_clamp_50(ping), open_clamp_50(pong),
+        open_clamp_50(ying), open_clamp_50(yan),
+        tong_closed ? 0.0 : 0.0, tong_closed
+    };
 }
 
 // Reconciliation is deliberately downstream of witness preservation.
@@ -242,6 +277,10 @@ static_assert(example.reverse_thailon >= -50.0 &&
 static_assert(opposing.yin == example.hindi);
 static_assert(opposing.yang == example.reverse_thailon);
 static_assert(opposing.airgap >= -50.0 && opposing.airgap <= 50.0);
+static_assert(opposing.ting == 0.0 && opposing.tang == 0.0);
+static_assert(opposing.ping == 0.0 && opposing.pong == 0.0);
+static_assert(opposing.ying == 0.0 && opposing.yan == 0.0);
+static_assert(!opposing.tong_closed);
 static_assert(reconciled >= -50.0 && reconciled <= 50.0);
 }
 
