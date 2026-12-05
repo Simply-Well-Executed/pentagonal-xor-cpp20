@@ -134,7 +134,7 @@ constexpr REPLAY_INPUT FROZEN_REPLAY{
     {1,0,0,0,BIG_BANG_THEORY::STAR_STATE::REMNANT},
     42
 };
-static_assert(::OBSERVATION::VERIFY<999>(
+static_assert(::OBSERVATION::VERIFY<::OBSERVATION::VALIDATION_REPLAYS>(
     FROZEN_REPLAY,OBSERVE_REPLAY,SAME_REPLAY));
 
 enum class ENGINEERING_CLASS : unsigned char {
@@ -153,6 +153,6 @@ inline constexpr bool P_EQUALS_NP_PROVEN=false;
 inline constexpr bool HAS_PROJECTILE_TRAJECTORY_MODEL=false;
 inline constexpr bool BALLISTICS_CLASSIFICATION_EARNED=false;
 inline constexpr bool ANATOMICAL_SHAPE_PROVES_FUNCTION=false;
-inline constexpr bool REPLAY_999_CREATES_NEW_EVIDENCE=false;
+inline constexpr bool REPLAY_99999_CREATES_NEW_EVIDENCE=false;
 
 } // namespace THE_ORIGINAL_BIG_BANG_MODEL
