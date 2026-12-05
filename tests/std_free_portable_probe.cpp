@@ -19,7 +19,7 @@
 #include "../shared/slidingtoolong.hpp"
 #include "../shared/eulers_jig_canonical.hpp"
 #include "../shared/coreao.hpp"
-#include "../shared/FORECASTING.hpp"
+#include "../shared/TOPOLOGY_MODEL.hpp"
 #include "../shared/ALONZ_ROOM.hpp"
 #include "../shared/THIRD.hpp"
 #include "../shared/DISCOVERY_LEARNING.hpp"
@@ -277,3 +277,5 @@ static_assert(SWE::RESPIRATION_LAB::TWISTS.numerator == 233);
 static_assert(SWE::ALONZ_ROOM::HELD(SWE::ALONZ_ROOM::CHOOSE({},SWE::ALONZ_ROOM::ACTIVITY::SLEEP)) == SWE::ALONZ_ROOM::ITEM::NONE);
 
 static_assert(SWE::forecasting::FORECASTING({1,{-6,-3},SWE::forecasting::ORIGIN::OBSERVED},{2,{4,4},SWE::forecasting::ORIGIN::OBSERVED},3,2).z.twice.y==1);
+
+static_assert(SWE::topology_model::BUILD({}, {2}).review==SWE::topology_model::REVIEW::HOLD);
