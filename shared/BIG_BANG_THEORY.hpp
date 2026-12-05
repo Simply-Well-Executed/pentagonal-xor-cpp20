@@ -82,7 +82,7 @@ constexpr auto OBSERVE_STAR=[](const STAR& star) constexpr noexcept { return OBS
 constexpr auto SAME_STAR=[](const OBSERVATION& a,const OBSERVATION& b) constexpr noexcept {
     return SAME_OBSERVATION(a,b);
 };
-static_assert(::OBSERVATION::VERIFY<999>(
+static_assert(::OBSERVATION::VERIFY<::OBSERVATION::VALIDATION_REPLAYS>(
     STAR{1,1,1,1,STAR_STATE::PROTOSTAR},OBSERVE_STAR,SAME_STAR));
 
 inline constexpr bool ABOUT_STARS=true;
