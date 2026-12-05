@@ -7,6 +7,18 @@ enum class DOMAIN : unsigned char {
  NEUROPLASTICITY, EDUCATION, ACCESSIBILITY, RESEARCH,
  INFRASTRUCTURE, FINANCE, RECOVERY, PREVENTION, COUNT
 };
+// PRIORATATING is a project-defined English label; banking etymology unverified.
+// The /1 suffix denotes allocation priority. Wire revision is independent.
+namespace PRIORATATING {
+ inline constexpr unsigned PRIORITY=1;
+ inline constexpr unsigned WIRE_REVISION=1;
+ inline constexpr bool HUMAN_WORTH_IS_RANKED=false;
+ inline constexpr bool UNMET_NEEDS_ARE_PRIORITIZED=true;
+ inline constexpr char REVIEW_ORDER[]=
+  "NEED>URGENCY>ACCESSIBILITY>ALLOCATION>REASSESSMENT";
+ inline constexpr bool AUTOMATIC_ALLOCATION_AUTHORIZED=false;
+}
+static_assert(PRIORATATING::PRIORITY==1);
 // Canonical ASCII wire format v1: domain|investment|outcome|difficulty|return.
 // Order is a dependency proposal, not a ranking of people or a mandatory
 // sequence of care. Access, autonomy and safety apply to every operation.
