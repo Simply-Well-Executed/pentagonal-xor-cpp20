@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
+#include "OBSERVATION.hpp"
 
 // BIG_BANG_THEORY C++20
 // Stellar observation laboratory. The name is project-local: this header
@@ -71,6 +72,18 @@ constexpr bool REGRESSION() noexcept {
            c.next==STAR_STATE::REMNANT&&!c.fuel_present;
 }
 static_assert(REGRESSION());
+
+constexpr bool SAME_OBSERVATION(const OBSERVATION& a,const OBSERVATION& b) noexcept {
+    return a.next==b.next&&a.gravity_present==b.gravity_present&&
+           a.fuel_present==b.fuel_present&&
+           a.ignition_candidate==b.ignition_candidate&&a.observed==b.observed;
+}
+constexpr auto OBSERVE_STAR=[](const STAR& star) constexpr noexcept { return OBSERVE(star); };
+constexpr auto SAME_STAR=[](const OBSERVATION& a,const OBSERVATION& b) constexpr noexcept {
+    return SAME_OBSERVATION(a,b);
+};
+static_assert(::OBSERVATION::VERIFY<999>(
+    STAR{1,1,1,1,STAR_STATE::PROTOSTAR},OBSERVE_STAR,SAME_STAR));
 
 inline constexpr bool ABOUT_STARS=true;
 inline constexpr bool PRECISION_ASTROPHYSICS=false;
