@@ -3,6 +3,7 @@
 #include "BIG_BANG_THEORY.hpp"
 #include "SLOPPY_BIG_BANG.hpp"
 #include "TIMELINE.hpp"
+#include "OBSERVATION.hpp"
 
 // THE_ORIGINAL_BIG_BANG_MODEL C++20
 // Three-observer synchronization instrument. Z_EYE, DUTCH_EYE, and TRIANGLE
@@ -107,28 +108,34 @@ constexpr bool REGRESSION() noexcept {
 }
 static_assert(REGRESSION());
 
-// Frozen-protocol replay: repetition measures deterministic repeatability only.
-// It does not create 999 independent experiments or strengthen a theorem.
-template<unsigned N>
-constexpr bool REPLAY_SAME_OBSERVATION() noexcept {
-    constexpr SLOPPY_BIG_BANG::GENOME source{
-        SLOPPY_BIG_BANG::MASK{1},SLOPPY_BIG_BANG::MASK{1}};
-    constexpr auto sloppy=SLOPPY_BIG_BANG::OBSERVE_5D(0,source,false);
-    constexpr BIG_BANG_THEORY::STAR cloud{1,1,1,1,BIG_BANG_THEORY::STAR_STATE::CLOUD};
-    constexpr BIG_BANG_THEORY::STAR proto{1,1,1,1,BIG_BANG_THEORY::STAR_STATE::PROTOSTAR};
-    constexpr BIG_BANG_THEORY::STAR remnant{1,0,0,0,BIG_BANG_THEORY::STAR_STATE::REMNANT};
-    constexpr auto baseline=OBSERVE(sloppy,cloud,proto,remnant,42);
-    for(unsigned i=0;i<N;++i) {
-        const auto replay=OBSERVE(sloppy,cloud,proto,remnant,42);
-        if(replay.lock_step!=baseline.lock_step ||
-           replay.p_equals_np!=baseline.p_equals_np ||
-           replay.stellar_eye.active_component!=baseline.stellar_eye.active_component ||
-           replay.sloppy_eye.grimace!=baseline.sloppy_eye.grimace ||
-           replay.time.synchronized!=baseline.time.synchronized)return false;
-    }
-    return true;
-}
-static_assert(REPLAY_SAME_OBSERVATION<999>());
+// Frozen-protocol replay through the shared OBSERVATION contract.
+struct REPLAY_INPUT {
+    SLOPPY_BIG_BANG::JEWEL5D sloppy;
+    BIG_BANG_THEORY::STAR a,b,c;
+    TIME tick;
+};
+constexpr auto OBSERVE_REPLAY=[](const REPLAY_INPUT& x) constexpr noexcept {
+    return OBSERVE(x.sloppy,x.a,x.b,x.c,x.tick);
+};
+constexpr auto SAME_REPLAY=[](const ORIGINAL_OBSERVATION& a,
+                              const ORIGINAL_OBSERVATION& b) constexpr noexcept {
+    return a.lock_step==b.lock_step&&
+           a.p_equals_np==b.p_equals_np&&
+           a.stellar_eye.active_component==b.stellar_eye.active_component&&
+           a.sloppy_eye.grimace==b.sloppy_eye.grimace&&
+           a.time.synchronized==b.time.synchronized;
+};
+constexpr SLOPPY_BIG_BANG::GENOME REPLAY_SOURCE{
+    SLOPPY_BIG_BANG::MASK{1},SLOPPY_BIG_BANG::MASK{1}};
+constexpr REPLAY_INPUT FROZEN_REPLAY{
+    SLOPPY_BIG_BANG::OBSERVE_5D(0,REPLAY_SOURCE,false),
+    {1,1,1,1,BIG_BANG_THEORY::STAR_STATE::CLOUD},
+    {1,1,1,1,BIG_BANG_THEORY::STAR_STATE::PROTOSTAR},
+    {1,0,0,0,BIG_BANG_THEORY::STAR_STATE::REMNANT},
+    42
+};
+static_assert(::OBSERVATION::VERIFY<999>(
+    FROZEN_REPLAY,OBSERVE_REPLAY,SAME_REPLAY));
 
 enum class ENGINEERING_CLASS : unsigned char {
     DUAL_CHANNEL_SYNCHRONOUS_OBSERVER,
