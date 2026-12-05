@@ -10,7 +10,7 @@ constexpr LASAGNA fixture() noexcept {
     }
     l.justice.freedom.metric_id=1;l.justice.freedom.population_id=2;l.justice.freedom.period_id=3;
     using namespace SWE::idea;
-    l.justice.nuance=ABEXTRACTIZING({1,2,3,FINDING::SUPPORTS},{4,2,3,FINDING::LIMITS},{5,6,7,8},9,10);
+    l.justice.nuance=ABEXTRACTIZING({1,2,5,FINDING::SUPPORTS},{4,2,5,FINDING::LIMITS},{5,6,7,8},9,10);
     l.policework={{J::SPECIALITY::BUSINESS,3,4},
         FORENSICS_CIA_NINE::STACK(FORENSIC_SCIENCES::DOMAIN::DIGITAL_FORENSICS,
                                  FORENSICS_CIA_NINE::SUIT::ANALYSIS),
@@ -68,6 +68,8 @@ constexpr bool negative() noexcept {
         l=fixture();l.policework.card.tier[k]=static_cast<FORENSICS_CIA_NINE::TIER>(0);
         if(REVIEW(l).status!=STATUS::HOLD)return false;
     }
+    l=fixture();l.justice.nuance.theory.claim_id=8;l.justice.nuance.practice.claim_id=8;
+    if(REVIEW(l).status!=STATUS::HOLD)return false;
     l=fixture();l.justice.magnet[0].edge.speciality=J::SPECIALITY::ILLEGAL;
     return REVIEW(l).status==STATUS::HOLD;
 }
