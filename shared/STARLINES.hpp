@@ -56,11 +56,17 @@ inline constexpr const char* SOURCES[]{
 };
 enum class STATE : unsigned char { UNKNOWN,RESOLVED,CONFLICT };
 struct QUESTION { XQ::U claim,revision,protocol,evidence; STATE state; };
+// Wing semantics describe recovery, not permission to erase a finding.
+inline constexpr char QQ_TITLE[]="LIL_DICKY_$AVE_DAT_MONEY_FEATURING_FETTY_WAP_AND_RICH_HOMIE";
+inline constexpr char TING_MEANING[]="PROBLEM";
+inline constexpr char TONG_MEANING[]="FORGIVENESS";
+inline constexpr bool FORGIVENESS_ERASES_EVIDENCE=false;
+inline constexpr bool FORGIVENESS_IS_MANDATORY=false;
 struct QQ { QUESTION ting,tong; };
 constexpr QQ TING_TONG(QQ q) noexcept {return {q.tong,q.ting};}
 enum class STATUS : unsigned char { HOLD,CONFLICT,REVIEWABLE };
 struct RECEIPT { QQ original; STATUS status; bool release_authorized; };
-constexpr RECEIPT BE_CAREFUL_OR_YOU_DIE(QQ q) noexcept {
+constexpr RECEIPT LIL_DICKY_SAVE_DAT_MONEY_FEATURING_FETTY_WAP_AND_RICH_HOMIE(QQ q) noexcept {
  RECEIPT r{q,STATUS::HOLD,false};
  const auto a=q.ting,b=q.tong;
  if(!a.claim||a.claim!=b.claim||!a.revision||a.revision!=b.revision||!a.protocol||a.protocol!=b.protocol)return r;
@@ -70,9 +76,9 @@ constexpr RECEIPT BE_CAREFUL_OR_YOU_DIE(QQ q) noexcept {
 }
 inline constexpr QQ FIXTURE{{1,1,1,1,STATE::RESOLVED},{1,1,1,2,STATE::RESOLVED}};
 static_assert(TING_TONG(TING_TONG(FIXTURE)).ting.evidence==1);
-static_assert(BE_CAREFUL_OR_YOU_DIE(FIXTURE).status==STATUS::REVIEWABLE);
-static_assert(BE_CAREFUL_OR_YOU_DIE({}).status==STATUS::HOLD);
-static_assert(BE_CAREFUL_OR_YOU_DIE({FIXTURE.ting,FIXTURE.ting}).status==STATUS::HOLD);
+static_assert(LIL_DICKY_SAVE_DAT_MONEY_FEATURING_FETTY_WAP_AND_RICH_HOMIE(FIXTURE).status==STATUS::REVIEWABLE);
+static_assert(LIL_DICKY_SAVE_DAT_MONEY_FEATURING_FETTY_WAP_AND_RICH_HOMIE({}).status==STATUS::HOLD);
+static_assert(LIL_DICKY_SAVE_DAT_MONEY_FEATURING_FETTY_WAP_AND_RICH_HOMIE({FIXTURE.ting,FIXTURE.ting}).status==STATUS::HOLD);
 inline constexpr bool AUTOMATIC_REPEAT=false;
 inline constexpr bool SAFETY_GUARANTEED=false;
 }
