@@ -1468,3 +1468,5 @@ install(FILES
   DESTINATION include/swe)
 
 install(FILES shared/CLEARED_VIAL_LINE.hpp DESTINATION include/swe)
+
+install(FILES shared/XQ.hpp DESTINATION include/swe)
