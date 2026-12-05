@@ -16,7 +16,11 @@ Every process under ENGINEERING_HAT has a feedback path:
 
 LAM is the project's simple boolean loop clutch. `LAM{true}` permits another pass only after the current pass completes. `LAM{false}` preserves the completed pass and stops feedback. It does not interrupt an in-flight pass and never erases its evidence.
 
-The name LAM is project-local PLC vocabulary here. The model does not claim LAM is a standard IEC 61131-3 PLC language element or standardized instruction.
+The name LAM is project-local computer-circuit vocabulary here. The model does not claim LAM is a standard IEC 61131-3 PLC language element or standardized instruction.
+
+The same decision is interpreted at the practice layer as LAW: `PRACTICE(LAM) -> LAW`. LAW here means the project's governing engineering practice, not physical law, legislation, or moral law.
+
+At the philosophy layer, `DIPHTHONG` is a project-local analogy inspired by the linguistic form: two distinguishable targets participating in one continuous trajectory. Ancient Greek has a well-documented diphthong tradition, but neither Greek phonology nor philosophy defines this PLC circuit. The analogy preserves `Mx. Button != Mx. Switch` while allowing their explicit HAND_IN_HAND connection to produce one continuous feedback motion.
 
 The rainbow propeller therefore spins exactly when the engineering hat is worn and LAM is true. Removing the hat forces LAM false.
 
