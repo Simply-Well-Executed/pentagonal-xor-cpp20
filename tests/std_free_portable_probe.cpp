@@ -20,6 +20,7 @@
 #include "../shared/eulers_jig_canonical.hpp"
 #include "../shared/coreao.hpp"
 #include "../shared/THIRD.hpp"
+#include "../shared/DISCOVERY_LEARNING.hpp"
 #include "../shared/coreao_gain.hpp"
 #include "../shared/coreo_stereo.hpp"
 #include "../shared/stability10d.hpp"
@@ -264,3 +265,5 @@ extern "C" pxor::u64 swe_std_free_native_core_probe(pxor::u64 seed) noexcept {
 
 static_assert(swe::proportion::THIRD(100).remainder == 1);
 static_assert(swe::proportion::CHIBI(100).waist.remainder == 4);
+
+static_assert(swe::discovery_learning::PRACTICUM(100).waist.whole == 66);
