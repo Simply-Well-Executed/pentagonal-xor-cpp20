@@ -1,0 +1,41 @@
+// SPDX-License-Identifier: 0BSD
+#include "../shared/ACADEMIC_INTEGRITY.hpp"
+#include "../shared/BATCHING.hpp"
+#include "../shared/CABESA.hpp"
+#include "../shared/CARCADEAN_RHYTHYM.hpp"
+#include "../shared/CBT_HEAL.hpp"
+#include "../shared/CELL.hpp"
+#include "../shared/COPYRIGHT.hpp"
+#include "../shared/ERROR_RECOVERY.hpp"
+#include "../shared/EXPLOSION.hpp"
+#include "../shared/FACTORIO.hpp"
+#include "../shared/FOLDINGDATUM.hpp"
+#include "../shared/HUMANISM_COREAO.hpp"
+#include "../shared/INCLINATION.hpp"
+#include "../shared/INVEHICLES.hpp"
+#include "../shared/KINDOFNICE.hpp"
+#include "../shared/MANUFACTURING.hpp"
+#include "../shared/METRONOME.hpp"
+#include "../shared/OLIFACTORY.hpp"
+#include "../shared/ORPHAN.hpp"
+#include "../shared/PENTAGONAL_ACAS.hpp"
+#include "../shared/PHYSICAL_SCIENCES_SCALE.hpp"
+#include "../shared/PLATELETS.hpp"
+#include "../shared/POUNDS_PER_SQUARE_INCHES_CUBEDOFF.hpp"
+#include "../shared/REASONING.hpp"
+#include "../shared/RULER.hpp"
+#include "../shared/STAR_OF_ADVENTURE.hpp"
+#include "../shared/STAR_STRATEGY.hpp"
+#include "../shared/TALIS.hpp"
+#include "../shared/TISSUES_FAMILY_SYSTEMS.hpp"
+#include "../shared/TRYST.hpp"
+#include "../shared/TRYSTED.hpp"
+#include "../shared/TWERKY.hpp"
+int main() {
+ if(!SWE::CABESA::GAP_CONFLICT())return 1;
+ if(!SWE::TALIS::CHECK()||!SWE::STAR_OF_ADVENTURE::CHECK())return 2;
+ if(!SWE::BATCHING::LOT::ROUNDTRIP()||!SWE::MANUFACTURING::ROUNDTRIP())return 3;
+ if(!SWE::BIOLOGY::FOLDINGDATUM::PRACTUM())return 4;
+ if(SWE::REASONING::REVIEW(SWE::REASONING::FIXTURE()).status!=SWE::REASONING::STATUS::REASONABLE)return 5;
+ return 0;
+}
