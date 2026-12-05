@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "OBJECTIVE.hpp"
+#include "../include/pentagonal_xor.hpp"
 
 // ZIP C++20
 //
@@ -110,6 +111,27 @@ constexpr auto APPLY(const TRIANGLE<X,Y,Z>& source) noexcept {
         d8.determinant_stored&&d5.provenance_preserved};
 }
 
+// CHEEK MARK -> canonical PENTAGONAL-XOR witness.
+// Serialize the final 5D signed values as their exact two's-complement bit
+// patterns in little-endian u64 lanes, apply the established seeded XOR twice,
+// and require byte-for-byte restoration. This proves only XOR involution over
+// this bounded receipt; it does not prove compression, encryption, or geometry.
+constexpr pxor::u64 BITS(long long value) noexcept {
+    return static_cast<pxor::u64>(value);
+}
+
+constexpr bool PENTAGONAL_XOR(const D5& d5,pxor::u64 seed=1u) noexcept {
+    pxor::FixedBuffer<pxor::u8,40> source{};
+    for(unsigned lane=0u;lane<5u;++lane)
+        pxor::unpack_u64_le(source.data()+lane*8u,BITS(d5.v[lane]));
+    auto candidate=source;
+    pxor::apply_pentagonal_xor(pxor::ByteSlice{candidate},seed);
+    pxor::apply_pentagonal_xor(pxor::ByteSlice{candidate},seed);
+    for(pxor::usize i=0u;i<source.size();++i)
+        if(candidate[i]!=source[i])return false;
+    return d5.provenance_preserved;
+}
+
 template<class X,class Y,class Z>
 constexpr bool PINWHEEL_RESTORES(const TRIANGLE<X,Y,Z>& source) noexcept {
     const auto a=source.reverse_cross();
@@ -129,7 +151,9 @@ constexpr bool REGRESSION() noexcept {
            z.d8.determinant_stored&&
            z.d1.value==z.d8.determinant&&
            z.d5.v[4]==z.d8.determinant&&
-           PINWHEEL_RESTORES(t);
+           PINWHEEL_RESTORES(t)&&
+           PENTAGONAL_XOR(z.d5,1u)&&
+           PENTAGONAL_XOR(z.d5,9u);
 }
 static_assert(REGRESSION());
 
@@ -138,6 +162,11 @@ inline constexpr unsigned SOLVER_DIMENSION=3u;
 inline constexpr bool D3_IS_SOLVER_NOT_DESTINATION=true;
 inline constexpr bool DETERMINANT_STORED_IN_8D_BEFORE_1D=true;
 inline constexpr bool FINAL_STAGE_IS_5D=true;
+inline constexpr bool CHEEK_MARK_PRECEDES_PENTAGONAL_XOR=true;
+inline constexpr bool PENTAGONAL_XOR_APPLIES_TO_FINAL_5D_RECEIPT=true;
+inline constexpr bool PENTAGONAL_XOR_TWO_PASS_RESTORES_RECEIPT=true;
+inline constexpr bool PENTAGONAL_XOR_PROVES_COMPRESSION=false;
+inline constexpr bool PENTAGONAL_XOR_PROVES_ENCRYPTION=false;
 inline constexpr bool PROJECT_ZIP_USES_ZLIB_BOUNDARY=true;
 inline constexpr bool DUTCH_FOLDED_CROSS_USES_REVERSE_CROSS=true;
 inline constexpr bool PINWHEEL_USES_REPEATED_REVERSE_CROSS=true;
