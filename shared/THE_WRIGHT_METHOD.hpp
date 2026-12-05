@@ -29,15 +29,32 @@ enum class HatState : unsigned char {
     engineering
 };
 
+// LAM is the project-local PLC-style loop switch.
+// true  = after a completed pass, permit another pass.
+// false = finish the current pass, preserve its record, then stop.
+// LAM does not interrupt a pass and does not erase state.
+struct LAM {
+    bool loop;
+};
+
 struct ENGINEERING_HAT {
     HatState state;
+    LAM lam;
 
     constexpr bool worn() const noexcept {
         return state==HatState::engineering;
     }
 
+    constexpr bool propeller_spins() const noexcept {
+        return worn() && lam.loop;
+    }
+
     constexpr ENGINEERING_HAT remove() const noexcept {
-        return {HatState::off};
+        return {HatState::off,{false}};
+    }
+
+    constexpr ENGINEERING_HAT stop_looping() const noexcept {
+        return {state,{false}};
     }
 };
 
@@ -94,6 +111,11 @@ struct WRIGHT_CYCLE {
                simplified &&
                provenance_recorded;
     }
+
+    // Feedback is evaluated only at the completed-pass boundary.
+    constexpr bool another_pass(const LAM lam) const noexcept {
+        return complete() && lam.loop;
+    }
 };
 
 struct CHAOS_EXPERIMENT {
@@ -126,9 +148,16 @@ constexpr bool UNIQUE_SLOTS() noexcept {
 
 static_assert(DEFAULT_METHOD==Method::the_wright_method);
 static_assert(UNIQUE_SLOTS());
-static_assert(!ENGINEERING_HAT{HatState::off}.worn());
-static_assert(!ENGINEERING_HAT{HatState::engineering}.remove().worn());
+static_assert(!ENGINEERING_HAT{HatState::off,{false}}.worn());
+static_assert(!ENGINEERING_HAT{HatState::engineering,{true}}.remove().worn());
+static_assert(ENGINEERING_HAT{HatState::engineering,{true}}.propeller_spins());
+static_assert(!ENGINEERING_HAT{HatState::engineering,{false}}.propeller_spins());
+static_assert(!ENGINEERING_HAT{HatState::off,{true}}.propeller_spins());
 
+inline constexpr bool EVERY_ENGINEERING_PROCESS_HAS_FEEDBACK_PATH=true;
+inline constexpr bool LAM_FALSE_ERASES_COMPLETED_PASS=false;
+inline constexpr bool LAM_FALSE_INTERRUPTS_CURRENT_PASS=false;
+inline constexpr bool LAM_IS_STANDARD_IEC_PLC_TERM=false;
 inline constexpr bool ENGINEERING_HAT_IS_IDENTITY=false;
 inline constexpr bool ENGINEERING_HAT_IS_PERMANENT=false;
 inline constexpr bool ENGINEERING_HAT_CONFERS_AUTHORITY=false;
