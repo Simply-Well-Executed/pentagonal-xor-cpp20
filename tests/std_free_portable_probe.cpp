@@ -1,3 +1,4 @@
+#include "../shared/TOPOLOGY_MODEL.hpp"
 #include "pentagonal_suite.hpp"
 #include "../shared/deca_sigma.hpp"
 #include "../shared/tri_pi.hpp"
