@@ -37,7 +37,6 @@ constexpr REVIEW SYNTHESIZE(const QUADITIONARY& q) noexcept {
         if(s.finding==FINDING::CONTRADICTS) conflict=true;
     }
     if(conflict) return REVIEW::CONFLICT;
-    if(incomplete) return REVIEW::HOLD;
     // A caution is retained, not a vote in favor of the claim.
     if(q.lanes[0].finding!=FINDING::SUPPORTS) return REVIEW::HOLD;
     return REVIEW::SYNTHESIS;
