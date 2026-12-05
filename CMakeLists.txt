@@ -171,6 +171,7 @@ if(SWE_STD_FREE_CORE_ONLY)
     shared/TOPOLOGY_MODEL.hpp
     shared/STRINGYTOOLONG_SHINYJEWEL.hpp
     shared/COLLEGE_HOMEWORK_AKA_DIRECTED_DISCOVERY.hpp
+    shared/PROCESSOR.hpp
     shared/redux.hpp
     shared/THAILONGA_KREBS.hpp
     shared/RESPIRATION_LAB.hpp
@@ -268,7 +269,7 @@ install(FILES shared/polarity.hpp shared/toolonga_positive.hpp shared/toolonga_n
 install(FILES shared/tsar.hpp DESTINATION include/swe)
 install(FILES shared/INNOVATION.hpp shared/SDLC_VARIABLE_BEST_PRACTICES_MODEL.hpp DESTINATION include/swe)
 include(CTest)
-install(FILES shared/COLLEGE_HOMEWORK_AKA_DIRECTED_DISCOVERY.hpp shared/coreao.hpp shared/tri_pi.hpp shared/deca_sigma.hpp shared/redux.hpp DESTINATION include/swe)
+install(FILES shared/PROCESSOR.hpp shared/COLLEGE_HOMEWORK_AKA_DIRECTED_DISCOVERY.hpp shared/coreao.hpp shared/tri_pi.hpp shared/deca_sigma.hpp shared/redux.hpp DESTINATION include/swe)
 # FORECASTING: exact half-unit aesthetic coordinates and provenance.
 install(FILES shared/ARTISM.hpp shared/FORECASTING.hpp shared/TOPOLOGY_MODEL.hpp
   shared/STRINGYTOOLONG_SHINYJEWEL.hpp shared/toolong_q62_core.hpp shared/slidingtoolong.hpp shared/eulers_jig_canonical.hpp DESTINATION include/swe)
@@ -285,6 +286,9 @@ if(BUILD_TESTING)
     add_executable(directed_discovery_test tests/directed_discovery_test.cpp)
     target_compile_features(directed_discovery_test PRIVATE cxx_std_20)
     add_test(NAME directed_discovery_core_clock COMMAND directed_discovery_test)
+    add_executable(processor_test tests/processor_test.cpp)
+    target_compile_features(processor_test PRIVATE cxx_std_20)
+    add_test(NAME processor_clock_coreao_airgap COMMAND processor_test)
 endif()
 # RESPIRATION LAB: abstract evidence pivot, no physical control.
 install(FILES shared/THAILONGA_KREBS.hpp shared/RESPIRATION_LAB.hpp
