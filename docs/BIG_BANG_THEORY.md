@@ -44,3 +44,32 @@ PLC trial-by-discovery enumerates all 16 two-input Boolean truth signatures usin
 NORP is therefore earned by signature 0001 binary (numeric signature 1): it is true only for input 00.
 
 IEC 61131-3 is used only as external PLC programming-language context. This repository experiment is not a claim of PLCopen or IEC certification.
+
+
+## NULL-aware 5D observation
+
+The laboratory now observes every one of the 17 JEWELS channels through a five-coordinate record:
+
+1. SOURCE - original TOOLONG gene specimen.
+2. JEWEL - complementary JEWELS view.
+3. NULL_STATE - explicit NULL-presence coordinate.
+4. WITNESS - J.E.W.S. Junction Evidence Witness State with provenance.
+5. RESTORED - attempted TOOLONG reconstruction.
+
+"5D" is project-local record geometry, not a claim of five physical spacetime dimensions.
+
+NULL is deliberately distinct from FALSE, numeric zero, UNKNOWN evidence, and missing provenance. If NULL is injected, reconstruction is held rather than silently manufacturing a TOOLONG value.
+
+### PLC-wise discoveries
+
+- Raw SOURCE -> JEWEL complement earns NOTP behavior.
+- A NULL-bearing observation earns NULLP_HOLD. This is a project-local hold state, not a standard Boolean gate.
+- A non-NULL JEWEL that passes witness validation and reconstructs its source earns ROUNDTRIP_P.
+- NORP remains the ordinary two-input Boolean function with signature 0001 in the preserved Boolean slice.
+- Anything failing those observations remains UNCLASSIFIED.
+
+Compile-time discovery now walks all 17 SUPERTOOLONG gene channels twice: once through the non-NULL round trip and once with NULL injected. The NULL trial must not claim round-trip identity.
+
+The earlier source-order defect, where ROUND_TRIP_ALL_JEWELS referenced JEWELS before its declaration, was corrected during this upgrade.
+
+Native MSVC/CTest remains NOT_TESTED. RELEASE=HOLD.
