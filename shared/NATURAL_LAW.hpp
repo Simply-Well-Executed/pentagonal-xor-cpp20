@@ -35,8 +35,6 @@ struct TELOMERE_FILTER {
     bool within_tolerance;
 };
 
-// Project-local name only. Biological telomeres are chromosome-end
-// DNA/protein structures, not literal anti-chromosomes or anti-Y objects.
 template<class Error>
 using ELEVENTH_DIMENSION_FILTER=TELOMERE_FILTER<Error>;
 
@@ -48,19 +46,10 @@ struct ZIPPER {
     ZipState state;
 };
 
-// The slider starts OPEN by explicit experiment choice, not universal law.
 template<class T, class Error>
 constexpr ZIPPER<T,Error> OPEN(
-    T canonical,
-    ANTI<T> analogue,
-    Error error,
-    Error tolerance) noexcept {
-    return {
-        canonical,
-        analogue,
-        {error,tolerance,error<=tolerance},
-        ZipState::open
-    };
+    T canonical, ANTI<T> analogue, Error error, Error tolerance) noexcept {
+    return {canonical,analogue,{error,tolerance,error<=tolerance},ZipState::open};
 }
 
 template<class T, class Error>
@@ -73,31 +62,61 @@ template<unsigned Capacity>
 struct TRIAL_LEDGER {
     bool observations[Capacity]{};
     unsigned count=0u;
-
     constexpr bool observe(bool worked) noexcept {
         if(count>=Capacity) return false;
         observations[count++]=worked;
         return true;
     }
-
     constexpr bool all_observed_trials_worked() const noexcept {
         if(count==0u) return false;
-        for(unsigned i=0;i<count;++i) {
-            if(!observations[i]) return false;
-        }
+        for(unsigned i=0;i<count;++i) if(!observations[i]) return false;
         return true;
+    }
+};
+
+// Biological NATURAL_LAW seam:
+// Natural selection requires heritable variation and differential reproductive
+// success in an environment. "Fittest" means relatively greater reproductive
+// contribution in that environment, not strongest/best/most valuable.
+struct DARWIN_SELECTION {
+    bool heritable_variation;
+    bool differential_reproductive_success;
+    bool environment_defined;
+
+    constexpr bool selection_possible() const noexcept {
+        return heritable_variation &&
+               differential_reproductive_success &&
+               environment_defined;
+    }
+};
+
+// Thermodynamic seam for living open systems.
+// Energy is transformed/transferred rather than created from nothing, and
+// real transformations are not perfectly efficient. This is thermodynamics,
+// not a "Newton law of thermodynamics".
+struct THERMO_CONSTRAINT {
+    bool energy_conserved;
+    bool entropy_accounted;
+    bool open_system_exchange_allowed;
+
+    constexpr bool physically_admissible() const noexcept {
+        return energy_conserved && entropy_accounted &&
+               open_system_exchange_allowed;
     }
 };
 
 template<unsigned Capacity>
 struct NATURAL_LAW {
     TRIAL_LEDGER<Capacity> evidence;
+    DARWIN_SELECTION biology{true,true,true};
+    THERMO_CONSTRAINT physics{true,true,true};
 
     constexpr bool candidate_empirical_invariant() const noexcept {
-        return evidence.all_observed_trials_worked();
+        return evidence.all_observed_trials_worked() &&
+               biology.selection_possible() &&
+               physics.physically_admissible();
     }
 
-    // Universal lawhood is intentionally not inferable from finite trials.
     constexpr bool universal_law_proven() const noexcept {
         return false;
     }
@@ -108,21 +127,19 @@ struct PHILOSOPHER {
     const Model* observed_model;
     unsigned observations;
     bool personally_observed;
-
-    // Observer status grants no authority to rewrite evidence.
     constexpr bool may_silently_delete_failure() const noexcept {
         return false;
     }
 };
 
 constexpr auto EXAMPLE_OPEN=OPEN<unsigned,unsigned>(
-    9u, ANTI<unsigned>{10u}, 1u, 1u);
+    9u,ANTI<unsigned>{10u},1u,1u);
 static_assert(EXAMPLE_OPEN.state==ZipState::open);
 constexpr auto EXAMPLE_ZIPPED=ZIP(EXAMPLE_OPEN);
 static_assert(EXAMPLE_ZIPPED.state==ZipState::engaged);
 
 constexpr auto EXAMPLE_BAD_OPEN=OPEN<unsigned,unsigned>(
-    9u, ANTI<unsigned>{10u}, 2u, 1u);
+    9u,ANTI<unsigned>{10u},2u,1u);
 constexpr auto EXAMPLE_REJECTED=ZIP(EXAMPLE_BAD_OPEN);
 static_assert(EXAMPLE_REJECTED.state==ZipState::rejected);
 
@@ -146,8 +163,26 @@ constexpr bool FAILURE_REMAINS_EVIDENCE() noexcept {
 }
 static_assert(FAILURE_REMAINS_EVIDENCE());
 
+constexpr bool NO_HERITABLE_VARIATION_NO_SELECTION() noexcept {
+    NATURAL_LAW<1> law{};
+    law.evidence.observe(true);
+    law.biology.heritable_variation=false;
+    return !law.candidate_empirical_invariant();
+}
+static_assert(NO_HERITABLE_VARIATION_NO_SELECTION());
+
+constexpr bool THERMO_VIOLATION_BLOCKS_CANDIDATE() noexcept {
+    NATURAL_LAW<1> law{};
+    law.evidence.observe(true);
+    law.physics.energy_conserved=false;
+    return !law.candidate_empirical_invariant();
+}
+static_assert(THERMO_VIOLATION_BLOCKS_CANDIDATE());
+
 inline constexpr bool TELOMERE_IS_LITERAL_ANTI_Y=false;
 inline constexpr bool FINITE_REPETITION_PROVES_UNIVERSAL_NATURAL_LAW=false;
+inline constexpr bool FITNESS_EQUALS_STRENGTH_OR_HUMAN_WORTH=false;
+inline constexpr bool NEWTON_AUTHORED_LAWS_OF_THERMODYNAMICS=false;
 inline constexpr bool PHILOSOPHER_IS_AUTHORITY_OVER_NATURE=false;
 
 } // namespace SWE::NATURAL_LAW
