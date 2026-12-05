@@ -46,6 +46,36 @@ namespace YIN {
  inline constexpr bool CHILD_IS_COMPUTATIONAL_TASK=false;
  inline constexpr bool SILENCE_IS_CONSENT=false;
 }
+namespace COUNTER {
+ inline constexpr char JURISDICTION[]="WALES|UNITED_KINGDOM";
+ inline constexpr char SERIALIZED[]="WALES_ADOPTION/COREAO|LIFELONG_WELFARE>CHILD_VOICE>FAMILY_CONTEXT>LEGAL_REVIEW>IDENTITY>LANGUAGE>SUPPORT>CONTINUITY>AFTERCARE";
+ inline constexpr SOURCE SOURCES[]{
+ {1,"https://www.legislation.gov.uk/ukpga/2002/38/section/1"},
+ {1,"https://www.legislation.gov.uk/wsi/2005/1313"},
+ {1,"https://www.legislation.gov.uk/wsi/2026/12/made"},
+ {2,"https://adoptcymru.com/who-we-are/"},
+ {2,"https://adoptcymru.com/adoption-support/"},
+ {2,"https://www.careinspectorate.wales/national-thematic-review-adoption-services-HTML"},
+ {3,"https://sites.cardiff.ac.uk/childrens-social-care-law/other-resources/adoption/"},
+ {3,"https://www.adoptionuk.org/adoption-barometer-2026-wales"},
+ {3,"https://www.adoptionuk.org/wales-helpline"}
+ };
+ static_assert(BLEND(SOURCES));
+ // Source snapshot: 2026-12-05. Legal references are not exhaustive.
+ // Section 1: lifelong welfare and ascertainable wishes and feelings.
+ // Inspection findings retain limitations in access and equity of support.
+ inline constexpr bool LIFELONG_WELFARE_REVIEW=true;
+ inline constexpr bool LANGUAGE_AND_IDENTITY_REVIEW=true;
+ inline constexpr bool SUPPORT_AVAILABILITY_ASSUMED=false;
+ inline constexpr bool LEGAL_DECISION_AUTOMATED=false;
+}
+enum class COMPONENT : unsigned char { HUMANISM, NEVADA, WALES };
+inline constexpr COMPONENT ORDER[]{COMPONENT::HUMANISM,COMPONENT::NEVADA,COMPONENT::WALES};
+inline constexpr char TRIAD[]="COREAO/3|YANG:HUMANISM>YIN:NEVADA>COUNTER:WALES";
+static_assert(sizeof(ORDER)/sizeof(ORDER[0])==3);
+static_assert(BLEND(YANG::SOURCES)&&BLEND(YIN::SOURCES)&&BLEND(COUNTER::SOURCES));
+inline constexpr bool JURISDICTIONS_INTERCHANGEABLE=false;
+inline constexpr bool HUMAN_WORTH_COMPARABLE_BY_JURISDICTION=false;
 enum class EVIDENCE : unsigned char { UNKNOWN, NO, YES };
 enum class REVIEW : unsigned char { HOLD, ADDRESS_CONCERN, READY_FOR_HUMAN_REVIEW };
 // Review obligations of a proposed care process, never score a child.
