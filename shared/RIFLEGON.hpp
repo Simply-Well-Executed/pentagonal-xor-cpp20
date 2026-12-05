@@ -6,21 +6,18 @@
 // RIFLEGON C++20
 //
 // Complete finite structural superstate of the current symbolic RIFLING model.
-// This is project-local terminology analogous in separation, not definition,
-// to PROJECT_PRIMAGON. It does NOT redefine ordinary mathematical primality.
+// Project-local ACOG names the complete set of 32 canonical reformations.
+// This project meaning is deliberately separate from the real-world optical
+// sight acronym ACOG and introduces no sighting/aiming behavior.
 //
 // Axes:
 //   2 CYCLE policies
 // x 4 RIFLING states
 // x 2 left-slot occupancy states
 // x 2 opaque right-suffix tokens
-// = 32 canonical structural reformations.
+// = 32 canonical structural reformations == ACOG.
 //
-// TOOLONGA_VECTOR numeric payloads are deliberately not enumerated here: their
-// value domain is much larger and is provenance-bearing data, not topology.
-//
-// No finite enumeration here proves or disproves P=NP. P and NP remain opaque
-// project tokens and the complexity-theory question is UNDETERMINED.
+// No finite enumeration here proves or disproves P=NP.
 namespace SWE::PHYSICS_LAB::RIFLEGON {
 
 enum class COMPLEXITY_RESULT : unsigned char {
@@ -34,7 +31,7 @@ inline constexpr unsigned STATES=4u;
 inline constexpr unsigned SLOT_STATES=2u;
 inline constexpr unsigned SUFFIX_TOKENS=2u;
 inline constexpr unsigned SUPERSTATE_SIZE=
-    CYCLES*STATES*SLOT_STATES*SUFFIX_TOKENS; // 32
+    CYCLES*STATES*SLOT_STATES*SUFFIX_TOKENS;
 
 struct FORMATION final {
     unsigned ordinal;
@@ -72,19 +69,12 @@ constexpr unsigned FOLD(FORMATION x) noexcept {
 }
 
 constexpr bool STRUCTURALLY_VALID(FORMATION x) noexcept {
-    if(x.ordinal>=SUPERSTATE_SIZE)return false;
-    if(FOLD(x)!=x.ordinal)return false;
-    // Current SANITY_CHECKING FIRE structure requires the left slot to have
-    // received {P}. Empty-slot formations remain enumerable evidence but HOLD.
+    if(x.ordinal>=SUPERSTATE_SIZE||FOLD(x)!=x.ordinal)return false;
     if(!x.left_slot_filled)return false;
-    // Current established FIRE expression preserves the {}NP suffix.
     if(x.right_suffix!=SANITY_CHECKING::TOKEN::NP)return false;
     return true;
 }
 
-// Project-local RIFLEGON predicate: a formation belongs to the complete
-// superstate and satisfies the current symbolic RIFLING brace contract.
-// This is not integer primality and not a statement about ammunition.
 constexpr bool IS_RIFLEGON(FORMATION x) noexcept {
     return STRUCTURALLY_VALID(x);
 }
@@ -92,6 +82,18 @@ constexpr bool IS_RIFLEGON(FORMATION x) noexcept {
 constexpr COMPLEXITY_RESULT P_EQUALS_NP(FORMATION) noexcept {
     return COMPLEXITY_RESULT::UNDETERMINED;
 }
+
+// ACOG is the complete 32-card superstate deck, not only the subset that
+// satisfies IS_RIFLEGON(). Every reformation remains addressable by ordinal.
+struct ACOG final {
+    static constexpr unsigned SIZE=SUPERSTATE_SIZE;
+    static constexpr FORMATION AT(unsigned ordinal) noexcept {
+        return UNFOLD(ordinal);
+    }
+    static constexpr bool CONTAINS(FORMATION x) noexcept {
+        return x.ordinal<SIZE&&FOLD(x)==x.ordinal;
+    }
+};
 
 struct AUDIT final {
     unsigned enumerated;
@@ -104,10 +106,10 @@ struct AUDIT final {
 constexpr AUDIT EXPLORE_ALL() noexcept {
     AUDIT out{};
     out.complete=true;
-    for(unsigned i=0u;i<SUPERSTATE_SIZE;++i) {
-        const auto x=UNFOLD(i);
+    for(unsigned i=0u;i<ACOG::SIZE;++i) {
+        const auto x=ACOG::AT(i);
         ++out.enumerated;
-        if(FOLD(x)!=i){out.complete=false;break;}
+        if(!ACOG::CONTAINS(x)){out.complete=false;break;}
         if(IS_RIFLEGON(x))++out.riflegons;
         else ++out.holds;
         if(P_EQUALS_NP(x)!=COMPLEXITY_RESULT::UNDETERMINED)
@@ -117,18 +119,21 @@ constexpr AUDIT EXPLORE_ALL() noexcept {
 }
 
 constexpr auto SUPERSTATE_AUDIT=EXPLORE_ALL();
-static_assert(SUPERSTATE_SIZE==32u);
-static_assert(UNFOLD(0u).ordinal==0u);
-static_assert(UNFOLD(31u).ordinal==31u);
-static_assert(FOLD(UNFOLD(0u))==0u);
-static_assert(FOLD(UNFOLD(31u))==31u);
+static_assert(ACOG::SIZE==32u);
+static_assert(ACOG::AT(0u).ordinal==0u);
+static_assert(ACOG::AT(31u).ordinal==31u);
+static_assert(ACOG::CONTAINS(ACOG::AT(0u)));
+static_assert(ACOG::CONTAINS(ACOG::AT(31u)));
 static_assert(SUPERSTATE_AUDIT.complete);
-static_assert(SUPERSTATE_AUDIT.enumerated==SUPERSTATE_SIZE);
+static_assert(SUPERSTATE_AUDIT.enumerated==ACOG::SIZE);
 static_assert(SUPERSTATE_AUDIT.riflegons==8u);
 static_assert(SUPERSTATE_AUDIT.holds==24u);
 static_assert(SUPERSTATE_AUDIT.p_np_proofs==0u);
 
 inline constexpr bool ALL_STRUCTURAL_REFORMATIONS_ENUMERATED=true;
+inline constexpr bool ALL_32_REFORMATIONS_ARE_ACOG=true;
+inline constexpr bool ACOG_IS_COMPLETE_RIFLEGON_SUPERSTATE=true;
+inline constexpr bool ACOG_IS_REAL_WORLD_OPTIC_MODEL=false;
 inline constexpr bool RIFLEGON_IS_PROJECT_LOCAL=true;
 inline constexpr bool RIFLEGON_IS_ORDINARY_PRIME=false;
 inline constexpr bool RIFLEGON_EQUALS_PRIMAGON=false;
@@ -136,9 +141,6 @@ inline constexpr bool TOOLONGA_PAYLOAD_VALUES_ENUMERATED=false;
 inline constexpr bool FINITE_SUPERSTATE_PROVES_P_EQUALS_NP=false;
 inline constexpr bool FINITE_SUPERSTATE_PROVES_P_NOT_EQUALS_NP=false;
 inline constexpr bool P_VS_NP_REMAINS_UNDETERMINED=true;
-
-// Safety and epistemic boundaries: RIFLEGON classifies symbolic formations,
-// not real ammunition/calibers/projectiles or viable firearm dimensions.
 inline constexpr bool ENUMERATES_REAL_BALLISTIC_ROUNDS=false;
 inline constexpr bool CLASSIFIES_BULLET_RADIUS=false;
 inline constexpr bool PROVIDES_AMMUNITION_DESIGN=false;
