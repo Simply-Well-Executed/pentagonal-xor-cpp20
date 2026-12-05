@@ -51,6 +51,27 @@ inline constexpr unsigned TriPiTri[9] = {0,1,2,3,4,5,6,7,8};
 // Complementary column-major wing over the same canonical cells.
 inline constexpr unsigned PiTriPi[9] = {0,3,6,1,4,7,2,5,8};
 
+// Project-local orientation vocabulary.
+// NORTH_PAUL is the previously established orientation.
+// SOUTH_PAW is NORTH_PAUL inclined 180 degrees in the 3 x 3 plane.
+// A 180-degree turn maps canonical cell i to 8-i; it changes orientation,
+// never canonical cell identity.
+inline constexpr unsigned NORTH_PAUL[9] = {0,1,2,3,4,5,6,7,8};
+inline constexpr unsigned SOUTH_PAW[9]  = {8,7,6,5,4,3,2,1,0};
+
+constexpr unsigned TURN_180(unsigned canonical_cell) noexcept {
+    return canonical_cell < 9u ? 8u-canonical_cell : canonical_cell;
+}
+
+template<class T>
+constexpr NINE<T> SOUTH_PAW_FIELD(const NINE<T>& north) noexcept {
+    return {{
+        north.v[8], north.v[7], north.v[6],
+        north.v[5], north.v[4], north.v[3],
+        north.v[2], north.v[1], north.v[0]
+    }};
+}
+
 constexpr bool PERMUTATION_0_TO_8(const unsigned (&p)[9]) noexcept {
     bool seen[9] = {};
     for(unsigned i=0;i<9;++i) {
@@ -112,10 +133,22 @@ static_assert(OUTPUTS==9u);
 static_assert(PERMUTATION_0_TO_8(TriPiTri));
 static_assert(PERMUTATION_0_TO_8(PiTriPi));
 static_assert(SAME_CANONICAL_FIELD(TriPiTri,PiTriPi));
+static_assert(PERMUTATION_0_TO_8(NORTH_PAUL));
+static_assert(PERMUTATION_0_TO_8(SOUTH_PAW));
+static_assert(SAME_CANONICAL_FIELD(NORTH_PAUL,SOUTH_PAW));
+static_assert(TURN_180(TURN_180(0u))==0u);
+static_assert(TURN_180(TURN_180(4u))==4u);
+static_assert(TURN_180(TURN_180(8u))==8u);
 
 constexpr TRI<unsigned> A{1u,2u,3u};
 constexpr TRI<unsigned> B{1u,4u,5u};
 constexpr auto W=BUTTERFLY<unsigned>{A,B};
+constexpr auto SOUTH_W=SOUTH_PAW_FIELD(W.field);
+constexpr auto NORTH_AGAIN=SOUTH_PAW_FIELD(SOUTH_W);
+static_assert(SOUTH_W.v[0].left==W.field.v[8].left);
+static_assert(SOUTH_W.v[0].right==W.field.v[8].right);
+static_assert(NORTH_AGAIN.v[0].left==W.field.v[0].left);
+static_assert(NORTH_AGAIN.v[0].right==W.field.v[0].right);
 static_assert(ZYGOSITY(W.field.v[0])==Zygosity::homozygous);
 static_assert(ZYGOSITY(W.field.v[1])==Zygosity::heterozygous);
 
