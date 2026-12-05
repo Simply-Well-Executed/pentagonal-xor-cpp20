@@ -281,6 +281,7 @@ include(CTest)
 install(FILES shared/JUSTICE.hpp shared/POLICEWORK.hpp shared/UNKNOWN_PRESERVED.hpp shared/ICOR.hpp shared/LASAGNA.hpp shared/FORENSIC_SCIENCES.hpp shared/FORENSICS_CIA_NINE.hpp shared/DIGITAL_FORENSICS.hpp shared/HUMAN_QUESTION.hpp shared/SCALPULA.hpp shared/physics_lab_formulium.hpp DESTINATION include/swe)
 install(FILES shared/PSYCHOANALYSIS.hpp shared/STARS.hpp shared/IDEA.hpp shared/COMMON_LAW.hpp shared/KUNTING.hpp shared/TIDY.hpp shared/SCAFFOLD.hpp shared/NEAT.hpp shared/STANDARDIZATION.hpp shared/CORNERSTONE.hpp shared/PROCESSOR.hpp shared/COLLEGE_HOMEWORK_AKA_DIRECTED_DISCOVERY.hpp shared/coreao.hpp shared/tri_pi.hpp shared/deca_sigma.hpp shared/redux.hpp DESTINATION include/swe)
 # FORECASTING: exact half-unit aesthetic coordinates and provenance.
+install(FILES shared/ARTISM.hpp shared/FORECASTING.hpp shared/TOPOLOGY_MODEL.hpp DESTINATION include/swe)
 install(FILES shared/ARTISM.hpp shared/FORECASTING.hpp shared/TOPOLOGY_MODEL.hpp
   shared/STRINGYTOOLONG_SHINYJEWEL.hpp shared/toolong_q62_core.hpp shared/slidingtoolong.hpp shared/eulers_jig_canonical.hpp DESTINATION include/swe)
 if(BUILD_TESTING)
