@@ -44,21 +44,21 @@ inline constexpr Leaf LEAVES[] = {
     {"shared/coreao.hpp", "swe::coreao::inspect", Layer::CURRENT},
     {"shared/physics_lab_formulium.hpp",
      "SILVERHAND_JUSTICE::COREAO", Layer::CURRENT},
-    {"docs/COREAO_STANDARDIZER.md", "COREAO STANDARDIZER/1", Layer::CURRENT},
-    {"docs/COREAO_365_CROSS_MERGE_SORT.md", "COREAO-365", Layer::CURRENT},
+    {"docs/COREAO_STANDARDIZER.md", "COREAO STANDARDIZER/1", Layer::EXPLORATORY},
+    {"docs/COREAO_365_CROSS_MERGE_SORT.md", "COREAO-365", Layer::EXPLORATORY},
     {"ci/OPENBSD_SERIAL_COREAO.tsv", "YIN->YANG->COREAO", Layer::CURRENT},
     {"shared/FLYORFLEE.hpp", "TING/TANG/PING/PONG/YING/YAN", Layer::CURRENT},
     {"shared/FLYORFLEE.hpp", "TONG closure checkpoint", Layer::CURRENT},
     {"shared/FLYORFLEE.hpp", "FLIP/FLOP reversible XOR", Layer::CURRENT},
     {"shared/alonz_acorn_tree.hpp", "ALONZ ACORN->TREE", Layer::CURRENT},
-    {".wiki/ALONZ-and-METALOGRI.md", "ALONZ bounded alphabet",
-     Layer::CURRENT},
+    {".wiki/ALONZ-and-METALOGRI.md", "ARIARI bounded alphabet",
+     Layer::EXPLORATORY},
     {"docs/ALONZ_ENVELOPE_STAGE06_V1.md", "ALONZ stage-06 evidence",
      Layer::CURRENT},
     {"docs/MINZA_NINZA_PING_TOPOLOGY_DESIGN.md",
      "MINZA->NINZA->PING topology", Layer::CURRENT},
     {"docs/TOOLONG_FAMILY_PING.md", "TALON-separated PING",
-     Layer::CURRENT}
+     Layer::EXPLORATORY}
 };
 
 inline constexpr unsigned LEAF_COUNT =
