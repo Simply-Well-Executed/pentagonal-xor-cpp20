@@ -278,6 +278,7 @@ install(FILES shared/polarity.hpp shared/toolonga_positive.hpp shared/toolonga_n
 install(FILES shared/tsar.hpp DESTINATION include/swe)
 install(FILES shared/INNOVATION.hpp shared/SDLC_VARIABLE_BEST_PRACTICES_MODEL.hpp DESTINATION include/swe)
 include(CTest)
+install(FILES shared/JUSTICE.hpp shared/POLICEWORK.hpp shared/UNKNOWN_PRESERVED.hpp shared/LASAGNA.hpp shared/FORENSIC_SCIENCES.hpp shared/FORENSICS_CIA_NINE.hpp shared/DIGITAL_FORENSICS.hpp shared/HUMAN_QUESTION.hpp shared/SCALPULA.hpp shared/physics_lab_formulium.hpp DESTINATION include/swe)
 install(FILES shared/PSYCHOANALYSIS.hpp shared/STARS.hpp shared/IDEA.hpp shared/COMMON_LAW.hpp shared/KUNTING.hpp shared/TIDY.hpp shared/SCAFFOLD.hpp shared/NEAT.hpp shared/STANDARDIZATION.hpp shared/CORNERSTONE.hpp shared/PROCESSOR.hpp shared/COLLEGE_HOMEWORK_AKA_DIRECTED_DISCOVERY.hpp shared/coreao.hpp shared/tri_pi.hpp shared/deca_sigma.hpp shared/redux.hpp DESTINATION include/swe)
 # FORECASTING: exact half-unit aesthetic coordinates and provenance.
 install(FILES shared/ARTISM.hpp shared/FORECASTING.hpp shared/TOPOLOGY_MODEL.hpp
@@ -319,6 +320,9 @@ if(BUILD_TESTING)
     add_executable(idea_test tests/idea_test.cpp)
     target_compile_features(idea_test PRIVATE cxx_std_20)
     add_test(NAME idea_nuance_cling_review COMMAND idea_test)
+    add_executable(lasagna_test tests/lasagna_test.cpp)
+    target_compile_features(lasagna_test PRIVATE cxx_std_20)
+    add_test(NAME lasagna_layered_evidence COMMAND lasagna_test)
 endif()
 # RESPIRATION LAB: abstract evidence pivot, no physical control.
 install(FILES shared/THAILONGA_KREBS.hpp shared/RESPIRATION_LAB.hpp
