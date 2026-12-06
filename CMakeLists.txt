@@ -202,6 +202,11 @@ if(SWE_STD_FREE_CORE_ONLY)
     shared/physics_lab_formulium.hpp
     DESTINATION include/swe)
   message(STATUS "IRON native STD-free Suite and canonical scalar audits: archive-only, no legacy targets")
+  # Archive-only output is not full PRECISION qualification.
+  add_custom_target(PRECISION
+    COMMAND "${CMAKE_COMMAND}" -E echo "PRECISION|HOLD|archive_only_no_full_validation"
+    COMMAND "${CMAKE_COMMAND}" -E false
+    VERBATIM)
   swe_watchguard_dependencies("${CMAKE_CURRENT_SOURCE_DIR}")
   return()
 endif()
@@ -1506,3 +1511,112 @@ if(MSVC AND BUILD_TESTING)
   add_test(NAME network_prime_integrity COMMAND network_prime_test)
 endif()
 install(FILES shared/NETWORK_PRIME.hpp DESTINATION include/swe)
+
+# FARSI: exact symbolic routes, independent of physical dimensions.
+if(MSVC AND BUILD_TESTING)
+  add_executable(farsi_route_test tests/farsi_route_test.cpp)
+  target_compile_features(farsi_route_test PRIVATE cxx_std_20)
+  set_target_properties(farsi_route_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(farsi_route_test PRIVATE /W4 /permissive-)
+  add_test(NAME farsi_route_integrity COMMAND farsi_route_test)
+endif()
+install(FILES shared/FARSI.hpp shared/SYMBOLS.hpp shared/BURNEDRATEBITS.hpp DESTINATION include/swe)
+
+# HALO: bounded synthetic-only local evidence inspection.
+if(MSVC AND BUILD_TESTING)
+  add_executable(halo_synthetic_test tests/halo_synthetic_test.cpp)
+  target_compile_features(halo_synthetic_test PRIVATE cxx_std_20)
+  set_target_properties(halo_synthetic_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(halo_synthetic_test PRIVATE /W4 /permissive-)
+  add_test(NAME halo_synthetic_integrity COMMAND halo_synthetic_test)
+endif()
+install(FILES shared/HALO.hpp DESTINATION include/swe)
+
+# Five recovered mathematical models: synthetic scope only.
+if(MSVC AND BUILD_TESTING)
+  add_executable(recovered_mathematical_models_test tests/recovered_mathematical_models_test.cpp)
+  target_compile_features(recovered_mathematical_models_test PRIVATE cxx_std_20)
+  set_target_properties(recovered_mathematical_models_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(recovered_mathematical_models_test PRIVATE /W4 /permissive-)
+  add_test(NAME recovered_mathematical_models_integrity COMMAND recovered_mathematical_models_test)
+endif()
+install(FILES shared/PENTASTAR.hpp shared/HEREAO.hpp shared/LIFECYCLE.hpp shared/HISTOGRAM.hpp shared/BARDICHE.hpp DESTINATION include/swe)
+
+# BOOLEANSTAR: explicit static projection and Boolean operator atlas.
+if(MSVC AND BUILD_TESTING)
+  add_executable(booleanstar_test tests/booleanstar_test.cpp)
+  target_compile_features(booleanstar_test PRIVATE cxx_std_20)
+  set_target_properties(booleanstar_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(booleanstar_test PRIVATE /W4 /permissive-)
+  add_test(NAME booleanstar_integrity COMMAND booleanstar_test)
+endif()
+install(FILES shared/BOOLEANSTAR.hpp DESTINATION include/swe)
+
+# THROAT and HUMANIST: synthetic symbol origin and participation model.
+if(MSVC AND BUILD_TESTING)
+  add_executable(throat_humanist_test tests/throat_humanist_test.cpp)
+  target_compile_features(throat_humanist_test PRIVATE cxx_std_20)
+  set_target_properties(throat_humanist_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(throat_humanist_test PRIVATE /W4 /permissive-)
+  add_test(NAME throat_humanist_integrity COMMAND throat_humanist_test)
+endif()
+install(FILES shared/THROAT.hpp DESTINATION include/swe)
+
+# Component admission is separate from historical license reference custody.
+# The approval pin must be independently reviewed, never auto-generated here.
+set(SWE_APPROVED_COMPONENT_INVENTORY_SHA256 "" CACHE STRING "Independently approved component inventory SHA256")
+set(SWE_APPROVED_COMPONENT_EVIDENCE_SHA256 "" CACHE STRING "Independently approved component evidence SHA256")
+add_custom_target(component_admission
+  COMMAND "${CMAKE_COMMAND}" "-DROOT=${CMAKE_CURRENT_SOURCE_DIR}"
+    "-DAPPROVED_INVENTORY_SHA256=${SWE_APPROVED_COMPONENT_INVENTORY_SHA256}"
+    "-DAPPROVED_EVIDENCE_SHA256=${SWE_APPROVED_COMPONENT_EVIDENCE_SHA256}"
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/ci/Assert-ComponentAdmission.cmake"
+  VERBATIM)
+if(BUILD_TESTING)
+  add_test(NAME component_admission_rejections
+    COMMAND "${CMAKE_COMMAND}"
+      "-DVALIDATOR=${CMAKE_CURRENT_SOURCE_DIR}/ci/Assert-ComponentAdmission.cmake"
+      "-DCANONICAL=${CMAKE_CURRENT_SOURCE_DIR}/LICENSES/text/0BSD.txt"
+      "-DTEST_ROOT=${CMAKE_CURRENT_BINARY_DIR}/component-admission-fixtures"
+      -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/component_admission_test.cmake")
+endif()
+
+# PRECISION: single aggregate validation entry point. Existing checks remain.
+# Build all ordinary registered targets before running the configured tests.
+# This is build/test evidence, not independent release or standards certification.
+if(BUILD_TESTING)
+  add_executable(precision_test tests/precision_test.cpp)
+  target_compile_features(precision_test PRIVATE cxx_std_20)
+  set_target_properties(precision_test PROPERTIES
+    CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  add_dependencies(precision_test WATCHGUARD)
+  add_test(NAME precision_boolean_airgap_contract COMMAND precision_test)
+  add_custom_target(PRECISION
+    COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>" --output-on-failure --no-tests=error
+    WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+    USES_TERMINAL VERBATIM)
+  function(swe_precision_dependencies directory)
+    get_property(targets DIRECTORY "${directory}" PROPERTY BUILDSYSTEM_TARGETS)
+    foreach(t IN LISTS targets)
+      get_target_property(kind "${t}" TYPE)
+      get_target_property(excluded "${t}" EXCLUDE_FROM_ALL)
+      if(NOT excluded AND kind MATCHES "^(EXECUTABLE|STATIC_LIBRARY|SHARED_LIBRARY|MODULE_LIBRARY|OBJECT_LIBRARY)$")
+        add_dependencies(PRECISION "${t}")
+      endif()
+    endforeach()
+    get_property(children DIRECTORY "${directory}" PROPERTY SUBDIRECTORIES)
+    foreach(child IN LISTS children)
+      get_property(excluded DIRECTORY "${child}" PROPERTY EXCLUDE_FROM_ALL)
+      if(NOT excluded)
+        swe_precision_dependencies("${child}")
+      endif()
+    endforeach()
+  endfunction()
+  swe_precision_dependencies("${CMAKE_CURRENT_SOURCE_DIR}")
+  add_dependencies(PRECISION component_admission)
+else()
+  add_custom_target(PRECISION
+    COMMAND "${CMAKE_COMMAND}" -E echo "PRECISION|HOLD|BUILD_TESTING_disabled"
+    COMMAND "${CMAKE_COMMAND}" -E false
+    VERBATIM)
+endif()
