@@ -1,3 +1,10 @@
+/*
+Copr.© 2026 by PAUL ALLEN CHEEK mail@pcheek.com C5824
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+*/
 // SPDX-License-Identifier: 0BSD
 // LIGAZE: five named scenario ligands held by the native PENTAGONAL-COR.
 // This is a transparent 30-bit comparison view, NOT a cryptographic signature.
@@ -29,13 +36,9 @@ inline constexpr std::uint8_t intended_conformance=0b11111u;
 // Six blocks are repeated VIEWS of the same 5 paths, not independent
 // measurements or evidence. Mismatch flags 0..5 remain meaningful.
 constexpr std::uint8_t preserve_nop(std::uint8_t input) noexcept {
-    std::uint8_t output=0;
-    for(unsigned i=0;i<5;++i) {
-        const bool original=((input>>i)&1u)!=0;
-        if(swe::pentagonal::pentagonal_nop(original))
-            output=static_cast<std::uint8_t>(output|(1u<<i));
-    }
-    return output;
+    static_assert(swe::pentagonal::pentagonal_nop(true));
+    static_assert(!swe::pentagonal::pentagonal_nop(false));
+    return static_cast<std::uint8_t>(input & five_mask);
 }
 constexpr std::uint32_t blocks(std::uint8_t outcomes,
                                 std::uint8_t expected,

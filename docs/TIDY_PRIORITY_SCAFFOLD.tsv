@@ -1,0 +1,28 @@
+topic	study_route	module_refs	checkpoint	qualification
+FORECASTING / CENTRIX / UZUMAKI	PURPOSE,MEASUREMENT,REGRESSION	BASICS,DESCRIPTION,LINEAR_REGRESSION	Held-out observed features; synthetic categories remain hypotheses	HOLD
+TOPOLOGY / QUADITIONARY / FIELDING	PURPOSE,METHOD_AND_GRAPH,REPORTING	PURPOSE,EXPERIMENTAL_DESIGN,REPORTING	Freeze search protocol and source eligibility	HOLD
+Financial equilibrium	ESTIMATION,MODELING	ESTIMATION,REGRESSION,EXPERIMENTAL_DESIGN	Time series and regime breaks require specialist review	HOLD
+STRINGYTOOLONG / SHINYJEWEL / DRAGON_BITE	MEASUREMENT,DESCRIPTION	BASICS,DESCRIPTION,REPORTING	Exact roundtrip and negative cases; no empirical inference	HOLD
+YANG / RECTIFIER	MEASUREMENT,COMPARISON	BASICS,RELATED,PAIRED_T	Paired calibrated electrical observations, not a physical control model	HOLD
+Nondisjunction / trisomy	QUESTION,DESCRIPTION,INFERENCE	PURPOSE,BASICS,ESTIMATION,EXPERIMENTAL_DESIGN	Clinical definitions, ascertainment and respectful population inference	HOLD
+YIN / operand reordering / deserialization	MEASUREMENT,DESCRIPTION	BASICS,DESCRIPTION,EXPERIMENTAL_DESIGN	Separate arrival from completion and canonical commit order	HOLD
+POLITICS	QUESTION,COMMUNICATION	PURPOSE,REPORTING	Evidence vs normative decisions; preserve dissent	HOLD
+TDM / line rate	MEASUREMENT,ESTIMATION	BASICS,ESTIMATION,EXPERIMENTAL_DESIGN	Packet size, offered load, rate and loss	HOLD
+Switch guards / FDA selected bias	QUESTION,MEASUREMENT	PURPOSE,BASICS,EXPERIMENTAL_DESIGN	Verify guard definitions and sources, no FDA switch authority	HOLD
+SINGLE_CORE	ESTIMATION,COMPARISON	ESTIMATION,RELATED,EXPERIMENTAL_DESIGN	Matched single-worker runs, controlled clock	HOLD
+PARALLEL_CORE / nCore	ESTIMATION,COMPARISON,MODELING	ESTIMATION,RELATED,MULTIGROUP,REGRESSION,EXPERIMENTAL_DESIGN	Matched runs, overhead and scaling; account for dependence	HOLD
+LOOPLONGA	QUESTION,MEASUREMENT	PURPOSE,BASICS,EXPERIMENTAL_DESIGN	Explicit workload and interface definitions	HOLD
+PERFECT_SQUARE / Euler jig	MEASUREMENT	BASICS,REPORTING	Exact geometric proof separate from measurement and mesh validation	HOLD
+Matter / 4096 boundary	QUESTION,MEASUREMENT	PURPOSE,BASICS,EXPERIMENTAL_DESIGN	No worker-count phase transition; physical conditions required	HOLD
+PROCESSOR / CLOCK / TICK / COREAO / AIRGAP / TOCK / BENCHMARK	MEASUREMENT,ESTIMATION	BASICS,ESTIMATION,RELATED,EXPERIMENTAL_DESIGN	Matched timing scope and independent output equivalence	HOLD
+FREQUENCY CS	MEASUREMENT,DESCRIPTION	BASICS,DESCRIPTION,ESTIMATION	Cycle counts not instructions or nominal rate	HOLD
+FREQUENCY EE	MEASUREMENT,ESTIMATION	BASICS,ESTIMATION,EXPERIMENTAL_DESIGN	Calibration and observation interval	HOLD
+FREQUENCY statistics	DESCRIPTION,ESTIMATION	DESCRIPTION,FREQUENCIES,ESTIMATION	Population and denominator, missingness, uncertainty	HOLD
+CORNERSTONE / NINZA	MEASUREMENT	BASICS,REPORTING	Typed units; no averaging incommensurable quantities	HOLD
+QUEUE / NATURAL_REASONS	DESCRIPTION,MODELING	DESCRIPTION,ESTIMATION,REGRESSION,EXPERIMENTAL_DESIGN	Arrival/service/abandonment, clustered/time-dependent data review	HOLD
+HUMAN_QUESTION / historical route	QUESTION,COMMUNICATION	PURPOSE,EXPERIMENTAL_DESIGN,REPORTING	Historical evidence, no collective blame or automated conclusions	HOLD
+HUMAN	QUESTION,MEASUREMENT	PURPOSE,BASICS,REPORTING	Identity is not a model score or rights criterion	HOLD
+GENETICS	QUESTION,DESCRIPTION	PURPOSE,BASICS,DESCRIPTION	Combinatorial output not genetic prevalence	HOLD
+SOCIOLOGY	QUESTION,INFERENCE,MODELING	PURPOSE,ESTIMATION,REGRESSION,CORRELATION,EXPERIMENTAL_DESIGN	Population scope, confounders, measurement comparability and causal design	HOLD
+RESPONSIBLE_CONSUMER	QUESTION,COMMUNICATION	PURPOSE,EXPERIMENTAL_DESIGN,REPORTING	Distinguish allegation, verified finding and obligation	HOLD
+PSYCHOLOGY_THESIS / JUNGIAN_ROOF	QUESTION,MEASUREMENT	PURPOSE,BASICS,EXPERIMENTAL_DESIGN,REPORTING	No clinical diagnosis or treatment efficacy from analogy	HOLD

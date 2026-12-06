@@ -1,3 +1,10 @@
+/*
+Copr.© 2026 by PAUL ALLEN CHEEK mail@pcheek.com C5824
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+*/
 // SPDX-License-Identifier: 0BSD
 // Copyright (c) 2026 Paul Allen Cheek
 // DecaSigma: reversible algebra witness, NOT an XOR operator or cipher.
@@ -57,7 +64,8 @@ constexpr Trace run(double x) noexcept {
 
 constexpr double magnitude(double x) noexcept { return x < 0.0 ? -x : x; }
 
-constexpr bool near(double a, double b,
+// Stable neutral helper name: Windows headers may define 'near' as a macro.
+constexpr bool within_tolerance(double a, double b,
                     double relative_tolerance = 1e-12) noexcept {
     if (!finite(a) || !finite(b) || !finite(relative_tolerance) ||
         relative_tolerance < 0.0) return false;
@@ -68,9 +76,9 @@ constexpr bool near(double a, double b,
 constexpr bool witnesses_return(const Trace& trace,
                                 double relative_tolerance = 1e-12) noexcept {
     return trace.admissible &&
-           near(trace.stages[4], trace.stages[0], relative_tolerance) &&
-           near(trace.stages[8], trace.stages[0], relative_tolerance) &&
-           near(trace.stages[10], trace.stages[0], relative_tolerance);
+           within_tolerance(trace.stages[4], trace.stages[0], relative_tolerance) &&
+           within_tolerance(trace.stages[8], trace.stages[0], relative_tolerance) &&
+           within_tolerance(trace.stages[10], trace.stages[0], relative_tolerance);
 }
 
 static_assert(!run(0.0).admissible);

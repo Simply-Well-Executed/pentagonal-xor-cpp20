@@ -1,3 +1,10 @@
+/*
+Copr.© 2026 by PAUL ALLEN CHEEK mail@pcheek.com C5824
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+*/
 // SPDX-License-Identifier: 0BSD
 // Copyright (c) 2026 Paul Allen Cheek
 // TriPi (Triπ): three read-only inspection routes over a source DecaSigma trace.
@@ -61,7 +68,7 @@ constexpr bool inspect_forward(const deca_sigma::Trace& trace,
             if (before == 0.0 || before == 1.0) return false;
             expected = before / (before - 1.0);
         }
-        if (!deca_sigma::near(expected, after, tolerance)) return false;
+        if (!deca_sigma::within_tolerance(expected, after, tolerance)) return false;
     }
     return true;
 }
@@ -88,7 +95,7 @@ constexpr bool inspect_reverse(const deca_sigma::Trace& trace,
                 before == 0.0 || before == 1.0) return false;
             reconstructed = after / (after - 1.0);
         }
-        if (!deca_sigma::near(reconstructed, before, tolerance)) return false;
+        if (!deca_sigma::within_tolerance(reconstructed, before, tolerance)) return false;
     }
     return true;
 }
@@ -108,13 +115,13 @@ constexpr bool inspect_zfold(const deca_sigma::Trace& trace,
     }
     for (bool visited : seen) if (!visited) return false;
 
-    return deca_sigma::near(s[0], s[4], tolerance) &&
-           deca_sigma::near(s[4], s[8], tolerance) &&
-           deca_sigma::near(s[8], s[10], tolerance) &&
-           deca_sigma::near(s[1], s[5], tolerance) &&
-           deca_sigma::near(s[5], s[9], tolerance) &&
-           deca_sigma::near(s[2], s[6], tolerance) &&
-           deca_sigma::near(s[3], s[7], tolerance);
+    return deca_sigma::within_tolerance(s[0], s[4], tolerance) &&
+           deca_sigma::within_tolerance(s[4], s[8], tolerance) &&
+           deca_sigma::within_tolerance(s[8], s[10], tolerance) &&
+           deca_sigma::within_tolerance(s[1], s[5], tolerance) &&
+           deca_sigma::within_tolerance(s[5], s[9], tolerance) &&
+           deca_sigma::within_tolerance(s[2], s[6], tolerance) &&
+           deca_sigma::within_tolerance(s[3], s[7], tolerance);
 }
 
 constexpr Report inspect(const deca_sigma::Trace& trace,

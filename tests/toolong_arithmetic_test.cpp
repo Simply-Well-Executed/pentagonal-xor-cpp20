@@ -1,9 +1,18 @@
+/*
+Copr.© 2026 by PAUL ALLEN CHEEK mail@pcheek.com C5824
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+*/
 // SPDX-License-Identifier: 0BSD
 // Copyright (c) 2026 Paul Allen Cheek
 #include "../shared/toolong.hpp"
+#include "../shared/longa_vectoring.hpp"
 #include "../shared/toolong_ratio.hpp"
 #include "../shared/toolong_photon_model.hpp"
 #include "../shared/toolong_bits.hpp"
+#include "../shared/toolong_q62.hpp"
 #include <cstdint>
 #include <iostream>
 #include <limits>
@@ -12,8 +21,38 @@
 #include <vector>
 using swe::toolong;
 static void check(bool ok, const char* why) { if(!ok)throw std::runtime_error(why); }
+static bool vectoring_regression();
+static bool round_first_regression();
 int main() {
 try {
+    static_assert(swe::toolong_q62::sigma_sigma_sigma());
+    static_assert(swe::toolong_q62::euler.expected_integer % 100ULL == 23ULL);
+    static_assert(swe::toolong_q62::pi.expected_integer % 100ULL == 23ULL);
+    static_assert(swe::toolong_q62::intensity.expected_integer % 100ULL == 23ULL);
+    for(const auto r : {swe::toolong_q62::euler,
+                        swe::toolong_q62::pi,
+                        swe::toolong_q62::intensity}) {
+        const auto audit=swe::toolong_q62::recompute(r);
+        check(swe::toolong_q62::verify(r),"TRIFORCE exact source witness");
+        check(audit.exact_product ==
+              audit.exact_quotient*audit.divisor+audit.exact_remainder,
+              "TRIFORCE quotient and remainder reconstruction");
+    }
+    check(swe::toolong_q62::verify_triforce(), "TRIFORCE all three records");
+    auto changed=swe::toolong_q62::intensity;
+    ++changed.expected_integer;
+    check(!swe::toolong_q62::verify(changed),
+          "TRIFORCE corrupted output must fail");
+    using swe::toolong_q62::ApprovalClaim;
+    constexpr const char* head="0123456789abcdef0123456789abcdef01234567";
+    constexpr ApprovalClaim first{"test-reviewer-a",head,true};
+    constexpr ApprovalClaim second{"test-reviewer-b",head,true};
+    constexpr ApprovalClaim third{"test-reviewer-c",head,true};
+    static_assert(swe::toolong_q62::three_distinct_claims(first,second,third,head));
+    static_assert(!swe::toolong_q62::three_distinct_claims(first,first,third,head));
+    static_assert(!swe::toolong_q62::three_distinct_claims(first,second,
+                  ApprovalClaim{"test-reviewer-c",head,false},head));
+    static_assert(!swe::toolong_q62::externally_authenticated_approval);
     const toolong zero, x{"314159265358979323"}, y{"123456789012345678901234567890"};
     check(zero.str()=="0" && toolong{"-000"}==zero,"canonical zero");
     check(toolong{"+000123456789000"}.str()=="123456789000","leading zero parsing");
@@ -80,11 +119,11 @@ try {
     check(swe::toolong_bits::rotate_left_width(toolong{129},8,1)==toolong{3},"rotate left");
     const auto fraction=swe::toolong_ratio{toolong{4},toolong{-6}};
     check(fraction.str()=="-2/3","canonical signed fraction");
-    const swe::toolong_ratio third{toolong{1},toolong{3}};
-    check((third+third).str()=="2/3","ratio sum");
-    check((third*third).str()=="1/9","ratio product");
-    check((third/third).str()=="1","ratio division");
-    check((third-third).str()=="0","ratio difference");
+    const swe::toolong_ratio one_third{toolong{1},toolong{3}};
+    check((one_third+one_third).str()=="2/3","ratio sum");
+    check((one_third*one_third).str()=="1/9","ratio product");
+    check((one_third/one_third).str()=="1","ratio division");
+    check((one_third-one_third).str()=="0","ratio difference");
     const auto counts=swe::inspect_photon_counts(toolong{100},
         {toolong{105},toolong{120},toolong{135}});
     check(counts.total_detected==toolong{360},"count total");
@@ -94,7 +133,71 @@ try {
     check(counts.fano_defined && counts.fano.str()=="5/4","Fano");
     const auto dark=swe::inspect_photon_counts(toolong{100},{zero,zero});
     check(!dark.fano_defined && dark.gain.str()=="0","zero mean");
+    check(vectoring_regression(),"six-lane exact numeral vectoring");
+    check(round_first_regression(),"ROUND-FIRST exact residual and signed ties");
     std::cout<<"PASS toolong exact integer, Euclidean, rationals, binary and trial-count statistics\n";
 } catch(const std::exception& e){std::cerr<<"FAIL: "<<e.what()<<'\n';return 1;}
 return 0;
+}
+
+namespace V=SWE::VECTORING;
+namespace L=V::LONGAS;
+static bool vectoring_regression(){
+    V::VECTOR a{},b{};
+    for(unsigned i=0;i<V::COUNT;++i){
+        a.lane[i]=V::NUMERAL{toolong{"999999999999999999999999999999"}};
+        b.lane[i]=V::NUMERAL{toolong{3}};
+    }
+    const auto sum=V::APPLY(a,b,V::OPERATION::ADD);
+    if(sum.status!=V::STATUS::PASS||sum.output.lane[V::R].str()!="1000000000000000000000000000002")return false;
+    a.lane[V::Q]=V::NUMERAL{toolong{1}};
+    const auto div=V::APPLY(a,b,V::OPERATION::DIVIDE);
+    if(div.status!=V::STATUS::PASS||div.output.lane[V::Q].str()!="1/3")return false;
+    b.lane[V::R]=V::NUMERAL{};
+    const auto bad=V::APPLY(a,b,V::OPERATION::DIVIDE);
+    if(bad.status!=V::STATUS::ERROR||bad.failed_lane!=V::R||!(bad.output.lane[V::Q]==a.lane[V::Q]))return false;
+    const auto shift=V::APPLY(a,b,V::OPERATION::REPHASE,0,-1);
+    if(!(shift.output.lane[V::R]==a.lane[V::Q]))return false;
+    const auto erased=V::APPLY(a,b,V::OPERATION::ERASE,1u<<V::Q);
+    if(!erased.output.lane[V::Q].numerator().is_zero()||!(erased.output.lane[V::R]==a.lane[V::R]))return false;
+    if(V::APPLY(a,b,V::OPERATION::COMPAND).status!=V::STATUS::HOLD)return false;
+    return V::APPLY(a,b,V::OPERATION::DISTORT).status==V::STATUS::HOLD;
+}
+constexpr bool longa_transport_regression(){
+    constexpr L::WORD_VECTOR a{{10,11,12,13,14,15}},b{{8,8,8,8,8,8}};
+    const auto o=L::ORIENT(a,b);
+    if(!L::VERIFY(a,b,o))return false;
+    auto s=L::PACK(a);
+    if(!L::VERIFY(a,s))return false;
+    s.lane[V::Q].watchdog^=1u;
+    if(L::VERIFY(a,s))return false;
+    const auto pair=L::PAIR(a,b);
+    if(pair.left.lane[V::R]!=15||pair.right.lane[V::R]!=8)return false;
+    L::SLIP_VECTOR w{};
+    for(unsigned i=0;i<V::COUNT;++i)w.lane[i]=L::W::sample(32u,i+1u,i+1u);
+    const auto wide=L::PROJECT(w,512u);
+    if(wide.status!=L::W::Result::PASS)return false;
+    const auto back=L::PROJECT(wide.candidate,32u);
+    for(unsigned i=0;i<V::COUNT;++i)if(!L::W::same(w.lane[i],back.candidate.lane[i]))return false;
+    return back.status==L::W::Result::PASS;
+}
+static_assert(longa_transport_regression());
+
+static bool round_first_regression() {
+    const auto one=swe::round_first(V::NUMERAL{toolong{96},toolong{152}},toolong{100});
+    if(!one.valid||one.rounded!=toolong{63}||one.residual!=toolong{-3})return false;
+    for(int i=-9;i<=9;++i){
+        const auto w=swe::round_first(V::NUMERAL{toolong{i},toolong{2}},toolong{1});
+        const int mag=i<0?-i:i;
+        const int h=mag/2;
+        const int expected=h+((mag%2&&h%2==0)?1:0);
+        if(!w.valid||w.rounded!=toolong{i<0?-expected:expected}||
+           w.rounded*w.denominator-w.numerator!=w.residual)return false;
+    }
+    V::VECTOR a{};
+    a.lane[V::R]=V::NUMERAL{toolong{96},toolong{152}};
+    const auto rendered=V::RENDER(a,toolong{100});
+    if(!rendered.valid||rendered.lane[V::R].rounded!=toolong{63}||
+       !(rendered.source.lane[V::R]==a.lane[V::R]))return false;
+    return !V::RENDER(a,toolong{0}).valid;
 }

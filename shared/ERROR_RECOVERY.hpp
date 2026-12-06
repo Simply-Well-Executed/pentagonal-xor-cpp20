@@ -1,0 +1,86 @@
+// SPDX-License-Identifier: 0BSD
+#pragma once
+#include "redux.hpp"
+#include "KINDOFNICE.hpp"
+namespace SWE::physical_sciences::ERROR_RECOVERY {
+namespace C=TWERKY::NONLINEAR::KINDOFNICE::CLEANED;
+using U=REDUX::U;
+// Four source lanes: primary investigation, supporting physics,
+// software engineering guidance, engineering statistics reference.
+// Lane names describe project roles, not bibliographic classifications.
+inline constexpr char SOURCES[]=
+ "PRIMARY|https://www.ntsb.gov/investigations/Pages/DCA19RA017-DCA19RA101.aspx\n"
+ "SECONDARY_PHYSICS|https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/general-aircraft-motion/\n"
+ "TERTIARY_SOFTWARE|https://swehb.nasa.gov/spaces/SWEHBVD/pages/102695493/SWE-134\n"
+ "TERTIARY_STATISTICS|https://www.nist.gov/publications/handbook-151-nistsematech-e-handbook-statistical-methods\n";
+inline constexpr char PHYSICS[]=
+ "PHYSICS|OBSERVATION>DIMENSION>FORCE_AND_MOTION_CONCEPTS>MODEL_LIMIT>UNCERTAINTY";
+inline constexpr char SERIALIZED[]=
+ "ERROR_RECOVERY/1|CHECKPOINT>DETECT>ISOLATE>RETAIN_FAILURE>RESTORE_RECORD>DISABLE>REVIEW";
+inline constexpr char MCAS_CASE_STUDY[]=
+ "MCAS|HISTORICAL_SAFETY_CASE>VALIDATE_ASSUMPTIONS>HUMAN_FACTORS>INDEPENDENT_REVIEW";
+// This is a software record rollback adapter, not physical state recovery.
+// No aircraft control, flight dynamics, actuator commands or safety certification.
+enum class RESULT : unsigned char { HOLD, BUDGET_END, FAILURE_RECORDED };
+struct RECEIPT {
+ C::RUN original;
+ RESULT result;
+ bool evidence_consistent, repetition_disabled, release_authorized;
+};
+constexpr RECEIPT REVIEW(C::RUN run) noexcept {
+ RECEIPT out{run,RESULT::HOLD,false,!run.repeat_enabled,false};
+ if(run.repeat_enabled||run.attempted>C::MAX_STEPS||run.accepted>run.attempted)return out;
+ if(run.end==C::END::FAILURE){
+  if(!run.failure_recorded||run.attempted!=run.accepted+1)return out;
+  out.result=RESULT::FAILURE_RECORDED;
+ }else if(run.end==C::END::BUDGET){
+  if(run.failure_recorded||!run.attempted||run.attempted!=run.accepted)return out;
+  out.result=RESULT::BUDGET_END;
+ }else return out;
+ out.evidence_consistent=true;
+ return out;
+}
+namespace STATISTA {
+ inline constexpr char SERIALIZED[]=
+  "STATISTA/1|PROTOCOL>EXPOSURE>COUNTS>EXACT_RATIOS>DEPENDENCE>UNCERTAINTY>REPORT";
+ // Descriptive counts of synthetic software iterations only.
+ // No inference of independent trials, reliability or real-world safety.
+ struct STATISTICS {
+  REDUX::Status status;
+  U planned,attempted,accepted,rejected,unexecuted;
+  REDUX::Ratio observed_rejection_fraction;
+  bool independent_trials_established, uncertainty_established;
+ };
+ constexpr STATISTICS SUMMARIZE(const RECEIPT& r,U planned) noexcept {
+  STATISTICS s{REDUX::Status::invalid_input,planned,0,0,0,0,
+   {REDUX::Status::invalid_input,false,0,0},false,false};
+  const auto v=REVIEW(r.original);
+  if(!v.evidence_consistent||planned>C::MAX_STEPS||planned<v.original.attempted||
+     (v.result==RESULT::BUDGET_END&&planned!=v.original.attempted))return s;
+  s.attempted=v.original.attempted;
+  s.accepted=v.original.accepted;
+  s.rejected=s.attempted-s.accepted;
+  s.unexecuted=planned-s.attempted;
+  s.observed_rejection_fraction=REDUX::fraction(s.rejected,s.attempted);
+  s.status=REDUX::Status::ok;
+  return s;
+ }
+}
+namespace PENTAGON {
+ enum class PRONG : unsigned char { PHYSICS, MEASUREMENT, VALIDATION, ERROR_RECOVERY, STATISTICS };
+ inline constexpr PRONG ORDER[]{PRONG::PHYSICS,PRONG::MEASUREMENT,PRONG::VALIDATION,PRONG::ERROR_RECOVERY,PRONG::STATISTICS};
+ inline constexpr char SERIALIZED[]="PHYSICS>MEASUREMENT>VALIDATION>ERROR_RECOVERY>STATISTICS";
+ static_assert(ORDER[4]==PRONG::STATISTICS);
+ // Additive laboratory topology; does not replace canonical Pentagonal XOR.
+}
+inline constexpr auto EXAMPLE=REVIEW(TWERKY::NONLINEAR::KINDOFNICE::SYNTHETIC_RUN);
+inline constexpr auto COUNTS=STATISTA::SUMMARIZE(EXAMPLE,4);
+static_assert(EXAMPLE.evidence_consistent&&EXAMPLE.repetition_disabled&&!EXAMPLE.release_authorized);
+static_assert(COUNTS.attempted==3&&COUNTS.accepted==2&&COUNTS.rejected==1&&COUNTS.unexecuted==1);
+static_assert(COUNTS.observed_rejection_fraction.numerator==1&&COUNTS.observed_rejection_fraction.denominator==3);
+static_assert(!COUNTS.independent_trials_established&&!COUNTS.uncertainty_established);
+static_assert(STATISTA::SUMMARIZE(EXAMPLE,2).status==REDUX::Status::invalid_input);
+inline constexpr bool AIRCRAFT_CONTROL_IMPLEMENTED=false;
+inline constexpr bool PHYSICAL_STATE_ROLLBACK_IMPLEMENTED=false;
+inline constexpr bool INDEPENDENT_QUALIFICATION=false;
+}

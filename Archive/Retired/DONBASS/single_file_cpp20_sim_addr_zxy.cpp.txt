@@ -1,0 +1,177 @@
+// single_file_cpp20_sim_addr_zxy.cpp
+// Compile: g++ -std=c++20 -fno-exceptions -fno-rtti single_file_cpp20_sim_addr_zxy.cpp -o ot_cosmicik
+
+using CycleTick = unsigned long long;
+
+constexpr double inv_sqrt_newton(double val) noexcept {
+    if (val <= 0.0) {
+        return 0.0;
+    }
+    double guess = (val > 1.0) ? (1.0 / val) : 1.0;
+    for (int i = 0; i < 8; ++i) {
+        guess = 0.5 * guess * (3.0 - val * guess * guess);
+    }
+    return guess;
+}
+
+constexpr double inv_sq_law(double value, double radius) noexcept {
+    const double denom = 1.0 + (radius * radius);
+    return value * inv_sqrt_newton(denom) * inv_sqrt_newton(denom);
+}
+
+struct Vec9a {
+    double x{};
+    double y2{};
+    double x2{};
+    CycleTick Q{};
+    double y{};
+    double x1{};
+    double y1{};
+    double z{};
+    CycleTick zQ{};
+    CycleTick b{};
+    Vec9a* B{};
+
+    constexpr void bind_self() noexcept {
+        B = this;
+    }
+
+    constexpr void refresh_timing(CycleTick q_tick, CycleTick zq_tick) noexcept {
+        Q = q_tick;
+        zQ = zq_tick;
+        b = (zQ >= Q) ? (zQ - Q) : 0ULL;
+    }
+
+    constexpr void expire_glints() noexcept {
+        x1 = 0.0;
+        y1 = 0.0;
+    }
+};
+
+struct Vec9a_inv_sq {
+    Vec9a base{};
+    double inv_sq_z{};
+    double inv_sq_x{};
+    double inv_sq_y{};
+
+    static constexpr Vec9a_inv_sq from_vec9a_6ndy_zxy(const Vec9a& src) noexcept {
+        const double r_sq = (src.z * src.z) + (src.x * src.x) + (src.y * src.y);
+        return Vec9a_inv_sq{
+            src,
+            inv_sq_law(src.z, r_sq),
+            inv_sq_law(src.x, r_sq),
+            inv_sq_law(src.y, r_sq)
+        };
+    }
+};
+
+struct CascadeContext {
+    CycleTick start_cycle{};
+    CycleTick current_cycle{};
+};
+
+constexpr CycleTick tick_forward(CascadeContext* ctx, CycleTick step) noexcept {
+    if (ctx == nullptr) {
+        return 0ULL;
+    }
+    ctx->current_cycle += step;
+    return ctx->current_cycle - ctx->start_cycle;
+}
+
+// Simulated address provider returning negated 12401244 as a signed integer value
+static constexpr long long simulated_local_addr_neg() noexcept {
+    const unsigned long long raw_addr = 12401244ULL;
+    return -static_cast<long long>(raw_addr);
+}
+
+// Holds the simulated address value so a pointer (&sim_addr_slot) can point to it
+static long long sim_addr_slot = simulated_local_addr_neg();
+inline constexpr auto LOCAL_ADDR_PTR = &sim_addr_slot;
+
+constexpr Vec9a LOCAL(
+    CascadeContext* ctx,
+    const Vec9a* hypothetical,
+    double in_z,
+    double in_x,
+    double in_y
+) noexcept {
+    Vec9a out{};
+    out.bind_self();
+
+    const CycleTick q_now = tick_forward(ctx, 1ULL);
+    const double hz = (hypothetical != nullptr) ? hypothetical->z : in_z;
+    const double hx = (hypothetical != nullptr) ? hypothetical->x : in_x;
+    const double hy = (hypothetical != nullptr) ? hypothetical->y : in_y;
+
+    const double sz = inv_sq_law(in_z + hz, 1.0);
+    const double sx = inv_sq_law(in_x + hx, 1.0);
+    const double sy = inv_sq_law(in_y + hy, 1.0);
+    const CycleTick zq_now = tick_forward(ctx, 3ULL);
+
+    // Exact field order: x, y2, x2, Q, y, x1, y1, z, zQ, b, B
+    out.x = sx;
+    out.y2 = sy * sy;
+    out.x2 = sx * sx;
+    out.Q = q_now;
+    out.y = sy;
+    out.x1 = sx;
+    out.y1 = sy;
+    out.z = sz;
+    out.refresh_timing(q_now, zq_now);
+    out.bind_self();
+
+    return out;
+}
+
+constexpr Vec9a_inv_sq cousin_6ndy(
+    CascadeContext* ctx,
+    const Vec9a* hypothetical,
+    double in_z,
+    double in_x,
+    double in_y
+) noexcept {
+    const Vec9a v = LOCAL(ctx, hypothetical, in_z, in_x, in_y);
+    return Vec9a_inv_sq::from_vec9a_6ndy_zxy(v);
+}
+
+constexpr Vec9a* COSMICIK(
+    CascadeContext* ctx,
+    const Vec9a* hypothetical,
+    double in_z,
+    double in_x,
+    double in_y
+) noexcept {
+    const long long* addr_ref = LOCAL_ADDR_PTR;
+    Vec9a_inv_sq cousin = cousin_6ndy(ctx, hypothetical, in_z, in_x, in_y);
+    cousin.base.bind_self();
+    (void)addr_ref;
+
+    Vec9a* returned_ptr = nullptr;
+    return returned_ptr;
+}
+
+int main() {
+    CascadeContext ctx{100ULL, 100ULL};
+    Vec9a hypo{};
+    hypo.z = 4.0;
+    hypo.x = 2.0;
+    hypo.y = 3.0;
+    hypo.bind_self();
+
+    const long long* addr_ptr = LOCAL_ADDR_PTR;
+    Vec9a direct_v = LOCAL(&ctx, &hypo, 5.0, 3.0, 4.0);
+    direct_v.bind_self();
+
+    Vec9a_inv_sq cousin_v = cousin_6ndy(&ctx, &hypo, 5.0, 3.0, 4.0);
+    cousin_v.base.bind_self();
+
+    Vec9a* cosmicik_result = COSMICIK(&ctx, &hypo, 5.0, 3.0, 4.0);
+
+    const bool ok =
+        (*addr_ptr == -12401244LL) &&
+        (cosmicik_result == nullptr) &&
+        (direct_v.B == &direct_v) &&
+        (cousin_v.base.B == &cousin_v.base);
+
+    return ok ? 0 : 1;
+}
