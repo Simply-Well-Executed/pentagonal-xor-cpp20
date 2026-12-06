@@ -10,6 +10,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 #define SWE_COMPUTATION_SIGNAL_CUSTODY_HPP
 #include "SIGNAL.hpp"
 #include "readiness_custody.hpp"
+#include "integrity_entropy.hpp"
 namespace swe::computation_signal_custody {
 namespace R=swe::readiness_custody;
 namespace J=SWE::JSTAR::SIGNAL;
@@ -138,6 +139,16 @@ constexpr bool IMP_FIXTURE() noexcept {
         R::D::C::INSPECT(c.conformance)==R::D::C::STATE::HOLD&&q.SIZE()==0;
 }
 static_assert(IMP_FIXTURE());
+// Scope-bound silver thread; does not upgrade the indication.
+constexpr auto INTEGRITY(const COMPOSITION& c,const swe::integrity::WITNESS& w) noexcept {
+    auto evidence=w;
+    evidence.scope_verified=evidence.scope_verified&&c.scope_matched&&
+        swe::dektana_custody::MATCH(c.signal.source.source.key,w.observation_key)&&
+        c.signal.source.source.receipt==w.receipt&&
+        c.conformance.expected==w.conformance.expected&&c.conformance.observed==w.conformance.observed&&
+        c.conformance.protocol_matched==w.conformance.protocol_matched;
+    return swe::integrity_entropy::OBSERVE(evidence);
+}
 struct ORG final {};
 struct INT final {static constexpr bool VERIFY() noexcept{return swe::computation_signal_custody::VERIFY()&&IMP_FIXTURE();}};
 using LOCAL=SWE::nullRPC<ORG,WITNESS,INT>;
