@@ -1542,6 +1542,16 @@ if(MSVC AND BUILD_TESTING)
 endif()
 install(FILES shared/PENTASTAR.hpp shared/HEREAO.hpp shared/LIFECYCLE.hpp shared/HISTOGRAM.hpp shared/BARDICHE.hpp DESTINATION include/swe)
 
+# BOOLEANSTAR: explicit static projection and Boolean operator atlas.
+if(MSVC AND BUILD_TESTING)
+  add_executable(booleanstar_test tests/booleanstar_test.cpp)
+  target_compile_features(booleanstar_test PRIVATE cxx_std_20)
+  set_target_properties(booleanstar_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(booleanstar_test PRIVATE /W4 /permissive-)
+  add_test(NAME booleanstar_integrity COMMAND booleanstar_test)
+endif()
+install(FILES shared/BOOLEANSTAR.hpp DESTINATION include/swe)
+
 # Component admission is separate from historical license reference custody.
 # The approval pin must be independently reviewed, never auto-generated here.
 set(SWE_APPROVED_COMPONENT_INVENTORY_SHA256 "" CACHE STRING "Independently approved component inventory SHA256")
