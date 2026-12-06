@@ -8,21 +8,27 @@ $root = Join-Path ([IO.Path]::GetTempPath()) ('magic-cross-merge-test-' + [Guid]
 $head = ''
 try {
     [void] [IO.Directory]::CreateDirectory($root)
-    & git -C $root init --quiet
-    & git -C $root config user.name 'Magic Test'
-    & git -C $root config user.email 'magic-test@example.invalid'
+    function Invoke-TestGit {
+        param([string[]] $Arguments)
+        $output = @(& git -C $root @Arguments 2>&1)
+        if ($LASTEXITCODE -ne 0) { throw ('MAGIC_CROSS_MERGE_TEST|GIT_FAILED|' + ($output -join ' ')) }
+        return $output
+    }
+    [void] (Invoke-TestGit @('init', '--quiet', '--initial-branch=master'))
+    [void] (Invoke-TestGit @('config', 'user.name', 'Magic Test'))
+    [void] (Invoke-TestGit @('config', 'user.email', 'magic-test@example.invalid'))
     [IO.File]::WriteAllText((Join-Path $root 'base.txt'), "base`n")
-    & git -C $root add base.txt
-    & git -C $root commit --quiet -m base
-    & git -C $root branch source
-    & git -C $root switch --quiet source
+    [void] (Invoke-TestGit @('add', 'base.txt'))
+    [void] (Invoke-TestGit @('commit', '--quiet', '-m', 'base'))
+    [void] (Invoke-TestGit @('branch', 'source'))
+    [void] (Invoke-TestGit @('switch', '--quiet', 'source'))
     [IO.File]::WriteAllText((Join-Path $root 'source.txt'), "source`n")
-    & git -C $root add source.txt
-    & git -C $root commit --quiet -m source
-    & git -C $root switch --quiet master
+    [void] (Invoke-TestGit @('add', 'source.txt'))
+    [void] (Invoke-TestGit @('commit', '--quiet', '-m', 'source'))
+    [void] (Invoke-TestGit @('switch', '--quiet', 'master'))
     [IO.File]::WriteAllText((Join-Path $root 'target.txt'), "target`n")
-    & git -C $root add target.txt
-    & git -C $root commit --quiet -m target
+    [void] (Invoke-TestGit @('add', 'target.txt'))
+    [void] (Invoke-TestGit @('commit', '--quiet', '-m', 'target'))
     $head = [IO.Path]::GetTempFileName()
     [IO.File]::Delete($head)
     & $ToolPath -RepositoryRoot $root -SourceBranch source -TargetBranch master -IntegrationBranch magic/integration -Apply -Confirm MAGIC_RW -ReceiptPath $head
