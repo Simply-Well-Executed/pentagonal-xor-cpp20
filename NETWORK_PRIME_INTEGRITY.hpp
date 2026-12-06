@@ -1,4 +1,4 @@
-
+//Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824
 #pragma once
 
 // NETWORK_PRIME_INTEGRITY.hpp
