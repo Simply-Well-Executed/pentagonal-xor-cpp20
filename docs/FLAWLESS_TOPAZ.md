@@ -1,0 +1,10 @@
+# FLAWLESS_TOPAZ / NEVERNEVERNEVER / TRASH / RECYCLING
+SPDX-License-Identifier: 0BSD
+
+Source: user-supplied monolithic TOPAZ snippet in conversation, followed by explicit naming of NEVERNEVERNEVER and RECYCLING. No claim of third-party authorship or endorsement. Native C++20 adaptation, not a verbatim import. Retains ten gate names, threshold fixtures, 16-slot concept, width cascade and parity-adjusted triangular GCD. The thresholds are project fixtures, not certified mineral testing standards.
+
+Changes: checked multiplication via MILADRE; no unsigned wrap; first failing gate wins; bounded text views; scalar validity is not Unicode assignment; only ASCII case fold, explicit Persian hue/lattice aliases; other multilingual tags retained as opaque metadata, never identity or authorization. No claim of Unicode normalization or universal language detection. Original broad case-folding ranges and permissive hue/lattice fallback not used. No physical pointer address recorded or serialized; caller supplies stable logical ID. Table caller-owned, serialized access only. No static shared result. Slot overflow/duplicate throws typed FAULT. The original variadic ANY/ALL function-pointer interface and full Persian error strings are not ported; no claim of exact API parity.
+
+NEVERNEVERNEVER distinguishes missing information (HOLD), failed validation and exception (TRASH disposition); TRASH preserves evidence, not executable operations. RECYCLING returns owned resources with idempotent cleanup. EXCEPTION_HANDLING uses C++ try/catch only at explicit runtime boundary; REJOIYCE destructor stays noexcept. No global exception policy migration. STRING_CUSTODY copies bounded scalar streams unchanged and encodes individual scalars as four big-endian octets. This is not grapheme segmentation or normalization. Companding and alien wavelength are distinct concepts; no combined physical model implemented without a defined transfer function, inverse and error budget.
+
+Native MSVC/CTest NOT_TESTED. No files deleted. No third-party code imported.

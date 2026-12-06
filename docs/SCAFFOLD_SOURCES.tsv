@@ -1,0 +1,64 @@
+source_id	name	actual_kind	url	inspection
+1	Hawkins catalogue	BOOK_CONTENTS	https://www.booktopia.com.au/biomeasurement-dawn-hawkins/book/9780198807483.html	PUBLIC_RECORD_OR_EXCERPT
+2	Oxford student catalogue	PUBLISHER_CATALOGUE	https://learninglink.oup.com/access/hawkins4e-student-resources	PUBLIC_RECORD_OR_EXCERPT
+3	Practical system scaffold experiments	ORIGINAL_RESEARCH	https://www.sciencedirect.com/science/article/pii/S0143974X13002216	PUBLIC_RECORD_OR_EXCERPT
+4	Scaffolding	ENCYCLOPEDIA	https://en.wikipedia.org/wiki/Scaffolding	PUBLIC_RECORD_OR_EXCERPT
+5	OSHA frame scaffold	REGULATORY_GUIDE	https://www.osha.gov/etools/scaffolding/supported/frame/	PUBLIC_RECORD_OR_EXCERPT
+6	ICE load paths	PROFESSIONAL_GUIDE	https://knowledgehub.ice.org.uk/cpd/delivery-exc/structural-load-paths/	PUBLIC_RECORD_OR_EXCERPT
+7	Mead-Conway VLSI instructor guide	ORIGINAL_METHODOLOGY	https://ai.eecs.umich.edu/people/conway/VLSI/InstGuide/InstGuide.html	PUBLIC_RECORD_OR_EXCERPT
+8	Altium hierarchical designs	VENDOR_GUIDE	https://www.altium.com/documentation/altium-designer/schematic/multi-sheet-hierarchical-designs	PUBLIC_RECORD_OR_EXCERPT
+9	KiCad schematic editor	TECHNICAL_GUIDE	https://docs.kicad.org/7.0/en/eeschema/eeschema.html	PUBLIC_RECORD_OR_EXCERPT
+10	Loomis VLSI hierarchy notes	TEACHING_REFERENCE	https://www.johnloomis.org/ece531/notes/cavd/text/chap01-2.html	PUBLIC_RECORD_OR_EXCERPT
+11	Wood Bruner Ross 1976	ORIGINAL_RESEARCH	https://doi.org/10.1111/j.1469-7610.1976.tb00381.x	PUBLIC_RECORD_OR_EXCERPT
+12	Instructional scaffolding	ENCYCLOPEDIA	https://en.wikipedia.org/wiki/Instructional_scaffolding	PUBLIC_RECORD_OR_EXCERPT
+13	Van de Pol et al 2010	RESEARCH_REVIEW	https://doi.org/10.1007/s10648-010-9127-6	PUBLIC_RECORD_OR_EXCERPT
+14	Edutopia scaffolding strategies	PRACTITIONER_BLOG	https://www.edutopia.org/blog/scaffolding-lessons-six-strategies-rebecca-alber?external=1	PUBLIC_RECORD_OR_EXCERPT
+15	Hurlbert 1984 pseudoreplication	ORIGINAL_RESEARCH	https://doi.org/10.2307/1942661	PUBLIC_RECORD_OR_EXCERPT
+16	Stevens 1946 measurement scales	ORIGINAL_METHODOLOGY	https://doi.org/10.1126/science.103.2684.677	PUBLIC_RECORD_OR_EXCERPT
+17	Anscombe 1973 graphs	ORIGINAL_METHODOLOGY	https://doi.org/10.1080/00031305.1973.10478966	PUBLIC_RECORD_OR_EXCERPT
+18	Neyman 1937 estimation	ORIGINAL_METHODOLOGY	https://doi.org/10.1098/rsta.1937.0005	PUBLIC_RECORD_OR_EXCERPT
+19	ASA p-value statement	PROFESSIONAL_STATEMENT	https://doi.org/10.1080/00031305.2016.1154108	PUBLIC_RECORD_OR_EXCERPT
+20	Pearson 1900 chi square	ORIGINAL_METHODOLOGY	https://doi.org/10.1080/14786440009463897	PUBLIC_RECORD_OR_EXCERPT
+21	Welch 1947 unequal variances	ORIGINAL_METHODOLOGY	https://doi.org/10.1093/biomet/34.1-2.28	PUBLIC_RECORD_OR_EXCERPT
+22	Mann Whitney 1947	ORIGINAL_METHODOLOGY	https://doi.org/10.1214/aoms/1177730491	PUBLIC_RECORD_OR_EXCERPT
+23	Student 1908	ORIGINAL_METHODOLOGY	https://doi.org/10.1093/biomet/6.1.1	PUBLIC_RECORD_OR_EXCERPT
+24	Wilcoxon 1945	ORIGINAL_METHODOLOGY	https://sci2s.ugr.es/keel/pdf/algorithm/articulo/wilcoxon1945.pdf	PUBLIC_RECORD_OR_EXCERPT
+25	Kruskal Wallis 1952	ORIGINAL_METHODOLOGY	https://doi.org/10.1080/01621459.1952.10483441	PUBLIC_RECORD_OR_EXCERPT
+26	Spearman 1904	ORIGINAL_METHODOLOGY	https://doi.org/10.2307/1412159	PUBLIC_RECORD_OR_EXCERPT
+27	Nelder Wedderburn 1972	ORIGINAL_METHODOLOGY	https://doi.org/10.2307/2344614	PUBLIC_RECORD_OR_EXCERPT
+28	Wickham 2014 tidy data	ORIGINAL_METHODOLOGY	https://www.jstatsoft.org/article/view/v059i10/	PUBLIC_RECORD_OR_EXCERPT
+29	SAMPL reporting guidelines	REPORTING_GUIDELINE	https://pubmed.ncbi.nlm.nih.gov/25441757/	PUBLIC_RECORD_OR_EXCERPT
+30	Penn State collecting data	TEACHING_REFERENCE	https://online.stat.psu.edu/stat200/Lesson01	PUBLIC_RECORD_OR_EXCERPT
+31	Penn State description part 1	TEACHING_REFERENCE	https://online.stat.psu.edu/stat200/Lesson02	PUBLIC_RECORD_OR_EXCERPT
+32	Penn State description part 2	TEACHING_REFERENCE	https://online.stat.psu.edu/stat200/Lesson03	PUBLIC_RECORD_OR_EXCERPT
+33	Penn State intervals	TEACHING_REFERENCE	https://online.stat.psu.edu/stat200/Lesson04	PUBLIC_RECORD_OR_EXCERPT
+34	Penn State STAT 200 course	TEACHING_REFERENCE	https://online.stat.psu.edu/stat200/	PUBLIC_RECORD_OR_EXCERPT
+35	Penn State correlation regression	TEACHING_REFERENCE	https://online.stat.psu.edu/stat200/Lesson12	PUBLIC_RECORD_OR_EXCERPT
+36	Penn State ANOVA foundations	TEACHING_REFERENCE	https://online.stat.psu.edu/stat502/Lesson02	PUBLIC_RECORD_OR_EXCERPT
+37	Penn State general linear model	TEACHING_REFERENCE	https://online.stat.psu.edu/stat502/Lesson04	PUBLIC_RECORD_OR_EXCERPT
+38	Penn State logistic model	TEACHING_REFERENCE	https://online.stat.psu.edu/stat504/Lesson06	PUBLIC_RECORD_OR_EXCERPT
+39	Penn State loglinear models	TEACHING_REFERENCE	https://online.stat.psu.edu/stat504/Lesson10	PUBLIC_RECORD_OR_EXCERPT
+40	Penn State experimental design	TEACHING_REFERENCE	https://online.stat.psu.edu/stat503/index	PUBLIC_RECORD_OR_EXCERPT
+41	NIST exploratory data analysis	TECHNICAL_HANDBOOK	https://itl.nist.gov/div898/handbook/eda/eda_d.htm	PUBLIC_RECORD_OR_EXCERPT
+42	NIST distribution tables	TECHNICAL_HANDBOOK	https://itl.nist.gov/div898/handbook/eda/section3/eda367.htm	PUBLIC_RECORD_OR_EXCERPT
+43	UCLA test choice	TECHNICAL_GUIDE	https://stats.oarc.ucla.edu/other/mult-pkg/whatstat/	PUBLIC_RECORD_OR_EXCERPT
+44	GraphPad test choice	VENDOR_GUIDE	https://www.graphpad.com/support/faq/choosing-a-statistical-test/	PUBLIC_RECORD_OR_EXCERPT
+45	IBM variable view	VENDOR_GUIDE	https://www.ibm.com/docs/en/spss-statistics/32.0.0?topic=editor-variable-view	PUBLIC_RECORD_OR_EXCERPT
+46	IBM missing values	VENDOR_GUIDE	https://www.ibm.com/docs/en/spss-statistics/30.0.0?topic=tables-missing-values	PUBLIC_RECORD_OR_EXCERPT
+47	Jim confidence intervals	TECHNICAL_BLOG	https://statisticsbyjim.com/hypothesis-testing/confidence-interval/	PUBLIC_RECORD_OR_EXCERPT
+48	Jim hypothesis testing intervals	TECHNICAL_BLOG	https://statisticsbyjim.com/hypothesis-testing/hypothesis-tests-confidence-intervals-levels/	PUBLIC_RECORD_OR_EXCERPT
+49	Jim nominal data	TECHNICAL_BLOG	https://statisticsbyjim.com/basics/nominal-data/	PUBLIC_RECORD_OR_EXCERPT
+50	Jim independent dependent	TECHNICAL_BLOG	https://statisticsbyjim.com/basics/independent-dependent-samples/	PUBLIC_RECORD_OR_EXCERPT
+51	Jim t tests	TECHNICAL_BLOG	https://statisticsbyjim.com/hypothesis-testing/t-tests-1-sample-2-sample-paired-t-tests/	PUBLIC_RECORD_OR_EXCERPT
+52	Jim Mann Whitney	TECHNICAL_BLOG	https://statisticsbyjim.com/hypothesis-testing/mann-whitney-u-test/	PUBLIC_RECORD_OR_EXCERPT
+53	Jim paired t	TECHNICAL_BLOG	https://statisticsbyjim.com/hypothesis-testing/paired-t-test/	PUBLIC_RECORD_OR_EXCERPT
+54	Jim Wilcoxon	TECHNICAL_BLOG	https://statisticsbyjim.com/hypothesis-testing/wilcoxon-signed-rank-test/	PUBLIC_RECORD_OR_EXCERPT
+55	Jim nonparametric methods	TECHNICAL_BLOG	https://statisticsbyjim.com/hypothesis-testing/nonparametric-parametric-tests/	PUBLIC_RECORD_OR_EXCERPT
+56	Jim Pearson correlations	TECHNICAL_BLOG	https://statisticsbyjim.com/basics/correlations/	PUBLIC_RECORD_OR_EXCERPT
+57	Jim Spearman	TECHNICAL_BLOG	https://statisticsbyjim.com/basics/spearmans-correlation/	PUBLIC_RECORD_OR_EXCERPT
+58	Jim logistic regression	TECHNICAL_BLOG	https://statisticsbyjim.com/regression/logistic-regression/	PUBLIC_RECORD_OR_EXCERPT
+59	Jim chi-square goodness of fit	TECHNICAL_BLOG	https://statisticsbyjim.com/hypothesis-testing/chi-square-goodness-of-fit-test/	PUBLIC_RECORD_OR_EXCERPT
+60	Jim chi-square independence	TECHNICAL_BLOG	https://statisticsbyjim.com/hypothesis-testing/chi-squared-independence/	PUBLIC_RECORD_OR_EXCERPT
+61	Jim representative sampling	TECHNICAL_BLOG	https://statisticsbyjim.com/basics/representative-sample/	PUBLIC_RECORD_OR_EXCERPT
+62	Stanford measurement science	ENCYCLOPEDIA	https://plato.stanford.edu/archives/fall2018/entries/measurement-science/index.html	PUBLIC_RECORD_OR_EXCERPT
+63	ICPSR test choice	TEACHING_REFERENCE	https://www.icpsr.umich.edu/sites/icpsr/teaching-learning/build-your-data-skills/choosing-the-right-statistical-test	PUBLIC_RECORD_OR_EXCERPT

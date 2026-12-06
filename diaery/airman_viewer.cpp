@@ -13,6 +13,8 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 #include "../shared/THAILONGA3D.hpp"
 #include "../shared/NULL0_TOPOLOGY.hpp"
 #include "../shared/ATTENUATION.hpp"
+#include "../shared/INNOVATION.hpp"
+namespace I=SWE::innovation;
 using T=THAILONGA3D; using N=NULL0_TOPOLOGY; using A=ATTENUATION;
 enum : int {Mode=101,Config,Mask,X,Y,Z,Apply,Rotate,Fold,Pair,Sign,Status,Reset,Dim,Time,Solar};
 static HWND controls[16]{};
@@ -143,6 +145,37 @@ static void energyview(HDC dc,int w,int h){
  text(dc,16,h-50,L"100 Wh capacity; 50 W load; 80 W generation during sunlight",blue);
  text(dc,16,h-27,L"90-minute cycle; 36-minute eclipse; not a spacecraft prediction",blue);
 }
+// Qualitative mapping example only; no geographic distortion measurement.
+static constexpr auto innovation_result=SWE::INNOVATION(
+ {I::BIAS::flat,I::STATE::inferred},
+ {I::BIAS::orb,I::STATE::inferred});
+static_assert(innovation_result.status==I::STATUS::provisional);
+static_assert(innovation_result.bias==I::BIAS::unknown);
+static void innovationview(HDC dc,int w,int h){
+ text(dc,16,15,L"INNOVATION / FLAT and ORB",ink);
+ text(dc,16,38,L"Two representations; one retained source record",blue);
+ if(w<400||h<260)return;
+ const int lx=w/4,rx=3*w/4,cy=h/2-15;
+ const int r=80;
+ POINT frame[4]={{lx-r,cy-r},{lx+r,cy-r},{lx+r,cy+r},{lx-r,cy+r}};
+ polygon(dc,frame,4,gold);
+ for(int j=-1;j<=1;++j){
+  line(dc,lx+j*40,cy-r,lx+j*40,cy+r,gold);
+  line(dc,lx-r,cy+j*40,lx+r,cy+j*40,gold);
+ }
+ HPEN p=CreatePen(PS_SOLID,1,blue);
+ if(p){
+  auto old=SelectObject(dc,p);auto brush=SelectObject(dc,GetStockObject(NULL_BRUSH));
+  Ellipse(dc,rx-r,cy-r,rx+r,cy+r);
+  Ellipse(dc,rx-r/2,cy-r,rx+r/2,cy+r);
+  Ellipse(dc,rx-r,cy-r/3,rx+r,cy+r/3);
+  SelectObject(dc,brush);SelectObject(dc,old);DeleteObject(p);
+ }
+ text(dc,lx-72,cy+r+12,L"FLAT / presentation",gold);
+ text(dc,rx-70,cy+r+12,L"ORB / proportions",blue);
+ text(dc,16,h-56,L"PROVISIONAL / aggregate bias UNKNOWN",ink);
+ text(dc,16,h-30,L"Schematic only; no measured distortion or political neutrality claim",ink);
+}
 static void update(HWND win){
  wchar_t s[256]{};const auto c=T::fold(xyz[0],xyz[1],xyz[2]);
  const auto a=T::AERIS({xyz[0],xyz[1],xyz[2]},c);
@@ -152,7 +185,8 @@ static void update(HWND win){
  else if(view==2)wsprintfW(s,L"D%u / %u complete groups / %u reserve / pairing %s",counts[chosen],counts[chosen]/20,counts[chosen]%20,fixed?L"PASS":L"OVERLAP");
  else if(view==3)wsprintfW(s,L"Signed branch %u of 4; all four retained",signs+1);
  else if(view==4)wsprintfW(s,L"%u state coordinates / %u nonempty subsets / %u planes",dimension,(1u<<dimension)-1,dimension*(dimension-1)/2);
- else wsprintfW(s,L"Elapsed %u min / %u watt-minutes stored",minute,N::energy(minute,solar).watt_minutes);
+ else if(view==5)wsprintfW(s,L"Elapsed %u min / %u watt-minutes stored",minute,N::energy(minute,solar).watt_minutes);
+ else lstrcpyW(s,L"INNOVATION: FLAT inferred / ORB inferred / provisional / aggregate unknown");
  SetWindowTextW(control(Status),s);InvalidateRect(win,nullptr,TRUE);
 }
 static HWND make(HWND win,int id,const wchar_t* cls,const wchar_t* title,DWORD style,int x,int y,int w,int h){
@@ -163,7 +197,7 @@ static void combo(HWND c,const wchar_t* s){SendMessageW(c,CB_ADDSTRING,0,reinter
 static LRESULT CALLBACK proc(HWND win,UINT msg,WPARAM wp,LPARAM lp){
  if(msg==WM_CREATE){
   auto m=make(win,Mode,L"COMBOBOX",L"",WS_TABSTOP|CBS_DROPDOWNLIST,12,10,190,160);
-  combo(m,L"3D THAILONGA");combo(m,L"HEX99 starchart");combo(m,L"TRIFORCE orbits");combo(m,L"Signed Euler jig");combo(m,L"5D-11D state chart");combo(m,L"Energy laboratory");SendMessageW(m,CB_SETCURSEL,0,0);
+  combo(m,L"3D THAILONGA");combo(m,L"HEX99 starchart");combo(m,L"TRIFORCE orbits");combo(m,L"Signed Euler jig");combo(m,L"5D-11D state chart");combo(m,L"Energy laboratory");combo(m,L"INNOVATION FLAT / ORB");SendMessageW(m,CB_SETCURSEL,0,0);
   auto c=make(win,Config,L"COMBOBOX",L"",WS_TABSTOP|CBS_DROPDOWNLIST,210,10,115,120);
   combo(c,L"D64");combo(c,L"D97");combo(c,L"D20");SendMessageW(c,CB_SETCURSEL,0,0);
   make(win,Mask,L"EDIT",L"2047",WS_TABSTOP|WS_BORDER|ES_NUMBER,335,10,65,24);
@@ -222,7 +256,7 @@ static LRESULT CALLBACK proc(HWND win,UINT msg,WPARAM wp,LPARAM lp){
   HBRUSH b=CreateSolidBrush(bg);if(b){FillRect(dc,&r,b);DeleteObject(b);}SetBkMode(dc,TRANSPARENT);
   auto font=SelectObject(dc,GetStockObject(DEFAULT_GUI_FONT));SetViewportOrgEx(dc,0,160,nullptr);
   const int w=int(r.right),h=int(r.bottom)-160;
-  if(view==0)geometry(dc,w,h);else if(view==1)hexmap(dc,w,h);else if(view==2)triforce(dc,w,h);else if(view==3)jig(dc,w,h);else if(view==4)stateview(dc,w,h);else energyview(dc,w,h);
+  if(view==0)geometry(dc,w,h);else if(view==1)hexmap(dc,w,h);else if(view==2)triforce(dc,w,h);else if(view==3)jig(dc,w,h);else if(view==4)stateview(dc,w,h);else if(view==5)energyview(dc,w,h);else if(view==6)innovationview(dc,w,h);
   SelectObject(dc,font);EndPaint(win,&ps);return 0;
  }
  if(msg==WM_DESTROY){PostQuitMessage(0);return 0;}return DefWindowProcW(win,msg,wp,lp);
