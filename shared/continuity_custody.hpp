@@ -13,7 +13,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 #include "nullrpc.hpp"
 namespace swe::continuity_custody {
 using U64=unsigned long long;
-enum class STATE:unsigned char { HOLD, DISCONTINUITY, RESTORATION_FAILED, CONTINUOUS };
+enum class STATE:unsigned char { HOLD, DISCONTINUITY, RESTORATION_FAILED, OBSERVATION_FAILED, CONTINUOUS };
 enum class CHECK:unsigned char { UNOBSERVED, FAIL, PASS };
 struct WITNESS {
     U64 previous_output{},next_input{},protocol{};
@@ -34,13 +34,13 @@ constexpr AGGREGATE OBSERVE(::OBSERVATION::RECEIPT r,bool present) noexcept {
     if(!present) return w;
     if(r.status==::OBSERVATION::STATUS::INVALID_OBSERVATION) {
         if(!r.bidi_restored_source||!r.pipi_restored_source) w.state=STATE::RESTORATION_FAILED;
-        else w.state=STATE::DISCONTINUITY;
+        else w.state=STATE::OBSERVATION_FAILED;
         return w;
     }
     if(r.status==::OBSERVATION::STATUS::VALID_OBSERVATION &&
        r.requested==::OBSERVATION::VALIDATION_REPLAYS && r.completed==r.requested &&
        r.stable&&r.bidi_restored_source&&r.pipi_restored_source)
-        w.state=STATE::CONTINUOUS;
+        w.state=STATE::HOLD; // aggregate success is not a per-lap BOND witness
     return w;
 }
 struct ORG final {};
@@ -53,7 +53,7 @@ struct INT final { static constexpr bool VERIFY() noexcept {
       INSPECT({1,1,9,true,p,p})==STATE::CONTINUOUS &&
       INSPECT({1,1,9,true,static_cast<CHECK>(255),p})==STATE::HOLD &&
       OBSERVE({},false).state==STATE::HOLD &&
-      OBSERVE({99999,99999,true,true,true,::OBSERVATION::STATUS::VALID_OBSERVATION},true).state==STATE::CONTINUOUS &&
+      OBSERVE({99999,99999,true,true,true,::OBSERVATION::STATUS::VALID_OBSERVATION},true).state==STATE::HOLD &&
       OBSERVE({9,9,true,true,true,::OBSERVATION::STATUS::TEST_OBSERVATION},true).state==STATE::HOLD;
 } };
 using LOCAL=SWE::nullRPC<ORG,WITNESS,INT>;
