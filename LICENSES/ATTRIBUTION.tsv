@@ -1269,7 +1269,7 @@ shared/vista_symbolic_custody.hpp	5070255d092afa9aa28d54f1a26f65181e74152d	PENCE
 shared/work_custody.hpp	c46af0852d823c889d3e17108058d2d4537dc413	PENCE_REVIEW	0BSD	Not independently verified	PR 394 original addition; canonical notice authored; independent rights and native qualification pending
 docs/LOIAG_BOND_INTEGRATION.md	decd681ce71cc27c6621b92d3a6f5eff31cc17ab	PENCE_REVIEW	0BSD	Not independently verified	PR 394 LOIAG/BOND addition; canonical notice authored; native and rights review pending
 shared/continuity_custody.hpp	5f8165dd59ec99c6d5c45a61c7f50d7df08fe2e8	PENCE_REVIEW	0BSD	Not independently verified	PR 394 LOIAG/BOND addition; canonical notice authored; native and rights review pending
-shared/loiag_custody.hpp	bcee419dc1c3725a66b713d3e8d17d2e2436a925	PENCE_REVIEW	0BSD	Not independently verified	PR 394 LOIAG/BOND addition; canonical notice authored; native and rights review pending; ATOMIC BOND integration; superseded blob retained in Git history
+shared/loiag_custody.hpp	e3b0ca58d1cdfc91648c03f0efc317e03ea9943e	PENCE_REVIEW	0BSD	Not independently verified	PR 394 LOIAG/BOND addition; canonical notice authored; native and rights review pending; ATOMIC BOND integration; superseded blob retained in Git history; INTEGRITY silver thread revision; prior blob preserved in Git history
 shared/loiag_lab_observer.hpp	142a60db2375c2198ebb5867cc2bdfc4de61a208	PENCE_REVIEW	0BSD	Not independently verified	PR 394 LOIAG/BOND addition; canonical notice authored; native and rights review pending
 shared/loiag_route_observer.hpp	ae67e6bd4be800761c5f2d52090aa028e3af572a	PENCE_REVIEW	0BSD	Not independently verified	PR 394 LOIAG/BOND addition; canonical notice authored; native and rights review pending
 docs/ATOMIC_BOND_CUSTODY.md	a87c34e99046ba1ad5ad5d07f988537ca37fed61	PENCE_REVIEW	0BSD	Not independently verified	PR 394 ATOMIC BOND addition; independent rights and native qualification pending
@@ -1281,5 +1281,8 @@ docs/READINESS_CUSTODY.md	dbab775e8f44249748874bfb4e5b710b028d7cd0	PENCE_REVIEW	
 shared/readiness_custody.hpp	42d8d2bb0ad9d4a793f5495b5b53c5d24cc9f781	PENCE_REVIEW	0BSD	Not independently verified	PR 394 readiness experiment; native and rights review pending
 docs/COMPUTATION_SIGNAL_CUSTODY.md	ed153006a696004cf1d55a99454ec5a368a14839	PENCE_REVIEW	0BSD	Not independently verified	PR 394 SIGNAL and CELL union; native and rights review pending
 docs/GOLGEYE.md	b63017d07a10b1d75d2fc1259662cbc83b3412a9	PENCE_REVIEW	0BSD	Not independently verified	PR 394 SIGNAL and CELL union; native and rights review pending
-shared/GOLGEYE.hpp	9feb14ec890d2397025cc17e50722a8e75a044db	PENCE_REVIEW	0BSD	Not independently verified	PR 394 SIGNAL and CELL union; native and rights review pending
-shared/computation_signal_custody.hpp	608fb82f76323de53d2f8747172c6e0d6b69e1d5	PENCE_REVIEW	0BSD	Not independently verified	PR 394 SIGNAL and CELL union; native and rights review pending
+shared/GOLGEYE.hpp	29581df5ac5cbeb8549193202b17a1b08280e9b3	PENCE_REVIEW	0BSD	Not independently verified	PR 394 SIGNAL and CELL union; native and rights review pending; INTEGRITY silver thread revision; prior blob preserved in Git history
+shared/computation_signal_custody.hpp	74472cac9afebaed1dd4aa21a91052f09df78faa	PENCE_REVIEW	0BSD	Not independently verified	PR 394 SIGNAL and CELL union; native and rights review pending; INTEGRITY silver thread revision; prior blob preserved in Git history
+docs/INTEGRITY_ENTROPY.md	81cb7f9dd90c156834649f745d9ef5795aa2fe7b	PENCE_REVIEW	0BSD	Not independently verified	PR 394 INTEGRITY/ENTROPY addition; native and rights review pending
+shared/INTEGRITY.hpp	dbee564032c1069ad452ea4b905887a5ed7f85d6	PENCE_REVIEW	0BSD	Not independently verified	PR 394 INTEGRITY/ENTROPY addition; native and rights review pending
+shared/integrity_entropy.hpp	88eba44056e9fcf69e418d51652e804b66e39a16	PENCE_REVIEW	0BSD	Not independently verified	PR 394 INTEGRITY/ENTROPY addition; native and rights review pending
