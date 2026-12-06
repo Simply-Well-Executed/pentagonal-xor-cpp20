@@ -8,6 +8,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 // SPDX-License-Identifier: 0BSD
 #ifndef SWE_ROUNDING_WITNESS_HPP
 #define SWE_ROUNDING_WITNESS_HPP
+#include "nullrpc.hpp"
 #include "precision_rounding_policy_001.hpp"
 
 namespace swe::rounding_witness {
@@ -57,5 +58,12 @@ static_assert(ROUND({4, 1, 2}).source.tail == 1);
 static_assert(ROUND({4, 1, 2}).residual_above_exact);
 static_assert(!ROUND({5, 1, 2}).residual_above_exact);
 static_assert(ROUND({5, 1, 2}).residual_magnitude == 1);
+// Local interface fixture only; not native/runtime isolation qualification.
+struct LOCAL_ORG final {};
+struct LOCAL_INT final {
+    static constexpr bool VERIFY() noexcept { return ROUND({4,1,2}).rounded==5 && ROUND({5,1,2}).rounded==5 && ROUND({0,0,0}).status==STATUS::INVALID; }
+};
+using LOCAL=SWE::nullRPC<LOCAL_ORG,WITNESS,LOCAL_INT>;
+static_assert(LOCAL::VERIFY());
 } // namespace swe::rounding_witness
 #endif
