@@ -58,7 +58,11 @@ enum class SYMBOL : unsigned char { ZERO_ZERO=0,ZERO_ONE=1,ONE_ZERO=2,ONE_ONE=3 
 struct SYMBOL_RECORD {unsigned raw{},level{};SYMBOL symbol{};bool present{};};
 constexpr SYMBOL_RECORD SYMBOL_TONGUE(unsigned coordinate,unsigned level) noexcept {
  if(coordinate>=4u)return {};
- return {coordinate,level,static_cast<SYMBOL>(N::VISTA::POWER(coordinate,level)),true};
+ const G::GEOMETRY origin{bool(coordinate&2u),bool(coordinate&1u)};
+ const auto geometry=G::vista_endpoint(origin,level);
+ const unsigned endpoint=N::VISTA::POWER(coordinate,level);
+ if(geometry.state()!=endpoint)return {};
+ return {coordinate,level,static_cast<SYMBOL>(geometry.state()),true};
 }
 constexpr bool SYMBOL_ROUNDTRIP(SYMBOL_RECORD r) noexcept {
  if(!r.present||r.raw>=4u||static_cast<unsigned>(r.symbol)>=4u)return false;
