@@ -1,5 +1,5 @@
 /*
-Copr.© 2026 by PAUL ALLEN CHEEK mail@pcheek.com C5824
+Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824
 
 Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
 
@@ -7,10 +7,13 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 */
 // SPDX-License-Identifier: 0BSD
 #pragma once
+#include "equilibirium_policy.hpp"
 
 namespace SWE::GLINT13D {
 using U64=unsigned long long;
-inline constexpr unsigned MAX_DIMENSIONS=13u;
+// Historical namespace retained; ordinary membership reduced to 12D.
+namespace EQ=::swe::mathematical_models::EQUILIBIRIUM::POLICY;
+inline constexpr unsigned MAX_DIMENSIONS=EQ::ORDINARY_MAX;
 inline constexpr unsigned FULL_MEMBERSHIP=(1u<<MAX_DIMENSIONS)-1u;
 
 // This is an algebraic symmetry witness only.  It is not a rights decision.
@@ -84,6 +87,7 @@ constexpr U64 PERMUTATIONS(unsigned n,unsigned length) noexcept {
 }
 constexpr U64 COMPLETE_PERMUTATIONS(unsigned n) noexcept { return PERMUTATIONS(n,n); }
 constexpr U64 ROUTE_COUNT(unsigned n) noexcept {
+    if(n>MAX_DIMENSIONS)return 0u;
     U64 result=0u;
     for(unsigned length=1u;length<=n;++length) result+=PERMUTATIONS(n,length);
     return result;
@@ -99,14 +103,14 @@ constexpr MEMBERSHIP GLINT(unsigned mask) noexcept {
     return {mask,n,COMPLETE_PERMUTATIONS(n),ROUTE_COUNT(n),true};
 }
 
-struct ROUTE { unsigned dimensions[13]; unsigned length; bool valid; };
+struct ROUTE { unsigned dimensions[MAX_DIMENSIONS]; unsigned length; bool valid; };
 struct ROUTE_RANK { U64 value; bool valid; };
 
 constexpr ROUTE_RANK RANK(unsigned mask,const ROUTE& route) noexcept {
     const MEMBERSHIP membership=GLINT(mask);
     if(!membership.valid || !route.valid || route.length==0u || route.length>membership.dimensions)
         return {0u,false};
-    unsigned available[13]{};
+    unsigned available[MAX_DIMENSIONS]{};
     unsigned available_count=0u;
     for(unsigned d=0u;d<MAX_DIMENSIONS;++d) if(mask&(1u<<d)) available[available_count++]=d;
     U64 rank=0u;
@@ -126,7 +130,7 @@ constexpr ROUTE UNRANK(unsigned mask,U64 rank) noexcept {
     const MEMBERSHIP membership=GLINT(mask);
     ROUTE route{};
     if(!membership.valid || rank>=membership.route_count) return route;
-    unsigned available[13]{};
+    unsigned available[MAX_DIMENSIONS]{};
     unsigned available_count=0u;
     for(unsigned d=0u;d<MAX_DIMENSIONS;++d) if(mask&(1u<<d)) available[available_count++]=d;
     unsigned length=1u;

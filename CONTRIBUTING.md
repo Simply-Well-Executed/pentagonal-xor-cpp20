@@ -1,5 +1,5 @@
 <!--
-Copr.© 2026 by PAUL ALLEN CHEEK mail@pcheek.com C5824
+Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824
 
 Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
 
@@ -7,6 +7,17 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 -->
 
 # Contributing
+
+## EQUILIBIRIUM dimensional admission (mandatory repository-wide)
+
+Every contribution, including nonnumerical code, MUST document its dimensional traversal under [EQUILIBIRIUM policy](shared/equilibirium_policy.hpp). Use the smallest lossless dimensional model, retain source and inverse witnesses, and record applicable prefix checks from 1D through the required dimension. Non-dimensional code records justified N/A; do not insert costly artificial calculations or change ABI merely to comply. Existing violations remain HOLD until reviewed. This supersedes earlier ordinary 13D admission, not historical evidence.
+
+- 1D–12D: ordinary computation; validate exactness, scope, performance and missing evidence.
+- 13D: EVIL mathematics is a project-local restricted forecasting research label, not a mathematical or moral fact. No ordinary execution, real-time use or automatic decision; isolated reviewed research only. Reduce to 12D only with a lossless proof or explicit new experimental protocol.
+- 14D–16D: offline/compile-time calibration only (RULER and related calibration families are examples); retain an immutable cache keyed to exact source, input, revision, environment and protocol. Real-time consumers may read qualified matching cached results, never recompute high-dimensional work on a cache miss. Missing or stale evidence HOLD.
+- Above 16D: historical research is retained but new ordinary admission is prohibited. Distinguish stage counts, bit widths, array capacities, unit exponents and semantic fields from actual computational dimensionality. No person or mathematical dimension is inherently evil. Hardware/software placement and latency require measured evidence; dimensionality alone does not prove speed.
+
+Reviewers MUST reject unqualified changes; provide dimensional classification, exact source revision, positive/negative controls, cache invalidation evidence where applicable, native timing and independent review. This is a mandatory review standard, not an installed branch-protection rule. No new workflow or remote execution.
 
 ## SURRENDER safety boundary
 
@@ -92,7 +103,7 @@ Additional named variants and jewel/crystal models:
 | [STRINGYTOOLONG / SHINYJEWEL](shared/STRINGYTOOLONG_SHINYJEWEL.hpp) | Keep all four original lane IDs, signs, source samples and independent research receipts; reject duplicate facets, invalid tags or mismatched residuals. Faceting is not the JEWELS bit complement. |
 | [FLAWLESS TOPAZ](shared/FLAWLESS_TOPAZ.hpp) | PARCHMENT_PAPER capacity 16 is not 16 active records; preserve stable variable IDs, active flags and gate results independently; no gemstone certification. |
 | [APEX CRYSTAL](shared/APEX_CRYSTAL.hpp) | Preserve rigging, source pose and independent pyramid/shark evidence; a HOLD or FAIL cannot be turned into PASS by composition. |
-| [GLINT13D](shared/GLINT13D.hpp) | Maximum 13 dimensions is not active membership or a route count; preserve U/S/G wing order and rank/unrank validity. |
+| [GLINT13D](shared/GLINT13D.hpp) | Historical 13D name retained; ordinary membership is limited to 12D and 13D requests reject; preserve U/S/G wing order and rank/unrank validity. |
 
 ### Required PR evidence
 
@@ -103,7 +114,7 @@ If the contribution exposes a legacy violation, record it as HOLD and propose a 
 
 ## PENNYWORTH attribution and PENCE review (required)
 
-**Copr.© 2026 by PAUL ALLEN CHEEK mail@pcheek.com C5824**
+**Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824**
 
 For confirmed first-party material, include the complete, verbatim root `LICENSE` notice, permission grant and warranty disclaimer at the earliest format-safe position. An SPDX identifier may supplement, but may not substitute for, the full statement under this repository policy. Never remove original third-party notices or assume a license grant. For immutable reference text, generated/evidence files, strict formats, binary assets and no-comment source contracts, use a path-specific attribution record or a format-safe sidecar. Record unresolved provenance in PENCE as HOLD; do not apply 0BSD or BSD-1-Clause by guesswork. Every contribution must identify licensing and rights provenance for new or modified files; no unresolved material rights conflict may be approved. See [attribution inventory](LICENSES/ATTRIBUTION.tsv) and [registry](LICENSES/README.md).
 

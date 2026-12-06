@@ -1,5 +1,5 @@
 <!--
-Copr.© 2026 by PAUL ALLEN CHEEK mail@pcheek.com C5824
+Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824
 
 Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
 
@@ -16,7 +16,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 
 [![C++20](https://img.shields.io/badge/C%2B%2B-20-00599C?logo=cplusplus)](CMakeLists.txt) [![0BSD](https://img.shields.io/badge/license-0BSD-9cf)](LICENSE) [![PR 95 draft](https://img.shields.io/badge/PR%2095-draft-orange)](https://github.com/Simply-Well-Executed/pentagonal-xor-cpp20/pull/95) [![HOLD](https://img.shields.io/badge/RELEASE-HOLD-red)](docs/RELEASE_PREFLIGHT.md)
 
-**Copr.© 2026 by PAUL ALLEN CHEEK mail@pcheek.com C5824**
+**Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824**
 
 [Live PR checks](https://github.com/Simply-Well-Executed/pentagonal-xor-cpp20/pull/95/checks) | [Core source](pentagonal_xor_cpp20.cpp) | [License](LICENSE) | [Security](SECURITY.md) | [Releases](https://github.com/Simply-Well-Executed/pentagonal-xor-cpp20/releases)
 
@@ -130,7 +130,7 @@ Compiler optimization for qualifying native code uses MSVC /O2 or approved-toolc
 
 ## ⚖️ Copyright notice, 0BSD and legal boundaries
 
-**Copr.© 2026 by PAUL ALLEN CHEEK mail@pcheek.com C5824**
+**Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824**
 
 The notice above is the requested first-party text already present in the root [LICENSE](LICENSE). **C5824 is preserved as supplied**, without representing it as a verified court case, registration, or exclusive judicial finding. Under U.S. copyright law, eligible original authored work generally gains protection once fixed in a tangible medium of expression; a lawsuit may adjudicate rights but is not the prerequisite for creating them. The [U.S. Copyright Office](https://www.copyright.gov/what-is-copyright/) and [17 U.S.C. section 101](https://uscode.house.gov/us/usc/119-118/t17/s101/) explain fixation. Losing a court case does not by itself automatically transfer an otherwise owned copyright.
 
