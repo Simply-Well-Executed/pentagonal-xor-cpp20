@@ -8,6 +8,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 // SPDX-License-Identifier: 0BSD
 #ifndef SWE_RESIDUAL_CUSTODY_HPP
 #define SWE_RESIDUAL_CUSTODY_HPP
+#include "nullrpc.hpp"
 namespace swe::residual_custody {
 using U64 = unsigned long long;
 enum class STATE : unsigned char { HOLD, INVALID, FAIL, PASS };
@@ -38,5 +39,12 @@ static_assert(INSPECT({true,true,1,1,true,true}) == STATE::PASS);
 static_assert(INSPECT({true,true,1,2,true,true}) == STATE::PASS);
 static_assert(INSPECT({true,true,~0ULL,~0ULL,true,true}) == STATE::PASS);
 static_assert(INSPECT({true,true,~0ULL,0,true,true}) == STATE::FAIL);
+// Local interface fixture only; not native/runtime isolation qualification.
+struct LOCAL_ORG final {};
+struct LOCAL_INT final {
+    static constexpr bool VERIFY() noexcept { return INSPECT({})==STATE::HOLD && INSPECT({true,false,0,0,true,true})==STATE::INVALID; }
+};
+using LOCAL=SWE::nullRPC<LOCAL_ORG,WITNESS,LOCAL_INT>;
+static_assert(LOCAL::VERIFY());
 } // namespace swe::residual_custody
 #endif
