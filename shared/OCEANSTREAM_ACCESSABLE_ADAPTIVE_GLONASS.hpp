@@ -8,39 +8,23 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 // SPDX-License-Identifier: 0BSD
 #ifndef SWE_OCEANSTREAM_ACCESSABLE_ADAPTIVE_GLONASS_HPP
 #define SWE_OCEANSTREAM_ACCESSABLE_ADAPTIVE_GLONASS_HPP
-#include "OCEANSTREAM_PHOTON_SEGMENT_ROUTING.hpp"
+#include "OCEANSTREAM_AIRGAP.hpp"
 #include "GOLGEYE.hpp"
 #include "MEMAGON.hpp"
 namespace OCEANSTREAM::ACCESSABLE_ADAPTIVE_GLONASS {
-using U64=unsigned long long;namespace P=PHOTON_ROUTING;namespace R=GOLGEYE_RESERVATION;namespace G=SWE::BIOLOGY::GOLGEYE;namespace S=swe::computation_signal_custody;
-enum class STATE:unsigned char{HOLD,PREVIEW,REVIEWABLE,CONFLICT};
-template<unsigned N>struct HEAD_RECEIPT{P::PHOTON<N> original{};U64 island{},reservation{},event_record{};STATE state{};bool attestation_requested{};};
-template<unsigned N,unsigned M>constexpr HEAD_RECEIPT<N> HEAD(const P::PHOTON<N>& plan,const R::POOL<M>& pool,U64 reservation,const G::WITNESS& signal,U64 event_record,bool request_attestation) noexcept{
- HEAD_RECEIPT<N> out{};out.original=plan;out.reservation=reservation;
- if(plan.state!=P::STATE::PLANNED||plan.count!=N||!event_record||!reservation||!R::INTEGRITY(pool))return out;
- const R::ENTRY* entry=nullptr;for(unsigned i=0;i<pool.used;++i)if(pool.ledger[i].original.photon==reservation)entry=&pool.ledger[i];
- if(!entry||entry->phase!=R::PHASE::RESERVED)return out;
- const auto& r=entry->original;out.island=r.island;
- const P::SEGMENT* segment=nullptr;for(const auto& s:plan.segments)if(s.identity==r.island){if(segment){out.state=STATE::CONFLICT;return out;}segment=&s;}
- if(!segment||!segment->dependency_ready||segment->completed||segment->held||segment->lane==P::LANE::HOLD||
- r.workload!=segment->workload||r.protocol!=plan.protocol||r.route_revision!=plan.revision||r.resource_receipt!=plan.resource_receipt||r.expected_generation!=plan.pool_generation||
- r.demand.chips!=segment->demand.chips||r.demand.jewels!=segment->demand.jewels||r.demand.bus!=segment->demand.bus){out.state=STATE::CONFLICT;return out;}
+namespace G=SWE::BIOLOGY::GOLGEYE;
+namespace S=swe::computation_signal_custody;
+// Legacy public facade. Only this adapter imports the biological custody graph.
+// A successful projection is a review indication, never authentication.
+constexpr SIGNAL_REVIEW PROJECT_SIGNAL(const G::WITNESS& signal) noexcept {
  const auto& source=signal.signal.signal.source.source;
- if(source.workload!=r.workload||source.protocol!=r.protocol||source.receipt!=segment->work_receipt){out.state=STATE::CONFLICT;return out;}
- if(G::INSPECT(signal)!=G::STATE::REVIEWABLE)return out;
- out.event_record=event_record;out.attestation_requested=request_attestation;out.state=STATE::REVIEWABLE;return out;
+ return {source.workload,source.protocol,source.receipt,signal.cell_record,
+         signal.signal_record,G::INSPECT(signal)==G::STATE::REVIEWABLE};
 }
-// HEAD is review only, not durable publication or queue admission.
-// TAIL caller must independently verify completion and release through R::TRANSITION.
-template<unsigned N,unsigned E,unsigned M>constexpr P::PHOTON<N> TAIL_PREVIEW(const HEAD_RECEIPT<N>& head,const MOSS::TOPOLOGY::GRAPH<N,E>& graph,const ADAPTIVE_GLONASS::ESTIMATE<WIDE_RATIO::WORD>(&estimates)[N],const P::WORK(&work)[N],const R::POOL<M>& pool,U64 identity,U64 revision,U64 resource_receipt,unsigned chip_limit,unsigned bus_width) noexcept{
- if(head.state!=STATE::REVIEWABLE||identity<=head.original.identity||!revision||!resource_receipt||resource_receipt==head.original.resource_receipt||pool.generation<=head.original.pool_generation)return {};
- bool released=false;U64 completion=0;
- for(unsigned i=0;i<pool.used;++i){const auto& e=pool.ledger[i];if(e.original.photon==head.reservation&&e.original.island==head.island&&e.phase==R::PHASE::RELEASED){released=true;completion=e.completion_receipt;}}
- if(!released||!completion)return {};
- bool matched=false;for(const auto& w:work)if(w.identity==head.island&&w.completion_receipt==completion)matched=true;
- if(!matched)return {};
- return P::PLAN(graph,estimates,work,pool,identity,head.original.identity,revision,head.original.protocol,resource_receipt,chip_limit,bus_width);
+template<unsigned N,unsigned M>constexpr HEAD_RECEIPT<N> HEAD(
+ const P::PHOTON<N>& plan,const R::POOL<M>& pool,U64 reservation,
+ const G::WITNESS& signal,U64 event_record,bool request_attestation) noexcept {
+ return HEAD(plan,pool,reservation,PROJECT_SIGNAL(signal),event_record,request_attestation);
 }
-inline constexpr bool PHYSICAL_PHOTON_IO_IMPLEMENTED=false,TPM_HARDWARE_IO_IMPLEMENTED=false,SIGNAL_AUTHORIZES_EXECUTION=false,RELEASE_AUTHORIZED=false;
 }
 #endif
