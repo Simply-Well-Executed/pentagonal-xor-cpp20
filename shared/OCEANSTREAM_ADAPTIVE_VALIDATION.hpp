@@ -8,7 +8,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 // SPDX-License-Identifier: 0BSD
 #ifndef SWE_OCEANSTREAM_ADAPTIVE_VALIDATION_HPP
 #define SWE_OCEANSTREAM_ADAPTIVE_VALIDATION_HPP
-#include "OCEANSTREAM_ACCESSABLE_ADAPTIVE_GLONASS.hpp"
+#include "OCEANSTREAM_AIRGAP.hpp"
 #include "OCEANSTREAM_CHIP_RATIO.hpp"
 #include "OCEANSTREAM_PERT_WIDE_VALIDATION.hpp"
 #include "OCEANSTREAM_WIDE_RATIO_VALIDATION.hpp"
@@ -52,7 +52,7 @@ constexpr bool routing() noexcept{
  const auto next=P::PLAN(graph(),e,work,p,2,1,1,1,2,1,8);
  if(next.state!=P::STATE::PLANNED)return false;
  for(const auto& s:next.segments)if(s.identity==5&&s.dependency_ready)return false;
- return ACCESSABLE_ADAPTIVE_GLONASS::HEAD(plan,p,1,SWE::BIOLOGY::GOLGEYE::WITNESS{},1,true).state!=ACCESSABLE_ADAPTIVE_GLONASS::STATE::REVIEWABLE;
+ return ACCESSABLE_ADAPTIVE_GLONASS::HEAD(plan,p,1,ACCESSABLE_ADAPTIVE_GLONASS::SIGNAL_REVIEW{},1,true).state!=ACCESSABLE_ADAPTIVE_GLONASS::STATE::REVIEWABLE;
 }
 static_assert(arithmetic());static_assert(reservation());static_assert(routing());
 }
