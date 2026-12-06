@@ -1,8 +1,16 @@
+/*
+Copr.© 2026 by PAUL ALLEN CHEEK mail@pcheek.com C5824
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+*/
 // SPDX-License-Identifier: 0BSD
 // Copyright (c) 2026 Paul Allen Cheek
 // COREAO single-scalar inspection: production parity remains unchanged.
 
 #include "../shared/coreao.hpp"
+#include "../shared/alonz_acorn_tree.hpp"
 #include <cmath>
 #include <iostream>
 #include <limits>
@@ -69,7 +77,17 @@ int main() {
         inspect(run(-9.0)).passed(std::numeric_limits<double>::quiet_NaN()))
         return 11;
 
-    const auto example = inspect(run(-9.0));
+    // ALONZ TRIPI: distinct byte, Jig evidence and approval gates.
+    // Undefined Jig never becomes an implicit PASS.
+    using swe::alonz::Verdict;
+    if (swe::alonz::inspect(swe::alonz::acorn, swe::alonz::matching_shell, 4ULL,
+                swe::alonz::undefined_witness) != Verdict::Hold) return 12;
+    if (swe::alonz::inspect(swe::alonz::acorn, swe::alonz::altered_shell, 4ULL,
+                swe::alonz::verified_witness) != Verdict::Reject) return 13;
+    if (swe::alonz::inspect(swe::alonz::acorn, swe::alonz::matching_shell, 4ULL,
+                swe::alonz::verified_witness) != Verdict::Accept) return 14;
+
+    const auto example = swe::coreao::inspect(run(-9.0));
     std::cout << "COREAO PASS: scalar=" << example.scalar
               << " (lower is better); forward -> reverse -> Z-fold\n";
     return 0;

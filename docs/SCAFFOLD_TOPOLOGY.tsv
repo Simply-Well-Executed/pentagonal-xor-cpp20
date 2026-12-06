@@ -1,0 +1,35 @@
+topic	curriculum_locator	lane_1_source_id	lane_2_source_id	lane_3_source_id	lane_4_source_id	study_scope	acceptance_checkpoint	qualification
+CIVIL	Pillar	3	4	5	6	Load path and capacity; evidence of actual structural stability required	Dependency map and removal canary; no physical certification	HOLD
+ELECTRICAL	Pillar	7	8	9	10	Hierarchical blocks with explicit ports; shared rails/interfaces still couple modules	Typed interfaces, independent test and integration canary	HOLD
+EDUCATION	Pillar	11	12	13	14	Adaptive support, fading, transfer; not fixed staircase	Independent practice evidence and learner choice before fading	HOLD
+PURPOSE	Chapter 1	15	30	34	61	Question, target population, study purpose	Explain what would count as evidence; no conclusion before design	HOLD
+BASICS	Chapter 2	16	62	30	49	Variables, measurement scales, units, coding	Preserve units and categorical meaning; no arbitrary numeric rank	HOLD
+DESCRIPTION	Chapter 3	17	41	31	32	Counts, distributions, center, spread, visualizations	Show raw distribution; distinguish sample SD, SE and missingness	HOLD
+ESTIMATION	Chapter 4	18	33	47	61	Point estimate, interval, sampling variability	Specify estimand and coverage interpretation; no false precision	HOLD
+METHOD_AND_GRAPH	Chapter 5	17	43	44	63	Choose method based on aim, scale, dependence and assumptions	Plot and justify method, not test shopping	HOLD
+NHST	Chapter 6	19	34	48	42	Null, alternative, alpha, p-value, error and effect	Report all comparisons and uncertainty; non-rejection not proof	HOLD
+FREQUENCIES	Chapter 7	20	34	49	60	Observed and expected categorical counts	Verify sampling unit, denominator and expected counts	HOLD
+UNRELATED	Chapter 8	21	22	43	50	Independent two-group comparisons	No false pairing or median claim without assumptions	HOLD
+RELATED	Chapter 9	23	24	33	53	Paired changes and within-unit dependence	Pair identities and missing-pair rule; avoid pseudo-replication	HOLD
+MULTIGROUP	Chapter 10	25	36	43	55	Multiple groups and rank/mean alternatives	Multiplicity, contrasts and heterogeneity	HOLD
+REGRESSION	Chapter 11	17	35	41	43	Predictor/response model, fit and residuals	No extrapolation or causal claim from fit alone	HOLD
+CORRELATION	Chapter 12	26	35	56	57	Linear versus rank association	Plot nonlinearity and outliers; association not causation	HOLD
+GENERAL_LINEAR	Chapter 13	27	37	36	40	Design matrix, residuals, contrasts, general linear model	Distinguish general linear from generalized linear models	HOLD
+GENERALIZED_LINEAR	Chapter 14	27	38	39	58	Response distribution, link and likelihood	Check fit, separation, overdispersion and sparse cells	HOLD
+DATA_ENTRY	Appendix I	28	45	46	2	Data dictionary, SPSS catalogue, explicit missing codes	Reversible reshape and record IDs; no proprietary code imported	HOLD
+CRITICAL_VALUES	Appendix II	23	20	42	48	Distribution quantiles, degrees of freedom, tail	Validate distribution and tail; no arbitrary interpolation	HOLD
+REPORTING	Appendix III	29	19	17	47	Effect size, interval, methods and limitations	Retain non-significant and adverse findings	HOLD
+EXPERIMENTAL_DESIGN	Appendix IV	15	30	40	61	Sampling, randomization, replication, blocking	Identify experimental unit; separate subsamples from independent repeats	HOLD
+CHI_GOODNESS	Companion technique	20	34	59	43	One-way categorical fit against specified probabilities	Expected count and estimated-parameter df checks	HOLD
+CHI_INDEPENDENCE	Companion technique	20	34	60	43	Two-way table, independence versus association	Independent sampling units; sparse-table alternatives	HOLD
+INDEPENDENT_T	Companion technique	21	23	43	51	Difference in independent means; Welch or justified pooled	Variance and design assumptions; confidence interval	HOLD
+MANN_WHITNEY	Companion technique	22	43	52	55	Independent rank comparison	Ties and distribution assumptions; not universally median test	HOLD
+PAIRED_T	Companion technique	23	33	53	51	Mean within-pair difference	Check distribution of differences and independent pairs	HOLD
+WILCOXON	Companion technique	24	43	54	55	Signed ranks for paired differences	Zeros, ties, symmetry and estimand	HOLD
+ANOVA	Companion technique	27	36	37	43	Omnibus mean comparison under model assumptions	Residual and variance checks, planned contrasts	HOLD
+KRUSKAL_WALLIS	Companion technique	25	43	55	44	Omnibus independent rank comparison	Ties, distribution and multiplicity; not universal median test	HOLD
+PEARSON	Companion technique	17	35	56	43	Linear association	Nonlinear relationship, outliers and independent observations	HOLD
+SPEARMAN	Companion technique	26	35	57	43	Rank association and monotonicity	Ties, paired ranks and appropriate inference	HOLD
+LINEAR_REGRESSION	Companion technique	17	35	41	43	Conditional mean and prediction	Residuals, uncertainty, range and out-of-sample validation	HOLD
+LOGISTIC	Chapter 14 subtopic	27	38	58	43	Binary outcomes and log odds	Separation, calibration, class imbalance and outcome definition	HOLD
+LOGLINEAR	Chapter 14 subtopic	27	39	38	43	Contingency counts and interaction structure	Sparse cells, model hierarchy and degrees of freedom	HOLD
