@@ -36,6 +36,7 @@ constexpr O::STATE INSPECT(const WITNESS& w) noexcept {
        w.source.coverage.status==E::STATUS::FAIL||
        w.source.qualification.status==E::STATUS::FAIL) return O::STATE::FAIL;
     if(f!=O::STATE::PASS||b!=B::STATE::CONTINUOUS||
+       w.continuity.protocol!=w.key.scope||
        !E::VERIFIED(w.source.provenance)||!E::VERIFIED(w.source.coverage)||
        !E::VERIFIED(w.source.qualification)) return O::STATE::HOLD;
     const auto work=W::CLASSIFY({w.source.original_reviews,w.source.consolidated_reviews,true});
@@ -54,7 +55,7 @@ constexpr D::RECEIPT RECEIPT(WITNESS w,C::OUTCOME expected,bool protocol_matched
 constexpr WITNESS FIXTURE() noexcept {
     constexpr E::EVIDENCE p{E::STATUS::PASS,"synthetic"};
     return {{6,3,p,p,p},true,{1,2,3,4,true},{O::STATE::PASS,O::STATE::PASS},
-        {1,1,9,true,B::CHECK::PASS,B::CHECK::PASS}};
+        {1,1,4,true,B::CHECK::PASS,B::CHECK::PASS}};
 }
 constexpr bool VERIFY() noexcept {
     auto w=FIXTURE();
