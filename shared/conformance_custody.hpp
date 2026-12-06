@@ -8,6 +8,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 // SPDX-License-Identifier: 0BSD
 #ifndef SWE_CONFORMANCE_CUSTODY_HPP
 #define SWE_CONFORMANCE_CUSTODY_HPP
+#include "nullrpc.hpp"
 namespace swe::conformance_custody {
 enum class STATE : unsigned char { HOLD, FAIL, PASS };
 enum class OUTCOME : unsigned char { UNOBSERVED, SUCCESS, FAULT };
@@ -44,5 +45,12 @@ static_assert(INSPECT({OUTCOME::FAULT,OUTCOME::FAULT,false}) == STATE::HOLD);
 static_assert(INSPECT({OUTCOME::FAULT,OUTCOME::FAULT,true}) == STATE::PASS);
 static_assert(INSPECT({static_cast<OUTCOME>(255),OUTCOME::FAULT,true})==STATE::HOLD);
 static_assert(INSPECT({OUTCOME::SUCCESS,static_cast<OUTCOME>(255),true})==STATE::HOLD);
+// Local interface fixture only; not native/runtime isolation qualification.
+struct LOCAL_ORG final {};
+struct LOCAL_INT final {
+    static constexpr bool VERIFY() noexcept { return INSPECT({})==STATE::HOLD && INSPECT({OUTCOME::FAULT,OUTCOME::FAULT,true})==STATE::PASS; }
+};
+using LOCAL=SWE::nullRPC<LOCAL_ORG,WITNESS,LOCAL_INT>;
+static_assert(LOCAL::VERIFY());
 } // namespace swe::conformance_custody
 #endif
