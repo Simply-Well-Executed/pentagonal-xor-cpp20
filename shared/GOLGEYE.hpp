@@ -10,6 +10,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 #define SWE_GOLGEYE_HPP
 #include "CELL.hpp"
 #include "computation_signal_custody.hpp"
+#include "integrity_entropy.hpp"
 namespace SWE::BIOLOGY::GOLGEYE {
 namespace C=SWE::BIOLOGY::CELL;
 namespace S=swe::computation_signal_custody;
@@ -40,6 +41,12 @@ constexpr bool VERIFY() noexcept {
     if(INSPECT(w)!=STATE::NOT_SECRETORY)return false;
     w.cell=C::EXAMPLE;w.cell.result=C::RESULT::HOLD;
     return INSPECT(w)==STATE::RETAINED;
+}
+// Observe the software evidence union, not a biological integrity score.
+constexpr auto INTEGRITY(const WITNESS& source,const swe::integrity::WITNESS& w) noexcept {
+    auto evidence=w;
+    evidence.scope_verified=evidence.scope_verified&&INSPECT(source)==STATE::REVIEWABLE;
+    return S::INTEGRITY(source.signal,evidence);
 }
 struct ORG final{};
 struct INT final{static constexpr bool VERIFY() noexcept{return SWE::BIOLOGY::GOLGEYE::VERIFY();}};
