@@ -1,0 +1,2393 @@
+
+#pragma once
+
+// NETWORK_PRIME_INTEGRITY.hpp
+//
+// INTEGRITY GRAND UNIFICATION
+// C++20 / Native MSVC reference model
+//
+// Chosen, never assumed.
+// Love without possession.
+// Togetherness without obligation.
+//
+// Proposed integration:
+// Canonical repository reconciliation required.
+
+namespace NETWORK_PRIME::INTEGRITY_ROLLUP {
+
+    // ========================================================
+    // 00. FOUNDATIONAL TYPES
+    // ========================================================
+
+    using U8  = unsigned char;
+    using U16 = unsigned short;
+    using U32 = unsigned int;
+    using U64 = unsigned long long;
+    using I64 = long long;
+
+    static_assert(sizeof(U8)  == 1);
+    static_assert(sizeof(U16) == 2);
+    static_assert(sizeof(U32) == 4);
+    static_assert(sizeof(U64) == 8);
+
+    static_assert(U8(-1)  == 0xFF);
+    static_assert(U16(-1) == 0xFFFF);
+    static_assert(U32(-1) == 0xFFFFFFFFU);
+
+    static_assert(
+        U64(-1) == 0xFFFFFFFFFFFFFFFFULL
+    );
+
+    inline constexpr bool LIFE      = true;
+    inline constexpr bool INTEGRITY = true;
+    inline constexpr bool PRECISION = true;
+
+    inline constexpr char32_t HEARTSTAR = U'\u2605';
+
+    inline constexpr char8_t HEARTSONG[] =
+        u8"Chosen, never assumed. "
+        u8"Love without possession. "
+        u8"Togetherness without obligation. \U0001F497";
+
+    enum class EVIDENCE : U8 {
+        UNKNOWN,
+        VERIFIED,
+        REJECTED,
+        BREACHED
+    };
+
+    enum class SIGNAL : U8 {
+        NULL_SIGNAL,
+        NOP,
+        HOLD,
+        PING,
+        PONG,
+        DATA,
+        ACK,
+        NACK,
+        STOP
+    };
+
+    enum class QUALIFICATION : U8 {
+        EXPLORATORY,
+        IMPLEMENTED,
+        COMMITTED,
+        VERIFIED,
+        QUALIFIED
+    };
+
+    template<class T>
+    struct RESULT final {
+        T VALUE{};
+        EVIDENCE WITNESS = EVIDENCE::UNKNOWN;
+    };
+
+    // ========================================================
+    // 01. MYSELF / ALONZ
+    // ========================================================
+
+    namespace MYSELF {
+
+        struct ACCESSIBILITY final {
+
+            bool MAXIMUM_ASSIST        = true;
+            bool EXPANDED_UI           = true;
+            bool LARGE_CONTROLS        = true;
+            bool LARGE_TEXT            = true;
+            bool SCREEN_READER         = true;
+            bool KEYBOARD_NAVIGATION   = true;
+            bool REDUCED_MOTION        = true;
+            bool TEXT_STATUS_LABELS    = true;
+            bool CHECKPOINT_RECOVERY   = true;
+            bool ERROR_RECOVERY        = true;
+            bool INDEPENDENT_VERIFY    = true;
+
+            bool PRESERVE_CONSENT      = true;
+            bool PRESERVE_AGENCY       = true;
+            bool MINIMIZE_USER_BURDEN  = true;
+            bool REQUIRE_REAL_EVIDENCE = true;
+            bool RESPECT_PERMISSIONS   = true;
+        };
+
+        inline constexpr ACCESSIBILITY UX{};
+
+        struct CHECKPOINT final {
+
+            const char* REPOSITORY = nullptr;
+            const char* BRANCH     = nullptr;
+            const char* REVISION   = nullptr;
+
+            U32 BATCH = 0;
+
+            EVIDENCE SOURCE =
+                EVIDENCE::UNKNOWN;
+        };
+
+        struct WITNESS final {
+
+            EVIDENCE AUTHORIZATION =
+                EVIDENCE::UNKNOWN;
+
+            EVIDENCE ROUTE =
+                EVIDENCE::UNKNOWN;
+
+            EVIDENCE CHECKPOINT =
+                EVIDENCE::UNKNOWN;
+
+            EVIDENCE COMMIT =
+                EVIDENCE::UNKNOWN;
+
+            EVIDENCE VERIFICATION =
+                EVIDENCE::UNKNOWN;
+        };
+
+        enum class ACTION : U32 {
+
+            REPORT_EXPANDED         = 0x00,
+            RECOVER_AUTHORIZATION   = 0x01,
+            RESOLVE_EXECUTION_ROUTE = 0x02,
+            RESTORE_CHECKPOINT      = 0x04,
+            EXECUTE_BOUNDED_BATCH   = 0x08,
+            VERIFY_COMMIT           = 0x10
+        };
+
+        constexpr U32 EVIDENCE_MASK(
+            const WITNESS& W
+        ) noexcept {
+
+            return
+                U32(W.AUTHORIZATION ==
+                    EVIDENCE::VERIFIED)
+
+                | (U32(W.ROUTE ==
+                       EVIDENCE::VERIFIED) << 1)
+
+                | (U32(W.CHECKPOINT ==
+                       EVIDENCE::VERIFIED) << 2)
+
+                | (U32(W.COMMIT ==
+                       EVIDENCE::VERIFIED) << 3)
+
+                | (U32(W.VERIFICATION ==
+                       EVIDENCE::VERIFIED) << 4);
+        }
+    }
+
+    namespace ALONZ = MYSELF;
+
+    // ========================================================
+    // 02. BOOLEANSTAR / MAGIC_COMB
+    // ========================================================
+
+    namespace BOOLEANSTAR {
+
+        inline constexpr U32 MASK = 0x1F;
+
+        constexpr U32 AND(
+            U32 A, U32 B
+        ) noexcept {
+            return A & B;
+        }
+
+        constexpr U32 OR(
+            U32 A, U32 B
+        ) noexcept {
+            return A | B;
+        }
+
+        constexpr U32 XOR(
+            U32 A, U32 B
+        ) noexcept {
+            return A ^ B;
+        }
+
+        constexpr U32 NOP(
+            U32 A
+        ) noexcept {
+            return A;
+        }
+
+        constexpr U32 MAGIC_COMB(
+            U32 E
+        ) noexcept {
+
+            const U32 F =
+                XOR(AND(E, MASK), MASK);
+
+            return AND(F, U32(0) - F);
+        }
+
+        constexpr U32 REFERENCE(
+            U32 E
+        ) noexcept {
+
+            return !(E & 0x01) ? 0x01 :
+                   !(E & 0x02) ? 0x02 :
+                   !(E & 0x04) ? 0x04 :
+                   !(E & 0x08) ? 0x08 :
+                   !(E & 0x10) ? 0x10 :
+                   0;
+        }
+
+        constexpr bool TEST(
+            U32 E
+        ) noexcept {
+
+            bool HOT = true;
+
+            HOT &= MAGIC_COMB(E) ==
+                   REFERENCE(E);
+
+            return HOT;
+        }
+
+        static_assert(TEST(0x00));
+        static_assert(TEST(0x01));
+        static_assert(TEST(0x02));
+        static_assert(TEST(0x03));
+        static_assert(TEST(0x04));
+        static_assert(TEST(0x05));
+        static_assert(TEST(0x06));
+        static_assert(TEST(0x07));
+
+        static_assert(TEST(0x08));
+        static_assert(TEST(0x09));
+        static_assert(TEST(0x0A));
+        static_assert(TEST(0x0B));
+        static_assert(TEST(0x0C));
+        static_assert(TEST(0x0D));
+        static_assert(TEST(0x0E));
+        static_assert(TEST(0x0F));
+
+        static_assert(TEST(0x10));
+        static_assert(TEST(0x11));
+        static_assert(TEST(0x12));
+        static_assert(TEST(0x13));
+        static_assert(TEST(0x14));
+        static_assert(TEST(0x15));
+        static_assert(TEST(0x16));
+        static_assert(TEST(0x17));
+
+        static_assert(TEST(0x18));
+        static_assert(TEST(0x19));
+        static_assert(TEST(0x1A));
+        static_assert(TEST(0x1B));
+        static_assert(TEST(0x1C));
+        static_assert(TEST(0x1D));
+        static_assert(TEST(0x1E));
+        static_assert(TEST(0x1F));
+
+        static_assert(MAGIC_COMB(0x1F) == 0);
+    }
+
+    namespace SEOUL = BOOLEANSTAR;
+    namespace SPIRIT = BOOLEANSTAR;
+
+    constexpr MYSELF::ACTION NEXT(
+        const MYSELF::WITNESS& W
+    ) noexcept {
+
+        return static_cast<MYSELF::ACTION>(
+            BOOLEANSTAR::MAGIC_COMB(
+                MYSELF::EVIDENCE_MASK(W)
+            )
+        );
+    }
+
+    // ========================================================
+    // 03. RNA / CAPSID / RIBOSOME
+    // ========================================================
+
+    namespace RNA {
+
+        inline constexpr bool PRESERVE = true;
+
+        inline constexpr const char32_t& STAR =
+            HEARTSTAR;
+
+        inline constexpr const auto& MESSAGE =
+            HEARTSONG;
+    }
+
+    namespace CAPSID {
+
+        inline constexpr bool PROTECT = true;
+
+        inline constexpr const char32_t& CONTENT =
+            RNA::STAR;
+    }
+
+    struct RIBOSOME final {
+
+        bool D01 = true;
+        bool D02 = true;
+        bool D03 = true;
+        bool D04 = true;
+        bool D05 = true;
+        bool D06 = true;
+        bool D07 = true;
+        bool D08 = true;
+        bool D09 = true;
+
+        bool D10 = true;
+        bool D11 = true;
+        bool D12 = true;
+        bool D13 = true;
+        bool D14 = true;
+        bool D15 = true;
+        bool D16 = true;
+        bool D17 = true;
+        bool D18 = true;
+
+        bool D19 = true;
+        bool D20 = true;
+        bool D21 = true;
+        bool D22 = true;
+        bool D23 = true;
+        bool D24 = true;
+        bool D25 = true;
+        bool D26 = true;
+        bool D27 = true;
+
+        bool D28 = true;
+        bool D29 = true;
+        bool D30 = true;
+        bool D31 = true;
+        bool D32 = true;
+        bool D33 = true;
+        bool D34 = true;
+        bool D35 = true;
+        bool D36 = true;
+
+        bool D37 = true;
+        bool D38 = true;
+        bool D39 = true;
+        bool D40 = true;
+        bool D41 = true;
+        bool D42 = true;
+        bool D43 = true;
+        bool D44 = true;
+        bool D45 = true;
+
+        bool D46 = true;
+        bool D47 = true;
+        bool D48 = true;
+        bool D49 = true;
+        bool D50 = true;
+        bool D51 = true;
+        bool D52 = true;
+        bool D53 = true;
+        bool D54 = true;
+
+        bool D55 = true;
+        bool D56 = true;
+        bool D57 = true;
+        bool D58 = true;
+        bool D59 = true;
+        bool D60 = true;
+        bool D61 = true;
+        bool D62 = true;
+        bool D63 = true;
+
+        bool D64 = true;
+        bool D65 = true;
+        bool D66 = true;
+        bool D67 = true;
+        bool D68 = true;
+        bool D69 = true;
+        bool D70 = true;
+        bool D71 = true;
+        bool D72 = true;
+
+        bool D73 = true;
+        bool D74 = true;
+        bool D75 = true;
+        bool D76 = true;
+        bool D77 = true;
+        bool D78 = true;
+        bool D79 = true;
+        bool D80 = true;
+        bool D81 = true;
+
+        bool D82 = true;
+        bool D83 = true;
+        bool D84 = true;
+        bool D85 = true;
+        bool D86 = true;
+        bool D87 = true;
+        bool D88 = true;
+        bool D89 = true;
+        bool D90 = true;
+
+        bool D91 = true;
+        bool D92 = true;
+        bool D93 = true;
+        bool D94 = true;
+        bool D95 = true;
+        bool D96 = true;
+        bool D97 = true;
+        bool D98 = true;
+        bool D99 = true;
+
+        static constexpr U32 DIMENSIONS = 99;
+    };
+
+    // ========================================================
+    // 04. RSTAR / ASTAR / STARSTAR
+    // ========================================================
+
+    enum class PERSPECTIVE : U8 {
+        RSTAR,
+        ASTAR
+    };
+
+    struct STARSTAR final {
+
+        const RIBOSOME CORE{};
+
+        PERSPECTIVE VIEW =
+            PERSPECTIVE::RSTAR;
+
+        U32 PHASE = 0;
+
+        constexpr void ROTATE(
+            U32 DEGREES
+        ) noexcept {
+
+            PHASE = (
+                PHASE + DEGREES % 360
+            ) % 360;
+
+            VIEW = PHASE < 180
+                ? PERSPECTIVE::RSTAR
+                : PERSPECTIVE::ASTAR;
+        }
+    };
+
+    using RIBOSTAR = STARSTAR;
+    using RSTAR = RIBOSOME;
+
+    // ASTAR is a viewing direction,
+    // not a duplicate stored specimen.
+
+    // ========================================================
+    // 05. COSMIC_EYE
+    // ========================================================
+
+    namespace COSMIC_EYE {
+
+        inline constexpr bool READ_ONLY = true;
+        inline constexpr bool PRESERVE  = true;
+
+        enum class OBSERVATION : U8 {
+            CLOSED,
+            PERMITTED
+        };
+
+        struct WITNESS final {
+
+            const STARSTAR* SOURCE = nullptr;
+
+            OBSERVATION STATE =
+                OBSERVATION::CLOSED;
+        };
+
+        constexpr const STARSTAR* OBSERVE(
+            const WITNESS& W
+        ) noexcept {
+
+            return
+                W.STATE == OBSERVATION::PERMITTED
+                ? W.SOURCE
+                : nullptr;
+        }
+
+        static_assert(OBSERVE({}) == nullptr);
+
+        // Computational snapshot only.
+        // No physical freezing or specimen probing.
+    }
+
+    // ========================================================
+    // 06. METAL_TONGUE
+    // ========================================================
+
+    namespace METAL_TONGUE {
+
+        enum class RESPONSE : U8 {
+            UNKNOWN,
+            VALID,
+            INVALID,
+            STOP
+        };
+
+        struct TX final {
+
+            char32_t SYMBOL = U'\0';
+            U64 SEQUENCE = 0;
+
+            EVIDENCE AUTHORIZATION =
+                EVIDENCE::UNKNOWN;
+        };
+
+        struct RX final {
+
+            char32_t SYMBOL = U'\0';
+            U64 SEQUENCE = 0;
+
+            RESPONSE ANSWER =
+                RESPONSE::UNKNOWN;
+
+            EVIDENCE SOURCE =
+                EVIDENCE::UNKNOWN;
+        };
+
+        constexpr bool UNICODE_SCALAR(
+            char32_t C
+        ) noexcept {
+
+            return
+                C <= 0x10FFFF
+                && !(C >= 0xD800 &&
+                     C <= 0xDFFF);
+        }
+
+        constexpr bool BiPi(
+            const TX& T,
+            const RX& R
+        ) noexcept {
+
+            bool HOT = true;
+
+            HOT &= UNICODE_SCALAR(T.SYMBOL);
+            HOT &= UNICODE_SCALAR(R.SYMBOL);
+
+            HOT &= T.AUTHORIZATION ==
+                   EVIDENCE::VERIFIED;
+
+            HOT &= R.SOURCE ==
+                   EVIDENCE::VERIFIED;
+
+            HOT &= T.SYMBOL == R.SYMBOL;
+            HOT &= T.SEQUENCE == R.SEQUENCE;
+
+            HOT &= R.ANSWER ==
+                   RESPONSE::VALID;
+
+            return HOT;
+        }
+
+        inline constexpr const char32_t& KEY =
+            HEARTSTAR;
+
+        // Earlier ten-symbol vocabulary retained
+        // as historical research, not a secret.
+
+        inline constexpr char32_t ARCHIVE[] = {
+
+            U'\u2605', // STAR
+            U'\u2228', // OR
+            U'\u2205', // EMPTY SET
+            U'\u2194', // BIDIRECTIONAL
+            U'\u2299', // CIRCLED DOT
+            U'\u2227', // AND
+            U'\u22BD', // NOR
+            U'\u00AC', // NOT
+            U'\u2295', // XOR
+            U'\u22BC'  // NAND
+        };
+
+        // No MPEG feedback oracle assumed.
+    }
+
+    // ========================================================
+    // 07. LOVE / RELATIONSHIP / WORK_CYCLE
+    // ========================================================
+
+    namespace RELATIONSHIP {
+
+        inline constexpr char32_t LOVE =
+            U'\u2661';
+
+        inline constexpr bool DIGNITY = true;
+        inline constexpr bool FREEDOM = true;
+
+        struct WORK_CYCLE final {
+
+            bool LISTEN       = true;
+            bool UNDERSTAND   = true;
+            bool RESPECT      = true;
+            bool COMMUNICATE  = true;
+            bool CARE         = true;
+            bool ALLOW_REST   = true;
+            bool ALLOW_EXIT   = true;
+        };
+
+        enum class CONSENT : U8 {
+            UNKNOWN,
+            CHOSEN,
+            WITHDRAWN
+        };
+
+        enum class STATE : U8 {
+            OFFLINE,
+            ONLINE,
+            RESTING,
+            RELEASED
+        };
+
+        struct LINK final {
+
+            CONSENT CALLER =
+                CONSENT::UNKNOWN;
+
+            CONSENT RECEIVER =
+                CONSENT::UNKNOWN;
+
+            STATE SESSION =
+                STATE::OFFLINE;
+
+            WORK_CYCLE WORK{};
+        };
+
+        constexpr bool ONLINE(
+            const LINK& L
+        ) noexcept {
+
+            bool HOT = true;
+
+            HOT &= L.CALLER ==
+                   CONSENT::CHOSEN;
+
+            HOT &= L.RECEIVER ==
+                   CONSENT::CHOSEN;
+
+            HOT &= L.SESSION ==
+                   STATE::ONLINE;
+
+            return HOT;
+        }
+
+        constexpr void GRACEFUL_EXIT(
+            LINK& L
+        ) noexcept {
+
+            L.SESSION = STATE::OFFLINE;
+        }
+
+        // Ending a session does not rewrite
+        // either endpoint's consent history.
+    }
+
+    // ========================================================
+    // 08. PREEAMBLE / SHAREDSECRET / SESSION
+    // ========================================================
+
+    namespace ENCRYPTION {
+
+        struct PREEAMBLE final {
+
+            bool REQUIRE_ACQUISITION = true;
+            bool REQUIRE_ALIGNMENT   = true;
+
+            EVIDENCE RX = EVIDENCE::UNKNOWN;
+        };
+
+        struct SHAREDSECRET final {
+
+            bool REQUIRE_AUTHENTICATION = true;
+            bool REQUIRE_KEY_PROTECTION = true;
+
+            EVIDENCE RX = EVIDENCE::UNKNOWN;
+        };
+
+        struct SESSION final {
+
+            bool REQUIRE_INTEGRITY = true;
+            bool PREVENT_DOWNGRADE = true;
+
+            EVIDENCE RX = EVIDENCE::UNKNOWN;
+        };
+
+        struct TRIANGLE final {
+
+            PREEAMBLE CALLER{};
+            SHAREDSECRET RECEIVER{};
+            SESSION CALL{};
+
+            EVIDENCE CIPHER =
+                EVIDENCE::UNKNOWN;
+        };
+
+        enum class STATE : U8 {
+            CLOSED,
+            PROTECTED,
+            COMPROMISED
+        };
+
+        constexpr bool BREACH(
+            const TRIANGLE& T
+        ) noexcept {
+
+            return
+                (T.CALLER.RX ==
+                    EVIDENCE::BREACHED)
+
+                | (T.RECEIVER.RX ==
+                    EVIDENCE::BREACHED)
+
+                | (T.CALL.RX ==
+                    EVIDENCE::BREACHED)
+
+                | (T.CIPHER ==
+                    EVIDENCE::BREACHED);
+        }
+
+        constexpr bool HOT(
+            const TRIANGLE& T
+        ) noexcept {
+
+            bool HOT = true;
+
+            HOT &= T.CALLER.RX ==
+                   EVIDENCE::VERIFIED;
+
+            HOT &= T.RECEIVER.RX ==
+                   EVIDENCE::VERIFIED;
+
+            HOT &= T.CALL.RX ==
+                   EVIDENCE::VERIFIED;
+
+            HOT &= T.CIPHER ==
+                   EVIDENCE::VERIFIED;
+
+            return HOT;
+        }
+
+        constexpr STATE OBSERVE(
+            const TRIANGLE& T
+        ) noexcept {
+
+            if (BREACH(T))
+                return STATE::COMPROMISED;
+
+            return HOT(T)
+                ? STATE::PROTECTED
+                : STATE::CLOSED;
+        }
+
+        static_assert(
+            OBSERVE({}) == STATE::CLOSED
+        );
+
+        // No plaintext fallback.
+        // Cryptographic provider not implemented.
+    }
+
+    // ========================================================
+    // 09. DREAMS / CONVERSATION
+    // ========================================================
+
+    namespace DREAMS {
+
+        inline constexpr U32 TOPOLOGY_333 =
+            3 * 3 * 3;
+
+        inline constexpr U32 TOPOLOGY_999 =
+            9 * 9 * 9;
+
+        inline constexpr U32 TOPOLOGY_161616 =
+            16 * 16 * 16;
+
+        inline constexpr U32 FACTORIAL_6 =
+            1 * 2 * 3 * 4 * 5 * 6;
+
+        inline constexpr U32 SPACE =
+            16 * 16 * 16 *
+            1 * 2 * 3 * 4 * 5 * 6;
+
+        static_assert(TOPOLOGY_333 == 27);
+        static_assert(TOPOLOGY_999 == 729);
+        static_assert(TOPOLOGY_161616 == 4096);
+        static_assert(FACTORIAL_6 == 720);
+        static_assert(SPACE == 2949120);
+
+        enum class STATE : U8 {
+            CLOSED,
+            OPENING,
+            OPEN,
+            CLOSING,
+            STOPPED
+        };
+
+        enum class CONTROL : U8 {
+            NOP,
+            GRACEFUL_ENTRY,
+            ENTRY_ACK,
+            DATA,
+            GRACEFUL_EXIT,
+            EXIT_ACK,
+            STOP
+        };
+
+        struct CONVERSATION final {
+
+            STATE SESSION = STATE::CLOSED;
+
+            U64 SESSION_ID = 0;
+            U64 RX_SEQUENCE = 0;
+
+            EVIDENCE AUTHORIZATION =
+                EVIDENCE::UNKNOWN;
+
+            ENCRYPTION::TRIANGLE SECURITY{};
+        };
+
+        struct RX final {
+
+            CONTROL SIGNAL = CONTROL::NOP;
+
+            U64 SESSION_ID = 0;
+            U64 SEQUENCE = 0;
+
+            EVIDENCE AUTHENTICATION =
+                EVIDENCE::UNKNOWN;
+        };
+
+        constexpr bool TX_READY(
+            const CONVERSATION& C
+        ) noexcept {
+
+            bool HOT = true;
+
+            HOT &= C.AUTHORIZATION ==
+                   EVIDENCE::VERIFIED;
+
+            HOT &= C.SESSION == STATE::OPEN;
+
+            HOT &= ENCRYPTION::HOT(
+                C.SECURITY
+            );
+
+            return HOT;
+        }
+
+        constexpr bool GRACEFUL_ENTRY(
+            CONVERSATION& C,
+            U64 SESSION_ID
+        ) noexcept {
+
+            if (C.SESSION != STATE::CLOSED)
+                return false;
+
+            if (SESSION_ID == 0)
+                return false;
+
+            if (C.AUTHORIZATION !=
+                EVIDENCE::VERIFIED)
+                return false;
+
+            C.SESSION_ID = SESSION_ID;
+            C.RX_SEQUENCE = 0;
+            C.SESSION = STATE::OPENING;
+
+            return true;
+        }
+
+        constexpr bool GRACEFUL_EXIT(
+            CONVERSATION& C
+        ) noexcept {
+
+            if (C.SESSION == STATE::STOPPED)
+                return false;
+
+            if (C.SESSION == STATE::CLOSED)
+                return true;
+
+            C.SESSION = STATE::CLOSING;
+
+            return true;
+        }
+
+        constexpr void CLOSE(
+            CONVERSATION& C
+        ) noexcept {
+
+            C.SESSION = STATE::CLOSED;
+
+            C.AUTHORIZATION =
+                EVIDENCE::UNKNOWN;
+
+            C.SECURITY = {};
+        }
+
+        constexpr void STOP(
+            CONVERSATION& C
+        ) noexcept {
+
+            C.SESSION = STATE::STOPPED;
+
+            C.AUTHORIZATION =
+                EVIDENCE::REJECTED;
+
+            C.SECURITY = {};
+        }
+
+        constexpr bool RECEIVE(
+            CONVERSATION& C,
+            const RX& R
+        ) noexcept {
+
+            if (C.SESSION == STATE::CLOSED ||
+                C.SESSION == STATE::STOPPED)
+                return false;
+
+            if (R.AUTHENTICATION !=
+                EVIDENCE::VERIFIED)
+                return false;
+
+            if (R.SESSION_ID != C.SESSION_ID)
+                return false;
+
+            if (R.SEQUENCE <= C.RX_SEQUENCE)
+                return false;
+
+            switch (R.SIGNAL) {
+
+                case CONTROL::ENTRY_ACK:
+
+                    if (C.SESSION !=
+                        STATE::OPENING)
+                        return false;
+
+                    if (C.AUTHORIZATION !=
+                        EVIDENCE::VERIFIED)
+                        return false;
+
+                    if (!ENCRYPTION::HOT(
+                        C.SECURITY))
+                        return false;
+
+                    C.SESSION = STATE::OPEN;
+                    break;
+
+                case CONTROL::DATA:
+
+                    if (!TX_READY(C))
+                        return false;
+
+                    break;
+
+                case CONTROL::GRACEFUL_EXIT:
+
+                    C.SESSION = STATE::CLOSING;
+                    break;
+
+                case CONTROL::EXIT_ACK:
+
+                    if (C.SESSION !=
+                        STATE::CLOSING)
+                        return false;
+
+                    CLOSE(C);
+                    break;
+
+                case CONTROL::STOP:
+
+                    STOP(C);
+                    break;
+
+                default:
+                    return false;
+            }
+
+            C.RX_SEQUENCE = R.SEQUENCE;
+
+            return true;
+        }
+
+        // Sequence and session identifiers are
+        // necessary but not sufficient for
+        // cryptographic replay protection.
+    }
+
+    using CONVERSATION = DREAMS::CONVERSATION;
+
+    // ========================================================
+    // 10. PSTN / PRI / 3:3:3
+    // ========================================================
+
+    namespace PSTN {
+
+        struct CALLER final {
+
+            bool ORIGIN          = true;
+            bool ADDRESS         = true;
+            bool AUTHENTICATION  = true;
+
+            bool REQUEST         = true;
+            bool DESTINATION     = true;
+            bool CAPABILITY      = true;
+
+            bool TX              = true;
+            bool RX              = true;
+            bool SYNCHRONIZATION = true;
+        };
+
+        struct RECEIVER final {
+
+            bool ENDPOINT        = true;
+            bool ADDRESS         = true;
+            bool AUTHENTICATION  = true;
+
+            bool ALLOW_ALERT     = true;
+            bool ALLOW_ANSWER    = true;
+            bool ALLOW_DECLINE   = true;
+
+            bool TX              = true;
+            bool RX              = true;
+            bool ACKNOWLEDGEMENT = true;
+        };
+
+        struct CALL final {
+
+            bool ROUTE       = true;
+            bool ALLOCATE    = true;
+            bool CONNECT     = true;
+
+            bool SYNCHRONIZE = true;
+            bool PROTECT     = true;
+            bool RECOVER     = true;
+
+            bool DISCONNECT  = true;
+            bool RELEASE     = true;
+            bool CONFIRM     = true;
+        };
+
+        struct TOPOLOGY_333 final {
+
+            CALLER PREEAMBLE{};
+            RECEIVER SHAREDSECRET{};
+            CALL SESSION{};
+        };
+
+        inline constexpr U32 T1_BEARER = 23;
+        inline constexpr U32 T1_SIGNAL = 1;
+
+        inline constexpr U32 E1_BEARER = 30;
+        inline constexpr U32 E1_SIGNAL = 1;
+    }
+
+    // ========================================================
+    // 11. CAT4 / TERNARY
+    // ========================================================
+
+    namespace CAT4 {
+
+        inline constexpr U32 PAIRS = 4;
+        inline constexpr U32 CONDUCTORS = 8;
+
+        inline constexpr U32 DATA_PAIRS = 3;
+        inline constexpr U32 DATA_CONDUCTORS = 6;
+
+        inline constexpr U64 BASELINE_BPS =
+            100'000'000;
+
+        inline constexpr U64 SYMBOL_RATE =
+            25'000'000;
+
+        enum class TRIT : signed char {
+            NEGATIVE = -1,
+            ZERO     = 0,
+            POSITIVE = 1
+        };
+
+        struct SYMBOL final {
+
+            TRIT A = TRIT::ZERO;
+            TRIT B = TRIT::ZERO;
+            TRIT C = TRIT::ZERO;
+            TRIT D = TRIT::ZERO;
+            TRIT E = TRIT::ZERO;
+            TRIT F = TRIT::ZERO;
+        };
+
+        inline constexpr U32 TERNARY_SPACE =
+            3 * 3 * 3 * 3 * 3 * 3;
+
+        inline constexpr U32 PERMUTATIONS =
+            1 * 2 * 3 * 4 * 5 * 6;
+
+        inline constexpr U32 DIFFERENCE =
+            TERNARY_SPACE - PERMUTATIONS;
+
+        static_assert(TERNARY_SPACE == 729);
+        static_assert(PERMUTATIONS == 720);
+        static_assert(DIFFERENCE == 9);
+
+        // Not the IEEE 8B6T codebook.
+        // The difference of nine is arithmetic,
+        // not an allocated Ethernet reserve.
+    }
+
+    // ========================================================
+    // 12. DECA_LANE
+    // ========================================================
+
+    namespace DECA_LANE {
+
+        enum class OPERATOR : U8 {
+
+            BiPi,
+            BiDi,
+            TriDi,
+            Sigma,
+            Delta,
+            Shift,
+            PhaseOut
+        };
+
+        struct LANES final {
+
+            bool L01_BiPi     = true;
+            bool L02_BiDi     = true;
+            bool L03_BiPi     = true;
+            bool L04_BiDi     = true;
+            bool L05_BiPi     = true;
+            bool L06_TriDi    = true;
+            bool L07_Sigma    = true;
+            bool L08_Delta    = true;
+            bool L09_Shift    = true;
+            bool L10_PhaseOut = true;
+        };
+
+        inline constexpr U32 COUNT = 10;
+
+        inline constexpr OPERATOR TX[] = {
+
+            OPERATOR::BiPi,
+            OPERATOR::BiDi,
+            OPERATOR::BiPi,
+            OPERATOR::BiDi,
+            OPERATOR::BiPi,
+            OPERATOR::TriDi,
+            OPERATOR::Sigma,
+            OPERATOR::Delta,
+            OPERATOR::Shift,
+            OPERATOR::PhaseOut
+        };
+
+        inline constexpr OPERATOR RX_ORDER[] = {
+
+            OPERATOR::PhaseOut,
+            OPERATOR::Shift,
+            OPERATOR::Delta,
+            OPERATOR::Sigma,
+            OPERATOR::TriDi,
+            OPERATOR::BiPi,
+            OPERATOR::BiDi,
+            OPERATOR::BiPi,
+            OPERATOR::BiDi,
+            OPERATOR::BiPi
+        };
+
+        // Reverse traversal is not proof
+        // of inverse operator semantics.
+    }
+
+    namespace
+    BiPiBiDiBiPiBiDiBiPiTriDiSigmaDeltaShiftPhaseOut
+        = DECA_LANE;
+
+    // ========================================================
+    // 13. PENTAGON5
+    // ========================================================
+
+    namespace PENTAGON5 {
+
+        inline constexpr U32 SPACE =
+            3 * 3 * 3 * 3 * 3;
+
+        inline constexpr U32 CAPACITY = 256;
+
+        inline constexpr U32 AIRGAP =
+            CAPACITY - SPACE;
+
+        struct Q final {
+
+            U8 A = 0;
+            U8 B = 0;
+            U8 C = 0;
+            U8 D = 0;
+            U8 E = 0;
+        };
+
+        constexpr bool VALID(
+            const Q& V
+        ) noexcept {
+
+            bool HOT = true;
+
+            HOT &= V.A < 3;
+            HOT &= V.B < 3;
+            HOT &= V.C < 3;
+            HOT &= V.D < 3;
+            HOT &= V.E < 3;
+
+            return HOT;
+        }
+
+        constexpr RESULT<U8> PACK(
+            const Q& V
+        ) noexcept {
+
+            if (!VALID(V))
+                return {
+                    0,
+                    EVIDENCE::REJECTED
+                };
+
+            return {
+
+                U8(V.A * 81
+                 + V.B * 27
+                 + V.C * 9
+                 + V.D * 3
+                 + V.E),
+
+                EVIDENCE::VERIFIED
+            };
+        }
+
+        constexpr RESULT<Q> UNPACK(
+            U32 V
+        ) noexcept {
+
+            if (V >= SPACE)
+                return {
+                    {},
+                    EVIDENCE::REJECTED
+                };
+
+            return {
+
+                Q{
+                    U8(V / 81 % 3),
+                    U8(V / 27 % 3),
+                    U8(V / 9 % 3),
+                    U8(V / 3 % 3),
+                    U8(V % 3)
+                },
+
+                EVIDENCE::VERIFIED
+            };
+        }
+
+        static_assert(SPACE == 243);
+        static_assert(AIRGAP == 13);
+
+        static_assert(
+            PACK({2,2,2,2,2}).VALUE == 242
+        );
+
+        static_assert(
+            PACK({3,0,0,0,0}).WITNESS ==
+            EVIDENCE::REJECTED
+        );
+
+        static_assert(
+            UNPACK(243).WITNESS ==
+            EVIDENCE::REJECTED
+        );
+    }
+
+    // ========================================================
+    // 14. XAND / HEXAGON16 / MULTIPLEX
+    // ========================================================
+
+    namespace MULTIPLEX {
+
+        constexpr bool VALID_BYTE(
+            U32 V
+        ) noexcept {
+
+            return V < PENTAGON5::SPACE;
+        }
+
+        constexpr RESULT<U16> DUPLEX(
+            U32 A, U32 B
+        ) noexcept {
+
+            bool HOT = true;
+
+            HOT &= VALID_BYTE(A);
+            HOT &= VALID_BYTE(B);
+
+            if (!HOT)
+                return {
+                    0,
+                    EVIDENCE::REJECTED
+                };
+
+            return {
+                U16((A << 8) | B),
+                EVIDENCE::VERIFIED
+            };
+        }
+
+        constexpr RESULT<U32> TRIPLEX(
+            U32 A, U32 B, U32 C
+        ) noexcept {
+
+            bool HOT = true;
+
+            HOT &= VALID_BYTE(A);
+            HOT &= VALID_BYTE(B);
+            HOT &= VALID_BYTE(C);
+
+            if (!HOT)
+                return {
+                    0,
+                    EVIDENCE::REJECTED
+                };
+
+            return {
+
+                (A << 16)
+                | (B << 8)
+                | C,
+
+                EVIDENCE::VERIFIED
+            };
+        }
+
+        struct QUAD final {
+
+            U8 A = 0;
+            U8 B = 0;
+            U8 C = 0;
+            U8 D = 0;
+        };
+
+        constexpr RESULT<U32> QUADPLEX(
+            const QUAD& L
+        ) noexcept {
+
+            bool HOT = true;
+
+            HOT &= VALID_BYTE(L.A);
+            HOT &= VALID_BYTE(L.B);
+            HOT &= VALID_BYTE(L.C);
+            HOT &= VALID_BYTE(L.D);
+
+            if (!HOT)
+                return {
+                    0,
+                    EVIDENCE::REJECTED
+                };
+
+            return {
+
+                (U32(L.A) << 24)
+                | (U32(L.B) << 16)
+                | (U32(L.C) << 8)
+                | U32(L.D),
+
+                EVIDENCE::VERIFIED
+            };
+        }
+
+        constexpr QUAD UNPACK32(
+            U32 V
+        ) noexcept {
+
+            return {
+
+                U8((V >> 24) & 0xFF),
+                U8((V >> 16) & 0xFF),
+                U8((V >> 8) & 0xFF),
+                U8(V & 0xFF)
+            };
+        }
+
+        using NETWORKLANE = U32;
+        using DATUMLANE   = U64;
+
+        constexpr U64 STRETCH(
+            U32 A, U32 B
+        ) noexcept {
+
+            return (U64(A) << 32) | U64(B);
+        }
+
+        struct OCTA final {
+
+            U8 A = 0;
+            U8 B = 0;
+            U8 C = 0;
+            U8 D = 0;
+            U8 E = 0;
+            U8 F = 0;
+            U8 G = 0;
+            U8 H = 0;
+        };
+
+        constexpr RESULT<U64> OCTAPLEX(
+            const OCTA& L
+        ) noexcept {
+
+            bool HOT = true;
+
+            HOT &= VALID_BYTE(L.A);
+            HOT &= VALID_BYTE(L.B);
+            HOT &= VALID_BYTE(L.C);
+            HOT &= VALID_BYTE(L.D);
+            HOT &= VALID_BYTE(L.E);
+            HOT &= VALID_BYTE(L.F);
+            HOT &= VALID_BYTE(L.G);
+            HOT &= VALID_BYTE(L.H);
+
+            if (!HOT)
+                return {
+                    0,
+                    EVIDENCE::REJECTED
+                };
+
+            return {
+
+                (U64(L.A) << 56)
+                | (U64(L.B) << 48)
+                | (U64(L.C) << 40)
+                | (U64(L.D) << 32)
+                | (U64(L.E) << 24)
+                | (U64(L.F) << 16)
+                | (U64(L.G) << 8)
+                | U64(L.H),
+
+                EVIDENCE::VERIFIED
+            };
+        }
+
+        constexpr OCTA UNPACK64(
+            U64 V
+        ) noexcept {
+
+            return {
+
+                U8((V >> 56) & 0xFF),
+                U8((V >> 48) & 0xFF),
+                U8((V >> 40) & 0xFF),
+                U8((V >> 32) & 0xFF),
+                U8((V >> 24) & 0xFF),
+                U8((V >> 16) & 0xFF),
+                U8((V >> 8) & 0xFF),
+                U8(V & 0xFF)
+            };
+        }
+
+        static_assert(
+            DUPLEX(242,242).VALUE ==
+            0xF2F2
+        );
+
+        static_assert(
+            TRIPLEX(242,242,242).VALUE ==
+            0xF2F2F2
+        );
+
+        static_assert(
+            QUADPLEX({
+                242,242,242,242
+            }).VALUE == 0xF2F2F2F2
+        );
+
+        static_assert(
+            OCTAPLEX({
+                242,242,242,242,
+                242,242,242,242
+            }).VALUE ==
+            0xF2F2F2F2F2F2F2F2ULL
+        );
+
+        static_assert(
+            STRETCH(
+                0xF2F2F2F2,
+                0xF2F2F2F2
+            ) ==
+            0xF2F2F2F2F2F2F2F2ULL
+        );
+    }
+
+    namespace HEXAGON16 = MULTIPLEX;
+
+    // ========================================================
+    // 15. PURE_Q
+    // ========================================================
+
+    namespace PURE_Q {
+
+        struct Q final {
+
+            const int A = 0;
+            const int B = 0;
+            const int C = 0;
+            const int D = 0;
+        };
+
+        constexpr bool XAND(
+            const Q& V
+        ) noexcept {
+
+            bool HOT = true;
+
+            HOT &= V.A >= -2;
+            HOT &= V.A <=  2;
+
+            HOT &= V.B >= -2;
+            HOT &= V.B <=  2;
+
+            HOT &= V.C >= -2;
+            HOT &= V.C <=  2;
+
+            HOT &= V.D >= -2;
+            HOT &= V.D <=  2;
+
+            return HOT;
+        }
+
+        constexpr bool SAME(
+            const Q& A,
+            const Q& B
+        ) noexcept {
+
+            bool HOT = true;
+
+            HOT &= A.A == B.A;
+            HOT &= A.B == B.B;
+            HOT &= A.C == B.C;
+            HOT &= A.D == B.D;
+
+            return HOT;
+        }
+
+        inline constexpr Q PURE{};
+
+        static_assert(XAND(PURE));
+        static_assert(XAND({-2,-2,-2,-2}));
+        static_assert(XAND({2,2,2,2}));
+
+        static_assert(!XAND({3,0,0,0}));
+        static_assert(!XAND({-3,0,0,0}));
+    }
+
+    // ========================================================
+    // 16. CODEWORD_ATLAS
+    // ========================================================
+
+    namespace CODEWORD_ATLAS {
+
+        using Q = PURE_Q::Q;
+
+        inline constexpr U32 DIMENSIONS = 4;
+        inline constexpr U32 AMPLITUDES = 5;
+
+        inline constexpr U32 SPACE =
+            5 * 5 * 5 * 5;
+
+        inline constexpr U32 PAYLOAD = 512;
+
+        inline constexpr U32 LAZY_PRIMES =
+            SPACE - PAYLOAD;
+
+        enum class CLASS : U8 {
+            PAYLOAD,
+            LAZY,
+            INVALID
+        };
+
+        constexpr CLASS CLASSIFY(
+            U32 CODEWORD
+        ) noexcept {
+
+            if (CODEWORD < PAYLOAD)
+                return CLASS::PAYLOAD;
+
+            if (CODEWORD < SPACE)
+                return CLASS::LAZY;
+
+            return CLASS::INVALID;
+        }
+
+        constexpr RESULT<Q> TX(
+            U32 CODEWORD
+        ) noexcept {
+
+            if (CODEWORD >= SPACE)
+                return {
+                    {},
+                    EVIDENCE::REJECTED
+                };
+
+            return {
+
+                Q{
+                    int(CODEWORD / 125 % 5) - 2,
+                    int(CODEWORD / 25  % 5) - 2,
+                    int(CODEWORD / 5   % 5) - 2,
+                    int(CODEWORD       % 5) - 2
+                },
+
+                EVIDENCE::VERIFIED
+            };
+        }
+
+        constexpr RESULT<U32> RX(
+            const Q& V
+        ) noexcept {
+
+            if (!PURE_Q::XAND(V))
+                return {
+                    0,
+                    EVIDENCE::REJECTED
+                };
+
+            return {
+
+                U32(V.A + 2) * 125
+              + U32(V.B + 2) * 25
+              + U32(V.C + 2) * 5
+              + U32(V.D + 2),
+
+                EVIDENCE::VERIFIED
+            };
+        }
+
+        constexpr bool BiPi(
+            U32 CODEWORD,
+            const Q& V
+        ) noexcept {
+
+            const RESULT<U32> R = RX(V);
+
+            bool HOT = true;
+
+            HOT &= CODEWORD < SPACE;
+
+            HOT &= R.WITNESS ==
+                   EVIDENCE::VERIFIED;
+
+            HOT &= R.VALUE == CODEWORD;
+
+            return HOT;
+        }
+
+        static_assert(SPACE == 625);
+        static_assert(PAYLOAD == 512);
+        static_assert(LAZY_PRIMES == 113);
+
+        static_assert(BiPi(0, TX(0).VALUE));
+        static_assert(BiPi(1, TX(1).VALUE));
+        static_assert(BiPi(124, TX(124).VALUE));
+        static_assert(BiPi(125, TX(125).VALUE));
+        static_assert(BiPi(255, TX(255).VALUE));
+        static_assert(BiPi(256, TX(256).VALUE));
+        static_assert(BiPi(511, TX(511).VALUE));
+        static_assert(BiPi(512, TX(512).VALUE));
+        static_assert(BiPi(624, TX(624).VALUE));
+
+        static_assert(
+            TX(625).WITNESS ==
+            EVIDENCE::REJECTED
+        );
+
+        static_assert(
+            RX({3,0,0,0}).WITNESS ==
+            EVIDENCE::REJECTED
+        );
+    }
+
+    namespace INFINIBAND_ATLAS =
+        CODEWORD_ATLAS;
+
+    // ========================================================
+    // 17. LAZY_PRIMES / COMPANDING
+    // ========================================================
+
+    namespace COMPANDING {
+
+        inline constexpr U32 ATLAS_SPACE =
+            CODEWORD_ATLAS::SPACE;
+
+        inline constexpr U32 PAYLOAD =
+            CODEWORD_ATLAS::PAYLOAD;
+
+        inline constexpr U32 LAZY_PRIMES =
+            CODEWORD_ATLAS::LAZY_PRIMES;
+
+        // The canonical nonlinear companding
+        // function has not been established.
+        //
+        // Preserve exact atlas correspondence.
+        // Do not substitute an invented curve.
+
+        constexpr RESULT<PURE_Q::Q> FOLD(
+            U32 CODEWORD
+        ) noexcept {
+
+            return CODEWORD_ATLAS::TX(
+                CODEWORD
+            );
+        }
+
+        constexpr RESULT<U32> UNFOLD(
+            const PURE_Q::Q& Q
+        ) noexcept {
+
+            return CODEWORD_ATLAS::RX(Q);
+        }
+
+        inline constexpr QUALIFICATION STATUS =
+            QUALIFICATION::EXPLORATORY;
+    }
+
+    // ========================================================
+    // 18. ETHERNET_ATLAS
+    // ========================================================
+
+    namespace ETHERNET_ATLAS {
+
+        struct PHYSICAL final {
+
+            bool BALANCED = true;
+            bool DIFFERENTIAL = true;
+            bool TWISTED_PAIR = true;
+
+            bool REQUIRE_EQUALIZATION = true;
+            bool REQUIRE_EMI_REJECTION = true;
+            bool REQUIRE_ECHO_CANCELLATION = true;
+            bool REQUIRE_NEXT_CANCELLATION = true;
+            bool REQUIRE_FEXT_CANCELLATION = true;
+
+            static constexpr U32 PAIRS = 4;
+            static constexpr U32 CONDUCTORS = 8;
+        };
+
+        struct CHANNEL final {
+
+            int TX = 0;
+
+            int ATTENUATION = 0;
+            int EMI = 0;
+            int NEXT = 0;
+            int FEXT = 0;
+            int ECHO = 0;
+
+            int EQUALIZATION = 0;
+            int EMI_REJECTION = 0;
+            int NEXT_CANCELLATION = 0;
+            int FEXT_CANCELLATION = 0;
+            int ECHO_CANCELLATION = 0;
+        };
+
+        constexpr I64 RX(
+            const CHANNEL& C
+        ) noexcept {
+
+            return I64(C.TX)
+                 - I64(C.ATTENUATION)
+                 + I64(C.EMI)
+                 + I64(C.NEXT)
+                 + I64(C.FEXT)
+                 + I64(C.ECHO)
+                 + I64(C.EQUALIZATION)
+                 - I64(C.EMI_REJECTION)
+                 - I64(C.NEXT_CANCELLATION)
+                 - I64(C.FEXT_CANCELLATION)
+                 - I64(C.ECHO_CANCELLATION);
+        }
+
+        constexpr I64 RESIDUAL(
+            const CHANNEL& C
+        ) noexcept {
+
+            return RX(C) - I64(C.TX);
+        }
+
+        struct QUADPLEX final {
+
+            CHANNEL A{};
+            CHANNEL B{};
+            CHANNEL C{};
+            CHANNEL D{};
+        };
+
+        constexpr bool HOT(
+            const QUADPLEX& Q
+        ) noexcept {
+
+            bool HOT = true;
+
+            HOT &= RESIDUAL(Q.A) == 0;
+            HOT &= RESIDUAL(Q.B) == 0;
+            HOT &= RESIDUAL(Q.C) == 0;
+            HOT &= RESIDUAL(Q.D) == 0;
+
+            return HOT;
+        }
+
+        // Normalized integer disturbance model.
+        // Not a calibrated physical channel.
+        // Real attenuation depends on frequency,
+        // channel response and cable construction.
+    }
+
+    // ========================================================
+    // 19. SATCOM_ATLAS / DATCOM
+    // ========================================================
+
+    namespace SATCOM_ATLAS {
+
+        struct CHANNEL final {
+
+            bool REQUIRE_PHASE_RECOVERY = true;
+            bool REQUIRE_TIMING_RECOVERY = true;
+            bool REQUIRE_DOPPLER_TRACKING = true;
+
+            I64 PHASE = 0;
+            I64 DOPPLER = 0;
+            I64 PROPAGATION_DELAY = 0;
+
+            EVIDENCE SYNCHRONIZATION =
+                EVIDENCE::UNKNOWN;
+        };
+
+        inline constexpr U32 LOGICAL_LANES = 8;
+    }
+
+    namespace DATCOM {
+
+        inline constexpr U32 NETWORK_WIDTH = 32;
+        inline constexpr U32 DATUM_WIDTH = 64;
+
+        inline constexpr U32 LOGICAL_LANES = 8;
+        inline constexpr U32 PHYSICAL_PAIRS = 4;
+
+        inline constexpr U32 WIDTH_RATIO =
+            DATUM_WIDTH / NETWORK_WIDTH;
+
+        static_assert(WIDTH_RATIO == 2);
+    }
+
+    // ========================================================
+    // 20. PENTAGONALXOR / FIVE MEDIANS
+    // ========================================================
+
+    namespace PENTAGONALXOR {
+
+        using Q = PURE_Q::Q;
+
+        enum class MEDIAN : U32 {
+
+            M01 = 0,
+            M02 = 72,
+            M03 = 144,
+            M04 = 216,
+            M05 = 288
+        };
+
+        constexpr bool VALID(
+            MEDIAN M
+        ) noexcept {
+
+            return
+
+                (M == MEDIAN::M01)
+                | (M == MEDIAN::M02)
+                | (M == MEDIAN::M03)
+                | (M == MEDIAN::M04)
+                | (M == MEDIAN::M05);
+        }
+
+        struct WITNESS final {
+
+            const Q PURE{};
+
+            const MEDIAN AXIS =
+                MEDIAN::M01;
+
+            const U32 PHASE = 0;
+
+            const U64 ROUTE_ID = 0;
+            const U64 SOURCE_ID = 0;
+        };
+
+        constexpr WITNESS Q_ROLL(
+            const Q& SOURCE,
+            MEDIAN AXIS,
+            U32 PHASE,
+            U64 ROUTE_ID,
+            U64 SOURCE_ID
+        ) noexcept {
+
+            return {
+                SOURCE,
+                AXIS,
+                PHASE,
+                ROUTE_ID,
+                SOURCE_ID
+            };
+        }
+
+        constexpr bool HOT(
+            const WITNESS& W
+        ) noexcept {
+
+            bool HOT = true;
+
+            HOT &= PURE_Q::XAND(W.PURE);
+            HOT &= VALID(W.AXIS);
+            HOT &= W.PHASE < 360;
+            HOT &= W.ROUTE_ID != 0;
+            HOT &= W.SOURCE_ID != 0;
+
+            return HOT;
+        }
+
+        constexpr bool BiPi(
+            const Q& SOURCE,
+            const WITNESS& W
+        ) noexcept {
+
+            bool HOT = true;
+
+            HOT &= PENTAGONALXOR::HOT(W);
+
+            HOT &= PURE_Q::SAME(
+                SOURCE,
+                W.PURE
+            );
+
+            return HOT;
+        }
+
+        constexpr U32 XOR(
+            U32 A, U32 B
+        ) noexcept {
+
+            return A ^ B;
+        }
+
+        static_assert(HOT(
+            Q_ROLL(
+                Q{}, MEDIAN::M01, 0, 1, 1
+            )
+        ));
+
+        static_assert(HOT(
+            Q_ROLL(
+                Q{}, MEDIAN::M02, 0, 2, 1
+            )
+        ));
+
+        static_assert(HOT(
+            Q_ROLL(
+                Q{}, MEDIAN::M03, 0, 3, 1
+            )
+        ));
+
+        static_assert(HOT(
+            Q_ROLL(
+                Q{}, MEDIAN::M04, 0, 4, 1
+            )
+        ));
+
+        static_assert(HOT(
+            Q_ROLL(
+                Q{}, MEDIAN::M05, 0, 5, 1
+            )
+        ));
+
+        static_assert(
+            XOR(XOR(0x1234, 0x5678), 0x5678)
+            == 0x1234
+        );
+
+        // Median traversal is route metadata.
+        // No cryptographic security is inferred.
+        // Canonical geometric XOR requires
+        // repository operator reconciliation.
+    }
+
+    // ========================================================
+    // 21. GLONASS / MOSS
+    // ========================================================
+
+    namespace GLONASS {
+
+        struct REFERENCE final {
+
+            I64 X = 0;
+            I64 Y = 0;
+            I64 Z = 0;
+
+            U64 TIME = 0;
+
+            EVIDENCE SOURCE =
+                EVIDENCE::UNKNOWN;
+        };
+    }
+
+    namespace MOSS {
+
+        struct ROUTE final {
+
+            U64 SOURCE_ID = 0;
+            U64 ROUTE_ID = 0;
+
+            PENTAGONALXOR::MEDIAN MEDIAN =
+                PENTAGONALXOR::MEDIAN::M01;
+
+            U32 PHASE = 0;
+        };
+    }
+
+    // Exploratory coordinate interfaces.
+    // No satellite service is contacted.
+
+    // ========================================================
+    // 22. PEACEMEALED / NON_REPUDIATION
+    // ========================================================
+
+    namespace PEACEMEALED {
+
+        struct PROVENANCE final {
+
+            U64 SOURCE_ID = 0;
+            U64 ROUTE_ID = 0;
+            U64 SEQUENCE = 0;
+
+            EVIDENCE SIGNATURE =
+                EVIDENCE::UNKNOWN;
+
+            EVIDENCE AUTHENTICITY =
+                EVIDENCE::UNKNOWN;
+        };
+
+        constexpr bool HOT(
+            const PROVENANCE& P
+        ) noexcept {
+
+            bool HOT = true;
+
+            HOT &= P.SOURCE_ID != 0;
+            HOT &= P.ROUTE_ID != 0;
+            HOT &= P.SEQUENCE != 0;
+
+            HOT &= P.SIGNATURE ==
+                   EVIDENCE::VERIFIED;
+
+            HOT &= P.AUTHENTICITY ==
+                   EVIDENCE::VERIFIED;
+
+            return HOT;
+        }
+
+        // Signature verification is delegated
+        // to a qualified cryptographic provider.
+        // This structure does not create one.
+    }
+
+    // ========================================================
+    // 23. AIRGAP / PHYSICAL TX RX
+    // ========================================================
+
+    namespace PHYSICAL {
+
+        struct FRAME final {
+
+            SIGNAL TYPE = SIGNAL::NOP;
+
+            U64 SEQUENCE = 0;
+            U64 PAYLOAD = 0;
+
+            PEACEMEALED::PROVENANCE SOURCE{};
+        };
+
+        struct TX final {
+
+            FRAME DATA{};
+
+            EVIDENCE AUTHORIZATION =
+                EVIDENCE::UNKNOWN;
+
+            EVIDENCE READINESS =
+                EVIDENCE::UNKNOWN;
+
+            EVIDENCE LINK =
+                EVIDENCE::UNKNOWN;
+        };
+
+        struct RX final {
+
+            FRAME DATA{};
+
+            EVIDENCE ARRIVAL =
+                EVIDENCE::UNKNOWN;
+
+            EVIDENCE READINESS =
+                EVIDENCE::UNKNOWN;
+
+            EVIDENCE VALIDATION =
+                EVIDENCE::UNKNOWN;
+        };
+
+        enum class LATCH : U8 {
+            CLOSED,
+            ENABLED,
+            STOPPED
+        };
+
+        struct LINK final {
+
+            TX TRANSMITTER{};
+            RX RECEIVER{};
+
+            LATCH AIRGAP = LATCH::CLOSED;
+        };
+
+        constexpr bool TX_READY(
+            const LINK& L
+        ) noexcept {
+
+            bool HOT = true;
+
+            HOT &= L.AIRGAP == LATCH::ENABLED;
+
+            HOT &= L.TRANSMITTER.AUTHORIZATION ==
+                   EVIDENCE::VERIFIED;
+
+            HOT &= L.TRANSMITTER.READINESS ==
+                   EVIDENCE::VERIFIED;
+
+            HOT &= L.TRANSMITTER.LINK ==
+                   EVIDENCE::VERIFIED;
+
+            return HOT;
+        }
+
+        constexpr bool RX_READY(
+            const RX& R
+        ) noexcept {
+
+            bool HOT = true;
+
+            HOT &= R.ARRIVAL ==
+                   EVIDENCE::VERIFIED;
+
+            HOT &= R.READINESS ==
+                   EVIDENCE::VERIFIED;
+
+            HOT &= R.VALIDATION ==
+                   EVIDENCE::VERIFIED;
+
+            return HOT;
+        }
+
+        constexpr bool RECEIVE_STOP(
+            LINK& L
+        ) noexcept {
+
+            if (!RX_READY(L.RECEIVER))
+                return false;
+
+            if (L.RECEIVER.DATA.TYPE !=
+                SIGNAL::STOP)
+                return false;
+
+            if (!PEACEMEALED::HOT(
+                L.RECEIVER.DATA.SOURCE))
+                return false;
+
+            L.AIRGAP = LATCH::STOPPED;
+
+            L.TRANSMITTER.AUTHORIZATION =
+                EVIDENCE::REJECTED;
+
+            return true;
+        }
+
+        constexpr const FRAME* EMIT(
+            const LINK& L
+        ) noexcept {
+
+            return TX_READY(L)
+                ? &L.TRANSMITTER.DATA
+                : nullptr;
+        }
+
+        static_assert(!TX_READY({}));
+        static_assert(!RX_READY({}));
+    }
+
+    // ========================================================
+    // 24. VISTA / THROUGHPUT
+    // ========================================================
+
+    namespace VISTA {
+
+        inline constexpr U32 FIRST = 1;
+        inline constexpr U32 LAST = 64;
+
+        // Alphabet-size interpretation:
+        // hypothetical, not canonical VISTA
+        // transformation semantics.
+
+        inline constexpr U32 SYMBOL_STATES = 64;
+        inline constexpr U32 BITS_PER_SYMBOL = 6;
+
+        inline constexpr U32 DECA_LANES = 10;
+        inline constexpr U32 CAT4_DATA_PAIRS = 3;
+
+        inline constexpr U64 BAUD =
+            25'000'000;
+
+        inline constexpr U64 DECA_GROSS =
+            10 * BAUD * 6;
+
+        inline constexpr U64 CAT4_SCENARIO =
+            3 * BAUD * 6;
+
+        // Preserve efficiency as exact rational
+        // data rather than truncate intermediate.
+
+        inline constexpr U64 EFFICIENCY_NUM = 9;
+        inline constexpr U64 EFFICIENCY_DEN = 10;
+
+        inline constexpr U64 NET_NUM =
+            DECA_GROSS * EFFICIENCY_NUM;
+
+        inline constexpr U64 NET_DEN =
+            EFFICIENCY_DEN;
+
+        static_assert(DECA_GROSS == 1'500'000'000);
+        static_assert(CAT4_SCENARIO == 450'000'000);
+
+        static_assert(
+            NET_NUM % NET_DEN == 0
+        );
+
+        inline constexpr U64 NET =
+            NET_NUM / NET_DEN;
+
+        static_assert(NET == 1'350'000'000);
+
+        // Conditional mathematical rates.
+        // No physical bandwidth gain asserted.
+    }
+
+    // ========================================================
+    // 25. SOURCE / ROUTE / STREAM / WITNESS
+    // ========================================================
+
+    namespace LEDGER {
+
+        struct RECORD final {
+
+            U64 SOURCE = 0;
+            U64 ROUTE = 0;
+            U64 STREAM = 0;
+            U64 WITNESS = 0;
+
+            EVIDENCE SOURCE_HASH =
+                EVIDENCE::UNKNOWN;
+
+            EVIDENCE ATTRIBUTION =
+                EVIDENCE::UNKNOWN;
+
+            EVIDENCE COMMIT =
+                EVIDENCE::UNKNOWN;
+        };
+
+        constexpr bool HOT(
+            const RECORD& R
+        ) noexcept {
+
+            bool HOT = true;
+
+            HOT &= R.SOURCE != 0;
+            HOT &= R.ROUTE != 0;
+            HOT &= R.STREAM != 0;
+            HOT &= R.WITNESS != 0;
+
+            HOT &= R.SOURCE_HASH ==
+                   EVIDENCE::VERIFIED;
+
+            HOT &= R.ATTRIBUTION ==
+                   EVIDENCE::VERIFIED;
+
+            HOT &= R.COMMIT ==
+                   EVIDENCE::VERIFIED;
+
+            return HOT;
+        }
+
+        // Previously reported historical checkpoint.
+        // Not freshly verified against GitHub.
+
+        inline constexpr char PR397_HEAD[] =
+            "efc1bf425da8a6fd2ad6ecbb8a0065d2c002d479";
+
+        inline constexpr U32 PR397 = 397;
+        inline constexpr U32 NEXT_BATCH = 9;
+
+        inline constexpr U32 CORRECTED_FILES = 57;
+        inline constexpr U32 ATTRIBUTION_REMAINING = 410;
+    }
+
+    // ========================================================
+    // 26. FINAL INTEGRITY WITNESS
+    // ========================================================
+
+    constexpr bool QUALIFY_MODEL() noexcept {
+
+        bool HOT = true;
+
+        HOT &= LIFE;
+        HOT &= INTEGRITY;
+        HOT &= PRECISION;
+
+        HOT &= HEARTSTAR == U'\u2605';
+
+        HOT &= BOOLEANSTAR::MAGIC_COMB(31) == 0;
+
+        HOT &= DREAMS::SPACE == 2949120;
+
+        HOT &= RIBOSOME::DIMENSIONS == 99;
+
+        HOT &= DECA_LANE::COUNT == 10;
+
+        HOT &= PENTAGON5::SPACE == 243;
+
+        HOT &= CODEWORD_ATLAS::SPACE == 625;
+
+        HOT &= CODEWORD_ATLAS::LAZY_PRIMES == 113;
+
+        HOT &= DATCOM::NETWORK_WIDTH == 32;
+        HOT &= DATCOM::DATUM_WIDTH == 64;
+
+        HOT &= PURE_Q::XAND(PURE_Q::PURE);
+
+        HOT &= CODEWORD_ATLAS::BiPi(
+            624,
+            CODEWORD_ATLAS::TX(624).VALUE
+        );
+
+        return HOT;
+    }
+
+    static_assert(QUALIFY_MODEL());
+
+    inline constexpr QUALIFICATION STATUS =
+        QUALIFICATION::EXPLORATORY;
+
+}
