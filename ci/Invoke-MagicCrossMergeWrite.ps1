@@ -43,8 +43,9 @@ function Invoke-GitCapture {
     if ($null -eq $process) { throw 'MAGIC_CROSS_MERGE|HOLD|cannot_start_git' }
     try {
         $outStream = [IO.MemoryStream]::new()
-        try { $process.StandardOutput.BaseStream.CopyTo($outStream) } finally { }
-        $stderr = $process.StandardError.ReadToEnd()
+        $stderrTask = $process.StandardError.ReadToEndAsync()
+        $process.StandardOutput.BaseStream.CopyTo($outStream)
+        $stderr = $stderrTask.GetAwaiter().GetResult()
         $process.WaitForExit()
         $result = [pscustomobject]@{
             ExitCode = $process.ExitCode
