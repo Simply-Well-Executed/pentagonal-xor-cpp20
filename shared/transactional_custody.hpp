@@ -8,6 +8,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 // SPDX-License-Identifier: 0BSD
 #ifndef SWE_TRANSACTIONAL_CUSTODY_HPP
 #define SWE_TRANSACTIONAL_CUSTODY_HPP
+#include "nullrpc.hpp"
 namespace swe::transactional_custody {
 using U64 = unsigned long long;
 struct LANE {
@@ -57,5 +58,12 @@ static_assert(INSPECT({{256,130},{256,130},{130,130}}).status == STATUS::CAPACIT
 static_assert(INSPECT({{~0ULL,~0ULL},{~0ULL,~0ULL},{~0ULL,~0ULL}}).status
               == STATUS::CAPACITY_REQUIRED);
 static_assert(INSPECT({{256,130},{256,129},{256,130}}).source.y.occupied == 129);
+// Local interface fixture only; not native/runtime isolation qualification.
+struct LOCAL_ORG final {};
+struct LOCAL_INT final {
+    static constexpr bool VERIFY() noexcept { return CAN_APPEND({{2,1},{2,1},{2,1}}) && !CAN_APPEND({{2,1},{2,1},{1,1}}); }
+};
+using LOCAL=SWE::nullRPC<LOCAL_ORG,WITNESS,LOCAL_INT>;
+static_assert(LOCAL::VERIFY());
 } // namespace swe::transactional_custody
 #endif
