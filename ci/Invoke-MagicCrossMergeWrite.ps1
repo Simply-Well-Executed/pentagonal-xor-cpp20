@@ -84,7 +84,7 @@ function Get-GitPaths {
 
 function Write-JsonCreateNew {
     param([string] $Path, [object] $Value)
-    $absolute = [IO.Path]::GetFullPath($Path)
+    $absolute = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path)
     $directory = [IO.Path]::GetDirectoryName($absolute)
     if (-not [IO.Directory]::Exists($directory)) { throw "MAGIC_CROSS_MERGE|HOLD|receipt_parent_missing|$directory" }
     $json = $Value | ConvertTo-Json -Depth 9 -WarningAction Stop
@@ -97,7 +97,7 @@ function Write-JsonCreateNew {
     return $absolute
 }
 
-$root = [IO.Path]::GetFullPath($RepositoryRoot)
+$root = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($RepositoryRoot)
 if (-not [IO.Directory]::Exists((Join-Path $root '.git'))) { throw 'MAGIC_CROSS_MERGE|HOLD|repository_root_not_git_worktree' }
 foreach ($name in @($SourceBranch, $TargetBranch, $IntegrationBranch)) {
     if ($name -match '[\x00\r\n]' -or $name.StartsWith('-')) { throw "MAGIC_CROSS_MERGE|HOLD|unsafe_branch_name|$name" }
