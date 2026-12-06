@@ -8,6 +8,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 // SPDX-License-Identifier: 0BSD
 #ifndef SWE_DOMAIN_CUSTODY_HPP
 #define SWE_DOMAIN_CUSTODY_HPP
+#include "nullrpc.hpp"
 namespace swe::domain_custody {
 enum class STATE : unsigned char { HOLD, INVALID_SOURCE, INVALID_CANDIDATE, ADMISSIBLE };
 enum class RELATION : unsigned char { HOLD, BOTH_REJECT, EXPANSION, CONTRACTION, BOTH_ADMIT };
@@ -65,5 +66,12 @@ static_assert(INSPECT({false,false,true,true,true}) == STATE::HOLD && GLINT({fal
 static_assert(INSPECT({true,false,true,true,true}) == STATE::INVALID_SOURCE && GLINT({true,false,true,true,true}) == RELATION::EXPANSION);
 static_assert(INSPECT({false,true,true,true,true}) == STATE::HOLD && GLINT({false,true,true,true,true}) == RELATION::HOLD);
 static_assert(INSPECT({true,true,true,true,true}) == STATE::ADMISSIBLE && GLINT({true,true,true,true,true}) == RELATION::BOTH_ADMIT);
+// Local interface fixture only; not native/runtime isolation qualification.
+struct LOCAL_ORG final {};
+struct LOCAL_INT final {
+    static constexpr bool VERIFY() noexcept { return GLINT({true,false,true,true,true})==RELATION::EXPANSION && GLINT({})==RELATION::HOLD; }
+};
+using LOCAL=SWE::nullRPC<LOCAL_ORG,WITNESS,LOCAL_INT>;
+static_assert(LOCAL::VERIFY());
 } // namespace swe::domain_custody
 #endif
