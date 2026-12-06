@@ -8,6 +8,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 // SPDX-License-Identifier: 0BSD
 #ifndef SWE_CONFORMANCE_OBSERVER_HPP
 #define SWE_CONFORMANCE_OBSERVER_HPP
+#include "nullrpc.hpp"
 #include "conformance_custody.hpp"
 #include "symbolic_custody.hpp"
 #include "optimization_custody.hpp"
@@ -86,5 +87,12 @@ constexpr bool BORROW_FIXTURE() noexcept {
     return &w.observation.source==&payload && w.criterion.state()==C::STATE::PASS;
 }
 static_assert(BORROW_FIXTURE());
+// Local interface fixture only; not native/runtime isolation qualification.
+struct LOCAL_ORG final {};
+struct LOCAL_INT final {
+    static constexpr bool VERIFY() noexcept { return BORROW_FIXTURE() && OBSERVE(O::WITNESS{O::STATE::FAIL,O::STATE::PASS},C::OUTCOME::FAULT,true).classification==O::STATE::FAIL; }
+};
+using LOCAL=SWE::nullRPC<LOCAL_ORG,RECORD<S::WITNESS,S::STATE>,LOCAL_INT>;
+static_assert(LOCAL::VERIFY());
 } // namespace swe::conformance_observer
 #endif
