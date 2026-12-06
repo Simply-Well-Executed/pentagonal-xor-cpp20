@@ -68,18 +68,19 @@ constexpr WITNESS inspect_residual(const VECTOR& v,unsigned dimensions) noexcept
 } // namespace detail
 consteval WITNESS inspect_lab(const VECTOR& v,unsigned dimensions) noexcept {return detail::inspect_residual(v,dimensions);}
 struct LADDER {WITNESS prefix[DIMENSIONS];};
-consteval LADDER ascend_lab(const VECTOR& v) noexcept {
- LADDER l{};for(unsigned d=1;d<=DIMENSIONS;++d)l.prefix[d-1]=inspect_lab(v,d);return l;
+constexpr LADDER ascend_detail(const VECTOR& v) noexcept {
+ LADDER l{};for(unsigned d=1;d<=DIMENSIONS;++d)l.prefix[d-1]=detail::inspect_residual(v,d);return l;
 }
+consteval LADDER ascend_lab(const VECTOR& v) noexcept {return ascend_detail(v);}
 constexpr VECTOR fixture() noexcept {VECTOR v{};v.protocol=1;for(unsigned i=0;i<DIMENSIONS;++i)v.axis[i]={0,i+1,1,true,true};return v;}
 consteval bool verify_ladder() noexcept {
- const auto v=fixture();const auto l=ascend_lab(v);
+ const auto v=fixture();const auto l=ascend_detail(v);
  for(unsigned i=0;i<DIMENSIONS;++i)if(l.prefix[i].dimensions!=i+1||l.prefix[i].state!=STATE::BALANCED||l.prefix[i].weighted_norm2||l.prefix[i].execution_authorized)return false;
- for(unsigned i=0;i<DIMENSIONS;++i){auto x=v;x.axis[i].residual=1;const auto p=ascend_lab(x);
+ for(unsigned i=0;i<DIMENSIONS;++i){auto x=v;x.axis[i].residual=1;const auto p=ascend_detail(x);
  for(unsigned j=0;j<DIMENSIONS;++j)if(p.prefix[j].state!=(j<i?STATE::BALANCED:STATE::IMBALANCE)||p.prefix[j].weighted_norm2!=(j<i?0:RANKED[i].weight))return false;}
  auto x=v;x.axis[0].residual=1;x.axis[1].residual=-1;
- if(inspect_lab(x,16).weighted_norm2!=388||inspect_lab(x,16).state!=STATE::IMBALANCE)return false;
- x=v;x.axis[15].present=false;return inspect_lab(x,16).state==STATE::HOLD&&inspect_lab(x,15).state==STATE::BALANCED;
+ if(detail::inspect_residual(x,16).weighted_norm2!=388||detail::inspect_residual(x,16).state!=STATE::IMBALANCE)return false;
+ x=v;x.axis[15].present=false;return detail::inspect_residual(x,16).state==STATE::HOLD&&detail::inspect_residual(x,15).state==STATE::BALANCED;
 }
 static_assert(verify_ladder());
 static_assert(inspect_lab(fixture(),0).state==STATE::HOLD&&inspect_lab(fixture(),17).state==STATE::HOLD);
