@@ -1512,6 +1512,23 @@ if(MSVC AND BUILD_TESTING)
 endif()
 install(FILES shared/NETWORK_PRIME.hpp DESTINATION include/swe)
 
+# Component admission is separate from historical license reference custody.
+# The approval pin must be independently reviewed, never auto-generated here.
+set(SWE_APPROVED_COMPONENT_INVENTORY_SHA256 "" CACHE STRING "Independently approved component inventory SHA256")
+add_custom_target(component_admission
+  COMMAND "${CMAKE_COMMAND}" "-DROOT=${CMAKE_CURRENT_SOURCE_DIR}"
+    "-DAPPROVED_INVENTORY_SHA256=${SWE_APPROVED_COMPONENT_INVENTORY_SHA256}"
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/ci/Assert-ComponentAdmission.cmake"
+  VERBATIM)
+if(BUILD_TESTING)
+  add_test(NAME component_admission_rejections
+    COMMAND "${CMAKE_COMMAND}"
+      "-DVALIDATOR=${CMAKE_CURRENT_SOURCE_DIR}/ci/Assert-ComponentAdmission.cmake"
+      "-DCANONICAL=${CMAKE_CURRENT_SOURCE_DIR}/LICENSES/text/0BSD.txt"
+      "-DTEST_ROOT=${CMAKE_CURRENT_BINARY_DIR}/component-admission-fixtures"
+      -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/component_admission_test.cmake")
+endif()
+
 # PRECISION: single aggregate validation entry point. Existing checks remain.
 # Build all ordinary registered targets before running the configured tests.
 # This is build/test evidence, not independent release or standards certification.
@@ -1544,6 +1561,7 @@ if(BUILD_TESTING)
     endforeach()
   endfunction()
   swe_precision_dependencies("${CMAKE_CURRENT_SOURCE_DIR}")
+  add_dependencies(PRECISION component_admission)
 else()
   add_custom_target(PRECISION
     COMMAND "${CMAKE_COMMAND}" -E echo "PRECISION|HOLD|BUILD_TESTING_disabled"
