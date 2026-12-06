@@ -51,6 +51,21 @@ struct ENDPOINT {unsigned level{},coordinate{};bool present{};};
 constexpr ENDPOINT VISTA(VOICE v,unsigned level) noexcept {
  return {level,N::VISTA::POWER(v.phase.state(),level),true};
 }
+// Geometric TONGUE at the NETWORK PRIME origin: emits discrete symbols,
+// not acoustic waves. Each symbol preserves its source coordinate and level.
+// The four-symbol alphabet is explicit; no Unicode or language is inferred.
+enum class SYMBOL : unsigned char { ZERO_ZERO=0,ZERO_ONE=1,ONE_ZERO=2,ONE_ONE=3 };
+struct SYMBOL_RECORD {unsigned raw{},level{};SYMBOL symbol{};bool present{};};
+constexpr SYMBOL_RECORD SYMBOL_TONGUE(unsigned coordinate,unsigned level) noexcept {
+ if(coordinate>=4u)return {};
+ return {coordinate,level,static_cast<SYMBOL>(N::VISTA::POWER(coordinate,level)),true};
+}
+constexpr bool SYMBOL_ROUNDTRIP(SYMBOL_RECORD r) noexcept {
+ if(!r.present||r.raw>=4u||static_cast<unsigned>(r.symbol)>=4u)return false;
+ return N::VISTA::POWER(static_cast<unsigned>(r.symbol),r.level)==r.raw;
+}
+static_assert(SYMBOL_ROUNDTRIP(SYMBOL_TONGUE(2,23)));
+static_assert(!SYMBOL_TONGUE(4,0).present);
 enum class OBSERVATION : unsigned char {
  RAW,APERTURE,COORDINATION,PHASE,FREQUENCY,AMPLITUDE,RESONANCE,ARTICULATION,SEQUENCE,COMPLETE
 };
