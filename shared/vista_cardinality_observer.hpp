@@ -8,6 +8,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 // SPDX-License-Identifier: 0BSD
 #ifndef SWE_VISTA_CARDINALITY_OBSERVER_HPP
 #define SWE_VISTA_CARDINALITY_OBSERVER_HPP
+#include "nullrpc.hpp"
 #include "observation_cardinality.hpp"
 #include "pentagonal_vista_9x9.hpp"
 namespace swe::vista_cardinality_observer {
@@ -31,5 +32,12 @@ inline WITNESS OBSERVE(const V::Report& report,bool present,bool protocol_matche
         protocol_matched,expected),present && report.control_flow_consistent};
 }
 inline WITNESS OBSERVE(const V::Report&&,bool,bool,A::C::OUTCOME=A::C::OUTCOME::UNOBSERVED)=delete;
+// Local interface fixture only; not native/runtime isolation qualification.
+struct LOCAL_ORG final {};
+struct LOCAL_INT final {
+    static constexpr bool VERIFY() noexcept { return COUNTS.valid && COUNTS.scheduled_steps==81 && COUNTS.snapshot_count==162; }
+};
+using LOCAL=SWE::nullRPC<LOCAL_ORG,WITNESS,LOCAL_INT>;
+static_assert(LOCAL::VERIFY());
 } // namespace swe::vista_cardinality_observer
 #endif
