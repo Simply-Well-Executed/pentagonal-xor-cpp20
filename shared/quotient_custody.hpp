@@ -8,6 +8,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 // SPDX-License-Identifier: 0BSD
 #ifndef SWE_QUOTIENT_CUSTODY_HPP
 #define SWE_QUOTIENT_CUSTODY_HPP
+#include "nullrpc.hpp"
 #include "LCD.hpp"
 namespace swe::quotient_custody {
 using U64 = unsigned long long;
@@ -33,5 +34,12 @@ static_assert(INSPECT({15,10,true}).reduced.a == 3);
 static_assert(INSPECT({15,10,true}).reduced.c == 2);
 static_assert(INSPECT({15,10,true}).source.denominator == 10);
 static_assert(INSPECT({5,0,true}).source.numerator == 5);
+// Local interface fixture only; not native/runtime isolation qualification.
+struct LOCAL_ORG final {};
+struct LOCAL_INT final {
+    static constexpr bool VERIFY() noexcept { return CLASSIFY({})==STATE::HOLD && CLASSIFY({0,5,true})==STATE::VALID && CLASSIFY({0,0,true})==STATE::INDETERMINATE; }
+};
+using LOCAL=SWE::nullRPC<LOCAL_ORG,WITNESS,LOCAL_INT>;
+static_assert(LOCAL::VERIFY());
 } // namespace swe::quotient_custody
 #endif
