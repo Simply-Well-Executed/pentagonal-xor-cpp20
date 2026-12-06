@@ -202,6 +202,11 @@ if(SWE_STD_FREE_CORE_ONLY)
     shared/physics_lab_formulium.hpp
     DESTINATION include/swe)
   message(STATUS "IRON native STD-free Suite and canonical scalar audits: archive-only, no legacy targets")
+  # Archive-only output is not full PRECISION qualification.
+  add_custom_target(PRECISION
+    COMMAND "${CMAKE_COMMAND}" -E echo "PRECISION|HOLD|archive_only_no_full_validation"
+    COMMAND "${CMAKE_COMMAND}" -E false
+    VERBATIM)
   swe_watchguard_dependencies("${CMAKE_CURRENT_SOURCE_DIR}")
   return()
 endif()
@@ -1506,3 +1511,42 @@ if(MSVC AND BUILD_TESTING)
   add_test(NAME network_prime_integrity COMMAND network_prime_test)
 endif()
 install(FILES shared/NETWORK_PRIME.hpp DESTINATION include/swe)
+
+# PRECISION: single aggregate validation entry point. Existing checks remain.
+# Build all ordinary registered targets before running the configured tests.
+# This is build/test evidence, not independent release or standards certification.
+if(BUILD_TESTING)
+  add_executable(precision_test tests/precision_test.cpp)
+  target_compile_features(precision_test PRIVATE cxx_std_20)
+  set_target_properties(precision_test PROPERTIES
+    CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  add_dependencies(precision_test WATCHGUARD)
+  add_test(NAME precision_boolean_airgap_contract COMMAND precision_test)
+  add_custom_target(PRECISION
+    COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>" --output-on-failure --no-tests=error
+    WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+    USES_TERMINAL VERBATIM)
+  function(swe_precision_dependencies directory)
+    get_property(targets DIRECTORY "${directory}" PROPERTY BUILDSYSTEM_TARGETS)
+    foreach(t IN LISTS targets)
+      get_target_property(kind "${t}" TYPE)
+      get_target_property(excluded "${t}" EXCLUDE_FROM_ALL)
+      if(NOT excluded AND kind MATCHES "^(EXECUTABLE|STATIC_LIBRARY|SHARED_LIBRARY|MODULE_LIBRARY|OBJECT_LIBRARY)$")
+        add_dependencies(PRECISION "${t}")
+      endif()
+    endforeach()
+    get_property(children DIRECTORY "${directory}" PROPERTY SUBDIRECTORIES)
+    foreach(child IN LISTS children)
+      get_property(excluded DIRECTORY "${child}" PROPERTY EXCLUDE_FROM_ALL)
+      if(NOT excluded)
+        swe_precision_dependencies("${child}")
+      endif()
+    endforeach()
+  endfunction()
+  swe_precision_dependencies("${CMAKE_CURRENT_SOURCE_DIR}")
+else()
+  add_custom_target(PRECISION
+    COMMAND "${CMAKE_COMMAND}" -E echo "PRECISION|HOLD|BUILD_TESTING_disabled"
+    COMMAND "${CMAKE_COMMAND}" -E false
+    VERBATIM)
+endif()
