@@ -61,6 +61,11 @@ public:
     constexpr unsigned SIZE()const noexcept{return used_;}
     constexpr const EVENT* AT(unsigned i)const noexcept{return i<used_?&history_[i]:nullptr;}
     constexpr const Q::QUEUE& WAITING()const noexcept{return waiting_;}
+    constexpr bool ADMITTED(U64 ticket,U64 workload)const noexcept {
+        for(unsigned i=used_;i>0;--i)if(history_[i-1].ticket==ticket)
+            return history_[i-1].workload==workload&&history_[i-1].phase==PHASE::ADMITTED;
+        return false;
+    }
     constexpr RESULT SUBMIT(const EVENT& e,const ENVELOPE& shell,swe::alonz::Witness w) noexcept {
         if(ALONZ(e,shell,w)!=swe::alonz::Verdict::Accept)return RESULT::HOLD;
         const EVENT* previous=nullptr;
@@ -71,6 +76,7 @@ public:
             if(old.ticket==e.ticket)previous=&old;
         }
         if(used_==N)return RESULT::FULL;
+        if(used_&&history_[used_-1].tick>e.tick)return RESULT::HOLD;
         if(previous&&(previous->workload!=e.workload||previous->tick>e.tick||
             previous->fingerprint.identity.issuer!=e.fingerprint.identity.issuer||
             previous->fingerprint.identity.stream!=e.fingerprint.identity.stream||
@@ -118,11 +124,12 @@ constexpr bool VERIFY() noexcept {
     if(submit(FIXTURE(2,3,PHASE::ADMITTED))!=RESULT::HOLD)return false;
     if(submit(FIXTURE(1,3,PHASE::ADMITTED))!=RESULT::ACCEPTED)return false;
     if(submit(FIXTURE(2,4,PHASE::ADMITTED))!=RESULT::ACCEPTED)return false;
+    if(!q.ADMITTED(1,9)||!q.ADMITTED(2,9)||q.ADMITTED(1,8))return false;
     if(submit(FIXTURE(2,5,PHASE::COMPLETED))!=RESULT::ACCEPTED)return false;
     if(submit(FIXTURE(1,6,PHASE::COMPLETED))!=RESULT::ACCEPTED)return false;
     auto altered=a;altered.phase=PHASE::WITHDRAWN;
     return submit(altered)==RESULT::CONFLICT&&q.SIZE()==6&&q.WAITING().size==0&&
-        EXACT(*q.AT(0),a);
+        EXACT(*q.AT(0),a)&&!q.ADMITTED(1,9);
 }
 struct ORG final {};
 struct INT final {static constexpr bool VERIFY() noexcept{return swe::queue_custody::VERIFY();}};
