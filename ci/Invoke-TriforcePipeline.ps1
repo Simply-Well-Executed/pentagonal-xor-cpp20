@@ -61,6 +61,15 @@ Invoke-Stage 'atomix-half-phiping' {
     $atomixDir=Join-Path $evidence ('atomix-'+[Guid]::NewGuid().ToString('N'))
     & pwsh -NoLogo -NoProfile -NonInteractive -File (Join-Path $root 'ci/Invoke-AtomixHalfPhiping.ps1') -RepositoryRoot $root -EvidenceDirectory $atomixDir
 }
+# Backported from bookstore PR #1 and fixed after upstream PR #79 findings.
+# These stages are bracketed by the original authoritative TRIFORCE gate.
+Invoke-Stage 'guard-external-evidence' {
+    & pwsh -NoLogo -NoProfile -NonInteractive -File (Join-Path $root 'ci/Test-ExternalEvidenceBoundary.ps1') -RepositoryRoot $root
+}
+Invoke-Stage 'atomix-half-phiping' {
+    $atomixDir=Join-Path $evidence ('atomix-'+[Guid]::NewGuid().ToString('N'))
+    & pwsh -NoLogo -NoProfile -NonInteractive -File (Join-Path $root 'ci/Invoke-AtomixHalfPhiping.ps1') -RepositoryRoot $root -EvidenceDirectory $atomixDir
+}
 Invoke-Stage 'build-native' {
     & $processAuditScript -RepositoryRoot $root -BuildDirectory $nativeBuild `
       -EvidenceDirectory $processEvidence -Operation 'build_native' `
@@ -72,6 +81,9 @@ Invoke-Stage 'execute-native' {
     & $nativeExe
 }
 
+Invoke-Stage 'configure-root' {
+    & cmake -S $root -B $rootBuild -G 'Visual Studio 18 2026' -A x64 `
+      -DBUILD_TESTING=ON -DSWE_STD_FREE_CORE_ONLY=OFF
 Invoke-Stage 'configure-precision' {
     & cmake -S (Join-Path $root 'ci/triforce') -B $rootBuild `
       -G 'Visual Studio 18 2026' -A x64 -DSWE_TRIFORCE_LANE=PRECISION
@@ -79,6 +91,7 @@ Invoke-Stage 'configure-precision' {
 Invoke-Stage 'build-toolong' {
     & $processAuditScript -RepositoryRoot $root -BuildDirectory $rootBuild `
       -EvidenceDirectory $processEvidence -Operation 'build_toolong' `
+      -Targets @('toolong_arithmetic_test','gammagamma_pi_precision_test')
       -Targets @('SILVERHAND')
 }
 Invoke-Stage 'SILVERHAND' {
