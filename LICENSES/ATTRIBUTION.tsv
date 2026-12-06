@@ -1377,3 +1377,5 @@ shared/equilibirium.hpp	233b8d49ed6f0c7756df2c4e1b5f88830f8f1aca	PENNYWORTH_LONG
 docs/EQUILIBIRIUM.md	cefb23668b5bda12bd0e1fa1fc8f37957844b252	PENNYWORTH_LONGHAND	0BSD	Copr.© 2026 by PAUL ALLEN CHEEK mail@pcheek.com C5824	Original EQUILIBIRIUM recovery and ranked 16D geometry contract; native NOT_TESTED
 shared/equilibirium_policy.hpp	45734c89a1c42b517331336564e2d04872f70036	PENNYWORTH_LONGHAND	0BSD	Copr.© 2026 by PAUL ALLEN CHEEK mail@pcheek.com C5824	EQUILIBIRIUM dimensional admission revision; native NOT_TESTED
 docs/EQUILIBIRIUM_DIMENSIONAL_AUDIT.md	ebe4b67b923996da7898758685abe09cca883553	PENNYWORTH_LONGHAND	0BSD	Copr.© 2026 by PAUL ALLEN CHEEK mail@pcheek.com C5824	EQUILIBIRIUM dimensional admission revision; native NOT_TESTED
+shared/DONBASS.hpp	d9196c3ff3d685956979ff0b03298094d6329e20	PENNYWORTH_LONGHAND	0BSD	Copr.© 2026 by PAUL ALLEN CHEEK mail@pcheek.com C5824	User prototype adapted to caller-owned DONBASS simulation; native NOT_TESTED
+docs/DONBASS.md	25bf0b87f4bc125a865c6ec1bc179cf5c8b6da28	PENNYWORTH_LONGHAND	0BSD	Copr.© 2026 by PAUL ALLEN CHEEK mail@pcheek.com C5824	User prototype adapted to caller-owned DONBASS simulation; native NOT_TESTED
