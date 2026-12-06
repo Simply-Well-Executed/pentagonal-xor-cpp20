@@ -8,6 +8,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 // SPDX-License-Identifier: 0BSD
 #ifndef SWE_AUDIT_TOPOLOGY_HPP
 #define SWE_AUDIT_TOPOLOGY_HPP
+#include "nullrpc.hpp"
 #include "quantum_operand_lexicon.hpp"
 
 namespace swe::audit_topology {
@@ -50,5 +51,12 @@ static_assert(DOCUMENT_SHAPED_OPERANDS::first_axis !=
 
 // This is a structural witness, not an entropy evaluator,
 // a Git reconstruction algorithm or a general topology proof.
+// Local interface fixture only; not native/runtime isolation qualification.
+struct LOCAL_ORG final {};
+struct LOCAL_INT final {
+    static constexpr bool VERIFY() noexcept { return OPERANDS::cardinality==DOCUMENTS::cardinality && OPERANDS::first_axis!=DOCUMENTS::first_axis; }
+};
+using LOCAL=SWE::nullRPC<LOCAL_ORG,OPERANDS,LOCAL_INT>;
+static_assert(LOCAL::VERIFY());
 } // namespace swe::audit_topology
 #endif
