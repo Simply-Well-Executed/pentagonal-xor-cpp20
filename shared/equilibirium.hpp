@@ -50,7 +50,8 @@ constexpr MODULE RANKED[DIMENSIONS]={
 struct AXIS {I residual;U source,protocol;bool present,reviewed;};
 struct VECTOR {AXIS axis[DIMENSIONS];U protocol;};
 struct WITNESS {unsigned dimensions,missing_mask,imbalance_mask;U weighted_norm2;STATE state;bool execution_authorized;};
-constexpr WITNESS inspect_lab(const VECTOR& v,unsigned dimensions) noexcept {
+namespace detail {
+constexpr WITNESS inspect_residual(const VECTOR& v,unsigned dimensions) noexcept {
  WITNESS r{};r.dimensions=dimensions;
  if(!dimensions||dimensions>DIMENSIONS||!v.protocol)return r;
  for(unsigned i=0;i<dimensions;++i){
@@ -64,12 +65,14 @@ constexpr WITNESS inspect_lab(const VECTOR& v,unsigned dimensions) noexcept {
  r.state=r.imbalance_mask?STATE::IMBALANCE:r.missing_mask?STATE::HOLD:STATE::BALANCED;
  return r;
 }
+} // namespace detail
+consteval WITNESS inspect_lab(const VECTOR& v,unsigned dimensions) noexcept {return detail::inspect_residual(v,dimensions);}
 struct LADDER {WITNESS prefix[DIMENSIONS];};
-constexpr LADDER ascend_lab(const VECTOR& v) noexcept {
+consteval LADDER ascend_lab(const VECTOR& v) noexcept {
  LADDER l{};for(unsigned d=1;d<=DIMENSIONS;++d)l.prefix[d-1]=inspect_lab(v,d);return l;
 }
 constexpr VECTOR fixture() noexcept {VECTOR v{};v.protocol=1;for(unsigned i=0;i<DIMENSIONS;++i)v.axis[i]={0,i+1,1,true,true};return v;}
-constexpr bool verify_ladder() noexcept {
+consteval bool verify_ladder() noexcept {
  const auto v=fixture();const auto l=ascend_lab(v);
  for(unsigned i=0;i<DIMENSIONS;++i)if(l.prefix[i].dimensions!=i+1||l.prefix[i].state!=STATE::BALANCED||l.prefix[i].weighted_norm2||l.prefix[i].execution_authorized)return false;
  for(unsigned i=0;i<DIMENSIONS;++i){auto x=v;x.axis[i].residual=1;const auto p=ascend_lab(x);
@@ -107,7 +110,7 @@ inline bool source_probe_lab(unsigned rank, POLICY::REQUEST request={}) {
 // Ordinary admission never traverses the reserved 13th coordinate.
 constexpr WITNESS inspect(const VECTOR& v,unsigned dimensions) noexcept {
  if(!POLICY::ordinary(dimensions)){WITNESS r{};r.dimensions=dimensions;return r;}
- return inspect_lab(v,dimensions);
+ return detail::inspect_residual(v,dimensions);
 }
 constexpr LADDER ascend(const VECTOR& v) noexcept {
  LADDER l{};for(unsigned d=1;d<=DIMENSIONS;++d)l.prefix[d-1]=inspect(v,d);return l;
