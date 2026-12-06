@@ -70,6 +70,15 @@ Invoke-Stage 'atomix-half-phiping' {
     $atomixDir=Join-Path $evidence ('atomix-'+[Guid]::NewGuid().ToString('N'))
     & pwsh -NoLogo -NoProfile -NonInteractive -File (Join-Path $root 'ci/Invoke-AtomixHalfPhiping.ps1') -RepositoryRoot $root -EvidenceDirectory $atomixDir
 }
+# Backported from bookstore PR #1 and fixed after upstream PR #79 findings.
+# These stages are bracketed by the original authoritative TRIFORCE gate.
+Invoke-Stage 'guard-external-evidence' {
+    & pwsh -NoLogo -NoProfile -NonInteractive -File (Join-Path $root 'ci/Test-ExternalEvidenceBoundary.ps1') -RepositoryRoot $root
+}
+Invoke-Stage 'atomix-half-phiping' {
+    $atomixDir=Join-Path $evidence ('atomix-'+[Guid]::NewGuid().ToString('N'))
+    & pwsh -NoLogo -NoProfile -NonInteractive -File (Join-Path $root 'ci/Invoke-AtomixHalfPhiping.ps1') -RepositoryRoot $root -EvidenceDirectory $atomixDir
+}
 Invoke-Stage 'build-native' {
     & $processAuditScript -RepositoryRoot $root -BuildDirectory $nativeBuild `
       -EvidenceDirectory $processEvidence -Operation 'build_native' `
@@ -92,7 +101,6 @@ Invoke-Stage 'build-toolong' {
     & $processAuditScript -RepositoryRoot $root -BuildDirectory $rootBuild `
       -EvidenceDirectory $processEvidence -Operation 'build_toolong' `
       -Targets @('toolong_arithmetic_test','gammagamma_pi_precision_test')
-      -Targets @('SILVERHAND')
 }
 Invoke-Stage 'SILVERHAND' {
     & pwsh -NoLogo -NoProfile -NonInteractive -File (Join-Path $root 'ci/Invoke-Silverhand.ps1') `
