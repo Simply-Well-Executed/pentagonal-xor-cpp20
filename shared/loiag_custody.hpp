@@ -12,6 +12,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 #include "work_custody.hpp"
 #include "dektana_custody.hpp"
 #include "atomic_bond_custody.hpp"
+#include "integrity_entropy.hpp"
 namespace swe::loiag_custody {
 namespace E=SWE::EDUCATION;
 namespace O=swe::optimization_custody;
@@ -90,6 +91,14 @@ constexpr bool VERIFY() noexcept {
     if(INSPECT(w)!=O::STATE::HOLD) return false;
     w=FIXTURE();w.optimization.clean=O::STATE::HOLD;
     return INSPECT(w)==O::STATE::HOLD;
+}
+// Independent aggregate integrity; local LOIAG qualification is unchanged.
+constexpr auto INTEGRITY(const WITNESS& source,const swe::integrity::WITNESS& w) noexcept {
+    auto evidence=w;
+    evidence.scope_verified=evidence.scope_verified&&D::MATCH(source.key,w.observation_key)&&
+        source.fingerprint.present&&source.fingerprint.identity.sequence==w.receipt&&
+        INSPECT(source)==O::STATE::PASS;
+    return swe::integrity_entropy::OBSERVE(evidence);
 }
 struct ORG final {};
 struct INT final { static constexpr bool VERIFY() noexcept {return swe::loiag_custody::VERIFY();} };
