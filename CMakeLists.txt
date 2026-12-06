@@ -1552,6 +1552,16 @@ if(MSVC AND BUILD_TESTING)
 endif()
 install(FILES shared/BOOLEANSTAR.hpp DESTINATION include/swe)
 
+# THROAT and HUMANIST: synthetic symbol origin and participation model.
+if(MSVC AND BUILD_TESTING)
+  add_executable(throat_humanist_test tests/throat_humanist_test.cpp)
+  target_compile_features(throat_humanist_test PRIVATE cxx_std_20)
+  set_target_properties(throat_humanist_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(throat_humanist_test PRIVATE /W4 /permissive-)
+  add_test(NAME throat_humanist_integrity COMMAND throat_humanist_test)
+endif()
+install(FILES shared/THROAT.hpp DESTINATION include/swe)
+
 # Component admission is separate from historical license reference custody.
 # The approval pin must be independently reviewed, never auto-generated here.
 set(SWE_APPROVED_COMPONENT_INVENTORY_SHA256 "" CACHE STRING "Independently approved component inventory SHA256")
