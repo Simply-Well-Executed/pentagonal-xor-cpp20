@@ -95,8 +95,51 @@ constexpr bool VERIFY() noexcept {
     e.source_id=12;
     return OBSERVE(s,q,cycle,e,false).indication==INDICATION::HOLD && q.SIZE()==1;
 }
+// Explicit composition of supplied SCAFFOLD review and DEKTANA evidence.
+// This observer neither dispatches work nor authenticates supplied receipts.
+struct COMPOSITION {
+    WITNESS signal{};
+    R::S::SCAFFOLD scaffold{};
+    R::D::SUMMARY dektana{};
+    R::D::C::WITNESS conformance{};
+    bool scope_matched{};
+};
+template<unsigned N> constexpr COMPOSITION IMP(const R::SOURCE& s,const Q::QUEUE<N>& q,
+ const R::D::CYCLE& cycle,const R::S::MODULE& module,J::EVIDENCE e,
+ bool require_optimization,R::D::C::OUTCOME expected,bool protocol_matched) noexcept {
+    COMPOSITION c{};
+    c.signal=OBSERVE(s,q,cycle,e,require_optimization);
+    c.scaffold=R::S::REVIEW(module,s.demonstrated);
+    c.dektana=R::D::INSPECT(cycle);
+    c.scope_matched=module.topic==s.topic&&module.claim_id==s.receipt&&
+        module.revision_id==s.key.candidate&&module.protocol_id==s.protocol&&
+        R::D::MATCH(s.key,cycle.key);
+    using A=R::D::C::OUTCOME;
+    c.conformance={expected,A::UNOBSERVED,protocol_matched&&c.scope_matched};
+    if(!c.scope_matched){c.signal.indication=INDICATION::HOLD;return c;}
+    if(c.scaffold.status==R::S::STATUS::CONFLICT)c.signal.indication=INDICATION::CONFLICT;
+    else if(c.signal.indication!=INDICATION::CONFLICT&&
+        c.scaffold.status!=R::S::STATUS::INDEPENDENT_PRACTICE&&
+        c.signal.indication!=INDICATION::BLOCKED)c.signal.indication=INDICATION::HOLD;
+    if(c.signal.indication==INDICATION::CONFLICT||c.signal.indication==INDICATION::BLOCKED)
+        c.conformance.observed=A::FAULT;
+    else if(c.signal.indication==INDICATION::ELIGIBLE)c.conformance.observed=A::SUCCESS;
+    return c;
+}
+constexpr bool IMP_FIXTURE() noexcept {
+    Q::QUEUE<2> q;
+    constexpr R::D::KEY k{1,2,9,4,true};
+    auto cycle=R::D::BEGIN(k);
+    R::SOURCE s{k,1,9,4,11,R::S::TOPIC::PURPOSE,0,0,true,true};
+    R::S::MODULE m{};
+    J::EVIDENCE e{11,4,true,true,true,true,true,true,false};
+    auto c=IMP(s,q,cycle,m,e,true,R::D::C::OUTCOME::SUCCESS,true);
+    return !c.scope_matched&&c.signal.indication==INDICATION::HOLD&&
+        R::D::C::INSPECT(c.conformance)==R::D::C::STATE::HOLD&&q.SIZE()==0;
+}
+static_assert(IMP_FIXTURE());
 struct ORG final {};
-struct INT final {static constexpr bool VERIFY() noexcept{return swe::computation_signal_custody::VERIFY();}};
+struct INT final {static constexpr bool VERIFY() noexcept{return swe::computation_signal_custody::VERIFY()&&IMP_FIXTURE();}};
 using LOCAL=SWE::nullRPC<ORG,WITNESS,INT>;
 static_assert(LOCAL::VERIFY());
 }
