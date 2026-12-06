@@ -49,6 +49,37 @@ constexpr bool BOUNDARIES() noexcept {
     for(unsigned i=0;i<6u;++i) f.bytes[i]=static_cast<BYTE>((CARDINALITY>>(8u*i))&255u);
     return !swe::symbols::DECODE(f).valid;
 }
+constexpr bool WIRE_TEST() noexcept {
+    using namespace swe::symbols;
+    BYTE b[WIRE_BYTES]{11,22,33,44,55,66};
+    if(WRITE({CARDINALITY,true},b,WIRE_BYTES)||
+       WRITE({0,false},b,WIRE_BYTES)||
+       WRITE({0,true},b,WIRE_BYTES-1u)||
+       WRITE({0,true},nullptr,WIRE_BYTES)) return false;
+    for(unsigned i=0;i<WIRE_BYTES;++i) if(b[i]!=(i+1u)*11u) return false;
+    if(READ(nullptr,WIRE_BYTES).valid||READ(b,0).valid||
+       READ(b,WIRE_BYTES-1u).valid||READ(b,WIRE_BYTES+1u).valid) return false;
+    if(!WRITE({621953ULL,true},b,WIRE_BYTES)) return false;
+    if(b[0]!=0x81u||b[1]!=0x7Du||b[2]!=0x09u||b[3]||b[4]||b[5]) return false;
+    if(!READ(b,WIRE_BYTES).valid||READ(b,WIRE_BYTES).identity!=621953ULL) return false;
+    for(unsigned bit=6;bit<8;++bit){
+        b[5]=static_cast<BYTE>(1u<<bit);
+        if(READ(b,WIRE_BYTES).valid) return false;
+    }
+    if(!WRITE({CARDINALITY-1u,true},b,WIRE_BYTES)) return false;
+    const auto max=READ(b,WIRE_BYTES);
+    return max.valid&&max.identity==CARDINALITY-1u;
+}
+constexpr bool OFFSET_TEST() noexcept {
+    WORD expected=0;
+    for(unsigned k=1;k<=16u;++k){
+        if(OFFSET(k)!=expected) return false;
+        expected+=COUNT(16u,k);
+    }
+    return OFFSET(17u)==expected&&expected==CARDINALITY&&OFFSET(0)==0&&OFFSET(18)==0;
+}
+static_assert(WIRE_TEST());
+static_assert(OFFSET_TEST());
 static_assert(BOUNDARIES());
 static_assert(swe::burnedratebits::WIDTH(1)==0);
 static_assert(swe::burnedratebits::WIDTH(2)==1);
@@ -56,7 +87,7 @@ static_assert(swe::burnedratebits::WIDTH(3)==2);
 static_assert(swe::burnedratebits::WIDTH(~WORD{0})==64);
 }
 int main(){
-    if(!BOUNDARIES()) return 1;
+    if(!BOUNDARIES()||!WIRE_TEST()||!OFFSET_TEST()) return 1;
     // Exhaustive length-six rank domain; every rank decoded, re-ranked,
     // packed and unpacked. Other lengths use deterministic strata.
     for(WORD id=OFFSET(6);id<OFFSET(7);++id) if(!ROUNDTRIP(id)) return 2;
