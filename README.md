@@ -208,3 +208,7 @@ The [pre-refactor 624-line README snapshot](docs/README_SNAPSHOT_PRE_CURRENT_MAP
 ## AIRMAN exploration laboratory
 
 [3D-THAILONGA / AERIS / NULL0 HEX99 / D64-D97-D20 TRIFORCE](docs/AIRMAN.md) includes source-preserving geometry, signed Euler jig, orbital schematics, configuration and constellation witnesses, and the separate native `airman_viewer` target. RELEASE=HOLD pending native and accessibility qualification.
+
+## STANDARD/1 contribution philosophy
+
+See [STANDARD](docs/STANDARD.md) and [C++20 contract](shared/STANDARD.hpp). All future contributions must preserve source, disclose assumptions and counterpoint, and distinguish authored tests from executed evidence. Drafts remain HOLD until qualification.

@@ -169,6 +169,9 @@ No GitHub-hosted CI or automatic release job is configured on the current native
 
 The project is licensed under [0BSD](LICENSE).
 
+## STANDARD/1 (mandatory for future contributions)
+
+Apply [STANDARD/1](docs/STANDARD.md) to every contribution: declare scope, source revision, assumptions, counterpoint, invariants, regression evidence, native MSVC status, attribution/PENCE, accessibility and explicit approval. Missing or failed required evidence is HOLD; retain original records and disclose limitations. Exploratory models are not production or clinical claims. Existing stricter rules remain in force; this policy does not itself configure branch protection.
 
 ## INTEGRITY silver thread and ENTROPY observation
 
