@@ -8,6 +8,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 // SPDX-License-Identifier: 0BSD
 #ifndef SWE_OPERAND_VOCABULARY_CUSTODY_HPP
 #define SWE_OPERAND_VOCABULARY_CUSTODY_HPP
+#include "nullrpc.hpp"
 #include "quantum_operand_lexicon.hpp"
 namespace swe::operand_custody {
 namespace q = swe::quantum_operands;
@@ -31,5 +32,12 @@ static_assert(!entropy_observation.domain_defined);
 static_assert(!q::evaluable(*q::lookup_exact("=p", 2u)));
 static_assert(q::lookup_exact("=p", 2u)->mode == MODE::Stability);
 static_assert(q::lookup_exact("=/", 2u)->notation == q::Notation::Inferred);
+// Local interface fixture only; not native/runtime isolation qualification.
+struct LOCAL_ORG final {};
+struct LOCAL_INT final {
+    static constexpr bool VERIFY() noexcept { return !entropy_observation.domain_defined && q::conceptual_mode_slots==42; }
+};
+using LOCAL=SWE::nullRPC<LOCAL_ORG,MEASUREMENT_SLOT,LOCAL_INT>;
+static_assert(LOCAL::VERIFY());
 } // namespace swe::operand_custody
 #endif
