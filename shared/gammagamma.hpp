@@ -1,3 +1,10 @@
+/*
+Copr.© 2026 by PAUL ALLEN CHEEK mail@pcheek.com C5824
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+*/
 // SPDX-License-Identifier: 0BSD
 // Copyright (c) 2026 Paul Allen Cheek
 // GammaGamma: source-preserving decimal COMPONENT factorial difference.
@@ -6,6 +13,7 @@
 #define SWE_GAMMAGAMMA_HPP
 
 #include "toolong.hpp"
+#include "toolong_q62_core.hpp"
 #include <algorithm>
 #include <cstdint>
 #include <string>
@@ -109,7 +117,7 @@ struct DecimalToken { std::string_view text; };
 // Keep the author's π integer digits fixed; caller chooses the decimal point.
 // This cannot silently turn π into ordinary irrational pi or guess a split.
 inline constexpr std::string_view pi_digits="314159265358979323";
-inline constexpr std::uint64_t pi_integer=314159265358979323ULL;
+inline constexpr std::uint64_t pi_integer=toolong_q62::pi.expected_integer;
 inline constexpr std::string_view bipi_square=
     "98696044010893585656621344341538329";
 [[nodiscard]] inline toolong bipi_exact() {

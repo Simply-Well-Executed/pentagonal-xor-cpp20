@@ -1,3 +1,15 @@
+# Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824
+#
+# Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
+#
+# THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+# Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824
+# 
+# Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
+# 
+# THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+# SPDX-License-Identifier: 0BSD
 cmake_minimum_required(VERSION 3.23)
 # PR #32 current compiler policy: fail before project() for named Clang
 # drivers and native Apple/OpenBSD hosts without an approved alternative.
@@ -62,6 +74,60 @@ endif()
 # experiments remain available with the explicit OFF setting. Core-only builds
 # compile one ISO C++20 object and create a native static archive, without any
 # STL source includes, C++ runtime link step, network fetch or executable tests.
+# REDUX/1: project-local STD-free C++20 header library.
+add_library(REDUX INTERFACE)
+target_include_directories(REDUX INTERFACE
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/shared>
+  $<INSTALL_INTERFACE:include/swe>)
+target_compile_features(REDUX INTERFACE cxx_std_20)
+install(FILES shared/redux.hpp shared/ariari.hpp DESTINATION include/swe)
+# LCD/1: independent namespace-free exact quotient libram.
+add_library(LCD INTERFACE)
+target_include_directories(LCD INTERFACE
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/shared>
+  $<INSTALL_INTERFACE:include/swe>)
+target_compile_features(LCD INTERFACE cxx_std_20)
+install(FILES shared/LCD.hpp shared/TALON.hpp DESTINATION include/swe)
+
+add_library(ARIARI INTERFACE)
+target_link_libraries(ARIARI INTERFACE REDUX)
+target_compile_features(ARIARI INTERFACE cxx_std_20)
+
+# WATCHGUARD root build dependency; runtime adapters are explicit.
+add_library(WATCHGUARD STATIC shared/WATCHGUARD.cpp shared/SWEATER.cpp shared/BAKED.cpp)
+target_compile_features(WATCHGUARD PUBLIC cxx_std_20)
+target_include_directories(WATCHGUARD PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/shared>
+  $<INSTALL_INTERFACE:include/swe>)
+target_link_libraries(WATCHGUARD PRIVATE kernel32)
+install(TARGETS WATCHGUARD ARCHIVE DESTINATION lib)
+install(FILES shared/WATCHGUARD.hpp shared/SWEATER.hpp shared/BAKED.hpp DESTINATION include/swe)
+# BAKED source attestation is optional until an independently approved manifest exists.
+set(SWE_BAKED_MANIFEST "" CACHE FILEPATH "Externally approved SHA-256 manifest of all tracked source-tree files")
+if(SWE_BAKED_MANIFEST)
+  find_program(SWE_BAKED_LOCAL_GIT NAMES git REQUIRED)
+  add_custom_target(baked_source_integrity
+    COMMAND "${CMAKE_COMMAND}" "-DROOT=${CMAKE_CURRENT_SOURCE_DIR}"
+      "-DMANIFEST=${SWE_BAKED_MANIFEST}" "-DGIT=${SWE_BAKED_LOCAL_GIT}"
+      -P "${CMAKE_CURRENT_SOURCE_DIR}/ci/BAKED_SOURCE.cmake"
+    VERBATIM)
+  add_dependencies(WATCHGUARD baked_source_integrity)
+else()
+  message(STATUS "BAKED source attestation: UNQUALIFIED (no approved manifest)")
+endif()
+function(swe_watchguard_dependencies directory)
+  get_property(targets DIRECTORY "${directory}" PROPERTY BUILDSYSTEM_TARGETS)
+  foreach(t IN LISTS targets)
+    if(NOT t STREQUAL "WATCHGUARD" AND NOT t STREQUAL "baked_source_integrity")
+      add_dependencies(${t} WATCHGUARD)
+    endif()
+  endforeach()
+  get_property(children DIRECTORY "${directory}" PROPERTY SUBDIRECTORIES)
+  foreach(child IN LISTS children)
+    swe_watchguard_dependencies("${child}")
+  endforeach()
+endfunction()
+
 option(SWE_STD_FREE_CORE_ONLY
   "Build native STD-free Suite plus canonical DecaSigma/TriPi/COREAO/stability headers" OFF)
 if(SWE_STD_FREE_CORE_ONLY)
@@ -81,13 +147,67 @@ if(SWE_STD_FREE_CORE_ONLY)
     shared/pentagonal_xor_std_free.h
     shared/deca_sigma.hpp
     shared/tri_pi.hpp
+    shared/euler_pi_inverse_square.hpp
+    shared/sigma_form_geometry.hpp
+    shared/sigma_form_area_q62.hpp
+    shared/right_triangle_f123_original.hpp
+    shared/f123_eighth_fold_experiment.hpp
+    shared/sigma_e_redaxualchoice.hpp
+    shared/sigma_f_redaxualchoice.hpp
+    shared/four_pyramid_reduxualchoice.hpp
+    shared/u_circle_fit.hpp
+    shared/minza_topology_incidence.hpp
+    shared/xdr_rdx_fold_tork.hpp
+    shared/minza_direct_ping_bidi.hpp
+    shared/minza_direct_ping_tridi.hpp
+    shared/three_geometric_folds.hpp
+    shared/rectangloid_primitive_cxx20.hpp
+    shared/toolong_q62_core.hpp
+    shared/slidingtoolong.hpp
+    shared/eulers_jig_canonical.hpp
     shared/coreao.hpp
+    shared/ARTISM.hpp
+    shared/FORECASTING.hpp
+    shared/TOPOLOGY_MODEL.hpp
+    shared/THREAD_TOPOLOGY.hpp
+    shared/STRINGYTOOLONG_SHINYJEWEL.hpp
+    shared/COLLEGE_HOMEWORK_AKA_DIRECTED_DISCOVERY.hpp
+    shared/PROCESSOR.hpp
+    shared/CORNERSTONE.hpp
+    shared/NEAT.hpp
+    shared/STANDARDIZATION.hpp
+    shared/TIDY.hpp
+    shared/SCAFFOLD.hpp
+    shared/KUNTING.hpp
+    shared/PSYCHOANALYSIS.hpp
+    shared/STARS.hpp
+    shared/IDEA.hpp
+    shared/redux.hpp
+    shared/THAILONGA_KREBS.hpp
+    shared/RESPIRATION_LAB.hpp
+    shared/THAILONZA.hpp
+    shared/ALONZ_ROOM.hpp
+    shared/THAILONGA.hpp
+    shared/JUNGIAN_ROOF.hpp
+    shared/THIRD.hpp
+    shared/DISCOVERY_LEARNING.hpp
     shared/coreao_gain.hpp
     shared/coreo_stereo.hpp
     shared/stability10d.hpp
     shared/quantum_operand_lexicon.hpp
+    shared/recovery.hpp
+    shared/physicals_swimming.hpp
+    shared/spherroid.hpp
+    shared/physics_lab_geometry.hpp
+    shared/physics_lab_formulium.hpp
     DESTINATION include/swe)
   message(STATUS "IRON native STD-free Suite and canonical scalar audits: archive-only, no legacy targets")
+  # Archive-only output is not full PRECISION qualification.
+  add_custom_target(PRECISION
+    COMMAND "${CMAKE_COMMAND}" -E echo "PRECISION|HOLD|archive_only_no_full_validation"
+    COMMAND "${CMAKE_COMMAND}" -E false
+    VERBATIM)
+  swe_watchguard_dependencies("${CMAKE_CURRENT_SOURCE_DIR}")
   return()
 endif()
 
@@ -147,8 +267,242 @@ install(FILES
   DESTINATION include/swe)
 install(FILES shared/quantum_operand_lexicon.hpp DESTINATION include/swe)
 
+# Independently authored 0BSD NiteRex / Web9.X core and native XHTML projection.
+# These targets do not claim a complete browser, certificate verification or
+# historical archive certification. Keep existing parity and witness APIs intact.
+if(WIN32)
+  add_executable(niterex_web9x_xhtml src/niterex_web9x_xhtml_renderer.cpp)
+  target_include_directories(niterex_web9x_xhtml PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include)
+  target_compile_features(niterex_web9x_xhtml PRIVATE cxx_std_20)
+  set_target_properties(niterex_web9x_xhtml PROPERTIES
+    CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  install(TARGETS niterex_web9x_xhtml RUNTIME DESTINATION bin)
+endif()
+install(FILES shared/polarity.hpp shared/toolonga_positive.hpp shared/toolonga_negative.hpp
+  shared/commonlaw_marriage.hpp shared/reforging.hpp shared/nullrpc.hpp DESTINATION include/swe)
+install(FILES shared/tsar.hpp DESTINATION include/swe)
+install(FILES shared/INNOVATION.hpp shared/SDLC_VARIABLE_BEST_PRACTICES_MODEL.hpp DESTINATION include/swe)
 include(CTest)
+install(FILES shared/JUSTICE.hpp shared/POLICEWORK.hpp shared/UNKNOWN_PRESERVED.hpp shared/ICOR.hpp shared/LASAGNA.hpp shared/FORENSIC_SCIENCES.hpp shared/FORENSICS_CIA_NINE.hpp shared/DIGITAL_FORENSICS.hpp shared/HUMAN_QUESTION.hpp shared/SCALPULA.hpp shared/physics_lab_formulium.hpp DESTINATION include/swe)
+install(FILES shared/PSYCHOANALYSIS.hpp shared/STARS.hpp shared/IDEA.hpp shared/COMMON_LAW.hpp shared/KUNTING.hpp shared/TIDY.hpp shared/SCAFFOLD.hpp shared/NEAT.hpp shared/STANDARDIZATION.hpp shared/CORNERSTONE.hpp shared/PROCESSOR.hpp shared/COLLEGE_HOMEWORK_AKA_DIRECTED_DISCOVERY.hpp shared/coreao.hpp shared/tri_pi.hpp shared/deca_sigma.hpp shared/redux.hpp DESTINATION include/swe)
+# FORECASTING: exact half-unit aesthetic coordinates and provenance.
+install(FILES shared/ARTISM.hpp shared/FORECASTING.hpp shared/TOPOLOGY_MODEL.hpp shared/THREAD_TOPOLOGY.hpp DESTINATION include/swe)
+install(FILES shared/ARTISM.hpp shared/FORECASTING.hpp shared/TOPOLOGY_MODEL.hpp shared/THREAD_TOPOLOGY.hpp
+  shared/STRINGYTOOLONG_SHINYJEWEL.hpp shared/toolong_q62_core.hpp shared/slidingtoolong.hpp shared/eulers_jig_canonical.hpp DESTINATION include/swe)
 if(BUILD_TESTING)
+    add_executable(forecasting_test tests/forecasting_test.cpp)
+    target_compile_features(forecasting_test PRIVATE cxx_std_20)
+    add_test(NAME forecasting_centrix_trace COMMAND forecasting_test)
+    add_executable(topology_model_test tests/topology_model_test.cpp)
+    target_compile_features(topology_model_test PRIVATE cxx_std_20)
+    add_test(NAME topology_quaditionary_fielding COMMAND topology_model_test)
+    add_executable(thread_topology_test tests/thread_topology_test.cpp)
+    target_compile_features(thread_topology_test PRIVATE cxx_std_20)
+    add_test(NAME thread_topology_999 COMMAND thread_topology_test)
+    add_executable(dragon_bite_test tests/dragon_bite_test.cpp)
+    target_compile_features(dragon_bite_test PRIVATE cxx_std_20)
+    add_test(NAME dragon_bite_equal_representations COMMAND dragon_bite_test)
+    add_executable(directed_discovery_test tests/directed_discovery_test.cpp)
+    target_compile_features(directed_discovery_test PRIVATE cxx_std_20)
+    add_test(NAME directed_discovery_core_clock COMMAND directed_discovery_test)
+    add_executable(processor_test tests/processor_test.cpp)
+    target_compile_features(processor_test PRIVATE cxx_std_20)
+    add_test(NAME processor_clock_coreao_airgap COMMAND processor_test)
+    add_executable(cornerstone_test tests/cornerstone_test.cpp)
+    target_compile_features(cornerstone_test PRIVATE cxx_std_20)
+    add_test(NAME cornerstone_frequency_natural_queue COMMAND cornerstone_test)
+    add_executable(neat_test tests/neat_test.cpp)
+    target_compile_features(neat_test PRIVATE cxx_std_20)
+    add_test(NAME neat_evidence_review COMMAND neat_test)
+    add_executable(tidy_test tests/tidy_test.cpp)
+    target_compile_features(tidy_test PRIVATE cxx_std_20)
+    add_test(NAME tidy_study_plan COMMAND tidy_test)
+    add_executable(scaffold_test tests/scaffold_test.cpp)
+    target_compile_features(scaffold_test PRIVATE cxx_std_20)
+    add_test(NAME scaffold_cornerstone_dependencies COMMAND scaffold_test)
+    add_executable(kunting_test tests/kunting_test.cpp)
+    target_compile_features(kunting_test PRIVATE cxx_std_20)
+    add_test(NAME kunting_practicum_review COMMAND kunting_test)
+    add_executable(stars_test tests/stars_test.cpp)
+    target_compile_features(stars_test PRIVATE cxx_std_20)
+    add_test(NAME stars_seven_witness_parity COMMAND stars_test)
+    add_executable(idea_test tests/idea_test.cpp)
+    target_compile_features(idea_test PRIVATE cxx_std_20)
+    add_test(NAME idea_nuance_cling_review COMMAND idea_test)
+    add_executable(lasagna_test tests/lasagna_test.cpp)
+    target_compile_features(lasagna_test PRIVATE cxx_std_20)
+    add_test(NAME lasagna_layered_evidence COMMAND lasagna_test)
+endif()
+# RESPIRATION LAB: abstract evidence pivot, no physical control.
+install(FILES shared/THAILONGA_KREBS.hpp shared/RESPIRATION_LAB.hpp
+  shared/THAILONZA.hpp shared/THAILONGA.hpp shared/JUNGIAN_ROOF.hpp shared/ALONZ_ROOM.hpp DESTINATION include/swe)
+if(BUILD_TESTING)
+    add_executable(respiration_lab_test tests/respiration_lab_test.cpp)
+    target_compile_features(respiration_lab_test PRIVATE cxx_std_20)
+    add_test(NAME respiration_lab_evidence_pivot COMMAND respiration_lab_test)
+    add_executable(alonz_room_test tests/alonz_room_test.cpp)
+    target_compile_features(alonz_room_test PRIVATE cxx_std_20)
+    add_test(NAME alonz_room_stratifiar COMMAND alonz_room_test)
+endif()
+# THIRD: exact rational proportion and ARTISM geometry.
+install(FILES shared/THIRD.hpp shared/DISCOVERY_LEARNING.hpp DESTINATION include/swe)
+if(BUILD_TESTING)
+    add_executable(third_test tests/third_test.cpp)
+    target_compile_features(third_test PRIVATE cxx_std_20)
+    add_test(NAME third_exact_proportion COMMAND third_test)
+    add_executable(discovery_learning_test tests/discovery_learning_test.cpp)
+    target_compile_features(discovery_learning_test PRIVATE cxx_std_20)
+    add_test(NAME discovery_learning_evidence COMMAND discovery_learning_test)
+endif()
+# SMUDGE: recovered model witnesses, registered once.
+if(BUILD_TESTING)
+    add_executable(honesty_test tests/honesty_test.cpp)
+    target_compile_features(honesty_test PRIVATE cxx_std_20)
+    add_test(NAME honesty_qualification COMMAND honesty_test)
+    add_executable(continuity_test tests/continuity_test.cpp)
+    target_compile_features(continuity_test PRIVATE cxx_std_20)
+    add_test(NAME continuity_qualification COMMAND continuity_test)
+    add_executable(psychology_thesis_test tests/psychology_thesis_test.cpp)
+    target_compile_features(psychology_thesis_test PRIVATE cxx_std_20)
+    add_test(NAME psychology_thesis_qualification COMMAND psychology_thesis_test)
+    add_executable(tree_pli_worker_test tests/tree_pli_worker_test.cpp)
+    target_compile_features(tree_pli_worker_test PRIVATE cxx_std_20)
+    add_test(NAME tree_pli_worker_qualification COMMAND tree_pli_worker_test)
+    add_executable(elitism_test tests/elitism_test.cpp)
+    target_compile_features(elitism_test PRIVATE cxx_std_20)
+    add_test(NAME elitism_qualification COMMAND elitism_test)
+    add_executable(communism_test tests/communism_test.cpp)
+    target_compile_features(communism_test PRIVATE cxx_std_20)
+    add_test(NAME communism_qualification COMMAND communism_test)
+endif()
+install(FILES shared/SigmaSwarmingPi.hpp shared/HONESTY.hpp shared/STANDARD.hpp shared/CONTINUITY.hpp shared/PSYCHOLOGY_THESIS.hpp shared/tree_pli_worker.hpp shared/ELITISM.hpp shared/COMMUNISM.hpp DESTINATION include/swe)
+
+# REJUVINATE / ONE TREE: independent constexpr witnesses.
+if(BUILD_TESTING)
+    add_executable(rejuvinate_models_test tests/rejuvinate_models_test.cpp)
+    target_compile_features(rejuvinate_models_test PRIVATE cxx_std_20)
+    add_test(NAME rejuvinate_models COMMAND rejuvinate_models_test)
+endif()
+install(FILES shared/REJUVINATE.hpp shared/QuadPiSigma.hpp shared/BOND.hpp shared/REJOIYCE.hpp shared/ROUTE.hpp shared/FOXLOXBOX.hpp
+    shared/HARNESSING_BASKET.hpp shared/ROP_TIE_KNOT.hpp shared/SMUDGING.hpp
+    DESTINATION include/swe)
+
+if(BUILD_TESTING)
+    add_executable(innovation_test tests/innovation_test.cpp)
+    target_compile_features(innovation_test PRIVATE cxx_std_20)
+    add_test(NAME innovation_flat_orb_reconciliation COMMAND innovation_test)
+    add_executable(economy_test tests/economy_test.cpp)
+    target_compile_features(economy_test PRIVATE cxx_std_20)
+    add_test(NAME economy_source_preservation COMMAND economy_test)
+    add_executable(elitism_test tests/elitism_test.cpp)
+    target_compile_features(elitism_test PRIVATE cxx_std_20)
+    add_test(NAME elitism_no_waiver COMMAND elitism_test)
+    add_executable(communism_test tests/communism_test.cpp)
+    target_compile_features(communism_test PRIVATE cxx_std_20)
+    add_test(NAME communism_common_standard COMMAND communism_test)
+    add_executable(quantum_vision_test tests/quantum_vision_test.cpp)
+    target_compile_features(quantum_vision_test PRIVATE cxx_std_20)
+    add_test(NAME quantum_vision_pentapi COMMAND quantum_vision_test)
+    install(FILES shared/QUANTUM_VISION.hpp DESTINATION include/swe)
+    add_executable(sdlc_variable_best_practices_test tests/sdlc_variable_best_practices_test.cpp)
+    target_compile_features(sdlc_variable_best_practices_test PRIVATE cxx_std_20)
+    add_test(NAME sdlc_user_type_casing_not_guessing COMMAND sdlc_variable_best_practices_test)
+
+    add_executable(jungian_roof_test tests/jungian_roof_test.cpp)
+    target_compile_features(jungian_roof_test PRIVATE cxx_std_20)
+    add_test(NAME jungian_roof_dutch_fold COMMAND jungian_roof_test)
+endif()
+
+if(BUILD_TESTING)
+    add_executable(commonlaw_marriage_inverted_test tests/commonlaw_marriage_inverted_test.cpp)
+    target_compile_features(commonlaw_marriage_inverted_test PRIVATE cxx_std_20)
+    add_test(NAME commonlaw_marriage_inverted_test COMMAND commonlaw_marriage_inverted_test)
+    add_executable(tsar_test tests/tsar_test.cpp)
+    target_compile_features(tsar_test PRIVATE cxx_std_20)
+    add_test(NAME tsar_signed_cancellation COMMAND tsar_test)
+
+    add_executable(reforging_test tests/reforging_test.cpp)
+    target_compile_features(reforging_test PRIVATE cxx_std_20)
+    add_test(NAME reforging_kite_three_routes COMMAND reforging_test)
+
+    add_executable(polarity_test tests/polarity_test.cpp)
+    target_compile_features(polarity_test PRIVATE cxx_std_20)
+    add_test(NAME polarity_complementary_witnesses COMMAND polarity_test)
+
+    # WIKI/1: read-only native documentation graph verification.
+    # ATTENUATION/1: independent exact numeric and Unicode witnesses.
+    add_executable(attenuation_test tests/ATTENUATION_TEST.cpp)
+    target_compile_features(attenuation_test PRIVATE cxx_std_20)
+    target_compile_options(attenuation_test PRIVATE /WX /utf-8)
+    add_test(NAME attenuation_bridge_exact COMMAND attenuation_test)
+    add_executable(airman_viewer diaery/airman_viewer.cpp)
+    target_compile_features(airman_viewer PRIVATE cxx_std_20)
+    target_compile_options(airman_viewer PRIVATE /O2 /W4 /utf-8)
+    target_link_libraries(airman_viewer PRIVATE user32 gdi32 kernel32)
+    add_executable(thailonga3d_test tests/THAILONGA3D_TEST.cpp)
+    target_compile_features(thailonga3d_test PRIVATE cxx_std_20)
+    target_compile_options(thailonga3d_test PRIVATE /O2 /W4 /WX /utf-8)
+    add_test(NAME thailonga3d_exact_topology COMMAND thailonga3d_test)
+    add_executable(wiki wiki.cpp)
+    target_compile_features(wiki PRIVATE cxx_std_20)
+    target_compile_options(wiki PRIVATE /WX /utf-8 /constexpr:steps1000000)
+    add_test(NAME wiki_circular_references COMMAND wiki)
+    set_tests_properties(wiki_circular_references PROPERTIES
+      WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+    # Namespace-free composition: co-include independent libraries and compile
+    # each standalone permutation as its own translation unit.
+    add_executable(namespace_free_test tests/namespace_free_test.cpp
+      docs/experiments/fuckitin_standalone.cpp
+      docs/experiments/zipitup_standalone.cpp
+      docs/experiments/zipitdown_standalone.cpp
+      docs/experiments/zipitout_standalone.cpp)
+    target_link_libraries(namespace_free_test PRIVATE LCD ARIARI)
+    add_test(NAME namespace_free_composition_65025 COMMAND namespace_free_test)
+    add_executable(talon_test tests/TALON_TEST.cpp)
+    target_link_libraries(talon_test PRIVATE LCD)
+    target_compile_options(talon_test PRIVATE /WX /constexpr:steps1000000 /fp:precise)
+    add_test(NAME talon_256_cycles_terminal_velocity COMMAND talon_test)
+    add_executable(lcd_test tests/LCD_TEST.cpp)
+    target_link_libraries(lcd_test PRIVATE LCD)
+    target_compile_options(lcd_test PRIVATE /WX)
+    add_test(NAME lcd_256_cycles_exact_quotient COMMAND lcd_test)
+    add_executable(ariari_test tests/ariari_test.cpp)
+    target_link_libraries(ariari_test PRIVATE ARIARI)
+    add_test(NAME ariari_fusion_exact_roundtrip COMMAND ariari_test)
+    add_executable(ariari_standalone docs/experiments/ARIRANG.cpp)
+    target_compile_features(ariari_standalone PRIVATE cxx_std_20)
+    add_test(NAME ariari_standalone_exact_roundtrip COMMAND ariari_standalone)
+    add_executable(ariari_toolong_test tests/ariari_toolong_test.cpp)
+    target_link_libraries(ariari_toolong_test PRIVATE ARIARI)
+    add_test(NAME ariari_toolong_gammagamma_composition COMMAND ariari_toolong_test)
+    add_executable(redux_test tests/redux_test.cpp)
+    target_link_libraries(redux_test PRIVATE REDUX)
+    add_test(NAME redux_exact_reduction COMMAND redux_test)
+    add_executable(redux_optimization_test tests/redux_optimization_test.cpp)
+    target_link_libraries(redux_optimization_test PRIVATE REDUX)
+    add_test(NAME redux_source_arithmetic_equivalence COMMAND redux_optimization_test)
+    # DAKATANA-01: use existing native CTest pipeline, no new remote jobs.
+    add_subdirectory(docs/experiments/LF9WN9Z)
+    add_executable(dakatana_physics_test tests/dakatana_physics_test.cpp)
+    target_link_libraries(dakatana_physics_test PRIVATE LF9WN9Z)
+    add_test(NAME dakatana_physics_exact_batch COMMAND dakatana_physics_test)
+    set_tests_properties(dakatana_physics_exact_batch PROPERTIES
+      ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:$<TARGET_FILE_DIR:LF9WN9Z>")
+    set_source_files_properties(docs/experiments/REDUX.C PROPERTIES LANGUAGE CXX)
+    add_executable(redux_standalone docs/experiments/REDUX.C)
+    target_compile_options(redux_standalone PRIVATE /TP)
+    target_compile_features(redux_standalone PRIVATE cxx_std_20)
+    add_test(NAME redux_standalone_exact_reduction COMMAND redux_standalone)
+
+    add_executable(niterex_web9x_ninebit_test tests/niterex_web9x_ninebit_test.cpp)
+    target_include_directories(niterex_web9x_ninebit_test PRIVATE
+      ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_compile_features(niterex_web9x_ninebit_test PRIVATE cxx_std_20)
+    set_target_properties(niterex_web9x_ninebit_test PROPERTIES
+      CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+    add_test(NAME niterex_web9x_ninebit_exhaustive
+      COMMAND niterex_web9x_ninebit_test)
     if(TARGET pentagonal_xor_std_free)
       add_test(NAME parity_std_free_example COMMAND
         pentagonal_xor_std_free 0.80 0.70 0.90 0.60 0.95)
@@ -342,13 +696,33 @@ install(EXPORT swe_audit_headers_targets
 install(FILES
     shared/deca_sigma.hpp
     shared/tri_pi.hpp
+    shared/euler_pi_inverse_square.hpp
+    shared/sigma_form_geometry.hpp
+    shared/sigma_form_area_q62.hpp
+    shared/right_triangle_f123_original.hpp
+    shared/f123_eighth_fold_experiment.hpp
+    shared/sigma_e_redaxualchoice.hpp
+    shared/sigma_f_redaxualchoice.hpp
+    shared/four_pyramid_reduxualchoice.hpp
+    shared/u_circle_fit.hpp
+    shared/minza_topology_incidence.hpp
+    shared/xdr_rdx_fold_tork.hpp
+    shared/minza_direct_ping_bidi.hpp
+    shared/minza_direct_ping_tridi.hpp
+    shared/three_geometric_folds.hpp
+    shared/rectangloid_primitive_cxx20.hpp
+    shared/toolong_q62_core.hpp
+    shared/slidingtoolong.hpp
+    shared/eulers_jig_canonical.hpp
     shared/coreao.hpp
     shared/coreao_gain.hpp
     shared/gammagamma.hpp
+    shared/ariari_toolong.hpp
     shared/pi_precision.hpp
     shared/toolong.hpp
     shared/toolong_ratio.hpp
     shared/toolong_bits.hpp
+    shared/toolong_q62.hpp
     shared/toolong_photon_model.hpp
     shared/stability10d.hpp
     shared/coreo_stereo.hpp
@@ -530,6 +904,8 @@ install(EXPORT swe_sigma_penta_ping_targets
   DESTINATION lib/cmake/SWESigmaPentaPing)
 install(FILES
   shared/sigma_penta_ping.hpp
+  shared/handi_sigmapi.hpp
+  shared/handi_rot_triad.hpp
   shared/sigmadi_handecasigma_presentation.hpp
   shared/sigmadi_collision12.hpp
   DESTINATION include/swe)
@@ -538,6 +914,17 @@ install(FILES
   docs/SIGMA_PENTA_HAN_VISTA_BOARD.svg
   DESTINATION share/doc/pentagonal-xor)
 if(BUILD_TESTING)
+  add_executable(handi_sigmapi_test tests/handi_sigmapi_test.cpp)
+  target_compile_features(handi_sigmapi_test PRIVATE cxx_std_20)
+  set_target_properties(handi_sigmapi_test PROPERTIES
+    CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  if(MSVC)
+    target_compile_options(handi_sigmapi_test PRIVATE /O2)
+  else()
+    target_compile_options(handi_sigmapi_test PRIVATE -O2)
+  endif()
+  add_test(NAME handi_sigmapi_observation_not_automatic_pass
+           COMMAND handi_sigmapi_test)
   add_executable(sigma_penta_ping_test tests/sigma_penta_ping_test.cpp)
   target_compile_features(sigma_penta_ping_test PRIVATE cxx_std_20)
   add_test(NAME sigma_penta_ping_triple_ring_and_braid
@@ -610,6 +997,22 @@ if(BUILD_TESTING)
     CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
   add_test(NAME minza_ninza_ping_54byte_inverse_and_mismatch
            COMMAND minza_ninza_ping_unfold_test)
+  # Exact nine-face incidence and the scoped AC-hinge witness.
+  add_executable(minza_topology_design_test tests/minza_topology_design_test.cpp)
+  target_compile_features(minza_topology_design_test PRIVATE cxx_std_20)
+  set_target_properties(minza_topology_design_test PROPERTIES
+    CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(minza_topology_design_test PRIVATE
+    /O2 /W4 /permissive- /constexpr:steps2000000)
+  add_test(NAME minza_topology_design COMMAND minza_topology_design_test)
+
+  # The original nine-lane byte route has a separate STL-backed API.
+  add_executable(minza_byte_pipeline_test tests/minza_byte_pipeline_test.cpp)
+  target_compile_features(minza_byte_pipeline_test PRIVATE cxx_std_20)
+  set_target_properties(minza_byte_pipeline_test PROPERTIES
+    CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(minza_byte_pipeline_test PRIVATE /O2 /W4 /permissive-)
+  add_test(NAME minza_byte_pipeline_wildcard COMMAND minza_byte_pipeline_test)
 endif()
 
 # Distribute source-independent Dolphin subject-catalog instructions, not private media.
@@ -626,4 +1029,594 @@ if(BUILD_TESTING)
   set_target_properties(minza_centrix_light_test PROPERTIES
     CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
   add_test(NAME minza_centrix_light_symmetry COMMAND minza_centrix_light_test)
+endif()
+
+# Opt-in host scheduler, outside STD-free core-only path.
+option(SWE_NINZA_PING_EXECUTOR "Enable experimental host PING executor" OFF)
+if(SWE_NINZA_PING_EXECUTOR)
+  find_package(Threads REQUIRED)
+  add_library(swe_ninza_ping_executor INTERFACE)
+  target_compile_features(swe_ninza_ping_executor INTERFACE cxx_std_20)
+  target_include_directories(swe_ninza_ping_executor INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/shared")
+  target_link_libraries(swe_ninza_ping_executor INTERFACE Threads::Threads)
+  if(BUILD_TESTING)
+    add_executable(ninza_ping_scheduler_test tests/ninza_ping_scheduler_test.cpp)
+    target_link_libraries(ninza_ping_scheduler_test PRIVATE swe_ninza_ping_executor)
+    if(MSVC)
+      target_compile_options(ninza_ping_scheduler_test PRIVATE /O2)
+    else()
+      target_compile_options(ninza_ping_scheduler_test PRIVATE -O2)
+    endif()
+    add_test(NAME ninza_ping_scheduler_explicit_order COMMAND ninza_ping_scheduler_test)
+    set_tests_properties(ninza_ping_scheduler_explicit_order PROPERTIES TIMEOUT 20)
+  endif()
+endif()
+
+# FIFONFU subprocess recovery is an opt-in host-side PowerShell fixture.
+if(SWE_NINZA_PING_EXECUTOR AND BUILD_TESTING)
+  find_program(SWE_NINZA_PWSH NAMES pwsh)
+  if(SWE_NINZA_PWSH)
+    add_test(NAME ninza_fifonfu_parent_supervision
+      COMMAND "${SWE_NINZA_PWSH}" -NoLogo -NoProfile -NonInteractive
+        -ExecutionPolicy Bypass -File "${CMAKE_CURRENT_SOURCE_DIR}/tests/Test-NinzaFifonfu.ps1")
+    set_tests_properties(ninza_fifonfu_parent_supervision PROPERTIES TIMEOUT 90)
+  endif()
+endif()
+
+# Opt-in PiPi dual scheduling and idle-retirement fixture.
+if(SWE_NINZA_PING_EXECUTOR AND BUILD_TESTING AND SWE_NINZA_PWSH)
+  add_test(NAME ninza_pipi_star_supervision
+    COMMAND "${SWE_NINZA_PWSH}" -NoLogo -NoProfile -NonInteractive
+      -ExecutionPolicy Bypass -File "${CMAKE_CURRENT_SOURCE_DIR}/tests/Test-NinzaPiPi.ps1")
+  set_tests_properties(ninza_pipi_star_supervision PROPERTIES TIMEOUT 180)
+endif()
+
+# DIAERY native XHTML Strict-profile inspector (experimental).
+# The root native-MSVC and release HOLD policies remain authoritative.
+add_subdirectory(diaery)
+
+# FREERADICAL/1: independent native recovery qualification.
+if(MSVC AND BUILD_TESTING)
+  add_executable(freeradical_test tests/FREERADICAL_TEST.cpp)
+  target_compile_features(freeradical_test PRIVATE cxx_std_20)
+  set_target_properties(freeradical_test PROPERTIES
+    CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(freeradical_test PRIVATE /W4 /permissive-)
+  add_test(NAME freeradical_registering_pennyworth COMMAND freeradical_test)
+endif()
+install(FILES shared/FREERADICAL.hpp DESTINATION include/swe)
+
+# DEPTHVISION/1: native byte discrepancy and recovery qualification.
+if(MSVC AND BUILD_TESTING)
+  add_executable(depthvision_test tests/DEPTHVISION_TEST.cpp)
+  target_compile_features(depthvision_test PRIVATE cxx_std_20)
+  set_target_properties(depthvision_test PROPERTIES
+    CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(depthvision_test PRIVATE /O2 /W4 /permissive-)
+  add_test(NAME depthvision_thailonga_glint COMMAND depthvision_test)
+endif()
+install(FILES shared/DEPTHVISION.hpp DESTINATION include/swe)
+
+# LODESTARSTAR: independent nine-ligand attribution and topology model.
+if(MSVC AND BUILD_TESTING)
+  add_executable(lodestarstar_test tests/LODESTARSTAR_TEST.cpp)
+  target_compile_features(lodestarstar_test PRIVATE cxx_std_20)
+  set_target_properties(lodestarstar_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(lodestarstar_test PRIVATE /W4 /permissive- /constexpr:steps2000000)
+  add_test(NAME lodestarstar_thailong_reconicious COMMAND lodestarstar_test)
+endif()
+if(MSVC AND BUILD_TESTING)
+  add_executable(objective_test tests/OBJECTIVE_TEST.cpp)
+  target_compile_features(objective_test PRIVATE cxx_std_20)
+  set_target_properties(objective_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(objective_test PRIVATE /W4 /permissive- /utf-8)
+  add_test(NAME objective_pipipipipi_reverse_cross COMMAND objective_test)
+endif()
+if(MSVC AND BUILD_TESTING)
+  add_executable(persian_jig_test tests/PERSIAN_JIG_TEST.cpp)
+  target_compile_features(persian_jig_test PRIVATE cxx_std_20)
+  set_target_properties(persian_jig_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(persian_jig_test PRIVATE /W4 /permissive- /utf-8)
+  add_test(NAME persian_jig_lossless_restore COMMAND persian_jig_test)
+endif()
+install(FILES shared/PERSIAN_JIG.hpp shared/eulers_jig_canonical.hpp DESTINATION include/swe)
+install(FILES shared/OBJECTIVE.hpp DESTINATION include/swe)
+install(FILES shared/LODESTARSTAR.hpp shared/THAILONGA.hpp DESTINATION include/swe)
+
+# GLINT13D: bounded membership and reversible ordered-route model.
+if(MSVC AND BUILD_TESTING)
+  add_executable(glint13d_test tests/glint13d_test.cpp)
+  target_compile_features(glint13d_test PRIVATE cxx_std_20)
+  set_target_properties(glint13d_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(glint13d_test PRIVATE /O2 /W4 /WX /permissive- /utf-8)
+  add_test(NAME glint13d_membership_and_routes COMMAND glint13d_test)
+endif()
+install(FILES shared/GLINT13D.hpp DESTINATION include/swe)
+
+# Explicit runtime entry adapters, preserving original program arguments and outcomes.
+foreach(t IN ITEMS pentagonal_xor pentagonal_xor_cli pentagonal_xor_std_free pentagonal_suite_cli)
+  if(TARGET ${t})
+    target_link_libraries(${t} PRIVATE WATCHGUARD)
+  endif()
+endforeach()
+if(BUILD_TESTING)
+  add_executable(watchguard_test tests/WATCHGUARD_TEST.cpp)
+  target_link_libraries(watchguard_test PRIVATE WATCHGUARD)
+  add_test(NAME watchguard_risil_hardware_counter COMMAND watchguard_test)
+  add_executable(sweater_test tests/SWEATER_TEST.cpp)
+  target_link_libraries(sweater_test PRIVATE WATCHGUARD)
+  add_test(NAME sweater_resource_growth COMMAND sweater_test)
+  add_executable(baked_test tests/BAKED_TEST.cpp)
+  target_link_libraries(baked_test PRIVATE WATCHGUARD)
+  add_test(NAME baked_psychozizer_image_metadata COMMAND baked_test)
+endif()
+# UNTRUSTED/1: isolated return-79 trial using the actual throughput main.
+if(TARGET pentagonal_xor_cli)
+  add_executable(watchguard_untrusted src/main.cpp)
+  target_compile_definitions(watchguard_untrusted PRIVATE SWE_UNTRUSTED_TRIAL=1)
+  target_link_libraries(watchguard_untrusted PRIVATE WATCHGUARD swe_pentagonal_xor_throughput)
+  if(BUILD_TESTING)
+    add_test(NAME watchguard_untrusted_exact_79
+      COMMAND "${CMAKE_COMMAND}" "-DPROGRAM=$<TARGET_FILE:watchguard_untrusted>"
+        "-DBASELINE=$<TARGET_FILE:pentagonal_xor_cli>"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/WATCHGUARD_UNTRUSTED.cmake")
+  endif()
+endif()
+swe_watchguard_dependencies("${CMAKE_CURRENT_SOURCE_DIR}")
+
+if(MSVC AND BUILD_TESTING)
+  add_executable(perspective_test tests/PERSPECTIVE_TEST.cpp)
+  add_test(NAME perspective_exact_projection COMMAND perspective_test)
+endif()
+install(FILES shared/PERSPECTIVE.hpp DESTINATION include/swe)
+
+install(FILES shared/ECONOMY.hpp DESTINATION include/swe)
+
+install(FILES shared/ELITISM.hpp DESTINATION include/swe)
+
+install(FILES shared/COMMUNISM.hpp DESTINATION include/swe)
+# APEX CRYSTAL: canonical geometry bridge and synthetic armature regression.
+if(MSVC AND BUILD_TESTING)
+  add_executable(apex_crystal_test tests/APEX_CRYSTAL_TEST.cpp)
+  target_compile_features(apex_crystal_test PRIVATE cxx_std_20)
+  set_target_properties(apex_crystal_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(apex_crystal_test PRIVATE /W4 /permissive- /utf-8)
+  add_test(NAME apex_crystal_rigger_shark COMMAND apex_crystal_test)
+endif()
+install(FILES shared/APEX_CRYSTAL.hpp DESTINATION include/swe)
+
+# LIGHT: circular geometry and exact photon integration.
+if(MSVC AND BUILD_TESTING)
+  add_executable(light_test tests/LIGHT_TEST.cpp)
+  target_compile_features(light_test PRIVATE cxx_std_20)
+  set_target_properties(light_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(light_test PRIVATE /W4 /permissive- /utf-8)
+  add_test(NAME light_nicer_casting COMMAND light_test)
+  if(NOT TARGET physics_lab_formulium_test)
+    add_executable(physics_lab_formulium_test tests/physics_lab_formulium_test.cpp)
+    target_compile_features(physics_lab_formulium_test PRIVATE cxx_std_20)
+    add_test(NAME physics_lab_formulium_integrity COMMAND physics_lab_formulium_test)
+  endif()
+endif()
+install(FILES shared/LIGHT.hpp DESTINATION include/swe)
+install(FILES shared/longa_vectoring.hpp DESTINATION include/swe)
+
+# PiPi educational qualification regression.
+if(MSVC AND BUILD_TESTING)
+  add_executable(common_core_learning_test tests/common_core_learning_test.cpp)
+  add_test(NAME common_core_learning_test COMMAND common_core_learning_test)
+endif()
+install(FILES shared/COMMON_CORE_LEARNING_FOUNDATIONAL_MODEL.hpp DESTINATION include/swe)
+install(FILES shared/JUNGIAN_ROOF.hpp DESTINATION include/swe)
+
+if(MSVC AND BUILD_TESTING)
+  add_executable(kumate_test tests/KUMATE_TEST.cpp)
+  target_compile_features(kumate_test PRIVATE cxx_std_20)
+  set_target_properties(kumate_test PROPERTIES CXX_EXTENSIONS NO)
+  add_test(NAME kumate_sundial_juggle COMMAND kumate_test)
+endif()
+
+if(MSVC AND BUILD_TESTING)
+  add_executable(alloy_test tests/ALLOY_TEST.cpp)
+  target_compile_features(alloy_test PRIVATE cxx_std_20)
+  set_target_properties(alloy_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  add_test(NAME middle_dot_hell_255 COMMAND alloy_test)
+endif()
+install(FILES shared/ALLOY.hpp DESTINATION include/swe)
+
+# STARYA trident and symbolic geometry.
+if(MSVC AND BUILD_TESTING)
+  add_executable(starya_test tests/starya_test.cpp)
+  target_compile_features(starya_test PRIVATE cxx_std_20)
+  set_target_properties(starya_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(starya_test PRIVATE /O2 /W4 /permissive-)
+  add_test(NAME starya_trident COMMAND starya_test)
+endif()
+install(FILES shared/STARYA.hpp shared/STARYA_CONSTANTS.hpp shared/JURTANGALER.hpp DESTINATION include/swe)
+
+# COMMON_LAW and CHROMOTID qualification fixtures.
+if(MSVC AND BUILD_TESTING)
+  add_executable(common_law_test tests/common_law_test.cpp)
+  target_compile_features(common_law_test PRIVATE cxx_std_20)
+  set_target_properties(common_law_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(common_law_test PRIVATE /O2 /W4 /permissive-)
+  add_test(NAME common_law_chromotid COMMAND common_law_test)
+endif()
+install(FILES shared/COMMON_LAW.hpp shared/UNIT_JIG.hpp shared/CHROMOTID.hpp shared/SOS.hpp shared/KEY_PAIRS.hpp DESTINATION include/swe)
+
+# HUALAO GATE / BEST_TEST serialized qualification circuit.
+if(MSVC AND BUILD_TESTING)
+  add_executable(best_test tests/best_test.cpp)
+  target_compile_features(best_test PRIVATE cxx_std_20)
+  set_target_properties(best_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(best_test PRIVATE /W4 /permissive-)
+  add_test(NAME hualao_gate_null0_best_test COMMAND best_test)
+endif()
+install(FILES shared/HUALAO_GATE.hpp DESTINATION include/swe)
+
+# REEL_POLITIQUE / TIMELINE native observation boundary.
+if(MSVC AND WIN32 AND BUILD_TESTING)
+  add_executable(timeline_test tests/timeline_test.cpp)
+  target_compile_features(timeline_test PRIVATE cxx_std_20)
+  set_target_properties(timeline_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(timeline_test PRIVATE /W4 /permissive-)
+  add_test(NAME reel_politique_timeline_boundary COMMAND timeline_test)
+endif()
+install(FILES shared/TIMELINE.hpp shared/TIMELINE_NATIVE.hpp shared/REEL_POLITIQUE.hpp DESTINATION include/swe)
+
+install(FILES shared/REASONABLE.hpp DESTINATION include/swe)
+
+# TOGETHERNESS: additive recovery and historical witness retention.
+if(MSVC AND BUILD_TESTING)
+  add_executable(togetherness_test tests/togetherness_test.cpp)
+  target_compile_features(togetherness_test PRIVATE cxx_std_20)
+  set_target_properties(togetherness_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(togetherness_test PRIVATE /W4 /permissive-)
+  add_test(NAME togetherness_grounding_history COMMAND togetherness_test)
+endif()
+install(FILES shared/GROUNDING.hpp shared/TOGETHERNESS.hpp DESTINATION include/swe)
+
+# MILADRE: exact rational normalization and bounded recursion.
+if(MSVC AND BUILD_TESTING)
+  add_executable(miladre_test tests/miladre_test.cpp)
+  target_compile_features(miladre_test PRIVATE cxx_std_20)
+  set_target_properties(miladre_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(miladre_test PRIVATE /W4 /permissive-)
+  add_test(NAME miladre_exact_fraction_form COMMAND miladre_test)
+endif()
+install(FILES shared/MILADRE.hpp shared/FINAL_FORMALIZATION_OF_QUADRATIC_EQUATION.hpp DESTINATION include/swe)
+
+# PiPiPiPiPi: nine-step hair atlas and visibility guards.
+if(MSVC AND BUILD_TESTING)
+  add_executable(pipipipipi_test tests/pipipipipi_test.cpp)
+  target_compile_features(pipipipipi_test PRIVATE cxx_std_20)
+  set_target_properties(pipipipipi_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(pipipipipi_test PRIVATE /W4 /permissive-)
+  add_test(NAME pipipipipi_nine_step_spinner COMMAND pipipipipi_test)
+endif()
+install(FILES shared/PiPiPiPiPi.hpp DESTINATION include/swe)
+
+# GOVERNOR / PROOF_OF_TRUST / IMAGINATION qualification.
+if(MSVC AND BUILD_TESTING)
+  add_executable(proof_of_trust_test tests/proof_of_trust_test.cpp)
+  target_compile_features(proof_of_trust_test PRIVATE cxx_std_20)
+  set_target_properties(proof_of_trust_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(proof_of_trust_test PRIVATE /W4 /permissive-)
+  add_test(NAME governor_proof_of_trust COMMAND proof_of_trust_test)
+endif()
+install(FILES shared/GOVERNOR.hpp shared/PROOF_OF_TRUST.hpp shared/REASONABLE_GEOMETRY.hpp shared/IMAGINATION.hpp DESTINATION include/swe)
+
+# TOPAZ: explicit exception-enabled runtime boundary only.
+if(MSVC AND BUILD_TESTING)
+  add_executable(flawless_topaz_test tests/flawless_topaz_test.cpp)
+  target_compile_features(flawless_topaz_test PRIVATE cxx_std_20)
+  set_target_properties(flawless_topaz_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(flawless_topaz_test PRIVATE /EHsc /W4 /permissive-)
+  add_test(NAME flawless_topaz_recycling COMMAND flawless_topaz_test)
+endif()
+install(FILES shared/NEVERNEVERNEVER.hpp shared/TRASH.hpp shared/RECYCLING.hpp shared/EXCEPTION_HANDLING.hpp shared/FLAWLESS_TOPAZ.hpp shared/STRING_CUSTODY.hpp DESTINATION include/swe)
+
+# FINITE_LOVE / MEMORY_NAT / ENOUGH rollup.
+if(MSVC AND BUILD_TESTING)
+  add_executable(memory_nat_test tests/memory_nat_test.cpp)
+  target_compile_features(memory_nat_test PRIVATE cxx_std_20)
+  set_target_properties(memory_nat_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(memory_nat_test PRIVATE /W4 /permissive-)
+  add_test(NAME memory_nat_lifecycle COMMAND memory_nat_test)
+endif()
+if(MSVC AND BUILD_TESTING)
+  add_executable(finite_love_test tests/finite_love_test.cpp)
+  target_compile_features(finite_love_test PRIVATE cxx_std_20)
+  set_target_properties(finite_love_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(finite_love_test PRIVATE /W4 /permissive-)
+  add_test(NAME finite_love_exact_invarient COMMAND finite_love_test)
+endif()
+if(MSVC AND BUILD_TESTING)
+  add_executable(enough_test tests/enough_test.cpp)
+  target_compile_features(enough_test PRIVATE cxx_std_20)
+  set_target_properties(enough_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(enough_test PRIVATE /W4 /permissive-)
+  add_test(NAME enough_wiggler_truth_table COMMAND enough_test)
+endif()
+install(FILES shared/MEMORY_NAT.hpp shared/MEMORY_BGP.hpp shared/FINITE_LOVE.hpp shared/SURVIVAL_IS_NOT_FUN_ASSHOLE.hpp shared/I_KNOW_YOU_LIE_TOO.hpp shared/I_KEEP_SECRETS_TOO_LOL.hpp DESTINATION include/swe)
+
+# KIND / SPRITE: 66 rotation planes, fail-closed policy and reversible castle.
+if(MSVC AND BUILD_TESTING)
+  add_executable(sprite_test tests/sprite_test.cpp)
+  target_compile_features(sprite_test PRIVATE cxx_std_20)
+  set_target_properties(sprite_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(sprite_test PRIVATE /W4 /permissive-)
+  add_test(NAME sprite_kind_geometry COMMAND sprite_test)
+endif()
+install(FILES shared/KIND.hpp shared/BOREALS.hpp shared/SOVIETA_MINSA_STAR_REPOSED.hpp DESTINATION include/swe)
+
+# BANKING and ELECTRICSLIDES laboratory 04.
+if(MSVC AND BUILD_TESTING)
+  add_executable(banking_electricslides_test tests/banking_electricslides_test.cpp)
+  target_compile_features(banking_electricslides_test PRIVATE cxx_std_20)
+  set_target_properties(banking_electricslides_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(banking_electricslides_test PRIVATE /W4 /permissive-)
+  add_test(NAME banking_electricslides_integrity COMMAND banking_electricslides_test)
+endif()
+install(FILES shared/BANKING.hpp shared/ELECTRICSLIDES.hpp shared/BENGALISCOOL.hpp DESTINATION include/swe)
+
+# AERODYNAMICS: symbolic four-domain shadow and accessibility source contracts.
+if(MSVC AND BUILD_TESTING)
+  add_executable(aerodynamics_shadow_test tests/aerodynamics_shadow_test.cpp)
+  target_compile_features(aerodynamics_shadow_test PRIVATE cxx_std_20)
+  set_target_properties(aerodynamics_shadow_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(aerodynamics_shadow_test PRIVATE /W4 /permissive-)
+  add_test(NAME aerodynamics_shadow_integrity COMMAND aerodynamics_shadow_test)
+endif()
+install(FILES shared/AERODYNAMICS.hpp DESTINATION include/swe)
+
+install(FILES shared/AERODYNAMIX.hpp DESTINATION include/swe)
+
+if(MSVC AND BUILD_TESTING)
+  add_executable(hualao_accessibility_test tests/hualao_accessibility_test.cpp)
+  target_compile_features(hualao_accessibility_test PRIVATE cxx_std_20)
+  set_target_properties(hualao_accessibility_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(hualao_accessibility_test PRIVATE /W4 /permissive-)
+  add_test(NAME hualao_accessibility_integrity COMMAND hualao_accessibility_test)
+endif()
+install(FILES shared/HUALAO_ACCESSIBILITY.hpp DESTINATION include/swe)
+
+if(MSVC AND BUILD_TESTING)
+  add_executable(opensource_little_endean_test tests/opensource_little_endean_test.cpp)
+  target_compile_features(opensource_little_endean_test PRIVATE cxx_std_20)
+  set_target_properties(opensource_little_endean_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(opensource_little_endean_test PRIVATE /W4 /permissive-)
+  add_test(NAME opensource_little_endean_integrity COMMAND opensource_little_endean_test)
+endif()
+install(FILES shared/OPENSOURCE_LITTLE_ENDEAN.hpp DESTINATION include/swe)
+
+if(MSVC AND BUILD_TESTING)
+  add_executable(yeagerfwa_test tests/yeagerfwa_test.cpp)
+  target_compile_features(yeagerfwa_test PRIVATE cxx_std_20)
+  set_target_properties(yeagerfwa_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(yeagerfwa_test PRIVATE /W4 /permissive-)
+  add_test(NAME yeagerfwa_opm_integrity COMMAND yeagerfwa_test)
+endif()
+install(FILES shared/YEAGERFWA.hpp DESTINATION include/swe)
+
+if(MSVC AND BUILD_TESTING)
+  add_executable(toolongfractions_test tests/toolongfractions_test.cpp)
+  target_compile_features(toolongfractions_test PRIVATE cxx_std_20)
+  set_target_properties(toolongfractions_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(toolongfractions_test PRIVATE /W4 /permissive-)
+  add_test(NAME toolongfractions_integrity COMMAND toolongfractions_test)
+endif()
+install(FILES shared/TOOLONGFRACTIONS.hpp DESTINATION include/swe)
+
+if(MSVC AND BUILD_TESTING)
+  add_executable(foldingtoolong_test tests/foldingtoolong_test.cpp)
+  target_compile_features(foldingtoolong_test PRIVATE cxx_std_20)
+  set_target_properties(foldingtoolong_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(foldingtoolong_test PRIVATE /W4 /permissive-)
+  add_test(NAME foldingtoolong_integrity COMMAND foldingtoolong_test)
+endif()
+install(FILES shared/FOLDINGTOOLONG.hpp DESTINATION include/swe)
+
+if(MSVC AND BUILD_TESTING)
+  add_executable(toolongfractionsexpansion_test tests/toolongfractionsexpansion_test.cpp)
+  target_compile_features(toolongfractionsexpansion_test PRIVATE cxx_std_20)
+  set_target_properties(toolongfractionsexpansion_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(toolongfractionsexpansion_test PRIVATE /W4 /permissive-)
+  add_test(NAME toolongfractionsexpansion_integrity COMMAND toolongfractionsexpansion_test)
+endif()
+install(FILES shared/TOOLONGFRACTIONSEXPANSION.hpp DESTINATION include/swe)
+
+if(MSVC AND BUILD_TESTING)
+  add_executable(haltedtoolong_test tests/haltedtoolong_test.cpp)
+  target_compile_features(haltedtoolong_test PRIVATE cxx_std_20)
+  set_target_properties(haltedtoolong_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(haltedtoolong_test PRIVATE /W4 /permissive-)
+  add_test(NAME haltedtoolong_integrity COMMAND haltedtoolong_test)
+endif()
+install(FILES shared/HALTEDTOOLONG.hpp DESTINATION include/swe)
+
+if(MSVC AND BUILD_TESTING)
+  add_executable(atomictoolong_test tests/atomictoolong_test.cpp)
+  target_compile_features(atomictoolong_test PRIVATE cxx_std_20)
+  set_target_properties(atomictoolong_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(atomictoolong_test PRIVATE /W4 /permissive-)
+  add_test(NAME atomictoolong_integrity COMMAND atomictoolong_test)
+endif()
+install(FILES shared/ATOMICTOOLONG.hpp DESTINATION include/swe)
+
+# RAINBONE: native cross-laboratory compile and regression probe.
+if(MSVC AND BUILD_TESTING)
+  add_executable(rainbone_test tests/rainbone_test.cpp)
+  target_compile_features(rainbone_test PRIVATE cxx_std_20)
+  set_target_properties(rainbone_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(rainbone_test PRIVATE /W4 /permissive-)
+  add_test(NAME rainbone_cross_laboratory_integrity COMMAND rainbone_test)
+endif()
+install(FILES
+  shared/ACADEMIC_INTEGRITY.hpp
+  shared/BATCHING.hpp
+  shared/CABESA.hpp
+  shared/CARCADEAN_RHYTHYM.hpp
+  shared/CBT_HEAL.hpp
+  shared/CELL.hpp
+  shared/COPYRIGHT.hpp
+  shared/ERROR_RECOVERY.hpp
+  shared/EXPLOSION.hpp
+  shared/FACTORIO.hpp
+  shared/FOLDINGDATUM.hpp
+  shared/HUMANISM_COREAO.hpp
+  shared/INCLINATION.hpp
+  shared/INVEHICLES.hpp
+  shared/KINDOFNICE.hpp
+  shared/MANUFACTURING.hpp
+  shared/METRONOME.hpp
+  shared/OLIFACTORY.hpp
+  shared/ORPHAN.hpp
+  shared/PENTAGONAL_ACAS.hpp
+  shared/PHYSICAL_SCIENCES_SCALE.hpp
+  shared/PLATELETS.hpp
+  shared/POUNDS_PER_SQUARE_INCHES_CUBEDOFF.hpp
+  shared/REASONING.hpp
+  shared/RULER.hpp
+  shared/STAR_OF_ADVENTURE.hpp
+  shared/STAR_STRATEGY.hpp
+  shared/TALIS.hpp
+  shared/TISSUES_FAMILY_SYSTEMS.hpp
+  shared/TRYST.hpp
+  shared/TRYSTED.hpp
+  shared/TWERKY.hpp
+  DESTINATION include/swe)
+
+install(FILES shared/CLEARED_VIAL_LINE.hpp DESTINATION include/swe)
+
+install(FILES shared/XQ.hpp DESTINATION include/swe)
+
+install(FILES shared/STARLINES.hpp DESTINATION include/swe)
+
+# SIGNAL: independent native regression; existing COREAO remains unchanged.
+if(MSVC AND BUILD_TESTING)
+  add_executable(signal_septogonal_test tests/signal_septogonal_test.cpp)
+  target_compile_features(signal_septogonal_test PRIVATE cxx_std_20)
+  set_target_properties(signal_septogonal_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(signal_septogonal_test PRIVATE /W4 /permissive-)
+  add_test(NAME signal_septogonal_integrity COMMAND signal_septogonal_test)
+endif()
+install(FILES shared/SIGNAL.hpp shared/SEPTOGONAL_XOR.hpp DESTINATION include/swe)
+
+if(MSVC AND BUILD_TESTING)
+  add_executable(network_prime_test tests/network_prime_test.cpp)
+  target_compile_features(network_prime_test PRIVATE cxx_std_20)
+  set_target_properties(network_prime_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(network_prime_test PRIVATE /W4 /permissive-)
+  add_test(NAME network_prime_integrity COMMAND network_prime_test)
+endif()
+install(FILES shared/NETWORK_PRIME.hpp DESTINATION include/swe)
+
+# FARSI: exact symbolic routes, independent of physical dimensions.
+if(MSVC AND BUILD_TESTING)
+  add_executable(farsi_route_test tests/farsi_route_test.cpp)
+  target_compile_features(farsi_route_test PRIVATE cxx_std_20)
+  set_target_properties(farsi_route_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(farsi_route_test PRIVATE /W4 /permissive-)
+  add_test(NAME farsi_route_integrity COMMAND farsi_route_test)
+endif()
+install(FILES shared/FARSI.hpp shared/SYMBOLS.hpp shared/BURNEDRATEBITS.hpp DESTINATION include/swe)
+
+# HALO: bounded synthetic-only local evidence inspection.
+if(MSVC AND BUILD_TESTING)
+  add_executable(halo_synthetic_test tests/halo_synthetic_test.cpp)
+  target_compile_features(halo_synthetic_test PRIVATE cxx_std_20)
+  set_target_properties(halo_synthetic_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(halo_synthetic_test PRIVATE /W4 /permissive-)
+  add_test(NAME halo_synthetic_integrity COMMAND halo_synthetic_test)
+endif()
+install(FILES shared/HALO.hpp DESTINATION include/swe)
+
+# Five recovered mathematical models: synthetic scope only.
+if(MSVC AND BUILD_TESTING)
+  add_executable(recovered_mathematical_models_test tests/recovered_mathematical_models_test.cpp)
+  target_compile_features(recovered_mathematical_models_test PRIVATE cxx_std_20)
+  set_target_properties(recovered_mathematical_models_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(recovered_mathematical_models_test PRIVATE /W4 /permissive-)
+  add_test(NAME recovered_mathematical_models_integrity COMMAND recovered_mathematical_models_test)
+endif()
+install(FILES shared/PENTASTAR.hpp shared/HEREAO.hpp shared/LIFECYCLE.hpp shared/HISTOGRAM.hpp shared/BARDICHE.hpp DESTINATION include/swe)
+
+# BOOLEANSTAR: explicit static projection and Boolean operator atlas.
+if(MSVC AND BUILD_TESTING)
+  add_executable(booleanstar_test tests/booleanstar_test.cpp)
+  target_compile_features(booleanstar_test PRIVATE cxx_std_20)
+  set_target_properties(booleanstar_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(booleanstar_test PRIVATE /W4 /permissive-)
+  add_test(NAME booleanstar_integrity COMMAND booleanstar_test)
+endif()
+install(FILES shared/BOOLEANSTAR.hpp DESTINATION include/swe)
+
+# THROAT and HUMANIST: synthetic symbol origin and participation model.
+if(MSVC AND BUILD_TESTING)
+  add_executable(throat_humanist_test tests/throat_humanist_test.cpp)
+  target_compile_features(throat_humanist_test PRIVATE cxx_std_20)
+  set_target_properties(throat_humanist_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(throat_humanist_test PRIVATE /W4 /permissive-)
+  add_test(NAME throat_humanist_integrity COMMAND throat_humanist_test)
+endif()
+install(FILES shared/THROAT.hpp DESTINATION include/swe)
+
+# Component admission is separate from historical license reference custody.
+# The approval pin must be independently reviewed, never auto-generated here.
+set(SWE_APPROVED_COMPONENT_INVENTORY_SHA256 "" CACHE STRING "Independently approved component inventory SHA256")
+set(SWE_APPROVED_COMPONENT_EVIDENCE_SHA256 "" CACHE STRING "Independently approved component evidence SHA256")
+add_custom_target(component_admission
+  COMMAND "${CMAKE_COMMAND}" "-DROOT=${CMAKE_CURRENT_SOURCE_DIR}"
+    "-DAPPROVED_INVENTORY_SHA256=${SWE_APPROVED_COMPONENT_INVENTORY_SHA256}"
+    "-DAPPROVED_EVIDENCE_SHA256=${SWE_APPROVED_COMPONENT_EVIDENCE_SHA256}"
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/ci/Assert-ComponentAdmission.cmake"
+  VERBATIM)
+if(BUILD_TESTING)
+  add_test(NAME component_admission_rejections
+    COMMAND "${CMAKE_COMMAND}"
+      "-DVALIDATOR=${CMAKE_CURRENT_SOURCE_DIR}/ci/Assert-ComponentAdmission.cmake"
+      "-DCANONICAL=${CMAKE_CURRENT_SOURCE_DIR}/LICENSES/text/0BSD.txt"
+      "-DTEST_ROOT=${CMAKE_CURRENT_BINARY_DIR}/component-admission-fixtures"
+      -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/component_admission_test.cmake")
+endif()
+
+# PRECISION: single aggregate validation entry point. Existing checks remain.
+# Build all ordinary registered targets before running the configured tests.
+# This is build/test evidence, not independent release or standards certification.
+if(BUILD_TESTING)
+  add_executable(precision_test tests/precision_test.cpp)
+  target_compile_features(precision_test PRIVATE cxx_std_20)
+  set_target_properties(precision_test PROPERTIES
+    CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  add_dependencies(precision_test WATCHGUARD)
+  add_test(NAME precision_boolean_airgap_contract COMMAND precision_test)
+  add_custom_target(PRECISION
+    COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>" --output-on-failure --no-tests=error
+    WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+    USES_TERMINAL VERBATIM)
+  function(swe_precision_dependencies directory)
+    get_property(targets DIRECTORY "${directory}" PROPERTY BUILDSYSTEM_TARGETS)
+    foreach(t IN LISTS targets)
+      get_target_property(kind "${t}" TYPE)
+      get_target_property(excluded "${t}" EXCLUDE_FROM_ALL)
+      if(NOT excluded AND kind MATCHES "^(EXECUTABLE|STATIC_LIBRARY|SHARED_LIBRARY|MODULE_LIBRARY|OBJECT_LIBRARY)$")
+        add_dependencies(PRECISION "${t}")
+      endif()
+    endforeach()
+    get_property(children DIRECTORY "${directory}" PROPERTY SUBDIRECTORIES)
+    foreach(child IN LISTS children)
+      get_property(excluded DIRECTORY "${child}" PROPERTY EXCLUDE_FROM_ALL)
+      if(NOT excluded)
+        swe_precision_dependencies("${child}")
+      endif()
+    endforeach()
+  endfunction()
+  swe_precision_dependencies("${CMAKE_CURRENT_SOURCE_DIR}")
+  add_dependencies(PRECISION component_admission)
+else()
+  add_custom_target(PRECISION
+    COMMAND "${CMAKE_COMMAND}" -E echo "PRECISION|HOLD|BUILD_TESTING_disabled"
+    COMMAND "${CMAKE_COMMAND}" -E false
+    VERBATIM)
 endif()

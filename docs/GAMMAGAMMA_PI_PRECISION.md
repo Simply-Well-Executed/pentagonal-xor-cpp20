@@ -1,3 +1,11 @@
+<!--
+Copr.© 2026 by PAUL ALLEN CHEEK mail@pcheek.com C5824
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+-->
+
 # COREAO π operators, tGamma, GammaGamma, and display precision
 
 > **EXPLORATORY** · `COREAO-GAMMAGAMMA-PI-PRECISION-v1` · C++20 · 0BSD · Copyright (c) 2026 Paul Allen Cheek
@@ -41,6 +49,29 @@ Use **`std::setprecision(swe::pi_precision::display_digits)`** for new iostream 
 - The setting **does not increase `double`'s internal precision**, change rounding of preceding calculations, or guarantee round-trip of every binary64 value (which generally needs `max_digits10=17`).
 - Exact decimal BigUnsigned factorial results, exact input digit strings, hashes, binary source records and algorithmic constants must **never be rounded or truncated to 16 digits**. This is the explicit exception required to avoid data corruption.
 - Historical immutable code and old output fixtures remain as they were. New, source-preserving adapters use the shared convention; this document does not falsely claim every legacy file was retroactively rewritten.
+
+## PR #32: exploratory SigmaPi-for-pi intensity substitution
+
+The user's exploratory circle-area formulation, with `I` as a standalone
+symbol, is `(P × e^(−αω)) / (Σπω²) = I`. Here `Σπ` means this document's
+prefix GammaGamma `!π`, not ordinary mathematical π and not the separate
+`handi::sigmapi` review tool. The canonical 18-digit π source remains
+`314159265358979323`, and the exact decimal token `3.14159265358979323`
+remains unmodified.
+
+`gammagamma::sigma_pi("3.14159265358979323")` yields `symbolic_only`,
+because the right factorial argument exceeds the explicit resource bound.
+There is therefore **no numeric value for Σπ in this source**, and no
+justified numeric intensity `I`, inverse, division, or physical stability
+claim. `shared/euler_pi_inverse_square.hpp` records the candidate as a
+`static constexpr` **symbolic** `I` with
+`numerically_defined=false` and compile-time assertions. It does not
+replace or mutate the original spherical inverse-square equation; that
+equation has the separate `4π` geometrical denominator.
+
+An actual fixed numerical `I` requires an independently justified positive
+finite `Σπ` value and explicit `P`, attenuation and radial-distance inputs.
+No alternate value is guessed or silently substituted.
 
 ## Validation
 

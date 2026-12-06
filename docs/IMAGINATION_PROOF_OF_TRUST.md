@@ -1,0 +1,12 @@
+# IMAGINATION / GOVERNOR / PROOF_OF_TRUST
+SPDX-License-Identifier: 0BSD
+
+Additive checkpoint after 14024ec4e037c5d0494cbdf77dd4c74a3bd8f048. Conversational proposals: REASONABLE 4D fold, PRESENT/ONLINE observation point, JUNGIAN_ROOF (symbolic hair), X-JUNCH, 30-degree resting aperture, 12-degree forecast aperture, 50-percent imperfection marker, CONFIDENCE true/false/null, DEADHOLE, IMAGINATION pyramid eye, OMNI navigation, CBT-inspired nine grounding operations, PROOF_OF_TRUST, GOVERNOR inequality joiner.
+
+Angles and imperfection are project-local parameters, not human cognitive measurements. X-JUNCH point alias is a placeholder, not a defined 4D geometry. Chaotic string and full spherical vista remain exploratory. Supported expectations are not actual outcomes; recorded time and target remain distinct. Existing REASONABLE and REEL_POLITIQUE policies unchanged.
+
+GOVERNOR: earned trust != unrestricted authority. The inequality joiner alone grants no permission. PROOF_OF_TRUST retains nine evidence gates and qualifies a specific subject/resource/operation/domain/request and validity interval. All evidence is supplied by a caller; no actual authentication, cryptographic verification, revocation lookup, replay prevention, or authoritative clock implemented. CHROMOTID evidence adapter maps unknown/invalid/verified without promoting unknown. No persistent trust score or ownership of people. Real operation authorization requires an independent trusted enforcement boundary.
+
+IMAGINATION: omnipresent scene is fictional and local; not external access, omniscience, consciousness, emotions, or real authority. CBT-inspired sequence is a software metaphor, not clinical treatment. Return to PRESENT delegates existing GROUNDING. OMNI operations are vocabulary, not a Foswiki implementation. Exact Foswiki source review incomplete; no GPL code imported. Markdown-compatible static SVG and accessible text are possible; no hosted website or complete mesh renderer implemented. RENDER delegates the existing PiPiPiPiPi step data. External-operation predicate is advisory qualification, not an execution capability.
+
+Protocol names in prior conversation are reference vocabulary, not implemented protocols. No claim of official NIST nine-gate specification. Existing EULA and repository DOGMA not modified. No files deleted. Native MSVC/CTest NOT_TESTED. Serialized route lifecycle only; concurrency and replay protection remain pending.

@@ -1,3 +1,10 @@
+/*
+Copr.© 2026 by PAUL ALLEN CHEEK mail@pcheek.com C5824
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+*/
 // SPDX-License-Identifier: 0BSD
 // PENTAGONAL gates: native, explicitly experimental software controller.
 // The original pentagonal_xor_std_free.h remains the score authority.
@@ -18,11 +25,38 @@ struct Gates {
 // The Boolean specialization of the unchanged five-input parity kernel.
 constexpr Gates boolean_gates(std::uint8_t mask) noexcept {
     mask = static_cast<std::uint8_t>(mask & 31u);
-    bool odd = false;
-    for (unsigned bit=0; bit<5; ++bit)
-        odd = odd != ((mask & (1u << bit)) != 0u);
+    unsigned folded = mask;
+    folded ^= folded >> 4u;
+    folded ^= folded >> 2u;
+    folded ^= folded >> 1u;
+    const bool odd = (folded & 1u) != 0u;
     return {odd, mask != 0u, mask == 31u};
 }
+
+
+// CLEAN_FOLD: independent original loop, exhaustive full uint8_t domain.
+// NEAT_FOLD: three fixed XOR shifts replace five loop iterations.
+// This is a source-level simplification, not a native timing claim.
+namespace fold_audit {
+constexpr bool CLEAN_FOLD() noexcept {
+    for (unsigned input = 0u; input < 256u; ++input) {
+        const unsigned mask = input & 31u;
+        bool odd = false;
+        for (unsigned bit = 0u; bit < 5u; ++bit)
+            odd = odd != ((mask & (1u << bit)) != 0u);
+        const auto result = boolean_gates(static_cast<std::uint8_t>(input));
+        if (result.xor_value != odd ||
+            result.or_value != (mask != 0u) ||
+            result.and_value != (mask == 31u)) return false;
+    }
+    return true;
+}
+constexpr bool NEAT_FOLD() noexcept {
+    return CLEAN_FOLD() && (3u < 5u);
+}
+static_assert(CLEAN_FOLD());
+static_assert(NEAT_FOLD());
+} // namespace fold_audit
 
 // The original probabilistic source computes all three continuous scores.
 // These are meaningful as probabilities only with appropriate input modeling.
@@ -146,11 +180,14 @@ struct Machine {
               bool clock_nondecreasing=true) noexcept {
         Step s{};
         s.stage = next;
-        const Gates g = boolean_gates(static_cast<std::uint8_t>(observed & 31u));
         switch (next) {
-        case Stage::xor_gate: held_value=g.xor_value; next=Stage::or_gate; break;
-        case Stage::or_gate: held_value=g.or_value; next=Stage::and_gate; break;
-        case Stage::and_gate: held_value=g.and_value; next=Stage::nop; break;
+        case Stage::xor_gate:
+            held_value=boolean_gates(static_cast<std::uint8_t>(observed & 31u)).xor_value;
+            next=Stage::or_gate; break;
+        case Stage::or_gate:
+            held_value=(observed & 31u)!=0u; next=Stage::and_gate; break;
+        case Stage::and_gate:
+            held_value=(observed & 31u)==31u; next=Stage::nop; break;
         case Stage::nop: held_value=pentagonal_nop(held_value); next=Stage::cor; break;
         case Stage::cor:
             s.vista=pentagonal_cor(observed,expected,entry,witness_present,

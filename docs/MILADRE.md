@@ -1,0 +1,10 @@
+# MILADRE / ACCEPTANCE / CASCADES
+SPDX-License-Identifier: 0BSD
+
+Conversation checkpoint begins at d0a83407dc1ca54c721a12c98d0ac9862ed200eb and ends at FRACTION_FORM, after the FINAL_FORMALIZATION_OF_QUADRATIC_EQUATION witness. All models from the bookmarked interval are retained: INVARIANT, RECURSSION, CASCADES, WHOLEPERSON, VARIANT, MILADRE, ACCEPTANCE, GCD/LCM, LOWEST_COMMON_DENOMINATOR, signed rational vectors, FINAL_FORMALIZATION_OF_QUADRATIC_EQUATION, STANDARDIZED_FORM_EXPRESSION, FRACTION_FORM.
+
+Exact witness: (1/2,2/3,-3/4,5/6) = (6/12,8/12,-9/12,10/12) = (6,8,-9,10)/12. The final named model is rational-vector normalization, not a quadratic equation solver. The isolated signed constant expression uses signed divisors and numerators to avoid unsigned promotion. The general engine reduces each rational, folds denominators with LCM, checks multiplication and preserves the original vector even on failure. Zero denominator is invalid; zero numerator reduces to denominator 1. Sign/magnitude representation preserves source sign metadata. Rational matrices, tensors and complex rational pairs may be flattened with their shape retained by the caller. Exact decimals/percentages require rational conversion; polynomial LCM, symbolic radicals and irrationals are outside this integer implementation. No claim of universal mathematical coverage.
+
+Separate bounded candidate RECURSSION starts at zero and selects the first qualified candidate; INVARIANT original=incorporated+remaining; VARIANT budget decreases. No unbounded native recursion; 128 frames maximum for candidate search and 128 vector components for recursive cascade. Predicate evidence is supplied by the caller; no claim of authenticity. WHOLEPERSON and ACCEPTANCE are symbolic software terms, not clinical claims. TOGETHERNESS preserves original input; COMMON_LAW qualifies fixtures. No historical files removed.
+
+PENNYWORTH: source and regression fixtures authored; native MSVC/CTest NOT_TESTED; DEKATANA retirement HOLD until actual regression evidence. No silent narrowing or floating point in this engine.

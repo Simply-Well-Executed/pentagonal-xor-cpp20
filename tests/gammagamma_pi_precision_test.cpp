@@ -1,8 +1,17 @@
+/*
+Copr.© 2026 by PAUL ALLEN CHEEK mail@pcheek.com C5824
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+*/
 // SPDX-License-Identifier: 0BSD
 // Copyright (c) 2026 Paul Allen Cheek
 // Tests must be compiled with C++20 -O2; keep exact values separate from display.
 #include "../shared/gammagamma.hpp"
 #include "../shared/pi_precision.hpp"
+#include "../shared/euler_pi_inverse_square.hpp"
+#include "../shared/toolong_q62.hpp"
 #include <cmath>
 #include <cstdint>
 #include <iomanip>
@@ -14,6 +23,17 @@
 int main() {
     using namespace swe;
     static_assert(pi_precision::pi_digits.size()==18u);
+    // Both source constants retain all 18 digits; no floating-point coercion.
+    static_assert(inverse_square::euler_digits18 == 271828182845904523ULL);
+    static_assert(inverse_square::euler_series_prefix() == inverse_square::euler_digits18);
+    static_assert(toolong_q62::sigma_sigma_sigma());
+    if(!toolong_q62::verify_triforce())return 90;
+    static_assert(inverse_square::pi_digits18 == gammagamma::pi_integer);
+    // SigmaPi substitution is a symbolic candidate, never a hidden 1/pi.
+    static_assert(inverse_square::sigmapi_exploratory::I.state ==
+                  inverse_square::sigmapi_exploratory::State::symbolic_only);
+    static_assert(!inverse_square::sigmapi_exploratory::I.numerically_defined);
+    static_assert(pi_precision::pi_digits == "314159265358979323");
     static_assert(pi_precision::display_digits==16);
     static_assert(gammagamma::pidi_mod4==3u);
     static_assert(gammagamma::pi_integer==314159265358979323ULL);
