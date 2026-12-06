@@ -157,8 +157,10 @@ try {
     if ($unmerged.Length -ne 0) { $outcome = 'CONFLICTED'; $detail = $merge.Stderr.Trim() }
     elseif ($merge.ExitCode -ne 0) { $outcome = 'FAILED'; $detail = $merge.Stderr.Trim() }
     else {
-        $cached = Invoke-GitCapture -Arguments @('diff', '--cached', '--quiet') -AllowFailure
-        if ($cached.ExitCode -eq 0) { $outcome = 'NO_OP' } else { $outcome = 'STAGED_REVIEW_REQUIRED' }
+        $cached = Invoke-GitCapture -Arguments @('diff', '--cached', '--quiet', '--ignore-submodules=none') -AllowFailure
+        $mergeHead = Invoke-GitCapture -Arguments @('rev-parse', '--verify', '--quiet', 'MERGE_HEAD') -AllowFailure
+        if ($cached.ExitCode -notin @(0, 1) -or $mergeHead.ExitCode -notin @(0, 1)) { throw 'MAGIC_CROSS_MERGE|HOLD|cannot_classify_merge_state' }
+        if ($cached.ExitCode -eq 0 -and $mergeHead.ExitCode -eq 1) { $outcome = 'NO_OP' } else { $outcome = 'STAGED_REVIEW_REQUIRED' }
     }
 } catch {
     $outcome = 'FAILED'
