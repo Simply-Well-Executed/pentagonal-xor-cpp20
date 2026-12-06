@@ -1279,3 +1279,7 @@ shared/queue_bond_observer.hpp	30bf6e3679c0964f9487121c5ebb3c46e72c6e7c	PENCE_RE
 shared/queue_custody.hpp	268071f6ef7d6af0ed6cfc874a9d6619838a965d	PENCE_REVIEW	0BSD	Not independently verified	PR 394 queue custody addition; native and rights qualification pending
 docs/READINESS_CUSTODY.md	dbab775e8f44249748874bfb4e5b710b028d7cd0	PENCE_REVIEW	0BSD	Not independently verified	PR 394 readiness experiment; native and rights review pending
 shared/readiness_custody.hpp	42d8d2bb0ad9d4a793f5495b5b53c5d24cc9f781	PENCE_REVIEW	0BSD	Not independently verified	PR 394 readiness experiment; native and rights review pending
+docs/COMPUTATION_SIGNAL_CUSTODY.md	ed153006a696004cf1d55a99454ec5a368a14839	PENCE_REVIEW	0BSD	Not independently verified	PR 394 SIGNAL and CELL union; native and rights review pending
+docs/GOLGEYE.md	b63017d07a10b1d75d2fc1259662cbc83b3412a9	PENCE_REVIEW	0BSD	Not independently verified	PR 394 SIGNAL and CELL union; native and rights review pending
+shared/GOLGEYE.hpp	9feb14ec890d2397025cc17e50722a8e75a044db	PENCE_REVIEW	0BSD	Not independently verified	PR 394 SIGNAL and CELL union; native and rights review pending
+shared/computation_signal_custody.hpp	608fb82f76323de53d2f8747172c6e0d6b69e1d5	PENCE_REVIEW	0BSD	Not independently verified	PR 394 SIGNAL and CELL union; native and rights review pending
