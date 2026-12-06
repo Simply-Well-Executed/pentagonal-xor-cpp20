@@ -141,7 +141,7 @@ if (-not $Apply) {
 if ($Confirm -cne 'MAGIC_RW') { throw 'MAGIC_CROSS_MERGE|HOLD|explicit_confirmation_required' }
 if ([string]::IsNullOrWhiteSpace($ReceiptPath)) { throw 'MAGIC_CROSS_MERGE|HOLD|receipt_path_required_for_apply' }
 $headPath = Write-JsonCreateNew -Path $ReceiptPath -Value $head
-$status = Get-GitText @('status', '--porcelain=v1', '--untracked-files=all', '--ignored')
+$status = Get-GitText @('status', '--porcelain=v1', '--untracked-files=all', '--ignored', '--ignore-submodules=none')
 if ($status.Length -ne 0) { throw "MAGIC_CROSS_MERGE|HOLD|working_tree_not_clean|HEAD_RECORDED|status=$status" }
 $existing = Invoke-GitCapture -Arguments @('show-ref', '--verify', '--quiet', "refs/heads/$IntegrationBranch") -AllowFailure
 if ($existing.ExitCode -eq 0) { throw 'MAGIC_CROSS_MERGE|HOLD|integration_branch_exists|HEAD_RECORDED' }
