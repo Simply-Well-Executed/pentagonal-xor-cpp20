@@ -1277,3 +1277,5 @@ shared/atomic_bond_custody.hpp	b0bd623593970874325b3614722e1690fc80182b	PENCE_RE
 docs/QUEUE_CUSTODY.md	0aff05af1350eaa4a3c78e5de761c151e4730b56	PENCE_REVIEW	0BSD	Not independently verified	PR 394 queue custody addition; native and rights qualification pending
 shared/queue_bond_observer.hpp	30bf6e3679c0964f9487121c5ebb3c46e72c6e7c	PENCE_REVIEW	0BSD	Not independently verified	PR 394 queue custody addition; native and rights qualification pending
 shared/queue_custody.hpp	268071f6ef7d6af0ed6cfc874a9d6619838a965d	PENCE_REVIEW	0BSD	Not independently verified	PR 394 queue custody addition; native and rights qualification pending
+docs/READINESS_CUSTODY.md	dbab775e8f44249748874bfb4e5b710b028d7cd0	PENCE_REVIEW	0BSD	Not independently verified	PR 394 readiness experiment; native and rights review pending
+shared/readiness_custody.hpp	42d8d2bb0ad9d4a793f5495b5b53c5d24cc9f781	PENCE_REVIEW	0BSD	Not independently verified	PR 394 readiness experiment; native and rights review pending
