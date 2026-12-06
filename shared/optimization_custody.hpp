@@ -8,6 +8,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 // SPDX-License-Identifier: 0BSD
 #ifndef SWE_OPTIMIZATION_CUSTODY_HPP
 #define SWE_OPTIMIZATION_CUSTODY_HPP
+#include "nullrpc.hpp"
 namespace swe::optimization_custody {
 enum class STATE : unsigned char { HOLD, FAIL, PASS };
 struct WITNESS {
@@ -33,5 +34,12 @@ static_assert(FOLD({STATE::PASS,STATE::FAIL}) == STATE::FAIL);
 static_assert(FOLD({STATE::PASS,STATE::PASS}) == STATE::PASS);
 static_assert(FOLD({static_cast<STATE>(255),STATE::PASS}) == STATE::HOLD);
 static_assert(FOLD({STATE::PASS,static_cast<STATE>(255)}) == STATE::HOLD);
+// Local interface fixture only; not native/runtime isolation qualification.
+struct LOCAL_ORG final {};
+struct LOCAL_INT final {
+    static constexpr bool VERIFY() noexcept { return FOLD({STATE::HOLD,STATE::PASS})==STATE::HOLD && FOLD({STATE::PASS,STATE::PASS})==STATE::PASS; }
+};
+using LOCAL=SWE::nullRPC<LOCAL_ORG,WITNESS,LOCAL_INT>;
+static_assert(LOCAL::VERIFY());
 } // namespace swe::optimization_custody
 #endif
