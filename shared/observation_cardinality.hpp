@@ -8,6 +8,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 // SPDX-License-Identifier: 0BSD
 #ifndef SWE_OBSERVATION_CARDINALITY_HPP
 #define SWE_OBSERVATION_CARDINALITY_HPP
+#include "nullrpc.hpp"
 #include "conformance_custody.hpp"
 namespace swe::observation_cardinality {
 using U64 = unsigned long long;
@@ -84,5 +85,12 @@ static_assert(COMPARE({9,6,3,true},{9,54,27,161,81,true},true,C::OUTCOME::SUCCES
 static_assert(COMPARE({9,6,3,true},{9,54,27,161,81,true},true,C::OUTCOME::FAULT).state()==C::STATE::PASS);
 static_assert(COMPARE({9,6,3,true},{0,0,0,0,0,true},true,C::OUTCOME::SUCCESS).mismatch_mask==31);
 static_assert(COMPARE({9,6,3,true},{0,0,0,0,0,true},true,C::OUTCOME::SUCCESS).state()==C::STATE::FAIL);
+// Local interface fixture only; not native/runtime isolation qualification.
+struct LOCAL_ORG final {};
+struct LOCAL_INT final {
+    static constexpr bool VERIFY() noexcept { return INSPECT({9,6,3,true}).snapshot_count==162 && !INSPECT({~0ULL,2,3,true}).valid; }
+};
+using LOCAL=SWE::nullRPC<LOCAL_ORG,COMPARISON,LOCAL_INT>;
+static_assert(LOCAL::VERIFY());
 } // namespace swe::observation_cardinality
 #endif
