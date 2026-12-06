@@ -127,3 +127,70 @@ constexpr bool EFFICIENT(const LOIAG& l){
  VERIFIED(l.provenance)&&VERIFIED(l.coverage)&&VERIFIED(l.qualification);
 }
 }
+
+namespace SWE::EDUCATION::KUMATE {
+enum class MODE:unsigned {NORMALCY=0,MIRROR=90,RUGGED=180,FAKE=270};
+constexpr bool VALID(MODE s) noexcept {
+ return s==MODE::NORMALCY||s==MODE::MIRROR||s==MODE::RUGGED||s==MODE::FAKE;
+}
+inline constexpr unsigned HANDS=2,MAX_FLIGHT=5,TASKS=15;
+enum class PHASE {QUEUED,IN_FLIGHT,COMPLETE,FAILED};
+struct TASK {unsigned id;PHASE phase;};
+struct SUNDIAL {MODE mode;TASK tasks[TASKS];unsigned capacity;};
+constexpr SUNDIAL START(unsigned capacity) noexcept {
+ SUNDIAL s{MODE::NORMALCY,{},capacity};
+ for(unsigned i=0;i<TASKS;++i)s.tasks[i]={i+1,PHASE::QUEUED};
+ return s;
+}
+constexpr unsigned COUNT(const SUNDIAL& s,PHASE p) noexcept {
+ unsigned n=0;for(auto t:s.tasks)if(t.phase==p)++n;return n;
+}
+constexpr bool VALID(const SUNDIAL& s) noexcept {
+ if(!VALID(s.mode)||!s.capacity||s.capacity>MAX_FLIGHT||
+ COUNT(s,PHASE::IN_FLIGHT)>s.capacity)return false;
+ for(unsigned i=0;i<TASKS;++i){
+  const auto t=s.tasks[i];
+  if(t.id!=i+1|| (t.phase!=PHASE::QUEUED&&t.phase!=PHASE::IN_FLIGHT&&
+ t.phase!=PHASE::COMPLETE&&t.phase!=PHASE::FAILED))return false;
+ }
+ return true;
+}
+constexpr bool ROLL(SUNDIAL& s,MODE mode) noexcept {
+ if(!VALID(s)||!VALID(mode))return false;
+ s.mode=mode;return true;
+}
+constexpr bool CAPACITY(SUNDIAL& s,unsigned n) noexcept {
+ if(!VALID(s)||!n||n>MAX_FLIGHT||n<COUNT(s,PHASE::IN_FLIGHT))return false;
+ s.capacity=n;return true;
+}
+constexpr bool LAUNCH(SUNDIAL& s,unsigned id) noexcept {
+ if(!VALID(s)||!id||id>TASKS||COUNT(s,PHASE::IN_FLIGHT)>=s.capacity||
+ s.tasks[id-1].phase!=PHASE::QUEUED)return false;
+ s.tasks[id-1].phase=PHASE::IN_FLIGHT;return true;
+}
+constexpr bool LAND(SUNDIAL& s,unsigned id,bool passed) noexcept {
+ if(!VALID(s)||!id||id>TASKS||s.tasks[id-1].phase!=PHASE::IN_FLIGHT)return false;
+ s.tasks[id-1].phase=passed?PHASE::COMPLETE:PHASE::FAILED;return true;
+}
+constexpr bool PERFECT_JUGGLE(const SUNDIAL& s) noexcept {
+ return VALID(s)&&COUNT(s,PHASE::COMPLETE)==TASKS;
+}
+}
+
+namespace SWE::EDUCATION::KUMATE {
+// Perspective labels, not a hierarchy or an assessment of a person.
+struct SUSPENSE {unsigned identity;MODE mode;};
+struct SUSPECT {unsigned identity;MODE mode;};
+constexpr bool VALID(SUSPENSE s) noexcept {return s.identity!=0&&VALID(s.mode);}
+constexpr bool VALID(SUSPECT s) noexcept {return s.identity!=0&&VALID(s.mode);}
+constexpr SUSPECT OTHER_VIEW(SUSPENSE s) noexcept {return {s.identity,s.mode};}
+constexpr bool ROLL(SUSPENSE& s,MODE m) noexcept {
+ if(!VALID(s)||!VALID(m))return false;
+ s.mode=m;return true;
+}
+// An explicit self-owned update; a copied other-view is not an authorization.
+constexpr bool ROLL(SUSPENSE& self,SUNDIAL& tasks,MODE m) noexcept {
+ if(!VALID(self)||!VALID(tasks)||self.mode!=tasks.mode||!VALID(m))return false;
+ self.mode=m;tasks.mode=m;return true;
+}
+}

@@ -1,6 +1,14 @@
+/*
+Copr.© 2026 by PAUL ALLEN CHEEK mail@pcheek.com C5824
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+*/
 // SPDX-License-Identifier: 0BSD
 #include "../shared/physics_lab_geometry.hpp"
 #include "../shared/physics_lab_formulium.hpp"
+#include "../shared/toolong_photon_model.hpp"
 namespace P=SWE::PHYSICS_LAB;
 namespace F=P::FORMULIUM;
 static_assert(P::INVERSESQUARELAW::LONG(100,2).value==25);
@@ -67,7 +75,30 @@ constexpr bool legal() {
 static_assert(masks());
 static_assert(permutations());
 // Full 4096-case check at runtime to avoid compiler constexpr step budgets.
-int main() { return masks()&&permutations()&&legal()?0:1; }
+constexpr bool torque_regression();
+namespace I=swe::iamkarate;
+static bool iamkarate_regression(){
+ const auto photon=I::OBSERVE(I::INTEGER(1));
+ if(!I::VERIFY(photon)||!(photon.photon.energy_j==I::H()))return false;
+ if(I::OBSERVE(I::INTEGER(0)).status!=I::STATUS::INVALID||
+    I::OBSERVE(I::INTEGER(-1)).status!=I::STATUS::INVALID)return false;
+ const auto route=I::PROPAGATE(photon,{I::INTEGER(1)});
+ if(route.status!=I::STATUS::PASS||!(route.distance_m==I::C())||!I::VERIFY(route.source))return false;
+ const auto view=I::RENDER_DISTANCE(route,swe::toolong{1});
+ if(!view.valid||view.rounded!=swe::toolong{299792458}||!view.residual.is_zero())return false;
+ const auto zero=I::PROPAGATE(photon,{I::INTEGER(0)});
+ if(zero.status!=I::STATUS::PASS||!(zero.distance_m==I::INTEGER(0)))return false;
+ if(I::PROPAGATE(photon,{I::INTEGER(-1)}).status!=I::STATUS::INVALID)return false;
+ auto forged=route;forged.distance_m=I::INTEGER(1);
+ if(I::RENDER_DISTANCE(forged,swe::toolong{1}).valid)return false;
+ const I::NUMBER half_distance_time{swe::toolong{1},swe::toolong{599584916}};
+ const auto half=I::PROPAGATE(photon,{half_distance_time});
+ const auto rounded=I::RENDER_DISTANCE(half,swe::toolong{1});
+ return rounded.valid&&rounded.halfway&&rounded.rounded==swe::toolong{1}&&
+        rounded.residual==swe::toolong{1}&&!I::RENDER_DISTANCE(half,swe::toolong{0}).valid;
+}
+constexpr bool radiation_regression();
+int main() { return radiation_regression()&&masks()&&permutations()&&legal()&&torque_regression()&&iamkarate_regression()?0:1; }
 
 constexpr bool crown() {
     P::DANDY d({1,1,1});
@@ -132,3 +163,48 @@ static_assert(!P::CUNT::SELF_CONTAIN({1e101,1}).OUTPUT.VERIFY());
 static_assert(P::RELATED::NEXT(9)==9);
 static_assert(P::CHAOTIC_LAWFUL_GOOD::CONTAIN(~0ULL,{~0ULL}).RECASTED==~0ULL);
 static_assert(P::CHAOTIC_LAWFUL_GOOD::CONTAIN(42,{0}).CASTED==42);
+
+constexpr bool torque_regression() {
+    const auto high=P::BANDWIDTHING(P::LEVER{2,0,0},P::FORCE{{0},{9999},{0}});
+    if(!high.representable||high.torque.z!=19998)return false;
+    const auto parallel=P::BANDWIDTHING(P::LEVER{2,0,0},P::FORCE{{9999},{0},{0}});
+    if(!parallel.representable||parallel.torque.x||parallel.torque.y||parallel.torque.z)return false;
+    const auto reverse=P::BANDWIDTHING(P::LEVER{2,0,0},P::FORCE{{0},{9999,P::DIRECTION::NEGATIVE},{0}});
+    if(!reverse.representable||reverse.torque.z!=-19998)return false;
+    const auto overflow=P::BANDWIDTHING(P::LEVER{9223372036854775807LL,0,0},P::FORCE{{0},{2},{0}});
+    if(overflow.representable||overflow.error!=P::ERROR::REPRESENTATION_OVERFLOW)return false;
+    const auto invalid=P::BANDWIDTHING(P::LEVER{2,0,0},P::FORCE{{0},{-9999},{0}});
+    if(invalid.representable||invalid.error!=P::ERROR::NEGATIVE_NEWTON||invalid.force.y.magnitude!=-9999)return false;
+    const auto bad_direction=P::BANDWIDTHING(P::LEVER{2,0,0},P::FORCE{{0},{9999,static_cast<P::DIRECTION>(99)},{0}});
+    if(bad_direction.representable||bad_direction.error!=P::ERROR::INVALID_DIRECTION)return false;
+    constexpr bool a[]={true,true,true};
+    constexpr bool r[]={true,true,true};
+    constexpr P::BANDWIDTH<3> b{{true,false,false},{false,true,false}};
+    const auto coverage=P::BANDWIDTHING(a,r,b);
+    return !coverage.complete&&coverage.supported[0]&&coverage.supported[1]&&coverage.falls_through[2];
+}
+static_assert(torque_regression());
+
+// Native aggregate input and free validation regression.
+constexpr P::VECTOR native_vector{{0},{9999},{0}};
+static_assert(P::VALIDATE(native_vector.y)==P::ERROR::NONE);
+static_assert(P::VALIDATE(P::NEWTON{-1})==P::ERROR::NEGATIVE_NEWTON);
+static_assert(P::BANDWIDTHING(P::LEVER{2,0,0},native_vector).torque.z==19998);
+
+constexpr bool radiation_regression(){
+ namespace R=SWE::PHYSICS_LAB::RADIATION;
+ R::CHAOS c{};
+ if(R::STEP(c,true)!=R::STATUS::HOLD)return false;
+ c.active=true;
+ if(R::STEP(c,false)!=R::STATUS::HOLD||c.roller.phase!=0)return false;
+ for(unsigned i=0;i<256;++i){
+  if(R::STEP(c,true)!=R::STATUS::ADVANCED||!R::VALID(c))return false;
+ }
+ for(auto g:c.gamma)if(g.enrichment!=R::ENRICHMENT_LIMIT)return false;
+ if(c.roller.memory!=R::H::TURN::UTURN)return false;
+ c.active=false;
+ if(R::STEP(c,true)!=R::STATUS::HOLD)return false;
+ c.gamma[0].phase=4;
+ return R::STEP(c,true)==R::STATUS::INVALID&&c.gamma[0].phase==4;
+}
+static_assert(radiation_regression());
