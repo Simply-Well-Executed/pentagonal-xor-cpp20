@@ -1,5 +1,5 @@
 <!--
-Copr.© 2026 by PAUL ALLEN CHEEK mail@pcheek.com C5824
+Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824
 
 Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
 
@@ -114,7 +114,7 @@ If the contribution exposes a legacy violation, record it as HOLD and propose a 
 
 ## PENNYWORTH attribution and PENCE review (required)
 
-**Copr.© 2026 by PAUL ALLEN CHEEK mail@pcheek.com C5824**
+**Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824**
 
 For confirmed first-party material, include the complete, verbatim root `LICENSE` notice, permission grant and warranty disclaimer at the earliest format-safe position. An SPDX identifier may supplement, but may not substitute for, the full statement under this repository policy. Never remove original third-party notices or assume a license grant. For immutable reference text, generated/evidence files, strict formats, binary assets and no-comment source contracts, use a path-specific attribution record or a format-safe sidecar. Record unresolved provenance in PENCE as HOLD; do not apply 0BSD or BSD-1-Clause by guesswork. Every contribution must identify licensing and rights provenance for new or modified files; no unresolved material rights conflict may be approved. See [attribution inventory](LICENSES/ATTRIBUTION.tsv) and [registry](LICENSES/README.md).
 

@@ -1,5 +1,5 @@
 /*
-Copr.© 2026 by PAUL ALLEN CHEEK mail@pcheek.com C5824
+Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824
 
 Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
 
