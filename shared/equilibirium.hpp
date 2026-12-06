@@ -8,6 +8,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "equilibirium_recovered_models.hpp"
+#include "equilibirium_policy.hpp"
 #include "physics_lab_geometry.hpp"
 #include "sigma_form_area_q62.hpp"
 #include "sigma_form_geometry.hpp"
@@ -49,7 +50,7 @@ constexpr MODULE RANKED[DIMENSIONS]={
 struct AXIS {I residual;U source,protocol;bool present,reviewed;};
 struct VECTOR {AXIS axis[DIMENSIONS];U protocol;};
 struct WITNESS {unsigned dimensions,missing_mask,imbalance_mask;U weighted_norm2;STATE state;bool execution_authorized;};
-constexpr WITNESS inspect(const VECTOR& v,unsigned dimensions) noexcept {
+constexpr WITNESS inspect_lab(const VECTOR& v,unsigned dimensions) noexcept {
  WITNESS r{};r.dimensions=dimensions;
  if(!dimensions||dimensions>DIMENSIONS||!v.protocol)return r;
  for(unsigned i=0;i<dimensions;++i){
@@ -64,24 +65,25 @@ constexpr WITNESS inspect(const VECTOR& v,unsigned dimensions) noexcept {
  return r;
 }
 struct LADDER {WITNESS prefix[DIMENSIONS];};
-constexpr LADDER ascend(const VECTOR& v) noexcept {
- LADDER l{};for(unsigned d=1;d<=DIMENSIONS;++d)l.prefix[d-1]=inspect(v,d);return l;
+constexpr LADDER ascend_lab(const VECTOR& v) noexcept {
+ LADDER l{};for(unsigned d=1;d<=DIMENSIONS;++d)l.prefix[d-1]=inspect_lab(v,d);return l;
 }
 constexpr VECTOR fixture() noexcept {VECTOR v{};v.protocol=1;for(unsigned i=0;i<DIMENSIONS;++i)v.axis[i]={0,i+1,1,true,true};return v;}
 constexpr bool verify_ladder() noexcept {
- const auto v=fixture();const auto l=ascend(v);
+ const auto v=fixture();const auto l=ascend_lab(v);
  for(unsigned i=0;i<DIMENSIONS;++i)if(l.prefix[i].dimensions!=i+1||l.prefix[i].state!=STATE::BALANCED||l.prefix[i].weighted_norm2||l.prefix[i].execution_authorized)return false;
- for(unsigned i=0;i<DIMENSIONS;++i){auto x=v;x.axis[i].residual=1;const auto p=ascend(x);
+ for(unsigned i=0;i<DIMENSIONS;++i){auto x=v;x.axis[i].residual=1;const auto p=ascend_lab(x);
  for(unsigned j=0;j<DIMENSIONS;++j)if(p.prefix[j].state!=(j<i?STATE::BALANCED:STATE::IMBALANCE)||p.prefix[j].weighted_norm2!=(j<i?0:RANKED[i].weight))return false;}
  auto x=v;x.axis[0].residual=1;x.axis[1].residual=-1;
- if(inspect(x,16).weighted_norm2!=388||inspect(x,16).state!=STATE::IMBALANCE)return false;
- x=v;x.axis[15].present=false;return inspect(x,16).state==STATE::HOLD&&inspect(x,15).state==STATE::BALANCED;
+ if(inspect_lab(x,16).weighted_norm2!=388||inspect_lab(x,16).state!=STATE::IMBALANCE)return false;
+ x=v;x.axis[15].present=false;return inspect_lab(x,16).state==STATE::HOLD&&inspect_lab(x,15).state==STATE::BALANCED;
 }
 static_assert(verify_ladder());
-static_assert(inspect(fixture(),0).state==STATE::HOLD&&inspect(fixture(),17).state==STATE::HOLD);
+static_assert(inspect_lab(fixture(),0).state==STATE::HOLD&&inspect_lab(fixture(),17).state==STATE::HOLD);
 // Direct source probes. These are synthetic compatibility checks, not evidence
 // that any physical system or native build is qualified. No automatic execution.
-inline bool source_probe(unsigned rank) {
+inline bool source_probe_lab(unsigned rank, POLICY::REQUEST request={}) {
+ if(rank>12 && (request.key.dimension!=rank || POLICY::admit(request)!=POLICY::DECISION::OFFLINE_CALIBRATION))return false;
  switch(rank){
  case 1:return ::SWE::PHYSICS_LAB::GEOMTRY::SPHERROID::NORM2({1,0,0})==1;
  case 2:return ::swe::sigma_form_area::multiply(2,3).low==6;
@@ -102,5 +104,15 @@ inline bool source_probe(unsigned rank) {
  default:return false;
  }
 }
+// Ordinary admission never traverses the reserved 13th coordinate.
+constexpr WITNESS inspect(const VECTOR& v,unsigned dimensions) noexcept {
+ if(!POLICY::ordinary(dimensions)){WITNESS r{};r.dimensions=dimensions;return r;}
+ return inspect_lab(v,dimensions);
+}
+constexpr LADDER ascend(const VECTOR& v) noexcept {
+ LADDER l{};for(unsigned d=1;d<=DIMENSIONS;++d)l.prefix[d-1]=inspect(v,d);return l;
+}
+inline bool source_probe(unsigned rank) {return POLICY::ordinary(rank)&&source_probe_lab(rank);}
+static_assert(inspect(fixture(),12).state==STATE::BALANCED&&inspect(fixture(),13).state==STATE::HOLD);
 inline constexpr bool NATIVE_QUALIFIED=false,RELEASE_AUTHORIZED=false;
 }
