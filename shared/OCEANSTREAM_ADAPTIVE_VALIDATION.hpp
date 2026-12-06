@@ -13,6 +13,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 #include "OCEANSTREAM_PERT_WIDE_VALIDATION.hpp"
 #include "OCEANSTREAM_WIDE_RATIO_VALIDATION.hpp"
 namespace OCEANSTREAM::ADAPTIVE_VALIDATION {
+namespace H=ACCESSABLE_ADAPTIVE_GLONASS;
 namespace A=ADAPTIVE_GLONASS;namespace P=PHOTON_ROUTING;namespace R=GOLGEYE_RESERVATION;
 using U64=unsigned long long;
 constexpr auto graph() noexcept{return MOSS::TOPOLOGY::GRAPH<7,6>{{1,2,3,4,5,6,7},{{0,3,1},{1,3,2},{2,4,3},{3,5,4},{4,5,5},{5,6,6}},6,true};}
@@ -52,7 +53,25 @@ constexpr bool routing() noexcept{
  const auto next=P::PLAN(graph(),e,work,p,2,1,1,1,2,1,8);
  if(next.state!=P::STATE::PLANNED)return false;
  for(const auto& s:next.segments)if(s.identity==5&&s.dependency_ready)return false;
- return ACCESSABLE_ADAPTIVE_GLONASS::HEAD(plan,p,1,ACCESSABLE_ADAPTIVE_GLONASS::SIGNAL_REVIEW{},1,true).state!=ACCESSABLE_ADAPTIVE_GLONASS::STATE::REVIEWABLE;
+ if(H::HEAD(plan,p,1,H::SIGNAL_REVIEW{},1,true).state==H::STATE::REVIEWABLE)return false;
+ H::SIGNAL_REVIEW signal{102,1,3,9,3,true};
+ const auto head=H::HEAD(plan,p,1,signal,10,true);
+ if(head.state!=H::STATE::REVIEWABLE||head.signal.cell_record!=9||head.event_record!=10||!head.attestation_requested)return false;
+ auto wrong=signal;wrong.workload=999;
+ if(H::HEAD(plan,p,1,wrong,10,true).state!=H::STATE::CONFLICT)return false;
+ wrong=signal;wrong.reviewable=false;
+ if(H::HEAD(plan,p,1,wrong,10,true).state!=H::STATE::HOLD)return false;
+ wrong=signal;wrong.signal_record=4;
+ if(H::HEAD(plan,p,1,wrong,10,true).state==H::STATE::REVIEWABLE)return false;
+ if(H::TAIL_PREVIEW(head,graph(),e,work,p,2,1,2,1,8).state==P::STATE::PLANNED)return false;
+ R::EVIDENCE admit{1,3,102,1,1,11,R::PHASE::ACTIVE,true};
+ if(R::TRANSITION(p,admit,p.generation)!=R::RESULT::ACCEPTED)return false;
+ admit.next=R::PHASE::RELEASED;admit.receipt=12;
+ if(R::TRANSITION(p,admit,p.generation)!=R::RESULT::ACCEPTED)return false;
+ work[2].completion_receipt=12;
+ const auto tail=H::TAIL_PREVIEW(head,graph(),e,work,p,2,1,2,1,8);
+ if(tail.state!=P::STATE::PLANNED||tail.predecessor!=1||tail.resource_receipt!=2)return false;
+ return H::TAIL_PREVIEW(head,graph(),e,work,p,2,1,1,1,8).state!=P::STATE::PLANNED;
 }
 static_assert(arithmetic());static_assert(reservation());static_assert(routing());
 }
