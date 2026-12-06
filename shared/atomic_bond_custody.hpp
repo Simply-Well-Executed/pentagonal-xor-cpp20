@@ -36,7 +36,7 @@ constexpr bool VALID(const FINGERPRINT& f) noexcept {
         T::VALIDATE(T::HUALAO(f.atomic));
 }
 // Fixed versioned exact encoding, independent of native padding/endianness.
-struct ACORN { unsigned char bytes[105]{}; };
+struct ACORN { unsigned char bytes[100]{}; };
 constexpr void PUT(ACORN& a,unsigned& at,U64 v) noexcept {
     for(unsigned i=0;i<8;++i)a.bytes[at++]=static_cast<unsigned char>(v>>(8*i));
 }
@@ -68,7 +68,7 @@ class LEDGER final {
     FINGERPRINT entries_[N]{};
     unsigned count_{};
 public:
-    LEDGER()=default;
+    constexpr LEDGER() noexcept=default;
     LEDGER(const LEDGER&)=delete;
     LEDGER& operator=(const LEDGER&)=delete;
     constexpr unsigned SIZE()const noexcept{return count_;}
