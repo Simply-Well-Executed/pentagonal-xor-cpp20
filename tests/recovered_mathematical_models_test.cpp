@@ -43,8 +43,23 @@ bool geometry(){
  s=p::build();s.radial[0].b=2;if(p::incidence(s))return false;
  s=p::build();s.boundary[0].b=3;if(p::incidence(s))return false;
  s=p::build();auto f=s.f[0];s.f[0]=s.f[9];s.f[9]={f.b,f.c,f.a};
- return p::incidence(s)&&!p::build(5,5).valid&&!p::build(1000001,1).valid&&
-        !p::build(5,0).valid&&p::incidence(p::build(1000000,999999));
+ if(!p::incidence(s))return false;
+ for(unsigned shift=0;shift<10;shift+=2){
+  auto rotated=p::build();
+  for(unsigned i=0;i<10;++i){
+   const unsigned a=(i+shift)%10+1,b=(i+shift+1)%10+1;
+   rotated.f[i]={0,a,b};
+  }
+  if(!p::incidence(rotated))return false;
+ }
+ const auto e=p::edge_squared(1000000,999999);
+ const auto q=p::perimeter(5,5);
+ return !p::build(5,5).valid&&!p::build(1000001,1).valid&&
+        !p::build(5,0).valid&&p::incidence(p::build(1000000,999999))&&
+        e.valid&&e.a==1999998000001LL&&e.b==-999999000000LL&&
+        p::area_coefficient(1000000,999999)==4999995000000ULL&&
+        !q.radicand.valid&&!p::edge_squared(~p::Word{0},1).valid&&
+        p::area_coefficient(~p::Word{0},1)==0;
 }
 bool resources(){
  unsigned accepted=0,total=0;
@@ -59,6 +74,10 @@ bool resources(){
   unsigned next=ac==0?a-n:0;
   if(s.capacity!=c||s.active!=next||s.returned!=c-next||static_cast<unsigned>(s.phase)!=ac||!h::integrity(s))return false;
  }
+ h::State bad{~0u,~0u,1,h::Phase::active};
+ if(h::integrity(bad)||h::fusion(bad,h::Action::yield,1)||bad.returned!=1||bad.active!=~0u)return false;
+ h::State terminal{9,1,8,h::Phase::terminated};
+ if(h::integrity(terminal)||h::fusion(terminal,h::Action::yield,1))return false;
  h::State max{~0u,~0u,0,h::Phase::active};
  return total==212960&&accepted==330&&h::star_flight()&&
  h::fusion(max,h::Action::yield,~0u)&&max.returned==~0u&&h::integrity(max);
@@ -75,7 +94,18 @@ bool lifecycle(){
    ++total;integrated+=got;if(got!=expected)return false;
   }
  }
- return accepted==16&&integrated==16&&total==196608&&!l::conforms({32,32})&&
+ // Independently vary both expected masks, preserving the original frozen sweep above.
+ unsigned expanded_total=0,expanded_accepted=0;
+ for(unsigned he=0;he<32;++he)for(unsigned ho=0;ho<32;++ho)
+ for(unsigned te=0;te<32;++te)for(unsigned to=0;to<32;++to)
+ for(unsigned ph=0;ph<3;++ph)for(unsigned bind=0;bind<2;++bind){
+  const bool expected=he>=16&&he==ho&&he==te&&he==to&&ph==2&&bind==1;
+  const bool got=l::gate({he,ho},{te,to},static_cast<h::Phase>(ph),bind!=0);
+  ++expanded_total;expanded_accepted+=got;
+  if(got!=expected)return false;
+ }
+ return expanded_total==6291456&&expanded_accepted==16&&
+ accepted==16&&integrated==16&&total==196608&&!l::conforms({32,32})&&
  !l::gate({31,31},{31,31},static_cast<h::Phase>(255),true)&&!l::gate({16,16},{17,17},h::Phase::terminated,true);
 }
 bool histogram(){
@@ -91,7 +121,9 @@ bool histogram(){
      r.numerator!=expected[k]||r.denominator!=1024)return false;
  }
  return trials==221400&&m::normalized(6).denominator==0&&m::normal(6,0,5)==m::Verdict::unknown&&
- m::usual(6)==m::Verdict::unknown&&m::suspect(0,1025)==m::Verdict::unknown;
+ m::usual(6)==m::Verdict::unknown&&m::suspect(0,1025)==m::Verdict::unknown&&
+ m::normal(0,0,6)==m::Verdict::unknown&&m::normal(0,6,5)==m::Verdict::unknown&&
+ m::suspect(6,0)==m::Verdict::unknown&&m::normalized(~0u).numerator==0;
 }
 bool bardiche(){
  unsigned counts[3]{};
@@ -113,6 +145,8 @@ bool bardiche(){
   if(j==5||j==8)t.blade[99998]=b::Witness::unknown;
   if(j==7)t.blade[99998]=static_cast<b::Witness>(255);
   auto r=t.scan();if(r.t!=expected[j][0]||r.c!=expected[j][1]||r.u!=expected[j][2])return false;
+  const auto want=expected[j][1]?b::Verdict::review:expected[j][2]?b::Verdict::incomplete:b::Verdict::conformant;
+  if(t.qualify()!=want)return false;
  }
  return true;
 }
