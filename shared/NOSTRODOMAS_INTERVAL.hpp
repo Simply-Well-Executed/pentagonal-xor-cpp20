@@ -125,5 +125,49 @@ constexpr bool I09() noexcept {
 static_assert(I01());static_assert(I02());static_assert(I03());
 static_assert(I04());static_assert(I05());static_assert(I06());
 static_assert(I07());static_assert(I08());static_assert(I09());
+// Separate capacity/boundary review fixtures; I01-I09 remain unchanged.
+constexpr bool B01() noexcept {
+ auto d=fixture();d.time=65;d.count=CAPACITY;
+ for(unsigned i=0;i<CAPACITY;++i)d.records[i]={2u*i+1u,2u*i+2u,i+1u,static_cast<CATEGORY>(i%4)};
+ const auto r=inspect(d);
+ return r.state==STATE::EXACT&&r.compulsory_lower==32&&r.overlap==0&&r.luxury_lower==33&&
+ r.ladder[0].compulsory_lower==8&&r.ladder[1].compulsory_lower==16&&r.ladder[2].compulsory_lower==24;
+}
+constexpr bool B02() noexcept {
+ auto d=fixture();d.time=~U64{0};d.count=CAPACITY;
+ for(unsigned i=0;i<CAPACITY;++i)d.records[i]={0,d.time,i+1u,static_cast<CATEGORY>(i%4)};
+ const auto r=inspect(d);
+ return r.state==STATE::EXACT&&r.compulsory_lower==d.time&&r.overlap==d.time&&r.luxury_upper==0;
+}
+constexpr bool B03() noexcept {
+ auto d=fixture();d.time=~U64{0};d.count=CAPACITY;
+ for(unsigned i=0;i<CAPACITY;++i)d.records[i]={i,d.time-i,i+1u,static_cast<CATEGORY>(i%4)};
+ const auto r=inspect(d);
+ return r.state==STATE::EXACT&&r.compulsory_lower==d.time&&r.overlap==d.time-2;
+}
+constexpr bool B04() noexcept {
+ auto d=fixture();d.time=~U64{0};d.count=CAPACITY;
+ for(unsigned i=0;i<CAPACITY;++i)d.records[i]={d.time-64+2u*i,d.time-63+2u*i,i+1u,static_cast<CATEGORY>(i%4)};
+ const auto r=inspect(d);
+ return r.state==STATE::EXACT&&r.compulsory_lower==32&&r.overlap==0&&r.luxury_lower==d.time-32;
+}
+constexpr bool B05() noexcept {
+ auto d=fixture(false);d.time=~U64{0};d.count=CAPACITY;
+ for(unsigned i=0;i<CAPACITY;++i)d.records[i]={0,d.time,i+1u,CATEGORY::WORK};
+ d.coverage[0]=COVERAGE::COMPLETE;
+ const auto r=inspect(d);
+ return r.state==STATE::HOLD&&r.compulsory_lower==d.time&&r.compulsory_upper==d.time&&
+ r.luxury_lower==0&&r.luxury_upper==0&&r.zero_mask==0&&r.ladder[0].state==STATE::EXACT;
+}
+constexpr bool B06() noexcept {
+ auto d=fixture();d.time=65;d.count=CAPACITY;
+ for(unsigned i=0;i<CAPACITY;++i)d.records[i]={2u*i+1u,2u*i+2u,i+1u,CATEGORY::WORK};
+ d.records[CAPACITY-1].source=1;
+ if(inspect(d).state!=STATE::INVALID)return false;
+ d.records[CAPACITY-1].source=CAPACITY;d.count=CAPACITY+1;
+ return inspect(d).state==STATE::INVALID;
+}
+static_assert(B01());static_assert(B02());static_assert(B03());
+static_assert(B04());static_assert(B05());static_assert(B06());
 inline constexpr bool MISSING_EVIDENCE_EQUALS_ZERO=false,NATIVE_QUALIFIED=false,RELEASE_AUTHORIZED=false;
 }
