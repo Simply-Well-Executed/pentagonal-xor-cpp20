@@ -38,7 +38,7 @@ function Invoke-GitCapture {
     $start.UseShellExecute = $false
     $start.RedirectStandardOutput = $true
     $start.RedirectStandardError = $true
-    foreach ($argument in $Arguments) { [void] $start.ArgumentList.Add($argument) }
+    foreach ($argument in (@('-c', 'core.fsmonitor=false') + $Arguments)) { [void] $start.ArgumentList.Add($argument) }
     $process = [Diagnostics.Process]::Start($start)
     if ($null -eq $process) { throw 'MAGIC_CROSS_MERGE|HOLD|cannot_start_git' }
     try {
