@@ -19,6 +19,17 @@ constexpr bool verify(){
    if(!w.present||w.level!=level||w.coordinate!=(level?q^3u:q))return false;
   }
  }
+ // Every symbol retains its raw coordinate, level, and endpoint.
+ for(unsigned q=0;q<4;++q)for(unsigned level=0;level<=23;++level){
+  const auto record=t::SYMBOL_TONGUE(q,level);
+  if(!record.present||record.raw!=q||record.level!=level||
+     static_cast<unsigned>(record.symbol)!=(level?q^3u:q)||!t::SYMBOL_ROUNDTRIP(record))return false;
+  for(unsigned wrong=0;wrong<4;++wrong){
+   auto modified=record;modified.symbol=static_cast<t::SYMBOL>(wrong);
+   if(t::SYMBOL_ROUNDTRIP(modified)!=(wrong==static_cast<unsigned>(record.symbol)))return false;
+  }
+ }
+ if(t::SYMBOL_TONGUE(4,0).present||t::SYMBOL_ROUNDTRIP({}))return false;
  for(unsigned i=0;i<2;++i){
   t::FLOW f{static_cast<t::BREATH>(i),true};
   auto r=t::REVERSE(f);auto s=t::REVERSE(r);
