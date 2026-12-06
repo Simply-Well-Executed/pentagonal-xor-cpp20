@@ -30,6 +30,11 @@ function Invoke-GitCapture {
     $start = [Diagnostics.ProcessStartInfo]::new()
     $start.FileName = 'git'
     $start.WorkingDirectory = $root
+    foreach ($variable in @('GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_COMMON_DIR', 'GIT_OBJECT_DIRECTORY', 'GIT_ALTERNATE_OBJECT_DIRECTORIES', 'GIT_NAMESPACE')) {
+        if (-not [string]::IsNullOrEmpty($start.Environment[$variable])) {
+            throw "MAGIC_CROSS_MERGE|HOLD|git_environment_override|$variable"
+        }
+    }
     $start.UseShellExecute = $false
     $start.RedirectStandardOutput = $true
     $start.RedirectStandardError = $true
