@@ -1522,6 +1522,16 @@ if(MSVC AND BUILD_TESTING)
 endif()
 install(FILES shared/FARSI.hpp shared/SYMBOLS.hpp shared/BURNEDRATEBITS.hpp DESTINATION include/swe)
 
+# HALO: bounded synthetic-only local evidence inspection.
+if(MSVC AND BUILD_TESTING)
+  add_executable(halo_synthetic_test tests/halo_synthetic_test.cpp)
+  target_compile_features(halo_synthetic_test PRIVATE cxx_std_20)
+  set_target_properties(halo_synthetic_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(halo_synthetic_test PRIVATE /W4 /permissive-)
+  add_test(NAME halo_synthetic_integrity COMMAND halo_synthetic_test)
+endif()
+install(FILES shared/HALO.hpp DESTINATION include/swe)
+
 # Component admission is separate from historical license reference custody.
 # The approval pin must be independently reviewed, never auto-generated here.
 set(SWE_APPROVED_COMPONENT_INVENTORY_SHA256 "" CACHE STRING "Independently approved component inventory SHA256")
