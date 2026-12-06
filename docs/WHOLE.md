@@ -1,0 +1,14 @@
+<!--
+Copr.© 2026 by PAUL ALLEN CHEEK mail@pcheek.com C5824
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+-->
+# WHOLE
+EXPLORATORY; native NOT_TESTED; release HOLD.
+Start true for AND reduction (identity); start false for OR and XOR (their identities). Empty conjunction is mathematically true but cannot qualify missing evidence. An unknown observation is not true, consent, readiness, or permission. Positive naming does not change behavior unless explicitly reviewed. Masks separate required, known and positive bits; reject bits outside their parent masks. Negative evidence dominates unknown for conjunction, while masks preserve both.
+GAEA and FAIR ENOUGH are proposed environmental and attainable-justice review concepts, not supernatural observation or permission to relax rights. Covert surveillance exists historically; individual targeting requires evidence. WEALTH_ENSHRODES_VICTORY describes possible resource advantages, not guaranteed outcomes; PARTISAN_PREFERENCE_IT_HAPPENS describes possible bias, not a mandated preference; DEFAULT_JUDGMENT describes an existing procedural mechanism, not permission for software to adjudicate.
+Audit scope: PR 396 changed-path inventory (29 paths before this addition); default-branch keyword searches constexpr bool, AUTOMATIC_JUDGMENT, HUMANISM, BOOLEAN (capped 30 each); full reads main pentagonal_gates.hpp, sociology/HUMANISM.hpp, JUSTICE.hpp and PR HARMONOUS.hpp, LEGAL_COREAO.hpp. Not a complete tree traversal. Preserve existing positive conjunction, XOR identity, evidence masks, state defaults, and short-circuit semantics. Main unchanged.
+Existing pentagonal_gates.hpp already has exhaustive byte-domain parity assertions and three XOR shifts; no need to replace with AND true. Existing HUMANISM checks four required booleans. Existing JUSTICE distinguishes unknown and authorization. Existing HARMONOUS and LEGAL_COREAO retain explicit unknown and invalid states; no blanket true initialization. WHOLE is an additive candidate, not a migrated call graph.
+CHECK compares mask algorithm with a 64-bit scalar reference over 4096 four-bit triples including malformed masks. Seven source assertions; native compiler not run. Fixed-width mask operations may reduce work for already packed inputs; packing costs, compiler optimizations and actual workloads must be measured. No 50 percent performance claim. No new dependency, workflow, or merge.
