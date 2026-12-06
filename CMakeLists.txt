@@ -1512,6 +1512,16 @@ if(MSVC AND BUILD_TESTING)
 endif()
 install(FILES shared/NETWORK_PRIME.hpp DESTINATION include/swe)
 
+# FARSI: exact symbolic routes, independent of physical dimensions.
+if(MSVC AND BUILD_TESTING)
+  add_executable(farsi_route_test tests/farsi_route_test.cpp)
+  target_compile_features(farsi_route_test PRIVATE cxx_std_20)
+  set_target_properties(farsi_route_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(farsi_route_test PRIVATE /W4 /permissive-)
+  add_test(NAME farsi_route_integrity COMMAND farsi_route_test)
+endif()
+install(FILES shared/FARSI.hpp shared/SYMBOLS.hpp shared/BURNEDRATEBITS.hpp DESTINATION include/swe)
+
 # Component admission is separate from historical license reference custody.
 # The approval pin must be independently reviewed, never auto-generated here.
 set(SWE_APPROVED_COMPONENT_INVENTORY_SHA256 "" CACHE STRING "Independently approved component inventory SHA256")
