@@ -157,3 +157,8 @@ See [GAMP4 Docker release protocol](docs/GAMP4_DOCKER_RELEASE.md).
 No GitHub-hosted CI or automatic release job is configured on the current native-only PR branch. Historical workflow definitions remain in Git history and may remain on `main` until the approved PR is merged. Manual-use historical Docker and Java sources are not called by the native entrypoint, but remain subject to separate audit.
 
 The project is licensed under [0BSD](LICENSE).
+
+
+## INTEGRITY silver thread and ENTROPY observation
+
+For new or changed computational composition boundaries, retain the original domain-specific witness and evaluate its independent scope-bound [INTEGRITY and ENTROPY contract](docs/INTEGRITY_ENTROPY.md). Reuse `swe::integrity` for applicable DEKTANA/CONFORMANCE qualification; do not duplicate or replace underlying algorithms, infer evidence from status or use an expected-negative pass as successful execution. Record missing evidence as HOLD, retain demonstrated failures and distinguish the project-local ENTROPY observer from scientific entropy. A generic borrowed witness is not automatic caller migration or proof of source association. Where the contract does not apply, record the reason; do not impose a numerical qualification on people, relationships or consent. Native compilation, actual execution, source authentication, independent rights review and release authorization remain separate.
