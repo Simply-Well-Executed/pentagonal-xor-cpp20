@@ -10,13 +10,13 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 #define SWE_OCEANSTREAM_AIRGAP_HPP
 #include "OCEANSTREAM_PHOTON_SEGMENT_ROUTING.hpp"
 namespace OCEANSTREAM::ACCESSABLE_ADAPTIVE_GLONASS {
-using U64=unsigned long long;namespace P=PHOTON_ROUTING;namespace R=GOLGEYE_RESERVATION;
+using U64=unsigned long long;static_assert(sizeof(U64)==8);namespace P=PHOTON_ROUTING;namespace R=GOLGEYE_RESERVATION;
 // Fixed-width value contract, not an authenticated receipt or wire ABI.
 struct SIGNAL_REVIEW { U64 workload{},protocol{},source_receipt{},cell_record{},signal_record{}; bool reviewable{}; };
 enum class STATE:unsigned char{HOLD,PREVIEW,REVIEWABLE,CONFLICT};
-template<unsigned N>struct HEAD_RECEIPT{P::PHOTON<N> original{};U64 island{},reservation{},event_record{};STATE state{};bool attestation_requested{};};
+template<unsigned N>struct HEAD_RECEIPT{P::PHOTON<N> original{};U64 island{},reservation{},event_record{};STATE state{};bool attestation_requested{};SIGNAL_REVIEW signal{};};
 template<unsigned N,unsigned M>constexpr HEAD_RECEIPT<N> HEAD(const P::PHOTON<N>& plan,const R::POOL<M>& pool,U64 reservation,const SIGNAL_REVIEW& signal,U64 event_record,bool request_attestation) noexcept{
- HEAD_RECEIPT<N> out{};out.original=plan;out.reservation=reservation;
+ HEAD_RECEIPT<N> out{};out.original=plan;out.reservation=reservation;out.signal=signal;
  if(plan.state!=P::STATE::PLANNED||plan.count!=N||!event_record||!reservation||!R::INTEGRITY(pool))return out;
  const R::ENTRY* entry=nullptr;for(unsigned i=0;i<pool.used;++i)if(pool.ledger[i].original.photon==reservation)entry=&pool.ledger[i];
  if(!entry||entry->phase!=R::PHASE::RESERVED)return out;
@@ -25,8 +25,8 @@ template<unsigned N,unsigned M>constexpr HEAD_RECEIPT<N> HEAD(const P::PHOTON<N>
  if(!segment||!segment->dependency_ready||segment->completed||segment->held||segment->lane==P::LANE::HOLD||
  r.workload!=segment->workload||r.protocol!=plan.protocol||r.route_revision!=plan.revision||r.resource_receipt!=plan.resource_receipt||r.expected_generation!=plan.pool_generation||
  r.demand.chips!=segment->demand.chips||r.demand.jewels!=segment->demand.jewels||r.demand.bus!=segment->demand.bus){out.state=STATE::CONFLICT;return out;}
- if(!signal.reviewable||!signal.cell_record||!signal.signal_record)return out;
- if(signal.workload!=r.workload||signal.protocol!=r.protocol||signal.source_receipt!=segment->work_receipt||signal.signal_record!=signal.source_receipt){out.state=STATE::CONFLICT;return out;}
+ if(signal.workload!=r.workload||signal.protocol!=r.protocol||signal.source_receipt!=segment->work_receipt){out.state=STATE::CONFLICT;return out;}
+ if(!signal.reviewable||!signal.cell_record||!signal.signal_record||signal.signal_record!=signal.source_receipt)return out;
  out.event_record=event_record;out.attestation_requested=request_attestation;out.state=STATE::REVIEWABLE;return out;
 }
 // HEAD is review only, not durable publication or queue admission.
