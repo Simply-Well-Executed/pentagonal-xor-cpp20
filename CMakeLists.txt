@@ -1515,9 +1515,11 @@ install(FILES shared/NETWORK_PRIME.hpp DESTINATION include/swe)
 # Component admission is separate from historical license reference custody.
 # The approval pin must be independently reviewed, never auto-generated here.
 set(SWE_APPROVED_COMPONENT_INVENTORY_SHA256 "" CACHE STRING "Independently approved component inventory SHA256")
+set(SWE_APPROVED_COMPONENT_EVIDENCE_SHA256 "" CACHE STRING "Independently approved component evidence SHA256")
 add_custom_target(component_admission
   COMMAND "${CMAKE_COMMAND}" "-DROOT=${CMAKE_CURRENT_SOURCE_DIR}"
     "-DAPPROVED_INVENTORY_SHA256=${SWE_APPROVED_COMPONENT_INVENTORY_SHA256}"
+    "-DAPPROVED_EVIDENCE_SHA256=${SWE_APPROVED_COMPONENT_EVIDENCE_SHA256}"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/ci/Assert-ComponentAdmission.cmake"
   VERBATIM)
 if(BUILD_TESTING)
