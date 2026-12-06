@@ -12,7 +12,9 @@ constexpr bool fixtures(){
  using O=s::OP;using S=s::STATUS;
  constexpr s::STEP steps[9]={{O::XAND,true,true},{O::XOR,true,true},{O::OR,false,true},{O::AND,true,true},{O::NOP,false,false},{O::XNOR,false,true},{O::XOR,true,true},{O::AND,true,true},{O::XAND,false,true}};
  const auto t=s::chain(false,steps,9);
- if(t.completed!=9||t.result.status!=S::READY||!t.result.value)return false;
+ if(t.completed!=9||t.result.status!=S::READY||t.result.value)return false;
+ constexpr bool expected[9]={false,true,true,true,true,false,true,true,false};
+ for(unsigned i=0;i<9;++i)if(t.after[i]!=expected[i]||t.before[i]!=(i?expected[i-1]:false))return false;
  constexpr O unresolved[]={O::XORP,O::QUARAN,O::QUARAM,O::QUAREN};
  for(auto op:unresolved){s::STEP x{op,true,true};if(s::chain(true,&x,1).result.status!=S::HOLD)return false;}
  s::STEP missing{O::OR,false,false};
