@@ -8,6 +8,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 // SPDX-License-Identifier: 0BSD
 #ifndef SWE_WORK_CUSTODY_HPP
 #define SWE_WORK_CUSTODY_HPP
+#include "nullrpc.hpp"
 #include "redux.hpp"
 namespace swe::work_custody {
 using U64 = unsigned long long;
@@ -43,5 +44,12 @@ static_assert(INSPECT({100,150,true}).reduction.negative);
 static_assert(INSPECT({100,50,true}).reduction.numerator == 1);
 static_assert(INSPECT({100,50,true}).reduction.denominator == 2);
 static_assert(INSPECT({100,0,true}).source.original == 100);
+// Local interface fixture only; not native/runtime isolation qualification.
+struct LOCAL_ORG final {};
+struct LOCAL_INT final {
+    static constexpr bool VERIFY() noexcept { return CLASSIFY({})==STATE::HOLD && CLASSIFY({100,0,true})==STATE::ELIMINATED; }
+};
+using LOCAL=SWE::nullRPC<LOCAL_ORG,WITNESS,LOCAL_INT>;
+static_assert(LOCAL::VERIFY());
 } // namespace swe::work_custody
 #endif
