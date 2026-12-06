@@ -13,6 +13,8 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 namespace swe::farsi {
 using WORD = unsigned long long;
 using BYTE = unsigned char;
+static_assert(sizeof(WORD)==8 && static_cast<BYTE>(~0u)==255u);
+static_assert(~0u>=65535u);
 struct ROUTE { BYTE layer[16]{}; unsigned length{}; };
 struct SYMBOL { WORD identity{}; bool valid{}; };
 struct DECODED { ROUTE route{}; bool valid{}; };
@@ -22,11 +24,19 @@ constexpr WORD COUNT(unsigned n,unsigned k) noexcept {
     for(unsigned i=0;i<k;++i) v*=n-i;
     return v;
 }
+struct OFFSETS { WORD value[18]{}; };
+consteval OFFSETS BUILD_OFFSETS() noexcept {
+    OFFSETS out{};
+    WORD count=1;
+    for(unsigned k=1;k<=16u;++k){
+        count*=17u-k;
+        out.value[k+1u]=out.value[k]+count;
+    }
+    return out;
+}
+inline constexpr OFFSETS ROUTE_OFFSETS=BUILD_OFFSETS();
 constexpr WORD OFFSET(unsigned k) noexcept {
-    if(k<1u||k>17u) return 0;
-    WORD v=0;
-    for(unsigned j=1;j<k;++j) v+=COUNT(16u,j);
-    return v;
+    return k>=1u&&k<=17u?ROUTE_OFFSETS.value[k]:0;
 }
 inline constexpr WORD CARDINALITY=OFFSET(17u);
 constexpr bool VALID(const ROUTE& r) noexcept {
@@ -57,8 +67,12 @@ constexpr SYMBOL RANK(const ROUTE& r) noexcept {
 }
 constexpr DECODED UNRANK(WORD identity) noexcept {
     if(identity>=CARDINALITY) return {};
-    unsigned k=1;
-    while(k<16u&&identity>=OFFSET(k+1u)) ++k;
+    unsigned k=1,hi=16;
+    while(k<hi){
+        const unsigned mid=k+(hi-k)/2u;
+        if(identity>=OFFSET(mid+1u)) k=mid+1u;
+        else hi=mid;
+    }
     WORD rank=identity-OFFSET(k);
     unsigned digits[16]{};
     for(unsigned i=k;i>0u;--i){
@@ -66,6 +80,7 @@ constexpr DECODED UNRANK(WORD identity) noexcept {
         digits[i-1u]=static_cast<unsigned>(rank%radix);
         rank/=radix;
     }
+    if(rank) return {};
     ROUTE r{};r.length=k;
     unsigned used=0;
     for(unsigned i=0;i<k;++i){
