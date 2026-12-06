@@ -1,3 +1,10 @@
+/*
+Copr.© 2026 by PAUL ALLEN CHEEK mail@pcheek.com C5824
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+*/
 // SPDX-License-Identifier: 0BSD
 // Copyright (c) 2026 Paul Allen Cheek
 // Independent C++20 byte-stream XOR engine; not the parity probability API.
@@ -163,9 +170,14 @@ constexpr void apply_pentagonal_xor(ByteSlice buffer, u64 seed = 1) noexcept {
 }
 
 constexpr void unpack_u64_le(u8* bytes, u64 value) noexcept {
-    for (unsigned n = 0; n < 8; ++n) {
-        bytes[n] = static_cast<u8>((value >> (n * 8u)) & 255u);
-    }
+    bytes[0] = static_cast<u8>((value >> 0u) & 255u);
+    bytes[1] = static_cast<u8>((value >> 8u) & 255u);
+    bytes[2] = static_cast<u8>((value >> 16u) & 255u);
+    bytes[3] = static_cast<u8>((value >> 24u) & 255u);
+    bytes[4] = static_cast<u8>((value >> 32u) & 255u);
+    bytes[5] = static_cast<u8>((value >> 40u) & 255u);
+    bytes[6] = static_cast<u8>((value >> 48u) & 255u);
+    bytes[7] = static_cast<u8>((value >> 56u) & 255u);
 }
 
 constexpr void fast_xor_buffer(ByteSlice buffer) noexcept {
@@ -250,6 +262,7 @@ public:
 // These OS interfaces can still link platform runtime libraries.
 inline void write_raw(const char* bytes, usize length,
                       bool error = false) noexcept {
+    if (length == 0u) return;
 #if defined(_WIN32)
     HANDLE handle = GetStdHandle(error ? STD_ERROR_HANDLE : STD_OUTPUT_HANDLE);
     if (!handle || handle == INVALID_HANDLE_VALUE) return;

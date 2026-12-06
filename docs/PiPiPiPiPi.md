@@ -1,0 +1,10 @@
+# PiPiPiPiPi · JUNGIAN_ROOF Hair Atlas
+SPDX-License-Identifier: 0BSD
+
+Native C++20 data and validation layer for the conversational 6D hair spinner. Reuses JUNGIAN_ROOF rotation and COMMON_LAW; does not mutate the established roof. Nine aesthetic labels are user-selected style descriptors, never judgments of people. Male/Female/All are presentation metadata, never eligibility restrictions. All catalog entries remain available. Thirty starter entries, not an exhaustive or nationally validated world atlas. CUT/STYLE is the primary suggested operation, not a universal property of a hairstyle.
+
+Six display dimensions: horizontal position, vertical position, depth/rotation, step progression, tool orientation, hair removal. The model records step zone and rotation, not a physical 3D mesh. Angles illustrative, not anatomy. Nine steps exactly. Two authored routes: DRAB to BOB (SHEERING CREASE CUT: blunt guide and shallow point cutting), CUTE Bantu knots (styling only, zero removal). Other catalog entries return HOLD until individual instructions are authored. Aesthetic selections do not yet generate different geometry. Conservative bob increment cap: one eighth inch per visible snip; no blind cutting, no cutting near skin. Rear inspection never authorizes cutting. Bantu knots have African cultural roots; no forced root tension, no scissors. Stop if uncomfortable.
+
+Accessible rendering requirements: numbered previous/next and direct step navigation, manual rotation, descriptive text alternative, no automatic animation/audio dependence/color-only meaning, keyboard operability. No formal WCAG testing performed. No external ChatGPT+ site deployed, no JS/network dependencies introduced. Native MSVC and CTest execution NOT_TESTED.
+
+Provenance: user conversation 2026-12-01, JUNGIAN_ROOF nine aesthetics, DRAB to BOB and Bantu knots 6D nine-step tutorials, PiPiPiPiPi GitRDun. Separate REASONABLE geometry amendment remains proposed and is not silently incorporated into this hair atlas.

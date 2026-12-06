@@ -1,3 +1,13 @@
+<!--
+Copr.© 2026 by PAUL ALLEN CHEEK mail@pcheek.com C5824
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+Scope: original first-party contributions only; existing reservations remain authoritative.
+-->
+
 # Pentagonal XOR and SWE Trust Boundary Guard
 
 This repository contains two related but distinct components:
@@ -132,3 +142,10 @@ not a change to the original DecaSigma COREAO audit,
 Pentagonal XOR parity, or audio Stability.
 
 [Full RF gain constraints and numeric tests](../docs/COREAO_GAIN.md).
+
+
+## OBSERVATION C++20 replay contract
+
+[OBSERVATION.hpp](OBSERVATION.hpp) provides the shared C++20 METHOD for deterministic observation replay: freeze input, establish a baseline, replay, compare model-owned invariants, and emit a stability receipt. BIG_BANG_THEORY, SLOPPY_BIG_BANG, and THE_ORIGINAL_BIG_BANG_MODEL currently use the contract with 999 compile-time replays.
+
+Repeatability is not treated as independent evidence, causation, or proof of a theorem. See [OBSERVATION C++20](../docs/OBSERVATION.md).

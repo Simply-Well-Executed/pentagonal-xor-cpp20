@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 260" role="img" aria-labelledby="title desc">
+<title id="title">AERODYNAMIX: three visual studies</title>
+<desc id="desc">A shaded diamond kite with a tail, a folded paper airplane, and a museum-style early biplane illustration with visible supporting members. Decorative, not construction plans.</desc>
+<defs><linearGradient id="cloth" x2="1" y2="1"><stop stop-color="#d5e9ff"/><stop offset=".48" stop-color="#397ab0"/><stop offset="1" stop-color="#b9e5ce"/></linearGradient></defs>
+<rect width="720" height="260" fill="#faf9f5"/>
+<g stroke="#304759" stroke-width="2" stroke-linejoin="round">
+<path d="M120 20 Q77 67 38 100 Q92 136 120 192 Q151 136 202 100 Q160 67 120 20Z" fill="url(#cloth)"/>
+<path d="M120 20 Q101 108 120 192 M38 100 Q120 74 202 100" fill="none"/>
+<path d="M120 192 Q96 207 120 218 T120 239" fill="none"/>
+<path d="M254 90 L462 45 L400 193 L347 145 L319 174 L315 120Z" fill="#dce8f4"/>
+<path d="M315 120 L462 45 L347 145 L319 174Z" fill="#9ab9d6"/>
+<g fill="#eee0bc"><path d="M490 66 Q595 42 704 66 L685 89 Q590 70 490 89Z"/><path d="M490 151 Q595 127 704 151 L685 174 Q590 155 490 174Z"/></g>
+<g fill="none" stroke="#795b3e" stroke-width="5"><path d="M516 86 V153 M559 81 V145 M628 81 V145 M675 86 V153"/></g>
+<g fill="none" stroke="#56606b"><path d="M516 87 L559 145 M559 82 L516 153 M628 82 L675 153 M675 87 L628 145"/></g>
+<path d="M553 183 Q600 193 650 183" fill="none" stroke="#795b3e" stroke-width="4"/>
+</g>
+<g font-family="sans-serif" font-size="15" fill="#263746" text-anchor="middle"><text x="120" y="254">Kite: shaded cloth</text><text x="360" y="240">Paper plane: folded study</text><text x="597" y="240">Early biplane: museum study</text></g>
+</svg>

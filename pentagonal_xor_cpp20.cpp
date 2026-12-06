@@ -1,3 +1,10 @@
+/*
+Copr.© 2026 by PAUL ALLEN CHEEK mail@pcheek.com C5824
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+*/
 // SPDX-License-Identifier: 0BSD
 // Copyright (c) 2026 Paul Allen Cheek
 // Pentagonal XOR: a single, closed-form C++20 execution path.
@@ -33,7 +40,8 @@ double parity(const Features& h) noexcept {
 }
 } // namespace pentagon
 
-int main(int argc, char** argv) {
+#include "WATCHGUARD.hpp"
+static int watchguard_operation(int argc, char** argv) {
     using namespace pentagon;
     if (argc != 6) {
         std::cerr << "Usage: " << argv[0] << " h1 h2 h3 h4 h5\n";
@@ -58,4 +66,8 @@ int main(int argc, char** argv) {
         std::cerr << "Error: " << error.what() << '\n';
         return 2;
     }
+}
+
+int main(int argc, char** argv) {
+    return SWE::WATCHGUARD_MAIN(watchguard_operation,argc,argv);
 }
