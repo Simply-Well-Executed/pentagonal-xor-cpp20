@@ -8,6 +8,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 // SPDX-License-Identifier: 0BSD
 #ifndef SWE_SYMBOLIC_CUSTODY_HPP
 #define SWE_SYMBOLIC_CUSTODY_HPP
+#include "nullrpc.hpp"
 namespace swe::symbolic_custody {
 using U64 = unsigned long long;
 enum class STATE : unsigned char { HOLD, INVALID, SYMBOLIC, EXACT, CONTRADICTED };
@@ -75,5 +76,12 @@ constexpr bool BORROW_FIXTURE() noexcept {
     return &w.source==&source && w.state()==STATE::HOLD && w.record.degree==3;
 }
 static_assert(BORROW_FIXTURE());
+// Local interface fixture only; not native/runtime isolation qualification.
+struct LOCAL_ORG final {};
+struct LOCAL_INT final {
+    static constexpr bool VERIFY() noexcept { return BORROW_FIXTURE() && INSPECT({true,true,false,true})==STATE::CONTRADICTED; }
+};
+using LOCAL=SWE::nullRPC<LOCAL_ORG,RECORD,LOCAL_INT>;
+static_assert(LOCAL::VERIFY());
 } // namespace swe::symbolic_custody
 #endif
