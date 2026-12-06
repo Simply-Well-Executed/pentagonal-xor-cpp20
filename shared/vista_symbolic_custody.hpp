@@ -8,6 +8,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 // SPDX-License-Identifier: 0BSD
 #ifndef SWE_VISTA_SYMBOLIC_CUSTODY_HPP
 #define SWE_VISTA_SYMBOLIC_CUSTODY_HPP
+#include "nullrpc.hpp"
 #include "symbolic_custody.hpp"
 #include "NETWORK_PRIME.hpp"
 namespace swe::vista_symbolic_custody {
@@ -68,5 +69,12 @@ constexpr bool RAW_FIXTURE() noexcept {
     return &w.source==&a && w.record.route==S::ROUTE::RAW && w.state()==S::STATE::HOLD;
 }
 static_assert(RAW_FIXTURE());
+// Local interface fixture only; not native/runtime isolation qualification.
+struct LOCAL_ORG final {};
+struct LOCAL_INT final {
+    static constexpr bool VERIFY() noexcept { return ENDPOINT_FIXTURES() && RAW_FIXTURE(); }
+};
+using LOCAL=SWE::nullRPC<LOCAL_ORG,WITNESS,LOCAL_INT>;
+static_assert(LOCAL::VERIFY());
 } // namespace swe::vista_symbolic_custody
 #endif
