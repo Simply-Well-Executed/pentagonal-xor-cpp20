@@ -11,7 +11,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 #include "COMMON_CORE_LEARNING_FOUNDATIONAL_MODEL.hpp"
 #include "work_custody.hpp"
 #include "dektana_custody.hpp"
-#include "continuity_custody.hpp"
+#include "atomic_bond_custody.hpp"
 namespace swe::loiag_custody {
 namespace E=SWE::EDUCATION;
 namespace O=swe::optimization_custody;
@@ -19,12 +19,16 @@ namespace W=swe::work_custody;
 namespace D=swe::dektana_custody;
 namespace C=swe::conformance_custody;
 namespace B=swe::continuity_custody;
+namespace A=swe::atomic_bond_custody;
 struct WITNESS {
     E::LOIAG source{};
     bool present{};
     D::KEY key{};
     O::WITNESS optimization{};
     B::WITNESS continuity{};
+    A::FINGERPRINT fingerprint{};
+    A::ACORN shell{};
+    swe::alonz::Witness alonz{};
 };
 constexpr O::STATE INSPECT(const WITNESS& w) noexcept {
     if(!w.present||!D::VALID(w.key)) return O::STATE::HOLD;
@@ -39,6 +43,14 @@ constexpr O::STATE INSPECT(const WITNESS& w) noexcept {
        w.continuity.protocol!=w.key.scope||
        !E::VERIFIED(w.source.provenance)||!E::VERIFIED(w.source.coverage)||
        !E::VERIFIED(w.source.qualification)) return O::STATE::HOLD;
+    if(!A::VALID(w.fingerprint)) return O::STATE::HOLD;
+    const auto& c=w.fingerprint.continuity;
+    if(c.previous_output!=w.continuity.previous_output||c.next_input!=w.continuity.next_input||
+       c.protocol!=w.continuity.protocol||c.present!=w.continuity.present||
+       c.bidi!=w.continuity.bidi||c.pipi!=w.continuity.pipi) return O::STATE::FAIL;
+    const auto envelope=A::ALONZ(w.fingerprint,w.shell,w.alonz);
+    if(envelope==swe::alonz::Verdict::Reject) return O::STATE::FAIL;
+    if(envelope!=swe::alonz::Verdict::Accept) return O::STATE::HOLD;
     const auto work=W::CLASSIFY({w.source.original_reviews,w.source.consolidated_reviews,true});
     if(work==W::STATE::UNDEFINED) return O::STATE::HOLD;
     return work==W::STATE::REDUCED&&E::EFFICIENT(w.source)?O::STATE::PASS:O::STATE::FAIL;
@@ -54,8 +66,10 @@ constexpr D::RECEIPT RECEIPT(WITNESS w,C::OUTCOME expected,bool protocol_matched
 }
 constexpr WITNESS FIXTURE() noexcept {
     constexpr E::EVIDENCE p{E::STATUS::PASS,"synthetic"};
+    constexpr auto fingerprint=A::FIXTURE();
     return {{6,3,p,p,p},true,{1,2,3,4,true},{O::STATE::PASS,O::STATE::PASS},
-        {1,1,4,true,B::CHECK::PASS,B::CHECK::PASS}};
+        fingerprint.continuity,fingerprint,A::ENCODE(fingerprint),
+        {swe::alonz::JigEvidence::IndependentlyVerified,true}};
 }
 constexpr bool VERIFY() noexcept {
     auto w=FIXTURE();
@@ -66,6 +80,12 @@ constexpr bool VERIFY() noexcept {
     if(O::FOLD(r.optimization)!=O::STATE::FAIL) return false;
     w=FIXTURE();w.continuity.next_input=2;
     if(INSPECT(w)!=O::STATE::FAIL) return false;
+    w=FIXTURE();w.fingerprint.present=false;
+    if(INSPECT(w)!=O::STATE::HOLD) return false;
+    w=FIXTURE();w.shell.bytes[1]^=1;
+    if(INSPECT(w)!=O::STATE::FAIL) return false;
+    w=FIXTURE();w.alonz={};
+    if(INSPECT(w)!=O::STATE::HOLD) return false;
     w=FIXTURE();w.source.coverage={};
     if(INSPECT(w)!=O::STATE::HOLD) return false;
     w=FIXTURE();w.optimization.clean=O::STATE::HOLD;
