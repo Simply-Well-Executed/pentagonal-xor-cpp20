@@ -29,4 +29,22 @@ POVERTY returns a separate exact income/reference ratio using caller-supplied va
 | N08 | Exact poverty ratio, zero income and invalid denominator |
 | N09 | All four prefix witnesses and independent semantic safeguards |
 
-Nine constexpr fixtures and static assertions, not native-executed. No new dependencies or workflows. No private case records included. All fixture values are synthetic. Existing repository license notice is reproduced as required. 
+Nine constexpr fixtures and static assertions, not native-executed. No new dependencies or workflows. No private case records included. All fixture values are synthetic. Existing repository license notice is reproduced as required.
+
+## Separate source review
+
+Baseline e58c697708fa185bd15a7686a0b7df3d9c7b4d28; reviewed header blob 1b93c42b3371a8df1da426a661a1a7b3495098b1. All nine fixture expectations independently recomputed. A separate arbitrary-precision integer reference calculation compared cumulative addition against a transcription of the checked subtraction algorithm for all 13^5 combinations of total and four obligations in 0..12, plus ten boundary/fixture cases. 371303 comparisons, zero discrepancies. This is an external mathematical simulation, not execution of the C++ translation unit. No native compiler qualification inferred.
+
+| Fixture | Review result |
+|---|---|
+| N01 | 20 compulsory, 4 remaining, exact 4/24 |
+| N02 | Both 22 compulsory, 2 remaining |
+| N03 | 24 remaining |
+| N04 | Valid zero remaining |
+| N05 | Valid cumulative prefixes 9,17,24; fourth rejected |
+| N06 | Zero budget invalid |
+| N07 | Maximum 64-bit unsigned budget conserved; excess rejected |
+| N08 | 300/100 and 0/100 valid; zero denominator invalid |
+| N09 | Prefix compulsory 2,5,9,14; remaining 18,15,11,6; semantic flags consistent |
+
+No arithmetic defect found. Source unchanged. The four obligation coordinates are accounting categories, not physical dimensions. The model does not authenticate inputs, detect overlapping intervals, or distinguish unreported obligations from zero. Callers must qualify completeness and nonoverlap before interpreting LUXURY. The poverty ratio is not a benefit decision. Privacy review found only synthetic case inputs and existing mandatory repository license notice; no private case records. No independent human certification, native MSVC compilation or runtime test performed. Release HOLD.
