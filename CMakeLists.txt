@@ -1222,6 +1222,12 @@ if(MSVC AND BUILD_TESTING)
   add_test(NAME common_core_learning_test COMMAND common_core_learning_test)
 endif()
 install(FILES shared/COMMON_CORE_LEARNING_FOUNDATIONAL_MODEL.hpp DESTINATION include/swe)
+
+if(MSVC AND BUILD_TESTING)
+  add_executable(honesty_test tests/honesty_test.cpp)
+  add_test(NAME honesty_test COMMAND honesty_test)
+endif()
+install(FILES shared/HONESTY.hpp DESTINATION include/swe)
 install(FILES shared/JUNGIAN_ROOF.hpp DESTINATION include/swe)
 
 if(MSVC AND BUILD_TESTING)
