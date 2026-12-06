@@ -102,8 +102,13 @@ if (-not [IO.Directory]::Exists((Join-Path $root '.git'))) { throw 'MAGIC_CROSS_
 foreach ($name in @($SourceBranch, $TargetBranch, $IntegrationBranch)) {
     if ($name -match '[\x00\r\n]' -or $name.StartsWith('-')) { throw "MAGIC_CROSS_MERGE|HOLD|unsafe_branch_name|$name" }
 }
-$sourceCommit = Get-GitText @('rev-parse', '--verify', "$SourceBranch^{commit}")
-$targetCommit = Get-GitText @('rev-parse', '--verify', "$TargetBranch^{commit}")
+$sourceRef = Get-GitText @('rev-parse', '--symbolic-full-name', '--verify', $SourceBranch)
+$targetRef = Get-GitText @('rev-parse', '--symbolic-full-name', '--verify', $TargetBranch)
+foreach ($branchRef in @($sourceRef, $targetRef)) {
+    if ($branchRef -cnotmatch '^refs/(heads|remotes)/') { throw "MAGIC_CROSS_MERGE|HOLD|branch_ref_required|$branchRef" }
+}
+$sourceCommit = Get-GitText @('rev-parse', '--verify', "$sourceRef^{commit}")
+$targetCommit = Get-GitText @('rev-parse', '--verify', "$targetRef^{commit}")
 $mergeBase = Get-GitText @('merge-base', $SourceBranch, $TargetBranch)
 $yinOnly = Get-GitPaths @('diff', '--name-only', '-z', '--no-renames', '--ignore-submodules=none', "$mergeBase..$SourceBranch")
 $yangOnly = Get-GitPaths @('diff', '--name-only', '-z', '--no-renames', '--ignore-submodules=none', "$mergeBase..$TargetBranch")
