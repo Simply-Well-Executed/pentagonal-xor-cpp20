@@ -1267,3 +1267,8 @@ shared/transactional_custody.hpp	3c50b20d0c731a2358c0ff5f2bdde50cb564118d	PENCE_
 shared/vista_cardinality_observer.hpp	2fd6946edb18c2fb9e393db41a63b4930b3ff567	PENCE_REVIEW	0BSD	Not independently verified	PR 394 original addition; canonical notice authored; independent rights and native qualification pending
 shared/vista_symbolic_custody.hpp	5070255d092afa9aa28d54f1a26f65181e74152d	PENCE_REVIEW	0BSD	Not independently verified	PR 394 original addition; canonical notice authored; independent rights and native qualification pending
 shared/work_custody.hpp	c46af0852d823c889d3e17108058d2d4537dc413	PENCE_REVIEW	0BSD	Not independently verified	PR 394 original addition; canonical notice authored; independent rights and native qualification pending
+docs/LOIAG_BOND_INTEGRATION.md	decd681ce71cc27c6621b92d3a6f5eff31cc17ab	PENCE_REVIEW	0BSD	Not independently verified	PR 394 LOIAG/BOND addition; canonical notice authored; native and rights review pending
+shared/continuity_custody.hpp	5f8165dd59ec99c6d5c45a61c7f50d7df08fe2e8	PENCE_REVIEW	0BSD	Not independently verified	PR 394 LOIAG/BOND addition; canonical notice authored; native and rights review pending
+shared/loiag_custody.hpp	a7732e7e3a8d0d4a7dae0e6a13c9ccaa255ba301	PENCE_REVIEW	0BSD	Not independently verified	PR 394 LOIAG/BOND addition; canonical notice authored; native and rights review pending
+shared/loiag_lab_observer.hpp	142a60db2375c2198ebb5867cc2bdfc4de61a208	PENCE_REVIEW	0BSD	Not independently verified	PR 394 LOIAG/BOND addition; canonical notice authored; native and rights review pending
+shared/loiag_route_observer.hpp	ae67e6bd4be800761c5f2d52090aa028e3af572a	PENCE_REVIEW	0BSD	Not independently verified	PR 394 LOIAG/BOND addition; canonical notice authored; native and rights review pending
