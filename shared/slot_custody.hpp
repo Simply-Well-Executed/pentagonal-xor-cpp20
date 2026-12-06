@@ -8,6 +8,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 // SPDX-License-Identifier: 0BSD
 #ifndef SWE_SLOT_CUSTODY_HPP
 #define SWE_SLOT_CUSTODY_HPP
+#include "nullrpc.hpp"
 
 namespace swe::slot_custody {
 enum class STATE : unsigned char {
@@ -70,5 +71,12 @@ static_assert(!eligible({1u, STATE::QUALIFIED, true, false}));
 static_assert(!eligible({1u, STATE::QUALIFIED, false, true}));
 static_assert(eligible({1u, STATE::QUALIFIED, true, true}));
 // The positive control is synthetic, not a real authorization.
+// Local interface fixture only; not native/runtime isolation qualification.
+struct LOCAL_ORG final {};
+struct LOCAL_INT final {
+    static constexpr bool VERIFY() noexcept { return valid_schema() && !eligible({7u,STATE::QUALIFIED,true,true}); }
+};
+using LOCAL=SWE::nullRPC<LOCAL_ORG,SLOT,LOCAL_INT>;
+static_assert(LOCAL::VERIFY());
 } // namespace swe::slot_custody
 #endif
