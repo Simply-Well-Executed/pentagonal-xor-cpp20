@@ -1274,3 +1274,6 @@ shared/loiag_lab_observer.hpp	142a60db2375c2198ebb5867cc2bdfc4de61a208	PENCE_REV
 shared/loiag_route_observer.hpp	ae67e6bd4be800761c5f2d52090aa028e3af572a	PENCE_REVIEW	0BSD	Not independently verified	PR 394 LOIAG/BOND addition; canonical notice authored; native and rights review pending
 docs/ATOMIC_BOND_CUSTODY.md	a87c34e99046ba1ad5ad5d07f988537ca37fed61	PENCE_REVIEW	0BSD	Not independently verified	PR 394 ATOMIC BOND addition; independent rights and native qualification pending
 shared/atomic_bond_custody.hpp	b0bd623593970874325b3614722e1690fc80182b	PENCE_REVIEW	0BSD	Not independently verified	PR 394 ATOMIC BOND addition; independent rights and native qualification pending
+docs/QUEUE_CUSTODY.md	0aff05af1350eaa4a3c78e5de761c151e4730b56	PENCE_REVIEW	0BSD	Not independently verified	PR 394 queue custody addition; native and rights qualification pending
+shared/queue_bond_observer.hpp	30bf6e3679c0964f9487121c5ebb3c46e72c6e7c	PENCE_REVIEW	0BSD	Not independently verified	PR 394 queue custody addition; native and rights qualification pending
+shared/queue_custody.hpp	268071f6ef7d6af0ed6cfc874a9d6619838a965d	PENCE_REVIEW	0BSD	Not independently verified	PR 394 queue custody addition; native and rights qualification pending
