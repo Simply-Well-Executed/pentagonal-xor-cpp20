@@ -1,5 +1,6 @@
 //Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824
 #pragma once
+#include "shared/DONBASS.hpp"
 
 // NETWORK_PRIME_INTEGRITY.hpp
 //
@@ -2646,6 +2647,57 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP {
         static_assert(FIXTURE<396>()); // 99 logical recyclers.
         static_assert(NEXT(16)==0xFF);
         // Evidence is caller supplied; no energy or authentication claim.
+    }
+
+
+    namespace BOOLEANSTAR::RECYCLER::QUBITS {
+        // Classical Q-indexed recycler vertices. VEC9A original archive is
+        // provenance only; maintained DONBASS supplies the timing contract.
+        using CycleTick=::SWE::DONBASS::CycleTick;
+        struct Q { CycleTick inception,intercept,elapsed; };
+        constexpr RESULT<Q> CAPTURE(const ::SWE::DONBASS::Vec9a& v) noexcept {
+            if(v.B!=&v||!v.Q||v.zQ<v.Q||v.b!=v.zQ-v.Q||v.b!=3)
+                return {{},EVIDENCE::REJECTED};
+            return {{v.Q,v.zQ,v.b},EVIDENCE::VERIFIED};
+        }
+        constexpr bool VALID(Q q) noexcept {
+            return q.inception&&q.intercept>=q.inception&&
+                q.elapsed==3&&q.intercept-q.inception==q.elapsed;
+        }
+        struct CELL { Q epoch; U32 lane; BITLESS vertices; };
+        template<U32 N> struct PYRAMID {
+            static_assert(N>0);
+            CELL cells[N]{};
+            constexpr bool bind(U32 lane,Q q,BITLESS v) noexcept {
+                if(lane>=N||!VALID(q)||cells[lane].epoch.inception)return false;
+                cells[lane]={q,lane,v};return true;
+            }
+            constexpr RESULT<U8> NEXT(U32 lane,Q q) const noexcept {
+                if(lane>=N||!VALID(q))return {0,EVIDENCE::REJECTED};
+                const auto& c=cells[lane];
+                if(c.lane!=lane||!VALID(c.epoch)||c.epoch.inception!=q.inception||
+                   c.epoch.intercept!=q.intercept)return {0,EVIDENCE::REJECTED};
+                return {RECYCLER::NEXT(PACK(c.vertices)),EVIDENCE::VERIFIED};
+            }
+        };
+        constexpr bool FIXTURE() noexcept {
+            ::SWE::DONBASS::CascadeContext ctx{100,100};
+            ::SWE::DONBASS::SLOT slot;
+            const auto* v=::SWE::DONBASS::COSMICIK(&ctx,slot,nullptr,3,1,2);
+            if(!v)return false;
+            const auto q=CAPTURE(*v);
+            if(q.WITNESS!=EVIDENCE::VERIFIED||q.VALUE.inception!=1||
+               q.VALUE.intercept!=4||q.VALUE.elapsed!=3)return false;
+            PYRAMID<99> p{};
+            if(!p.bind(98,q.VALUE,{true,true,false,false}))return false;
+            if(p.bind(98,q.VALUE,{}))return false;
+            return p.NEXT(98,q.VALUE).VALUE==RECOVER&&
+               p.NEXT(97,q.VALUE).WITNESS==EVIDENCE::REJECTED&&
+               p.NEXT(98,{2,5,3}).WITNESS==EVIDENCE::REJECTED&&
+               p.NEXT(99,q.VALUE).WITNESS==EVIDENCE::REJECTED;
+        }
+        static_assert(FIXTURE());
+        inline constexpr bool PHYSICAL_QUBITS=false;
     }
 
     constexpr bool QUALIFY_MODEL() noexcept {
