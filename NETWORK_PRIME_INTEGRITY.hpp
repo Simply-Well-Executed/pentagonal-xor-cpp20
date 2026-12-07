@@ -2485,6 +2485,43 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP {
         static_assert(!TX({{1,2,3},1,1},1,2,~U64(0)).valid);
     }
 
+
+    // Project-local name for a rejected-residual catcher, not a physical mechanism.
+    namespace SMEGMA_CATCHER {
+        enum class SIGNALUM:U8 { UNKNOWN, CLEAN, LOSS, DUPLICATE, REORDER,
+            GUARD_BREACH, TRANSFORM_ERROR, ROUTE_ERROR };
+        struct GUARD { U64 route,expected_sequence,max_width; };
+        struct RECEIPT { THEORYSWITCH::RELEASE original; GUARD guard;
+            SIGNALUM signal; U64 missing; bool release; };
+        constexpr RECEIPT CHECK(THEORYSWITCH::RELEASE r,GUARD g) noexcept {
+            RECEIPT out{r,g,SIGNALUM::UNKNOWN,0,false};
+            if(!g.route||!g.expected_sequence||!g.max_width)return out;
+            if(r.original.route!=g.route){out.signal=SIGNALUM::ROUTE_ERROR;return out;}
+            if(!r.original.sequence){out.signal=SIGNALUM::UNKNOWN;return out;}
+            if(r.original.sequence>g.expected_sequence){
+                out.signal=SIGNALUM::LOSS;out.missing=r.original.sequence-g.expected_sequence;return out;
+            }
+            if(r.original.sequence<g.expected_sequence){out.signal=SIGNALUM::REORDER;return out;}
+            if(!r.width||r.width>g.max_width){out.signal=SIGNALUM::GUARD_BREACH;return out;}
+            if(!THEORYSWITCH::BiDi(r)){out.signal=SIGNALUM::TRANSFORM_ERROR;return out;}
+            out.signal=SIGNALUM::CLEAN;out.release=true;return out;
+        }
+        // Lossless residual classification, not a nonlinear companding curve.
+        // No inferred duplicate identity, physical guardband or authentication.
+        constexpr bool ERROR_CHECK(const RECEIPT& r) noexcept {
+            return CHECK(r.original,r.guard).release;
+        }
+        inline constexpr auto sample=THEORYSWITCH::TX({{1,2,3},1,5},1,2,4);
+        static_assert(CHECK(sample,{1,5,4}).release);
+        static_assert(CHECK(sample,{1,3,4}).missing==2);
+        static_assert(CHECK(sample,{1,3,4}).signal==SIGNALUM::LOSS);
+        static_assert(CHECK(sample,{1,6,4}).signal==SIGNALUM::REORDER);
+        static_assert(CHECK(sample,{1,5,3}).signal==SIGNALUM::GUARD_BREACH);
+        static_assert(CHECK(sample,{2,5,4}).signal==SIGNALUM::ROUTE_ERROR);
+        static_assert(!CHECK(sample,{}).release);
+    }
+    namespace ERROR_COMPANDER = SMEGMA_CATCHER;
+
     constexpr bool QUALIFY_MODEL() noexcept {
 
         bool HOT = true;
