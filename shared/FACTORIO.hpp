@@ -54,4 +54,50 @@ inline constexpr bool ASSIGNED_MEANS_COMPLETED=false;
 inline constexpr bool REAL_PARALLEL_EXECUTION=false;
 inline constexpr bool CLONED_ASSISTANT_INSTANCES_CREATED=false;
 inline constexpr bool GMP_RELEASE_AUTHORIZED=false;
+
+namespace STATION {
+ // GOLDENFOLD qualification scheduling: assignment is not completion.
+ inline constexpr unsigned CAPACITY=5, PROOFING=9*9+1;
+ inline constexpr unsigned SHIFTS=(PROOFING+CAPACITY-1)/CAPACITY;
+ struct WINDOW { unsigned begin,count; };
+ constexpr WINDOW TRIM(unsigned cursor,unsigned capacity) noexcept {
+  if(cursor>=PROOFING||!capacity)return {cursor,0};
+  const unsigned limit=capacity<CAPACITY?capacity:CAPACITY;
+  const unsigned remaining=PROOFING-cursor;
+  return {cursor,limit<remaining?limit:remaining};
+ }
+ struct FIXTURE { unsigned id,fault,phase; bool composite,valid; };
+ constexpr FIXTURE FIXTURE_FOR(unsigned cursor) noexcept {
+  if(cursor>=PROOFING)return {};
+  if(cursor==PROOFING-1)return {cursor+1,0,0,true,true};
+  return {cursor+1,cursor/9+1,cursor%9+1,false,true};
+ }
+ enum class RESULT : unsigned char { UNTESTED,PASS,FAIL,INVALID };
+ struct LEDGER {
+  RESULT result[PROOFING]{};
+  constexpr bool qualified() const noexcept {
+   for(unsigned i=0;i<PROOFING;++i)
+    if(result[i]!=RESULT::PASS)return false;
+   return true;
+  }
+ };
+ constexpr bool SCHEDULE_COVERAGE() noexcept {
+  unsigned cursor=0,shifts=0;
+  while(cursor<PROOFING){
+   const auto w=TRIM(cursor,CAPACITY);
+   if(!w.count||w.count>CAPACITY)return false;
+   for(unsigned i=0;i<w.count;++i)
+    if(FIXTURE_FOR(w.begin+i).id!=cursor+i+1)return false;
+   cursor+=w.count;++shifts;
+  }
+  return cursor==PROOFING&&shifts==SHIFTS;
+ }
+ static_assert(PROOFING==82&&SHIFTS==17);
+ static_assert(TRIM(80,5).count==2&&TRIM(0,99).count==5);
+ static_assert(TRIM(82,5).count==0&&TRIM(0,0).count==0);
+ static_assert(FIXTURE_FOR(80).fault==9&&FIXTURE_FOR(80).phase==9);
+ static_assert(FIXTURE_FOR(81).composite&&!FIXTURE_FOR(82).valid);
+ static_assert(SCHEDULE_COVERAGE());
+ static_assert(!LEDGER{}.qualified());
+}
 }
