@@ -2522,6 +2522,62 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP {
     }
     namespace ERROR_COMPANDER = SMEGMA_CATCHER;
 
+
+    namespace SMEGMA_CATCHER::DICKFOLD {
+        inline constexpr U32 CAPACITY=RIBOSOME::DIMENSIONS;
+        enum class ACTION:U8 { COLD, NOP, PASS, FOLD_REQUIRED, HOLD };
+        struct LANE { bool hot,occupied; U64 jagex;
+            THEORYSWITCH::RELEASE payload; GUARD guard; };
+        struct WITNESS { LANE original; RECEIPT checked; ACTION action; };
+        constexpr WITNESS INSPECT(LANE l) noexcept {
+            WITNESS w{l,{},ACTION::COLD};
+            if(l.jagex){w.action=ACTION::FOLD_REQUIRED;return w;}
+            if(!l.hot){if(l.occupied)w.action=ACTION::HOLD;return w;}
+            if(!l.occupied){w.action=ACTION::NOP;return w;}
+            w.checked=CHECK(l.payload,l.guard);
+            w.action=w.checked.release?ACTION::PASS:ACTION::FOLD_REQUIRED;
+            return w;
+        }
+        struct BANK { LANE lanes[CAPACITY]; U32 count; };
+        struct SWEEP { WITNESS lanes[CAPACITY]; U32 count,hot,occupied,nop,passed,pending; bool valid; };
+        constexpr SWEEP LOOP(const BANK& b) noexcept {
+            SWEEP s{};
+            if(b.count>CAPACITY)return s;
+            s.count=b.count;s.valid=true;
+            for(U32 i=0;i<b.count;++i){
+                s.lanes[i]=INSPECT(b.lanes[i]);
+                s.hot+=b.lanes[i].hot?1u:0u;
+                s.occupied+=b.lanes[i].occupied?1u:0u;
+                const auto a=s.lanes[i].action;
+                s.nop+=a==ACTION::NOP?1u:0u;
+                s.passed+=a==ACTION::PASS?1u:0u;
+                s.pending+=(a==ACTION::FOLD_REQUIRED||a==ACTION::HOLD)?1u:0u;
+            }
+            return s;
+        }
+        // JAGEX is caller-reported discrete residual count, not measured aliasing.
+        // A sweep retains original evidence; no automatic clearance or disposal.
+        constexpr bool CLOSED(const SWEEP& s) noexcept {
+            return s.valid&&s.pending==0;
+        }
+        constexpr bool FIXTURE() noexcept {
+            BANK b{};b.count=CAPACITY;
+            for(U32 i=0;i<CAPACITY;++i)b.lanes[i].hot=true;
+            b.lanes[98].jagex=1;
+            const auto s=LOOP(b);
+            if(s.hot!=99||s.nop!=98||s.pending!=1||CLOSED(s))return false;
+            if(s.lanes[98].original.jagex!=1)return false;
+            b.lanes[98].jagex=0;
+            const auto clean=LOOP(b);
+            if(!CLOSED(clean)||clean.nop!=99)return false;
+            b.count=100;return !LOOP(b).valid;
+        }
+        static_assert(FIXTURE());
+        static_assert(INSPECT({true,false,0,{},{}}).action==ACTION::NOP);
+        static_assert(INSPECT({true,true,0,sample,{1,5,4}}).action==ACTION::PASS);
+        static_assert(INSPECT({false,false,1,{},{}}).action==ACTION::FOLD_REQUIRED);
+    }
+
     constexpr bool QUALIFY_MODEL() noexcept {
 
         bool HOT = true;
