@@ -2408,6 +2408,83 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP {
         inline constexpr bool SPATIAL_INVERSE_VERIFIED=false;
     }
 
+
+    namespace GLONASS::DETOUR {
+        // Suspend the active task, preserve destination and cursor, then return.
+        enum class STATE:U8 { ACTIVE, DETOUR, RETURNED };
+        struct PLAN { U64 route,revision,active,destination; U32 cursor; };
+        struct REQUEST { U64 route,revision,waypoint,receipt; EVIDENCE authorization; };
+        struct RECORD { PLAN original; REQUEST request; STATE state; U64 completion; bool valid; };
+        constexpr RECORD INSERT(PLAN p,REQUEST r) noexcept {
+            RECORD out{p,r,STATE::ACTIVE,0,false};
+            if(!p.route||!p.revision||!p.active||!p.destination||
+               r.route!=p.route||r.revision!=p.revision||!r.waypoint||
+               r.waypoint==p.active||!r.receipt||
+               r.authorization!=EVIDENCE::VERIFIED)return out;
+            out.state=STATE::DETOUR;out.valid=true;return out;
+        }
+        struct RETURN_WITNESS { U64 route,revision,waypoint,request_receipt,receipt; EVIDENCE evidence; };
+        constexpr RECORD RETURN(RECORD r,RETURN_WITNESS w) noexcept {
+            if(!r.valid||r.state!=STATE::DETOUR||r.completion||
+               !INSERT(r.original,r.request).valid||
+               w.route!=r.original.route||w.revision!=r.original.revision||
+               w.waypoint!=r.request.waypoint||w.request_receipt!=r.request.receipt||
+               !w.receipt||w.receipt==r.request.receipt||w.evidence!=EVIDENCE::VERIFIED)return r;
+            r.state=STATE::RETURNED;r.completion=w.receipt;return r;
+        }
+        constexpr RESULT<PLAN> RESUME(const RECORD& r,U64 refreshed_revision) noexcept {
+            if(!r.valid||r.state!=STATE::RETURNED||!r.completion||
+               r.completion==r.request.receipt||!INSERT(r.original,r.request).valid||
+               refreshed_revision!=r.original.revision)return {{},EVIDENCE::REJECTED};
+            return {r.original,EVIDENCE::VERIFIED};
+        }
+        // A changed source revision requires ALONZ replanning, not blind resume.
+        inline constexpr PLAN example{1,2,10,30,4};
+        inline constexpr auto diverted=INSERT(example,{1,2,20,5,EVIDENCE::VERIFIED});
+        inline constexpr auto returned=RETURN(diverted,{1,2,20,5,6,EVIDENCE::VERIFIED});
+        static_assert(diverted.valid&&diverted.state==STATE::DETOUR);
+        static_assert(RESUME(diverted,2).WITNESS==EVIDENCE::REJECTED);
+        static_assert(RESUME(returned,2).VALUE.active==10);
+        static_assert(RESUME(returned,2).VALUE.destination==30);
+        static_assert(RESUME(returned,2).VALUE.cursor==4);
+        static_assert(RESUME(returned,3).WITNESS==EVIDENCE::REJECTED);
+        static_assert(RETURN(diverted,{1,2,20,5,5,EVIDENCE::VERIFIED}).state==STATE::DETOUR);
+    }
+
+    namespace THEORYSWITCH {
+        // Exact quarter-turn lattice model; 3333 remains display calibration only.
+        struct XYZ { I64 x,y,z; };
+        constexpr bool BOUNDED(XYZ p) noexcept {
+            return p.x>=-1000000000LL&&p.x<=1000000000LL&&
+                   p.y>=-1000000000LL&&p.y<=1000000000LL&&
+                   p.z>=-1000000000LL&&p.z<=1000000000LL;
+        }
+        constexpr XYZ XTURN(XYZ p) noexcept {return {p.x,-p.z,p.y};}
+        constexpr XYZ YTURN(XYZ p) noexcept {return {p.z,p.y,-p.x};}
+        constexpr XYZ TURN(XYZ p,U8 x,U8 y,bool inverse=false) noexcept {
+            if(!BOUNDED(p)||x>3||y>3)return {};
+            if(!inverse){for(U8 i=0;i<x;++i)p=XTURN(p);for(U8 i=0;i<y;++i)p=YTURN(p);}
+            else {for(U8 i=0;i<(4-y)%4;++i)p=YTURN(p);for(U8 i=0;i<(4-x)%4;++i)p=XTURN(p);}
+            return p;
+        }
+        struct HUTCH { XYZ source; U64 route,sequence; };
+        struct RELEASE { HUTCH original; XYZ folded; U8 x,y; U64 captured,width,residual; bool valid; };
+        constexpr RELEASE TX(HUTCH h,U8 x,U8 y,U64 width) noexcept {
+            if(!BOUNDED(h.source)||!h.route||!h.sequence||x>3||y>3||!width||width>(~U64(0))/2)return {};
+            const U64 caught=width*2;
+            return {h,TURN(h.source,x,y),x,y,caught,caught/2,caught%2,true};
+        }
+        constexpr bool BiDi(const RELEASE& r) noexcept {
+            if(!r.valid||!BOUNDED(r.folded)||!r.original.route||!r.original.sequence||
+               r.x>3||r.y>3||!r.width||r.width>(~U64(0))/2||
+               r.captured!=2*r.width||r.residual)return false;
+            const auto p=TURN(r.folded,r.x,r.y,true);
+            return p.x==r.original.source.x&&p.y==r.original.source.y&&p.z==r.original.source.z;
+        }
+        static_assert(BiDi(TX({{1,2,3},1,1},1,2,4)));
+        static_assert(!TX({{1,2,3},1,1},1,2,~U64(0)).valid);
+    }
+
     constexpr bool QUALIFY_MODEL() noexcept {
 
         bool HOT = true;
