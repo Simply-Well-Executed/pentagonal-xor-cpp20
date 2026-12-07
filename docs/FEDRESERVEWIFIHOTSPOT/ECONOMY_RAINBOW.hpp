@@ -6,11 +6,14 @@ enum class Channel:unsigned char { costing,politicking,housing,mobility,health,e
 struct Band {Channel channel; U source;};
 inline constexpr Channel spectrum[]{Channel::costing,Channel::politicking,Channel::housing,Channel::mobility,Channel::health,Channel::energy,Channel::debt,Channel::resources,Channel::evidence};
 struct Ratio {U numerator,denominator;};
-// User-specified computational threshold 11/1000; not a physical law.
+// ECONOMY-FUSION-SIGMA-E-V2: user-selected economic admission threshold.
+// Source: shared/sigma_e_redaxualchoice.hpp expected_term = 3/256.
+// Historical 11/1000 gate retained in Git history; not comparable as same protocol.
+inline constexpr Ratio sigma_e_threshold{3,256};
 // Bounded products are exact; invalid or missing evidence fails closed.
 constexpr bool threshold(Ratio r) noexcept {
  return r.denominator!=0&&r.denominator<=1000000000000000ULL&&
- r.numerator<=r.denominator&&1000ULL*r.numerator>=11ULL*r.denominator;
+ r.numerator<=r.denominator&&256ULL*r.numerator>=3ULL*r.denominator;
 }
 namespace COSTING {
 struct Witness {I core,yin,yang,airgap,balance;bool valid;};
@@ -44,7 +47,10 @@ constexpr Decision FUSION(Input x) noexcept {
 // No measured score definition, empirical promotion or monetary summation yet.
 // Distinct source IDs do not establish statistical independence.
 static_assert(!threshold({10,1000}));
-static_assert(threshold({11,1000}));
+static_assert(!threshold({11,1000}));
+static_assert(!threshold({1171874,100000000}));
+static_assert(threshold({1171875,100000000}));
+static_assert(threshold({1171876,100000000}));
 static_assert(threshold({12,1000}));
 static_assert(threshold({3,256}));
 static_assert(!threshold({0,0}));
@@ -53,7 +59,8 @@ constexpr Input fixture(Ratio r) noexcept {
  Input x{};for(unsigned i=0;i<9;++i)x.bands[i]={spectrum[i],i+1};
  x.score=r;x.reconciled=true;x.distinct_scopes=true;x.independent_review=true;x.state=State::synthetic;return x;
 }
-static_assert(FUSION(fixture({11,1000}))==Decision::synthetic_pass);
+static_assert(FUSION(fixture({11,1000}))==Decision::hold);
+static_assert(FUSION(fixture(sigma_e_threshold))==Decision::synthetic_pass);
 static_assert(FUSION(fixture({10,1000}))==Decision::hold);
 constexpr bool negative_fixture() noexcept {
  auto x=fixture({3,256});x.bands[1].source=x.bands[0].source;
