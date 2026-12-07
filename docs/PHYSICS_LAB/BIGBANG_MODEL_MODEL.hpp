@@ -1,0 +1,48 @@
+// SPDX-License-Identifier: 0BSD
+#pragma once
+#include "COREAO.hpp"
+#include "../FEDRESERVEWIFIHOTSPOT/MODEL_MODEL.hpp"
+namespace BIGBANG_TEMPORAL {
+using namespace COOKBOOK_PHYSICS;
+enum class Metric : unsigned char { research_count, qualified_count, development_cost };
+struct Route { COREAO left,right,child; LONGA witness_id; };
+constexpr bool valid_route(Route r) noexcept {
+ const auto c=bigbang(r.left,r.right);
+ return r.witness_id!=0 && c.valid && integrity(r.child) && c.ancestry==r.child.ancestry;
+}
+struct Record { Route route; Metric metric; MODEL_MODEL::Point point; bool provenance; };
+constexpr bool accepts(MODEL_MODEL::Channel channel,int anchor,Record r) noexcept {
+ if(!r.provenance || !valid_route(r.route) || static_cast<unsigned>(r.metric)>2 ||
+    r.point.numerator<0 || !r.point.denominator) return false;
+ if(r.metric!=Metric::development_cost && r.point.numerator%r.point.denominator!=0) return false;
+ return MODEL_MODEL::accepts(channel,anchor,r.point);
+}
+// Exact symbolic ancestry cardinalities, not material existence or forecasts.
+constexpr LONGA combinations(unsigned k) noexcept {
+ if(k>FOUNDERS) return 0;
+ LONGA n=1;
+ for(unsigned i=1;i<=k;++i) n=n*(FOUNDERS-i+1)/i;
+ return n;
+}
+constexpr LONGA total() noexcept {
+ LONGA n=0;
+ for(unsigned k=1;k<=FOUNDERS;++k) n+=combinations(k);
+ return n;
+}
+inline constexpr Route forward{founder(5),founder(13),bigbang(founder(5),founder(13)),1};
+inline constexpr Route reverse{founder(13),founder(5),bigbang(founder(13),founder(5)),2};
+static_assert(valid_route(forward)&&valid_route(reverse));
+static_assert(forward.child.ancestry==reverse.child.ancestry && forward.witness_id!=reverse.witness_id);
+static_assert(!valid_route({founder(5),founder(5),founder(5),3}));
+static_assert(combinations(18)==9075135300ULL);
+static_assert(total()==68719476735ULL);
+static_assert(total()-FOUNDERS==68719476699ULL);
+static_assert(accepts(MODEL_MODEL::Channel::cubic,2026,{forward,Metric::research_count,{2021,1,1,MODEL_MODEL::Evidence::historical},true}));
+static_assert(!accepts(MODEL_MODEL::Channel::ninth,2026,{forward,Metric::research_count,{2026,1,1,MODEL_MODEL::Evidence::scenario},true}));
+static_assert(!accepts(MODEL_MODEL::Channel::quadratic,2026,{forward,Metric::qualified_count,{2042,1,1,MODEL_MODEL::Evidence::scenario},true}));
+}
+// LOT 01: canonical COREAO composition unchanged. Route IDs are external
+// custody references; uniqueness across records requires a separate ledger.
+// Historical and future fixture values are synthetic, not evidence.
+// No physical reaction, chemical feasibility, or predictive accuracy implied.
+// Native MSVC compilation, attribution and chart runtime integration pending.
