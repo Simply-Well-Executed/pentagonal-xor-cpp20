@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 #include "../shared/NETWORK_PRIME.hpp"
+#include "../NETWORK_PRIME_INTEGRITY.hpp"
 int main(){
  namespace N=SWE::NETWORK_PRIME;
  for(unsigned v=0;v<256;++v){
@@ -43,5 +44,16 @@ int main(){
  if(&N::DENISTHEGRIPPER(clock)!=&clock ||
     !clock.latched||clock.epoch!=1)return 14;
  if(&N::DENISTHEGRIPPER(N::QUANTUM::Q)!=&N::QUANTUM::Q)return 15;
+ namespace R=::NETWORK_PRIME::INTEGRITY_ROLLUP;
+ namespace D=R::GLONASS::DETOUR;
+ namespace T=R::THEORYSWITCH;
+ for(unsigned x=0;x<4;++x)for(unsigned y=0;y<4;++y)
+  if(!T::BiDi(T::TX({{1,-2,3},1,1},static_cast<R::U8>(x),static_cast<R::U8>(y),4)))return 16;
+ const auto d=D::INSERT({1,2,10,30,4},{1,2,20,5,R::EVIDENCE::VERIFIED});
+ if(D::RESUME(d,2).WITNESS!=R::EVIDENCE::REJECTED)return 17;
+ const auto back=D::RETURN(d,{1,2,20,5,6,R::EVIDENCE::VERIFIED});
+ if(D::RESUME(back,2).VALUE.active!=10||D::RESUME(back,2).VALUE.cursor!=4||
+    D::RESUME(back,3).WITNESS!=R::EVIDENCE::REJECTED)return 18;
+ if(!R::NERDbird::ATLAS_CHECK())return 19;
  return 0;
 }
