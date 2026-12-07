@@ -47,4 +47,30 @@ constexpr bool proofing() noexcept {
  return ledger.qualified();
 }
 static_assert(proofing());
-int main(){return proofing()?0:1;}
+constexpr bool checkpoint_regression() noexcept {
+ namespace E=K::EXECUTOR;
+ E::CHECKPOINT c{1,2,{},0};
+ K::WITNESS w[9]{};
+ for(unsigned i=0;i<9;++i)
+  w[i]={static_cast<K::PHASE>(i),1,2,10+i,100+i,true,true,true,true};
+ if(E::RUN(c,w,6).valid)return false;
+ auto first=E::RUN(c,w,5);
+ if(!first.valid||first.consumed!=5)return false;
+ auto resumed=E::RUN(first.checkpoint,w+5,4);
+ if(!resumed.valid||resumed.consumed!=4)return false;
+ auto closed=E::RESTORE(resumed.checkpoint);
+ if(!closed.valid||closed.state.phase!=K::PHASE::CLOSED)return false;
+ if(E::RUN(resumed.checkpoint,w,1).consumed!=0)return false;
+ K::WITNESS bad[5]{};
+ auto blocked=E::RUN(c,bad,5);
+ if(!blocked.valid||blocked.consumed!=5)return false;
+ if(E::RUN(blocked.checkpoint,w,1).consumed!=0)return false;
+ auto invalid=E::RESTORE(blocked.checkpoint);
+ if(!invalid.valid||invalid.state.rejected!=5)return false;
+ auto tampered=resumed.checkpoint;
+ tampered.count=15;
+ if(E::RESTORE(tampered).valid)return false;
+ return K::ADVANCE({K::PHASE::CLOSED,0,0,1,2},w[0]).status==K::STATUS::REJECTED;
+}
+static_assert(checkpoint_regression());
+int main(){return proofing()&&checkpoint_regression()?0:1;}
