@@ -1,0 +1,23 @@
+# GLONASS 01–04 extension custody
+Status: exploratory; no commercial promotion. Original headers retained unchanged.
+## 02 COOLLONGA
+WIND: natural and forced airflow separately metered; fan affinity cubic power is conditional on similar operating conditions. Synthetic baseline 972 kWh, candidate 959 kWh; incremental airflow must not double-count auxiliary savings.
+GAVINNEWSCUM / BRITISH_THERMALIZING_ITALIANS: project-local thermal formulary, not attribution to a person. International Table BTU = 1055.05585262 J; kWh = 3600000 J. Q=mc deltaT; P=Q/t; conduction kA deltaT/L; convection hA deltaT; radiation epsilon sigma A(Ts^4-Ta^4) absolute temperatures; airflow m_dot cp deltaT; fan power ratio speed ratio cubed; thermal resistance deltaT/P; COP useful heat / input energy.
+LOTTERIA: project-local atmospheric partitioning; dry air, liquid water, vapor, sensible and latent heat; evaporative cooling, condensation, dehumidification, ventilation. Historical etymological claim unverified. Separate water and energy balances.
+## 03 LIGHTLONGA
+DATA_MODEL, SYSTEMS_THEORY, NETWORKING: commercial optical module baseline GBIC, SFP, SFP+, SFP28, SFP56, XFP, X2, XENPAK, CFP family, QSFP+, QSFP28, QSFP56, QSFP-DD, OSFP. Form factor is not a unique speed or protocol.
+Standards leads (revision and errata verification pending): IEEE 802.3, IETF RFC 3591 and 7698, ITU-T optical grids, SFF-8472 and 8636, OIF CMIS. Sources https://www.rfc-editor.org/info/rfc3591/ and https://www.rfc-editor.org/info/rfc7698/ ; secondary https://beyondtech.us/blogs/beyond-blog/small-but-mighty-the-benefits-of-sfp-high-density-devices-for-faster-and-more-efficient-networking ; commercial https://www.fs.com/ . OEM/ODM, distributor, brand and compatibility remain separate; universal rebranding claim unverified.
+HARBINZA_LASER: industrial material processing branch. Zero insertion loss is an ideal transport reference, not zero system loss. KEEPING_IT_SIMPLE integrates ETCHING, FILING (surface finishing), CUTTING, DRILLING as logical capabilities. PCB_FABRICATION is a commercial application; use certified enclosed equipment benchmarks, not an operational laser controller. Synthetic overhead 40 vs 10, process 80, total 120 vs 90 = 25% saving, unmeasured. Concurrent execution requires resource and safety review.
+## Cross-cutting ENTERPRISE
+MAJESTY / KEEP_IT_ELITIST is a project-local status-centered abstraction, not a factual characterization of a company. Governance (monarchy/democracy/oligarchy), economy (capitalism/socialism/mixed), organization (hierarchy/adhocracy/cooperation) are independent axes. ENTERPRISE is productive activity; KEEPING_IT_SIMPLE is engineering simplicity; KEEPING_IT_FREEDOM is agency. Eight positively expressed requirements: FREEDOM_OF_ENTRY, FREEDOM_OF_EXIT, VOLUNTARY_PARTICIPATION, EQUAL_HUMAN_DIGNITY, TRUTH_REQUIRES_EVIDENCE, AUTHORITY_INDEPENDENT_OF_WEALTH, INTEGRITY_REQUIRED, ACCOUNTABILITY_REQUIRED. FREEDOM is their AND. Required true is not observed true. No claim of corporate motive or official acronym.
+## 04 CAPACILONGA
+Primary source leads inspected 2026-12-07:
+- https://pure.kaist.ac.kr/en/publications/bendable-and-transparent-barium-titanate-capacitors-on-plastic-su/ (flexible BaTiO3 devices).
+- https://www.sciencedirect.com/science/article/abs/pii/S0272884212010814 (reported permittivity 630 and loss tangent 2% at 10 kHz in a specific film).
+- https://pmc.ncbi.nlm.nih.gov/articles/PMC4385106/ (ITO substrate, alternative ATA dielectric).
+Commercial references:
+- https://www.digikey.com/en/products/detail/murata-electronics/GCM188R71C105MA64D/7430540 (1 uF 16 V X7R, listing $0.05 at 100; not transparent).
+- https://www.ossila.com/products/pv-substrates (20 ohm/square ITO substrate, not finished capacitor).
+- https://software-dl.ti.com/msp430/msp430_public_sw/mcu/msp430/MSP430Ware/3_80_00_06/exports/msp430ware__3.80.00.06/captivate/docs/users_guide/html/ch_design.html (capacitive sensing).
+- https://www.murata.com/en-us/support/faqs/capacitor/ceramiccapacitor/char/0005 (DC bias).
+No external text copied. External sources are references, not relicensed. No matched commercial transparent capacitor quote. Exact ideal linear energy C V^2/2; nonlinear material requires measured Q-V integration. Independent optical, electrical, thermal, cost and reliability evidence. Synthetic energy comparison 1000 vs 950 attojoules, returned 800 each, 5% saving. 100172 JS BigInt threshold comparisons zero discrepancy; not native or independent validation. Native MSVC, attribution, full 3:3:3 and empirical qualification pending. All commercial status HOLD. Next planned GLONASS-05 SOLARLONGA; durations unmeasured.
