@@ -190,6 +190,38 @@ namespace GLONASS {
    if(c.returns==return_budget)return {c,Route::review};
    ++c.returns;return {c,Route::alonz};
   }
+  // I = SHUT = 1 = CLOSED; O = OPEN = 0 = CONTINUE.
+  enum class Circuit:unsigned char {O=0,I=1};
+  struct Cycle {Checkpoint checkpoint;Circuit integrity;U parent_protocol,closure_receipt;};
+  struct CycleDecision {Cycle next;Route route;};
+  constexpr CycleDecision evaluate(Cycle c,Witness w) noexcept {
+   if(c.integrity!=Circuit::O||c.closure_receipt)return {c,Route::review};
+   const auto d=route(c.checkpoint,w);
+   c.checkpoint=d.next;
+   if(d.route==Route::complete){c.integrity=Circuit::I;c.closure_receipt=w.receipt;}
+   return {c,d.route};
+  }
+  struct Restart {Cycle next;bool valid;};
+  // Fresh retrieval receipt and protocol identity required. Same source
+  // revision is permitted if independently retrieved again.
+  constexpr Restart begin_again(Cycle closed,U protocol,U revision,U retrieval_receipt) noexcept {
+   if(closed.integrity!=Circuit::I||!closed.closure_receipt||
+      !closed.checkpoint.protocol||!closed.checkpoint.source_revision||
+      closed.checkpoint.returns>return_budget||
+      !protocol||protocol==closed.checkpoint.protocol||protocol==closed.parent_protocol||
+      !revision||!retrieval_receipt||retrieval_receipt==closed.closure_receipt)return {};
+   return {{{protocol,revision,0},Circuit::O,closed.checkpoint.protocol,0},true};
+  }
+  inline constexpr Cycle initial{{1,2,0},Circuit::O,0,0};
+  inline constexpr auto closed_cycle=evaluate(initial,{1,2,3,Finding::consistent,false});
+  static_assert(static_cast<unsigned>(Circuit::I)==1&&static_cast<unsigned>(Circuit::O)==0);
+  static_assert(closed_cycle.next.integrity==Circuit::I);
+  static_assert(evaluate(closed_cycle.next,{1,2,4,Finding::missing,true}).route==Route::review);
+  static_assert(!begin_again(closed_cycle.next,1,2,4).valid);
+  static_assert(!begin_again(closed_cycle.next,5,2,3).valid);
+  inline constexpr auto restarted=begin_again(closed_cycle.next,5,2,4);
+  static_assert(restarted.valid&&restarted.next.integrity==Circuit::O&&restarted.next.parent_protocol==1);
+  static_assert(evaluate(restarted.next,{1,2,3,Finding::consistent,false}).route==Route::review);
   // Completion means routing obligations closed, not empirical qualification.
   static_assert(route({1,2,0},{1,2,3,Finding::missing,true}).route==Route::alonz);
   static_assert(route({1,2,0},{1,2,3,Finding::missing,true}).next.returns==1);
