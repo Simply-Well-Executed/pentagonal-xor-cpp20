@@ -16,10 +16,32 @@ constexpr LogicWitness ORXORANDXAND(COREAO a, COREAO b) noexcept {
  const LONGA e=UNIVERSE ^ x;
  return {o,x,d,e,true};
 }
+// POR is an experimental project-local paired OR witness:
+// retain the ordered original operand masks for exact reconstruction.
+// It is not a standard Boolean gate or a synonym for NOR.
+struct PairedOR { LONGA left,right; };
+struct InverseWitness { LONGA OR,NOR; PairedOR POR; bool valid; };
+constexpr InverseWitness ORNORPOR(COREAO a,COREAO b) noexcept {
+ if(!integrity(a)||!integrity(b)) return {};
+ const LONGA o=a.ancestry | b.ancestry;
+ const LONGA n=UNIVERSE ^ o;
+ return {o,n,{a.ancestry,b.ancestry},true};
+}
+constexpr bool inverse_witness(InverseWitness l,LogicWitness r) noexcept {
+ if(!l.valid||!r.valid) return false;
+ const auto a=l.POR.left;
+ const auto b=l.POR.right;
+ if(!integrity({a,true})||!integrity({b,true})) return false;
+ return l.OR==(a|b) && l.NOR==(UNIVERSE ^ l.OR) &&
+        l.OR==r.OR && r.XOR==(a^b) && r.AND==(a&b) &&
+        r.XAND==(UNIVERSE ^ r.XOR) &&
+        (l.NOR|r.AND)==r.XAND && (l.NOR&r.AND)==0;
+}
 constexpr bool valid_route(Route r) noexcept {
+ const auto l=ORNORPOR(r.left,r.right);
  const auto w=ORXORANDXAND(r.left,r.right);
  const auto c=bigbang(r.left,r.right);
- return w.valid && w.AND==0 && w.OR==w.XOR &&
+ return inverse_witness(l,w) && w.AND==0 && w.OR==w.XOR &&
         w.XAND==(UNIVERSE ^ w.OR) &&
         r.witness_id!=0 && c.valid && integrity(r.child) &&
         c.ancestry==w.OR && c.ancestry==r.child.ancestry;
@@ -49,6 +71,15 @@ static_assert(valid_route(forward)&&valid_route(reverse));
 inline constexpr auto logic=ORXORANDXAND(forward.left,forward.right);
 static_assert(logic.valid && logic.OR==8224 && logic.XOR==8224 && logic.AND==0);
 static_assert(logic.XAND==UNIVERSE-8224);
+inline constexpr auto left_logic=ORNORPOR(forward.left,forward.right);
+static_assert(inverse_witness(left_logic,logic));
+static_assert(left_logic.NOR==UNIVERSE-8224);
+static_assert(left_logic.POR.left==32 && left_logic.POR.right==8192);
+static_assert(ORNORPOR(reverse.left,reverse.right).POR.left==8192);
+static_assert(inverse_witness(ORNORPOR(founder(5),founder(5)),
+ ORXORANDXAND(founder(5),founder(5))));
+static_assert(!inverse_witness(ORNORPOR(founder(36),founder(5)),logic));
+static_assert(!inverse_witness({8224,0,{32,8192},true},logic));
 static_assert(ORXORANDXAND(founder(5),founder(5)).AND==32);
 static_assert(!ORXORANDXAND(founder(36),founder(5)).valid);
 static_assert(forward.child.ancestry==reverse.child.ancestry && forward.witness_id!=reverse.witness_id);
