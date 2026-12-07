@@ -1,0 +1,12 @@
+<!-- SPDX-License-Identifier: 0BSD -->
+# Seven-source observatory
+Research date 2026-12-06. Scope: source contracts, not exhaustive downloaded datasets.
+01 XE https://developers.xe.com/docs/currency-data-api : FX spot, history, monthly averages, volatility, central bank rates; commercial entitlement and redistribution restrictions apply.
+02 CNBC https://www.cnbc.com/ : proposed event, news, market commentary; direct retrieval blocked, HOLD.
+03 Yahoo Finance https://finance.yahoo.com/markets/ : equity, ETF, indices, futures, bonds, FX, volume; respect licensing and quote delays.
+04 FRED https://fred.stlouisfed.org/docs/api/fred/ : series/release metadata, observations, ALFRED vintages; preserve original provider and series-specific rights. Candidate registry: FEDFUNDS DFF DGS2 DGS10 DGS30 T10Y2Y CPIAUCSL PCEPI PPIACO UNRATE PAYEMS GDP GDPC1 M2SL WALCL GASDESW DCOILWTICO DTWEXBGS. Metadata validation pending individually.
+05 Treasury https://home.treasury.gov/resource-center/data-chart-center/interest-rates : nominal/real par yields, bills, long-term rates; https://fiscaldata.treasury.gov/ : debt, receipts, spending, securities. Preserve maturity, rate convention and dates.
+06 BLS https://www.bls.gov/data/ : CPI PPI employment occupational wages compensation productivity. Minimum wage law requires separate statutory authority. Preserve geography, occupation, adjustment and vintage.
+07 Amazon https://www.amazon.com/ : direct access blocked, HOLD. Third-party leads only: AstroAI 6000 count $33.99 reported Dec 6 https://www.dealaware.app/products/b071jl6lll ; basic $13.99 https://www.birdxdeal.com/p.php?id=93308 ; median $16.97 across 60 listings https://saneprice.com/amazon/multimeter-deals . Not firm quotations, no order, safety or calibration qualification. Other 18-capability procurement lines pending.
+AIRGAP: no network imports or live requests in native C++20 core. Authorized external acquisition and manual snapshot transfer only. No credentials or proprietary payloads in repo. 0BSD applies to original project code, not external datasets.
+Provenance: provider, original producer, instrument, units, currency, geography, grade, observation date, publication date, retrieval date, vintage, source URL, rights, evidence hash, freshness policy, missingness and quote status. Duplicate underlying releases are not independent evidence. Unknown is HOLD, not zero. No current numeric macro snapshot yet.
