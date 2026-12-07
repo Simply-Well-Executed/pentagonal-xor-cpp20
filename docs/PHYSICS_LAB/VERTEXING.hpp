@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "COOKBOOK_QUALIFIED_ROUTES.hpp"
+#include "../../shared/DONBASS.hpp"
 namespace VERTEXING {
 using U64=unsigned long long;
 struct Point { long long x,y,z; };
@@ -69,6 +70,55 @@ static_assert(length(reference(2,true)).value==1400);
 static_assert(!length(reference(9)).valid);
 static_assert(experimental.valid&&experimental.count==880);
 static_assert(COOKBOOK_QUALIFIED::active.count==160);
+
+// VEC9A bridge: maintained DONBASS owns field order, timing and self-binding.
+// The retired cousin_6ndy is provenance only; never include archive source.
+// No floating-point result is converted into canonical integer geometry.
+struct Cousin6DAM {
+ Point canonical;
+ ::SWE::DONBASS::SLOT slot;
+ bool ready{};
+ constexpr Cousin6DAM() noexcept=default;
+ Cousin6DAM(const Cousin6DAM&)=delete;
+ Cousin6DAM& operator=(const Cousin6DAM&)=delete;
+ Cousin6DAM(Cousin6DAM&&)=delete;
+ Cousin6DAM& operator=(Cousin6DAM&&)=delete;
+};
+constexpr bool bind_vec9a(Cousin6DAM& dst,Point p,
+ ::SWE::DONBASS::CascadeContext& clock) noexcept {
+ if(dst.ready||dst.slot.occupied||!bounded(p)||
+ p.x< -1000000LL||p.x>1000000LL||
+ p.y< -1000000LL||p.y>1000000LL||
+ p.z< -1000000LL||p.z>1000000LL) return false;
+ auto* v=::SWE::DONBASS::COSMICIK(&clock,dst.slot,nullptr,
+ static_cast<double>(p.z),static_cast<double>(p.x),static_cast<double>(p.y));
+ if(!v)return false;
+ dst.canonical=p;dst.ready=true;return true;
+}
+struct ExactCousin { long long z,x,y; U64 denominator; bool valid; };
+// Corrected maintained cousin kernel: coordinate / (1 + x*x+y*y+z*z).
+// Common rational denominator retained, no rounding or truncation.
+constexpr ExactCousin cousin_6dam(Point p) noexcept {
+ if(!bounded(p))return {};
+ const U64 x=magnitude(p.x),y=magnitude(p.y),z=magnitude(p.z);
+ return {p.z,p.x,p.y,1+x*x+y*y+z*z,true};
+}
+constexpr bool verify_vec9a() noexcept {
+ Cousin6DAM v{};::SWE::DONBASS::CascadeContext c{100,100};
+ if(!bind_vec9a(v,{3,4,5},c))return false;
+ const auto& b=v.slot.value.base;
+ return b.B==&b && b.x==3 && b.y==4 && b.z==5 &&
+ b.x2==9 && b.y2==16 && b.Q==1 && b.zQ==4 && b.b==3 &&
+ c.current_cycle==104 && !bind_vec9a(v,{1,2,3},c);
+}
+static_assert(verify_vec9a());
+static_assert(cousin_6dam({3,4,5}).denominator==51);
+static_assert(cousin_6dam({-3,4,-5}).z==-5);
+static_assert(!cousin_6dam({1000000001LL,0,0}).valid);
+// 6DAM is a new local adapter name, not a recovered legacy identifier.
+// The exact rational view and maintained floating-point witness are distinct.
+// Coordinate units must be specified by each consuming physical model.
+
 // Coordinates in dimensionless Manhattan cost units. Direction/observer
 // labels are preserved but not yet geometric transforms. Independent TX/RX
 // routes can be measured with length; physical propagation is not implied.
