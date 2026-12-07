@@ -1,0 +1,6 @@
+<!-- SPDX-License-Identifier: 0BSD -->
+# DEBTFIXER Gate 04: Domestic
+Credit: Committee for a Responsible Federal Budget, https://www.crfb.org/debtfixer . Reopened 2026-12-07; live HTML contains unresolved term templates. Search index exposes higher-education option heading but not complete panel or signed fiscal score. All CRFB domestic claims HOLD; no fabricated values.
+Independent comparator: CBO December 12 2024 https://www.cbo.gov/budget-options/60934 . One-third reduction in selected state/local education and transportation grants, effective October 2025. Published FY2025-2034 reductions: authority $406B, outlays $339B. Annual rounded series retained in header; sum matches published totals. $67B difference is not immediate cash saving. Different policy and window from CRFB.
+Additional research leads: CBO https://www.cbo.gov/budget-options (housing voucher options from 2018, agriculture Title I from 2022); https://www.cbo.gov/publication/60557 (2024 compendium). These are not matched estimates. Housing, agriculture, administration, education and transportation panel identities remain provisional audit domains, not claimed complete CRFB inventory. Real estate consequences require separate empirical evidence.
+No automatic stacking or annualization. Native MSVC, attribution ledger, exact CRFB panel extraction and matched scoring HOLD.
