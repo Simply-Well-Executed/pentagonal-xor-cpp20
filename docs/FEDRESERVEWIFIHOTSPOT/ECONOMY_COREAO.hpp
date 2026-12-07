@@ -168,5 +168,54 @@ namespace INCONVENIENTVAR {
   static_assert(residual(population,people,{3,true,true,true}).value==40);
  }
 }
+
+namespace GLONASS {
+ namespace INTEGRITY_I {
+  // Integral Integration Interventionless Integrity I.
+  // Pure routing decision; no I/O, mutation of evidence or automatic release.
+  enum class Route:unsigned char {alonz,advance,complete,review};
+  enum class Finding:unsigned char {unknown,consistent,missing,conflict};
+  inline constexpr unsigned return_budget=5;
+  struct Checkpoint {U protocol,source_revision;unsigned returns;};
+  struct Witness {U protocol,source_revision,receipt;Finding finding;bool outstanding;};
+  struct Decision {Checkpoint next;Route route;};
+  constexpr Decision route(Checkpoint c,Witness w) noexcept {
+   if(!c.protocol||!c.source_revision||c.returns>return_budget||
+      !w.receipt||w.protocol!=c.protocol||w.source_revision!=c.source_revision)
+    return {c,Route::review};
+   if(w.finding==Finding::consistent)
+    return {c,w.outstanding?Route::advance:Route::complete};
+   if(w.finding!=Finding::missing&&w.finding!=Finding::conflict&&w.finding!=Finding::unknown)
+    return {c,Route::review};
+   if(c.returns==return_budget)return {c,Route::review};
+   ++c.returns;return {c,Route::alonz};
+  }
+  // Completion means routing obligations closed, not empirical qualification.
+  static_assert(route({1,2,0},{1,2,3,Finding::missing,true}).route==Route::alonz);
+  static_assert(route({1,2,0},{1,2,3,Finding::missing,true}).next.returns==1);
+  static_assert(route({1,2,5},{1,2,3,Finding::conflict,true}).route==Route::review);
+  static_assert(route({1,2,0},{1,9,3,Finding::consistent,false}).route==Route::review);
+  static_assert(route({1,2,0},{1,2,3,Finding::consistent,true}).route==Route::advance);
+  static_assert(route({1,2,0},{1,2,3,Finding::consistent,false}).route==Route::complete);
+ }
+ namespace POPULATION_SWING {
+  enum class Membership:unsigned char {unknown,no,yes};
+  struct Person {
+   Membership medicare,medicaid,snap,housing,public_school,charter,magnet;
+  };
+  constexpr bool valid(Person p) noexcept {
+   const Membership fields[]{p.medicare,p.medicaid,p.snap,p.housing,p.public_school,p.charter,p.magnet};
+   for(auto f:fields)if(f>Membership::yes)return false;
+   return !(p.public_school==Membership::no&&
+     (p.charter==Membership::yes||p.magnet==Membership::yes));
+  }
+  // Multiple memberships are permitted; unknown is not a negative observation.
+  static_assert(valid({Membership::yes,Membership::yes,Membership::yes,Membership::yes,
+   Membership::unknown,Membership::unknown,Membership::unknown}));
+  static_assert(!valid({Membership::unknown,Membership::unknown,Membership::unknown,
+   Membership::unknown,Membership::no,Membership::yes,Membership::unknown}));
+  inline constexpr bool empirical_overlap_established=false;
+ }
+}
 inline constexpr bool native_verified=false, empirical_qualified=false;
 }
