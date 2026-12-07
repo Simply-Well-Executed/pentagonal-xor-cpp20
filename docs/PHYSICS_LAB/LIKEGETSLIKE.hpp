@@ -36,6 +36,50 @@ inline constexpr Photon overlap{3,32,32,32,23,Port::local_right};
 static_assert(matches(overlap,simulate(overlap,true,true,32),2));
 static_assert(!composition({founder(5),founder(5),founder(5),3},
  overlap,simulate(overlap,true,true,32),2));
+
+// LAMBDA^LAMBDA^LAMBDA^LAMBDA^YANG, right associated.
+// Dimensionless positive integer lambda; YANG nonnegative integer.
+// Compare against a finite modeled path budget without materializing a tower.
+// Saturation is a comparison witness, never an exact tower value.
+struct Bound { LONGA value; bool exceeds; };
+constexpr Bound power_bound(LONGA base,Bound exponent,LONGA limit) noexcept {
+ if(base==1) return {1,1>limit};
+ if(exponent.exceeds) return {limit,true};
+ LONGA value=1;
+ for(LONGA i=0;i<exponent.value;++i) {
+  if(value>limit/base) return {limit,true};
+  value*=base;
+ }
+ return {value,value>limit};
+}
+constexpr bool reaches(LONGA lambda,LONGA yang,LONGA distance) noexcept {
+ if(!lambda || !distance) return false;
+ Bound e{yang,yang>distance};
+ for(unsigned i=0;i<4;++i) e=power_bound(lambda,e,distance);
+ return e.exceeds || e.value>=distance;
+}
+struct Path { LONGA outbound, inbound; bool known; };
+enum class Viability : unsigned char { hold, fail, pass };
+constexpr Viability lambda_trace(Photon p,Return r,unsigned budget,
+ LONGA lambda,LONGA yang,Path path) noexcept {
+ if(!path.known) return Viability::hold;
+ if(!lambda || !path.outbound || !path.inbound) return Viability::fail;
+ if(!reaches(lambda,yang,path.outbound) ||
+    !reaches(lambda,yang,path.inbound)) return Viability::fail;
+ return matches(p,r,budget)?Viability::pass:Viability::fail;
+}
+static_assert(reaches(2,1,65536));
+static_assert(!reaches(2,1,65537));
+static_assert(reaches(2,2,~0ULL));
+static_assert(!reaches(1,1,2));
+static_assert(lambda_trace(probe,simulate(probe,true,true,0),2,2,1,{65536,65536,true})==Viability::pass);
+static_assert(lambda_trace(probe,simulate(probe,true,true,0),2,2,1,{65537,1,true})==Viability::fail);
+static_assert(lambda_trace(probe,simulate(probe,true,false,0),2,2,2,{1,1,true})==Viability::fail);
+static_assert(lambda_trace(probe,simulate(probe,true,true,0),2,2,2,{0,0,false})==Viability::hold);
+// New experimental protocol; earlier two-hop fixtures retained.
+// Distances are modeled dimensionless path costs, not physical lengths.
+// No actual propagation, amplification, or unknown-distance discovery.
+
 }
 // Gate-local right is screen-left in the opposed view.
 // Symbolic transport fixture only, not physical photons, live network
