@@ -1,0 +1,10 @@
+<!-- SPDX-License-Identifier: 0BSD -->
+# FLYINGONDEADBENJAMINS
+Lab namespace: FEDRESERVEWIFIHOTSPOT
+Status: exploratory computational economics; independent project, not affiliated with the Federal Reserve and not a wireless network service.
+Canonical equation: y=mx+ϐ^Β×β (no parentheses). Exponentiation precedes multiplication. ϐ U+03D0, Β U+0392, β U+03B2; these are distinct symbolic identifiers. Do not compatibility-normalize them into one identifier.
+BETABEE measures signed economic displacement from the DIMPLE at zero operating profit. Positive: forward; negative: U-turn; exact zero: stationary. Absolute flight distance = |y| / s, where s is a positive display scale in currency per display unit. Display clipping must not change the canonical result.
+TRIAXIS: Greek cross symbolic folds in order Β, ϐ, β; equilateral triangle subdivided into four congruent triangles. Geometry is a visualization, not proof of financial solvency. No arbitrary projection scale may modify financial values.
+Reference: ../PHYSICS_LAB/COTS_ROI.md and ../PHYSICS_LAB/COTS_MARKET_LEDGER.md. Economics uses grade, yield, freight, labor, price and capacity with provenance. Actual commodity quotations and demand require independent verification; prior conversation estimates are not verified sources. No fusion revenue.
+Reference Texas scenario (rounded fixed costs): m=2275 cents/transaction, x=180, ϐ=10, Β=2, β=-170667/100 cents. y=238833 cents. Stationary reference: x=180, beta term=-409500 cents; y=0. All illustrative, not market forecasts.
+Native MSVC C++20 compilation and attribution reconciliation pending. See BETABEE.hpp for bounded exact integer/rational implementation.
