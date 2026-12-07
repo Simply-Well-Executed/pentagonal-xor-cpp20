@@ -83,4 +83,45 @@ static_assert(STATISTA::SUMMARIZE(EXAMPLE,2).status==REDUX::Status::invalid_inpu
 inline constexpr bool AIRCRAFT_CONTROL_IMPLEMENTED=false;
 inline constexpr bool PHYSICAL_STATE_ROLLBACK_IMPLEMENTED=false;
 inline constexpr bool INDEPENDENT_QUALIFICATION=false;
+
+namespace KGB {
+ // Synthetic software-record recovery only. No physical control.
+ enum class PHASE : unsigned char {
+  DETECT,CONTAIN,STABILIZE,BACKTRACE,REPAIR,RECONCILE,RESTORE,IMMUNIZE,VERIFY,CLOSED
+ };
+ enum class STATUS : unsigned char { PENDING,ADVANCED,REJECTED,CLOSED };
+ struct STATE { PHASE phase; unsigned accepted,rejected; unsigned long long protocol,case_id; };
+ struct WITNESS {
+  PHASE phase; unsigned long long protocol,case_id,record_id,review_id;
+  bool authorized,provenance,postcondition,essential_services_preserved;
+ };
+ struct STEP { STATE next; STATUS status; };
+ constexpr STEP ADVANCE(STATE s,WITNESS w) noexcept {
+  if(s.phase==PHASE::CLOSED)return {s,STATUS::CLOSED};
+  if(static_cast<unsigned>(s.phase)>=9||s.accepted!=static_cast<unsigned>(s.phase)||
+     !s.protocol||!s.case_id||s.rejected>=5)return {s,STATUS::REJECTED};
+  if(w.phase!=s.phase||w.protocol!=s.protocol||w.case_id!=s.case_id||
+     !w.record_id||!w.review_id||w.record_id==w.review_id||
+     !w.authorized||!w.provenance||!w.postcondition||!w.essential_services_preserved){
+   ++s.rejected;return {s,STATUS::REJECTED};
+  }
+  ++s.accepted;s.phase=static_cast<PHASE>(s.accepted);
+  return {s,s.phase==PHASE::CLOSED?STATUS::CLOSED:STATUS::ADVANCED};
+ }
+ // Witness IDs and flags are supplied by the caller; they do not prove independence.
+ inline constexpr bool INDEPENDENCE_ESTABLISHED=false;
+ inline constexpr bool RELEASE_AUTHORIZED=false;
+ constexpr bool SYNTHETIC_CHECK() noexcept {
+  STATE s{PHASE::DETECT,0,0,1,2};
+  for(unsigned i=0;i<9;++i){
+   WITNESS w{s.phase,1,2,10+i,100+i,true,true,true,true};
+   auto bad=w;bad.postcondition=false;
+   const auto rejected=ADVANCE(s,bad);
+   if(rejected.status!=STATUS::REJECTED||rejected.next.phase!=s.phase)return false;
+   s=ADVANCE(s,w).next;
+  }
+  return s.phase==PHASE::CLOSED&&s.accepted==9;
+ }
+ static_assert(SYNTHETIC_CHECK());
+}
 }
