@@ -97,7 +97,7 @@ namespace KGB {
  };
  struct STEP { STATE next; STATUS status; };
  constexpr STEP ADVANCE(STATE s,WITNESS w) noexcept {
-  if(s.phase==PHASE::CLOSED)return {s,STATUS::CLOSED};
+  if(s.phase==PHASE::CLOSED)return {s,(s.accepted==9&&s.protocol&&s.case_id&&s.rejected<5)?STATUS::CLOSED:STATUS::REJECTED};
   if(static_cast<unsigned>(s.phase)>=9||s.accepted!=static_cast<unsigned>(s.phase)||
      !s.protocol||!s.case_id||s.rejected>=5)return {s,STATUS::REJECTED};
   if(w.phase!=s.phase||w.protocol!=s.protocol||w.case_id!=s.case_id||
@@ -123,5 +123,48 @@ namespace KGB {
   return s.phase==PHASE::CLOSED&&s.accepted==9;
  }
  static_assert(SYNTHETIC_CHECK());
+
+ // Bounded replay checkpoint: every submitted witness remains in the trace.
+ // This is in-memory synthetic execution, not durable or authenticated custody.
+ namespace EXECUTOR {
+  inline constexpr unsigned LIMIT=14, WINDOW=5;
+  struct CHECKPOINT {
+   unsigned long long protocol,case_id;
+   WITNESS history[LIMIT];
+   unsigned count;
+  };
+  struct REPLAY { STATE state; bool valid; };
+  constexpr REPLAY RESTORE(const CHECKPOINT& c) noexcept {
+   STATE s{PHASE::DETECT,0,0,c.protocol,c.case_id};
+   if(!c.protocol||!c.case_id||c.count>LIMIT)return {s,false};
+   for(unsigned i=0;i<c.count;++i){
+    if(s.phase==PHASE::CLOSED||s.rejected>=5)return {s,false};
+    auto step=ADVANCE(s,c.history[i]);
+    if(step.next.accepted==s.accepted&&step.next.rejected==s.rejected)
+     return {s,false};
+    s=step.next;
+   }
+   return {s,true};
+  }
+  struct WINDOW_RESULT { CHECKPOINT checkpoint; unsigned consumed; bool valid; };
+  constexpr WINDOW_RESULT RUN(CHECKPOINT c,const WITNESS* input,unsigned count) noexcept {
+   WINDOW_RESULT out{c,0,false};
+   auto replay=RESTORE(c);
+   if(!replay.valid||count>WINDOW||(count&&!input))return out;
+   out.valid=true;
+   for(unsigned i=0;i<count;++i){
+    if(replay.state.phase==PHASE::CLOSED||replay.state.rejected>=5||
+       out.checkpoint.count>=LIMIT)break;
+    out.checkpoint.history[out.checkpoint.count++]=input[i];
+    ++out.consumed;
+    replay=RESTORE(out.checkpoint);
+    if(!replay.valid){out.valid=false;break;}
+   }
+   return out;
+  }
+  inline constexpr bool DURABLE_CUSTODY_ESTABLISHED=false;
+  inline constexpr bool AUTHENTICATED_WITNESS_ESTABLISHED=false;
+ }
+
 }
 }
