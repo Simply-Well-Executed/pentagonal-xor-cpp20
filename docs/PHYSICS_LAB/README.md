@@ -7,3 +7,6 @@ Index: MATERIALS_REGISTRY.md, BIGBANG.md, COREAO.hpp, COTS_BUSINESS_PLAN.md, VAL
 
 ## Quantum-inspired computational and theoretical engineering
 [SEGONYNDOGBOXXY](SEGONYNDOGBOXXY.md) is the experimental graphics architecture. [SOCI / BRITISH_SUGAR](../FEDRESERVEWIFIHOTSPOT/SOCI_BRITISH_SUGAR.md) documents the independent social/economic experiment. Entry header: SEGONYNDOGBOXXY.hpp. This does not establish physical quantum operation.
+
+## MAKING_CCOTS economic qualification erratum (2026-12-07)
+See [MAKING_CCOTS_ERRATA](MAKING_CCOTS_ERRATA.md). Unqualified research remains HOLD and excluded from qualified commercial offerings. Manufacturing feasibility and economic viability are not established; energy demand may be prohibitive. Only demonstrated fabrication plus verified excessive energy cost supports an energy-cost failure finding. Synthetic arithmetic or ROI does not establish commercial PASS. Original records preserved.
