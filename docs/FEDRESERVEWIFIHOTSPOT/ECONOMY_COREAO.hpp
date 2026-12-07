@@ -126,5 +126,47 @@ inline constexpr COMMON_LAW_PROPERTY::Journey clash[]{{1,1,1,480,540},{2,1,2,500
 static_assert(!COMMON_LAW_PROPERTY::schedule(clash));
 static_assert(GAME_THEORIES_BRIDGE::preserve(ca).exit_preserved);
 }
+
+// GLONASS fiscal crosswalk: counts cannot silently change unit or scope.
+namespace INCONVENIENTVAR {
+ enum class Unit:unsigned char {unknown,person,individual_return,household,trust_return,voucher,cents};
+ enum class Operation:unsigned char {unknown,observation,calculation,estimation,simulation,forecast,validation};
+ struct Count {U value,receipt,period,scope;Unit unit;Operation operation;};
+ constexpr bool admissible(Count c) noexcept {
+  return c.receipt&&c.period&&c.scope&&c.unit>Unit::unknown&&c.unit<=Unit::cents&&
+   c.operation>=Operation::observation&&c.operation<=Operation::validation;
+ }
+ struct Ratio {U numerator,denominator;Operation operation;bool valid;};
+ // Return density is a ratio of unlike units, not a population fraction.
+ constexpr Ratio return_density(Count returns,Count population) noexcept {
+  if(!admissible(returns)||!admissible(population)||returns.unit!=Unit::individual_return||
+   population.unit!=Unit::person||!population.value||returns.period!=population.period||
+   returns.scope!=population.scope||returns.receipt==population.receipt||
+   returns.operation!=Operation::observation||population.operation!=Operation::observation)return {};
+  return {returns.value,population.value,Operation::calculation,true};
+ }
+ // Partition requires an externally validated crosswalk, not just two counts.
+ struct Crosswalk {U receipt;bool same_universe,subset_verified,unique_persons;};
+ struct Residual {U value;Operation operation;bool valid;};
+ constexpr Residual residual(Count whole,Count part,Crosswalk w) noexcept {
+  if(!admissible(whole)||!admissible(part)||whole.unit!=Unit::person||part.unit!=Unit::person||
+   whole.period!=part.period||whole.scope!=part.scope||whole.receipt==part.receipt||
+   whole.operation!=Operation::observation||part.operation!=Operation::observation||
+   !w.receipt||w.receipt==whole.receipt||w.receipt==part.receipt||
+   !w.same_universe||!w.subset_verified||!w.unique_persons||part.value>whole.value)return {};
+  return {whole.value-part.value,Operation::calculation,true};
+ }
+ inline constexpr bool crosswalk_independently_authenticated=false;
+ inline constexpr bool forecast_calibrated=false;
+ namespace validation {
+  inline constexpr Count population{100,1,1,1,Unit::person,Operation::observation};
+  inline constexpr Count returns{48,2,1,1,Unit::individual_return,Operation::observation};
+  inline constexpr Count people{60,2,1,1,Unit::person,Operation::observation};
+  static_assert(return_density(returns,population).valid);
+  static_assert(!residual(population,returns,{3,true,true,true}).valid);
+  static_assert(!residual(population,people,{3,true,false,true}).valid);
+  static_assert(residual(population,people,{3,true,true,true}).value==40);
+ }
+}
 inline constexpr bool native_verified=false, empirical_qualified=false;
 }
