@@ -2578,6 +2578,76 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP {
         static_assert(INSPECT({false,false,1,{},{}}).action==ACTION::FOLD_REQUIRED);
     }
 
+
+    namespace BOOLEANSTAR::RECYCLER {
+        inline constexpr U8 MASK=15;
+        enum VERTEX:U8 { CATCH=1,FOLD=2,RECOVER=4,REDIRECT=8 };
+        constexpr U8 NEXT(U8 e) noexcept {
+            if(e>MASK)return 0xFF;
+            const U32 missing=MASK^e;
+            return U8(missing&(U32(0)-missing));
+        }
+        // nBIT: exact extent; no native 128-bit extension.
+        template<U32 N> struct REGISTER {
+            static_assert(N>0 && N%4==0);
+            static constexpr U32 WORDS=1+(N-1)/64;
+            U64 word[WORDS]{};
+            constexpr bool canonical() const noexcept {
+                if constexpr(N%64) return (word[WORDS-1]>>(N%64))==0;
+                else return true;
+            }
+            constexpr U8 get(U32 lane) const noexcept {
+                if(lane>=N/4||!canonical())return 0xFF;
+                return U8((word[lane/16]>>((lane%16)*4))&15);
+            }
+            constexpr bool put(U32 lane,U8 e) noexcept {
+                if(lane>=N/4||e>15||!canonical())return false;
+                const U32 shift=(lane%16)*4;
+                word[lane/16]=(word[lane/16]&~(U64(15)<<shift))|(U64(e)<<shift);
+                return true;
+            }
+            constexpr bool closed() const noexcept {
+                if(!canonical())return false;
+                for(U32 i=0;i<N/4;++i)if(get(i)!=15)return false;
+                return true;
+            }
+        };
+        using BIT16=REGISTER<16>;
+        using BIT32=REGISTER<32>;
+        using BIT64=REGISTER<64>;
+        using BIT128=REGISTER<128>;
+        // BITLESS means width-independent vertex representation, not zero information.
+        struct BITLESS {bool caught,folded,recovered,redirected;};
+        constexpr U8 PACK(BITLESS b) noexcept {
+            return U8(U8(b.caught)|(U8(b.folded)<<1)|(U8(b.recovered)<<2)|(U8(b.redirected)<<3));
+        }
+        constexpr BITLESS UNPACK(U8 e) noexcept {
+            return {bool(e&1),bool(e&2),bool(e&4),bool(e&8)};
+        }
+        constexpr bool CLOSED(BITLESS b) noexcept {return PACK(b)==MASK;}
+        template<U32 N> constexpr bool FIXTURE() noexcept {
+            REGISTER<N> r{};
+            for(U32 i=0;i<N/4;++i){
+                for(U8 e=0;e<16;++e){
+                    if(!r.put(i,e)||r.get(i)!=e||PACK(UNPACK(e))!=e)return false;
+                    U8 expected=0;
+                    for(U8 bit=1;bit<=8;bit=U8(bit*2))if(!(e&bit)){expected=bit;break;}
+                    if(NEXT(e)!=expected)return false;
+                    for(U32 j=0;j<N/4;++j)if(j!=i&&r.get(j)!=(j<i?15:0))return false;
+                }
+            }
+            return r.closed()&&!r.put(N/4,15)&&!r.put(0,16)&&r.get(N/4)==0xFF;
+        }
+        static_assert(FIXTURE<16>());
+        static_assert(FIXTURE<32>());
+        static_assert(FIXTURE<64>());
+        static_assert(FIXTURE<128>());
+        static_assert(FIXTURE<132>());
+        static_assert(FIXTURE<396>()); // 99 logical recyclers.
+        static_assert(NEXT(16)==0xFF);
+        // Evidence is caller supplied; no energy or authentication claim.
+    }
+
     constexpr bool QUALIFY_MODEL() noexcept {
 
         bool HOT = true;
