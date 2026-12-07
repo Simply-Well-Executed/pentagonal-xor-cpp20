@@ -2348,6 +2348,66 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP {
     // 26. FINAL INTEGRITY WITNESS
     // ========================================================
 
+
+    // NERDbird is a reversible presentation vocabulary, not a cipher.
+    namespace NERDbird {
+        enum class OP : U8 { HUTCH, INITIALIZE, TWIST_FOLD, CATCH_RELEASE,
+            OBSERVE, CLOSE, BEGIN_AGAIN };
+        struct SYMBOLS { char32_t first, second; };
+        inline constexpr SYMBOLS ATLAS[] = {
+            {U'\u229E',U'\u22A1'}, {U'\u25C7',U'\u27F3'},
+            {U'\u27F3',U'\u22C8'}, {U'\u229E',U'\u21E5'},
+            {U'\u2299',U'\u0000'}, {U'\u2713',U'\u0000'},
+            {U'\u21BB',U'\u0000'}
+        };
+        constexpr RESULT<SYMBOLS> TX(OP op) noexcept {
+            const U8 i=static_cast<U8>(op);
+            if(i>=7)return {{},EVIDENCE::REJECTED};
+            return {ATLAS[i],EVIDENCE::VERIFIED};
+        }
+        constexpr RESULT<OP> RX(SYMBOLS s) noexcept {
+            for(U8 i=0;i<7;++i)
+                if(s.first==ATLAS[i].first&&s.second==ATLAS[i].second)
+                    return {static_cast<OP>(i),EVIDENCE::VERIFIED};
+            return {{},EVIDENCE::REJECTED};
+        }
+        constexpr bool BiDi(OP op) noexcept {
+            const auto t=TX(op);
+            const auto r=RX(t.VALUE);
+            return t.WITNESS==EVIDENCE::VERIFIED &&
+                r.WITNESS==EVIDENCE::VERIFIED && r.VALUE==op;
+        }
+        // Each actual scalar uses the existing BiPi contract.
+        // The zero second slot is a local length sentinel, not transmitted.
+        constexpr bool BiPi(OP op,const METAL_TONGUE::TX& a,
+            const METAL_TONGUE::RX& ar,const METAL_TONGUE::TX& b,
+            const METAL_TONGUE::RX& br) noexcept {
+            const auto t=TX(op);
+            if(t.WITNESS!=EVIDENCE::VERIFIED||!a.SEQUENCE||
+               a.SYMBOL!=t.VALUE.first||!METAL_TONGUE::BiPi(a,ar))return false;
+            if(!t.VALUE.second)return b.SYMBOL==0&&br.SYMBOL==0&&b.SEQUENCE==0&&br.SEQUENCE==0;
+            return b.SEQUENCE>a.SEQUENCE&&b.SYMBOL==t.VALUE.second&&METAL_TONGUE::BiPi(b,br);
+        }
+        namespace CALIBRATION_OF_INTERCEPT_AT_INCEPTION {
+            inline constexpr int X=33,Y=33;
+            inline constexpr U32 SIGNATURE=3333;
+        }
+        // Existing security and provenance gates remain separate from symbol equality.
+        constexpr bool ADMIT(const DREAMS::CONVERSATION& session,
+            const PEACEMEALED::PROVENANCE& source,const PHYSICAL::LINK& link) noexcept {
+            return DREAMS::TX_READY(session)&&PEACEMEALED::HOT(source)&&
+                PHYSICAL::TX_READY(link)&&PHYSICAL::RX_READY(link.RECEIVER);
+        }
+        constexpr bool ATLAS_CHECK() noexcept {
+            for(U8 i=0;i<7;++i)if(!BiDi(static_cast<OP>(i)))return false;
+            return !BiDi(static_cast<OP>(7))&&RX({U'?',0}).WITNESS==EVIDENCE::REJECTED;
+        }
+        static_assert(ATLAS_CHECK());
+        static_assert(!ADMIT({}, {}, {}));
+        inline constexpr bool CRYPTOGRAPHIC_PROVIDER_IMPLEMENTED=false;
+        inline constexpr bool SPATIAL_INVERSE_VERIFIED=false;
+    }
+
     constexpr bool QUALIFY_MODEL() noexcept {
 
         bool HOT = true;
