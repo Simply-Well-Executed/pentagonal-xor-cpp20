@@ -6,9 +6,23 @@ namespace BIGBANG_TEMPORAL {
 using namespace COOKBOOK_PHYSICS;
 enum class Metric : unsigned char { research_count, qualified_count, development_cost };
 struct Route { COREAO left,right,child; LONGA witness_id; };
+struct LogicWitness { LONGA OR, XOR, AND, XAND; bool valid; };
+// Independent witnesses from the same operands, not a destructive fold.
+constexpr LogicWitness ORXORANDXAND(COREAO a, COREAO b) noexcept {
+ if(!integrity(a) || !integrity(b)) return {};
+ const LONGA o=a.ancestry | b.ancestry;
+ const LONGA x=a.ancestry ^ b.ancestry;
+ const LONGA d=a.ancestry & b.ancestry;
+ const LONGA e=UNIVERSE ^ x;
+ return {o,x,d,e,true};
+}
 constexpr bool valid_route(Route r) noexcept {
+ const auto w=ORXORANDXAND(r.left,r.right);
  const auto c=bigbang(r.left,r.right);
- return r.witness_id!=0 && c.valid && integrity(r.child) && c.ancestry==r.child.ancestry;
+ return w.valid && w.AND==0 && w.OR==w.XOR &&
+        w.XAND==(UNIVERSE ^ w.OR) &&
+        r.witness_id!=0 && c.valid && integrity(r.child) &&
+        c.ancestry==w.OR && c.ancestry==r.child.ancestry;
 }
 struct Record { Route route; Metric metric; MODEL_MODEL::Point point; bool provenance; };
 constexpr bool accepts(MODEL_MODEL::Channel channel,int anchor,Record r) noexcept {
@@ -32,6 +46,11 @@ constexpr LONGA total() noexcept {
 inline constexpr Route forward{founder(5),founder(13),bigbang(founder(5),founder(13)),1};
 inline constexpr Route reverse{founder(13),founder(5),bigbang(founder(13),founder(5)),2};
 static_assert(valid_route(forward)&&valid_route(reverse));
+inline constexpr auto logic=ORXORANDXAND(forward.left,forward.right);
+static_assert(logic.valid && logic.OR==8224 && logic.XOR==8224 && logic.AND==0);
+static_assert(logic.XAND==UNIVERSE-8224);
+static_assert(ORXORANDXAND(founder(5),founder(5)).AND==32);
+static_assert(!ORXORANDXAND(founder(36),founder(5)).valid);
 static_assert(forward.child.ancestry==reverse.child.ancestry && forward.witness_id!=reverse.witness_id);
 static_assert(!valid_route({founder(5),founder(5),founder(5),3}));
 static_assert(combinations(18)==9075135300ULL);
