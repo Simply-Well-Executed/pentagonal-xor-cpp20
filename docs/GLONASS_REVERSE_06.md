@@ -1,0 +1,13 @@
+<!-- SPDX-License-Identifier: 0BSD -->
+# GLONASS reverse 06: DATUMODELNOFUN
+Provenance: user designation in the December 8, 2026 reverse traversal 11→10→09→08→07→06. DATUMODELNOFUN is the computational backplane/backend for game mathematics and logic, not merely an audio subsystem. BUNTUNTING supplies harmonic descriptors. NORTHSTAR and SOUNDBOX consume presentation snapshots. ABBY, UZUMAKI, SINTOSATO, LONGAPLEX, BOOLEANSTAR and PERFECTED VARIANCE remain existing or intended mathematical subsystems; this extension does not implement every game rule or integrate every subsystem at runtime. The name has a user-described humorous video-game/pop-culture association; no third-party assets or quoted dialogue incorporated.
+
+## Exact selected BUNTUNTING fixture
+Fundamental 230 Hz; harmonic order 3; harmonic frequency 690 Hz; phase -97 degrees; normalized distance 37/10; harmonic mixture 50/100; fundamental mixture 50/100.
+Relative pressure 10/37; relative intensity 100/1369 (approximately 7.3046 percent). Distance attenuation and harmonic-order inverse-square metadata are distinct quantities. The fixture uses an explicitly selected illustrative velocity of 343 m/s, yielding wavelength 343/690 m. Velocity was not a user measurement. The underlying BUNTUNTING NICE=true, KIND=false routing is an explicit project convention, not inferred acoustic physics. Phase is metadata; waveform synthesis and acoustic propagation beyond idealized attenuation are not implemented.
+
+## Backplane contract
+INIT validates a RELENTLESS world and an acoustic input. ADVANCE accepts exactly the next logical step with nondecreasing absolute game minutes, applies active JIGGER movement, updates sky time and commits a candidate state only on success. Inactive input is a no-movement step. PRESENT derives a SOUNDBOX frame plan and acoustic plan from the same logical state without advancing it. Presentation frequency is independent of logical advancement; no real-time scheduler or fixed wall-clock cadence is implemented. Reject invalid inputs without mutating the original state. Value-level atomicity is not thread safety or durable transaction semantics.
+
+## Qualification
+shared/GLONASS_REVERSE_06.hpp adds STD-free C++20 exact rational acoustic descriptors, a logical state backplane and compile-time fixtures for selected values, presentation independence, rejected steps and day wrap. Native MSVC and CTest not run. Actual PCM, mixing samples, device playback, synchronization clocks, collision, operating-system hooks and GPU frame delivery remain pending. Original forward checkpoints unchanged. Independent rights review pending. No merges, deletions or changes to main. Next reverse checkpoint 05.
