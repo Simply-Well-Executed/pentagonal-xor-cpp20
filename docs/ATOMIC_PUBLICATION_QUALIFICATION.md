@@ -11,3 +11,6 @@ An independently reviewed native storage adapter must append canonical records w
 
 ## Release
 REVIEW_READY is not QUALIFIED. No actual native or crash-test evidence was available. Keep REPOSE HOLD.
+
+## Durable staging candidate delta
+Native-only adapter `shared/NETWORK_PRIME_DURABLE.hpp` prepares a 7174-byte image from verified BLOCKCHAIN/2 chain and caller-supplied hash provider/tip. STAGE accepts caller-supplied image and unique private local path; uses CREATE_NEW, write-through, exact write length, FlushFileBuffers, close, reopen and byte comparison. STAGED_VERIFIED is staging only, not atomic publication or authenticated evidence. Caller must ensure local trusted directory and exclusive custody; STAGE itself does not validate path locality or image provenance. No native execution occurred. No rename/commit marker, independent crash harness, media guarantee or complete custody reconciliation yet. Partial files retained, no overwrite/delete. STORAGE_REVIEW separates structural storage receipt review from native HOLD, and does not authorize publication. Both actual durability and native execution remain HOLD. Existing status above is historical; staging adapter now implemented as candidate, not tested. No change to prior protocol.
