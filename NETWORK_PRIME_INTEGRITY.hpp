@@ -5728,3 +5728,188 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::LAB::UZUMAKI8::MICRO::RADIOL
     }
     static_assert(FIXTURE());
 }
+
+// SPDX-License-Identifier: 0BSD
+// RADIOLOLOGIST R05 / AERIAOLIAOZITINGS / AERIOLAS / exploratory LAB.
+// Normal alveoli are air-filled with a thin liquid lining. The isolated
+// aqueous chamber is a separate hypothetical rat-cell model, not anatomy.
+// No animal procedure, viability prediction or clinical release.
+namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::LAB::UZUMAKI8::MICRO::RADIOLOLOGIST::AERIAOLIAOZITINGS {
+    inline constexpr bool PRESERVE_DIMENSIONS=true,REQUIRE_EVIDENCE=true;
+    inline constexpr EVIDENCE NATIVE_EVIDENCE=EVIDENCE::UNKNOWN;
+    inline constexpr EVIDENCE PHYSICAL_EVIDENCE=EVIDENCE::UNKNOWN;
+    enum class ORIGIN:U8 { SYNTHETIC,MEASURED };
+    enum class SPECIES:U8 { OXYGEN,CARBON_DIOXIDE,BICARBONATE,WATER,SODIUM,CHLORIDE,POTASSIUM };
+    inline constexpr U32 CHANNELS=7;
+    // Quantities are integer nanomoles of the named chemical species.
+    // Volume is integer nanolitres. No mass/volume or gas-law inference.
+    struct AERIOLAS final {
+        U64 ID=0,GAS_NL=0,LIQUID_NL=0;
+        ORIGIN KIND=ORIGIN::SYNTHETIC;
+        EVIDENCE SOURCE=EVIDENCE::UNKNOWN;
+    };
+    constexpr EVIDENCE CHAMBER_STATE(const AERIOLAS& c) noexcept {
+        if(c.SOURCE!=EVIDENCE::VERIFIED)return R::JOIN(c.SOURCE,EVIDENCE::UNKNOWN);
+        if(c.KIND!=ORIGIN::SYNTHETIC&&c.KIND!=ORIGIN::MEASURED)return EVIDENCE::REJECTED;
+        return R::CHECK(c.ID&&c.GAS_NL&&c.LIQUID_NL);
+    }
+    struct INVENTORY final {
+        U64 START=0,END=0,EXTERNAL_IN=0,EXTERNAL_OUT=0;
+        U64 PRODUCED=0,CONSUMED=0;
+        EVIDENCE SOURCE=EVIDENCE::UNKNOWN;
+    };
+    struct EXCHANGE final {
+        SPECIES KIND=SPECIES::OXYGEN;
+        INVENTORY GAS,LIQUID,CELL;
+        U64 GAS_TO_LIQUID=0,LIQUID_TO_GAS=0;
+        U64 LIQUID_TO_CELL=0,CELL_TO_LIQUID=0;
+        EVIDENCE TRANSFER=EVIDENCE::UNKNOWN;
+    };
+    // Exact wide conservation: opening + inflow + production =
+    // closing + outflow + consumption. No unsigned wrapping.
+    constexpr EVIDENCE BALANCE(const INVENTORY& a,U64 in,U64 out) noexcept {
+        if(a.SOURCE!=EVIDENCE::VERIFIED)return R::JOIN(a.SOURCE,EVIDENCE::UNKNOWN);
+        auto lhs=W::FROM(a.START),rhs=W::FROM(a.END);
+        bool hot=true;
+        hot &= W::ADD(lhs,W::FROM(a.EXTERNAL_IN));
+        hot &= W::ADD(lhs,W::FROM(a.PRODUCED));
+        hot &= W::ADD(lhs,W::FROM(in));
+        hot &= W::ADD(rhs,W::FROM(a.EXTERNAL_OUT));
+        hot &= W::ADD(rhs,W::FROM(a.CONSUMED));
+        hot &= W::ADD(rhs,W::FROM(out));
+        return R::CHECK(hot&&W::EQUAL(lhs,rhs));
+    }
+    constexpr EVIDENCE LIQUID_BALANCE(const EXCHANGE& x) noexcept {
+        const auto& a=x.LIQUID;
+        if(a.SOURCE!=EVIDENCE::VERIFIED)return R::JOIN(a.SOURCE,EVIDENCE::UNKNOWN);
+        auto lhs=W::FROM(a.START),rhs=W::FROM(a.END);
+        bool hot=true;
+        hot &= W::ADD(lhs,W::FROM(a.EXTERNAL_IN));
+        hot &= W::ADD(lhs,W::FROM(a.PRODUCED));
+        hot &= W::ADD(lhs,W::FROM(x.GAS_TO_LIQUID));
+        hot &= W::ADD(lhs,W::FROM(x.CELL_TO_LIQUID));
+        hot &= W::ADD(rhs,W::FROM(a.EXTERNAL_OUT));
+        hot &= W::ADD(rhs,W::FROM(a.CONSUMED));
+        hot &= W::ADD(rhs,W::FROM(x.LIQUID_TO_GAS));
+        hot &= W::ADD(rhs,W::FROM(x.LIQUID_TO_CELL));
+        return R::CHECK(hot&&W::EQUAL(lhs,rhs));
+    }
+    struct FLUID_INTERCHANGE_I final {
+        EVIDENCE GAS=EVIDENCE::UNKNOWN,LIQUID=EVIDENCE::UNKNOWN,STATE=EVIDENCE::UNKNOWN;
+    };
+    struct FLUID_INTERCHANGE_II final {
+        EVIDENCE CELL=EVIDENCE::UNKNOWN,STATE=EVIDENCE::UNKNOWN;
+    };
+    constexpr FLUID_INTERCHANGE_I INTERCHANGE_I(const EXCHANGE& x) noexcept {
+        FLUID_INTERCHANGE_I r;
+        r.STATE=R::JOIN(x.TRANSFER,R::JOIN(x.GAS.SOURCE,x.LIQUID.SOURCE));
+        if(x.TRANSFER!=EVIDENCE::VERIFIED)return r;
+        r.GAS=BALANCE(x.GAS,x.LIQUID_TO_GAS,x.GAS_TO_LIQUID);
+        r.LIQUID=LIQUID_BALANCE(x);
+        r.STATE=R::JOIN(r.STATE,R::JOIN(r.GAS,r.LIQUID));
+        // This bounded model excludes aerosol/electrolyte gas transport.
+        if(x.KIND==SPECIES::BICARBONATE||x.KIND==SPECIES::SODIUM||
+            x.KIND==SPECIES::CHLORIDE||x.KIND==SPECIES::POTASSIUM){
+            r.STATE=R::JOIN(r.STATE,R::CHECK(!x.GAS_TO_LIQUID&&!x.LIQUID_TO_GAS&&
+                !x.GAS.START&&!x.GAS.END&&!x.GAS.EXTERNAL_IN&&!x.GAS.EXTERNAL_OUT&&
+                !x.GAS.PRODUCED&&!x.GAS.CONSUMED));
+        }
+        return r;
+    }
+    constexpr FLUID_INTERCHANGE_II INTERCHANGE_II(const EXCHANGE& x) noexcept {
+        FLUID_INTERCHANGE_II r;r.STATE=R::JOIN(x.TRANSFER,x.CELL.SOURCE);
+        if(x.TRANSFER!=EVIDENCE::VERIFIED)return r;
+        r.CELL=BALANCE(x.CELL,x.LIQUID_TO_CELL,x.CELL_TO_LIQUID);
+        r.STATE=R::JOIN(r.STATE,r.CELL);return r;
+    }
+    struct RUN final {
+        AERIOLAS CHAMBER;
+        U64 BEGIN_SECONDS=0,END_SECONDS=0;
+        EXCHANGE LANE[CHANNELS]{};
+    };
+    struct REPORT final {
+        bool NICE=true,KIND=true;
+        U32 COVERAGE=0;
+        EVIDENCE TRANSPORT=EVIDENCE::UNKNOWN,CELLULAR=EVIDENCE::UNKNOWN;
+        EVIDENCE HALO=EVIDENCE::UNKNOWN,PHYSICAL=EVIDENCE::UNKNOWN;
+    };
+    constexpr REPORT INSPECT(const RUN& run) noexcept {
+        REPORT r;
+        EVIDENCE geometry=R::JOIN(CHAMBER_STATE(run.CHAMBER),
+            R::CHECK(run.END_SECONDS>run.BEGIN_SECONDS));
+        EVIDENCE i=EVIDENCE::VERIFIED,j=EVIDENCE::VERIFIED;
+        for(U32 n=0;n<CHANNELS;++n){
+            const auto& x=run.LANE[n];
+            const auto a=INTERCHANGE_I(x);const auto b=INTERCHANGE_II(x);
+            const auto tag=R::CHECK(U32(x.KIND)==n);
+            geometry=R::JOIN(geometry,tag);
+            i=R::JOIN(i,a.STATE);j=R::JOIN(j,b.STATE);
+            if(tag==EVIDENCE::VERIFIED&&a.STATE==EVIDENCE::VERIFIED&&
+                b.STATE==EVIDENCE::VERIFIED)r.COVERAGE|=1u<<n;
+        }
+        r.TRANSPORT=i;r.CELLULAR=j;
+        r.NICE=geometry==EVIDENCE::VERIFIED&&r.COVERAGE==127;
+        r.KIND=i==EVIDENCE::VERIFIED&&j==EVIDENCE::VERIFIED;
+        r.HALO=R::JOIN(geometry,R::JOIN(i,j));
+        return r;
+    }
+    // Separate exact complete oxidation fixture, neutral C/H/O substrates.
+    // Amount in nmol; oxygen coefficient can be fractional, represented x2.
+    // No ATP yield, pH, reaction rate or enzyme mechanism inferred.
+    struct SUBSTRATE final {U32 C=0,H=0,O=0;};
+    struct OXIDATION final {U64 O2_X2=0,CO2=0,H2O=0;};
+    constexpr RESULT<OXIDATION> OXIDIZE(const SUBSTRATE& s,U64 amount) noexcept {
+        OXIDATION q;
+        if(!s.C||s.C>64||s.H>128||s.O>128||s.H%2)return {q,EVIDENCE::REJECTED};
+        const U64 required=2ULL*s.C+s.H/2;
+        if(s.O>=required)return {q,EVIDENCE::REJECTED};
+        const U64 o2=required-s.O,water=s.H/2;
+        if(amount>W::MAXIMUM/o2||amount>W::MAXIMUM/s.C||
+            (water&&amount>W::MAXIMUM/water))return {q,EVIDENCE::REJECTED};
+        q.O2_X2=o2*amount;q.CO2=s.C*amount;q.H2O=water*amount;
+        return {q,EVIDENCE::VERIFIED};
+    }
+    constexpr RUN SAMPLE() noexcept {
+        RUN r;r.CHAMBER.ID=1;r.CHAMBER.GAS_NL=15;r.CHAMBER.LIQUID_NL=85;
+        r.CHAMBER.SOURCE=EVIDENCE::VERIFIED;r.END_SECONDS=60;
+        for(U32 i=0;i<CHANNELS;++i){
+            auto& x=r.LANE[i];x.KIND=static_cast<SPECIES>(i);
+            x.TRANSFER=EVIDENCE::VERIFIED;
+            x.GAS.SOURCE=EVIDENCE::VERIFIED;x.LIQUID.SOURCE=EVIDENCE::VERIFIED;
+            x.CELL.SOURCE=EVIDENCE::VERIFIED;
+        }
+        auto& o=r.LANE[0];o.GAS.START=100;o.GAS.END=50;o.GAS_TO_LIQUID=50;
+        o.LIQUID_TO_CELL=50;o.CELL.CONSUMED=50;
+        auto& c=r.LANE[1];c.CELL.PRODUCED=40;c.CELL_TO_LIQUID=40;
+        c.LIQUID_TO_GAS=40;c.GAS.END=40;
+        auto& w=r.LANE[3];w.CELL.PRODUCED=40;w.CELL.END=40;
+        return r;
+    }
+    constexpr bool FIXTURE() noexcept {
+        bool hot=true;auto r=SAMPLE();const auto a=INSPECT(r);
+        hot &= a.NICE&&a.KIND&&a.COVERAGE==127&&a.HALO==EVIDENCE::VERIFIED&&
+            a.PHYSICAL==EVIDENCE::UNKNOWN;
+        r.LANE[0].LIQUID_TO_CELL++;hot &= INSPECT(r).HALO==EVIDENCE::REJECTED;
+        r=SAMPLE();r.LANE[0].TRANSFER=EVIDENCE::UNKNOWN;
+        hot &= INSPECT(r).HALO==EVIDENCE::UNKNOWN;
+        r.LANE[0].CELL.SOURCE=EVIDENCE::BREACHED;
+        hot &= INSPECT(r).HALO==EVIDENCE::BREACHED;
+        r=SAMPLE();r.LANE[5].GAS_TO_LIQUID=1;
+        hot &= INSPECT(r).HALO==EVIDENCE::REJECTED;
+        r=SAMPLE();r.LANE[1].KIND=SPECIES::OXYGEN;
+        hot &= INSPECT(r).HALO==EVIDENCE::REJECTED;
+        SUBSTRATE b;b.C=4;b.H=8;b.O=2;const auto q=OXIDIZE(b,10);
+        hot &= q.WITNESS==EVIDENCE::VERIFIED&&q.VALUE.O2_X2==100&&
+            q.VALUE.CO2==40&&q.VALUE.H2O==40;
+        b.C=3;b.H=6;const auto p=OXIDIZE(b,1);
+        hot &= p.WITNESS==EVIDENCE::VERIFIED&&p.VALUE.O2_X2==7;
+        return hot&&OXIDIZE(b,W::MAXIMUM).WITNESS==EVIDENCE::REJECTED;
+    }
+    static_assert(FIXTURE());
+    // No automatic conversion to whole-body NOSTRODOMAS STPD gas flows.
+    // Species reaction ledgers require independently measured stoichiometry,
+    // charge balance, calibration and uncertainty before physical validation.
+}
+namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::LAB::UZUMAKI8::MICRO::RADIOLOLOGIST {
+    namespace AERIOLAS=AERIAOLIAOZITINGS;
+}
