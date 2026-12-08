@@ -1518,3 +1518,6 @@ shared/OPTIMAL_TIMELINE.hpp	7be2a1e92a123cb3eefe4c491f44f4a9ae3f68cf	PENCE_REVIE
 docs/OPTIMAL_TIMELINE.md	1284cca5474257eac853247c41d9cfb6d8abdcf4	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	OPTIMAL femtosecond timeline and AlwaysSave; native qualification HOLD
 shared/THAIZARKEEPERS.hpp	4fae37031510a8dc9baecb616d7e71bb1ec809b9	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	THAIZARKEEPERS canonical timeline designation; native qualification HOLD
 docs/THAIZARKEEPERS.md	6b692c8a503861eaa0245184afdee79a39abee57	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	THAIZARKEEPERS canonical timeline designation; native qualification HOLD
+shared/OPTIMAL_ALONZ.hpp	770528d317bda7a5ead326366cdd7dd0d8310862	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	OPTIMAL ALONZ grid and STATE_SAVE v2 envelope; native qualification HOLD
+shared/OPTIMAL_STATE_SAVE.hpp	84e90cdc824fc0396f5afc11011ce3f89c809eab	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	OPTIMAL ALONZ grid and STATE_SAVE v2 envelope; native qualification HOLD
+docs/OPTIMAL_ALONZ_STATE_SAVE.md	91d22619f8adf66f9af4abf9c0021a789f571415	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	OPTIMAL ALONZ grid and STATE_SAVE v2 envelope; native qualification HOLD
