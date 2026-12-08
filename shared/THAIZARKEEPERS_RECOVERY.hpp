@@ -142,7 +142,26 @@ inline DISCOVERY SCAN_LOCKED(const wchar_t* dir,U lineage,U budget) noexcept {
     if(!out.published)out.status=DISCOVERY_STATUS::EMPTY;
     else if(hi-lo!=out.published-1||high_revision<low_revision||
             high_revision-low_revision<hi-lo)out.status=DISCOVERY_STATUS::CONFLICT;
-    else out.status=DISCOVERY_STATUS::RECOVERABLE;
+    else {
+     // Verify each adjacent revision in serial order, not enumeration order.
+     U previous=0;
+     out.status=DISCOVERY_STATUS::RECOVERABLE;
+     for(U serial=lo;;++serial){
+      N::PATH p{};P::S::FLAT bytes{};
+      if(!N::NAME(p,dir,lineage,serial,L".state")||
+         !N::READ(p,bytes,out.error)){
+       out.status=DISCOVERY_STATUS::IO_FAILURE;break;
+      }
+      auto d=P::DECODE(bytes);
+      if(!d.valid||!N::EQUAL(bytes,P::ENCODE(d.record))||
+         d.record.channels.lineage!=lineage||d.record.channels.serial!=serial||
+         (serial!=lo&&d.record.snapshot.revision<=previous)){
+       out.status=DISCOVERY_STATUS::CONFLICT;break;
+      }
+      previous=d.record.snapshot.revision;
+      if(serial==hi)break;
+     }
+    }
    }
    break;
   }
