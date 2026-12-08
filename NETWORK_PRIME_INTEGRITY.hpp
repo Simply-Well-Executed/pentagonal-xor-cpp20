@@ -2527,12 +2527,12 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP {
     namespace SMEGMA_CATCHER::DICKFOLD {
         inline constexpr U32 CAPACITY=RIBOSOME::DIMENSIONS;
         enum class ACTION:U8 { COLD, NOP, PASS, FOLD_REQUIRED, HOLD };
-        struct LANE { bool hot,occupied; U64 jagex;
+        struct LANE { bool hot,occupied; U64 jaggies;
             THEORYSWITCH::RELEASE payload; GUARD guard; };
         struct WITNESS { LANE original; RECEIPT checked; ACTION action; };
         constexpr WITNESS INSPECT(LANE l) noexcept {
             WITNESS w{l,{},ACTION::COLD};
-            if(l.jagex){w.action=ACTION::FOLD_REQUIRED;return w;}
+            if(l.jaggies){w.action=ACTION::FOLD_REQUIRED;return w;}
             if(!l.hot){if(l.occupied)w.action=ACTION::HOLD;return w;}
             if(!l.occupied){w.action=ACTION::NOP;return w;}
             w.checked=CHECK(l.payload,l.guard);
@@ -2556,7 +2556,7 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP {
             }
             return s;
         }
-        // JAGEX is caller-reported discrete residual count, not measured aliasing.
+        // JAGGIES is caller-reported discrete residual count, not measured aliasing.
         // A sweep retains original evidence; no automatic clearance or disposal.
         constexpr bool CLOSED(const SWEEP& s) noexcept {
             return s.valid&&s.pending==0;
@@ -2564,11 +2564,11 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP {
         constexpr bool FIXTURE() noexcept {
             BANK b{};b.count=CAPACITY;
             for(U32 i=0;i<CAPACITY;++i)b.lanes[i].hot=true;
-            b.lanes[98].jagex=1;
+            b.lanes[98].jaggies=1;
             const auto s=LOOP(b);
             if(s.hot!=99||s.nop!=98||s.pending!=1||CLOSED(s))return false;
-            if(s.lanes[98].original.jagex!=1)return false;
-            b.lanes[98].jagex=0;
+            if(s.lanes[98].original.jaggies!=1)return false;
+            b.lanes[98].jaggies=0;
             const auto clean=LOOP(b);
             if(!CLOSED(clean)||clean.nop!=99)return false;
             b.count=100;return !LOOP(b).valid;
@@ -2698,6 +2698,122 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP {
         }
         static_assert(FIXTURE());
         inline constexpr bool PHYSICAL_QUBITS=false;
+    }
+
+
+    namespace INDUSTRIAL_REVOLUTION {
+        namespace R=BOOLEANSTAR::RECYCLER;
+        namespace T=THEORYSWITCH;
+        namespace D=SMEGMA_CATCHER::DICKFOLD;
+        using Q=R::QUBITS::Q;
+        constexpr bool SAME(Q a,Q b) noexcept {
+            return R::QUBITS::VALID(a)&&R::QUBITS::VALID(b)&&
+                a.inception==b.inception&&a.intercept==b.intercept&&a.elapsed==b.elapsed;
+        }
+        namespace LADDERDI {
+            inline constexpr U32 WIDTHS[]{16,32,64,128,132,396};
+            constexpr U32 FIXTURES(U32 width) noexcept {return width%4?0:width*4;}
+            constexpr U32 TOTAL() noexcept {U32 n=0;for(auto w:WIDTHS)n+=FIXTURES(w);return n;}
+            static_assert(TOTAL()==3072&&TOTAL()*3==9216);
+            template<U32 N> constexpr bool BiDi(const R::REGISTER<N>& source) noexcept {
+                if(!source.canonical())return false;
+                R::REGISTER<N> restored{};
+                for(U32 i=N/4;i>0;--i){
+                    const auto e=source.get(i-1);
+                    if(e>15||!restored.put(i-1,R::PACK(R::UNPACK(e))))return false;
+                }
+                for(U32 i=0;i<source.WORDS;++i)if(source.word[i]!=restored.word[i])return false;
+                return true;
+            }
+        }
+        // QuByte is the admitted full source; Qbyte is the inverse-path receipt.
+        // QBIT retains the original evidence. No arbitrary compression claim.
+        struct QuByte { U64 source,route,protocol; Q time; T::XYZ position;
+            U8 x,y; U64 width,sequence; R::BITLESS recycler; };
+        struct Qbyte { U64 source,route,protocol; Q time; T::RELEASE received;
+            U64 receipt; };
+        struct PiPiPi { bool forward,inverse,repeatability; };
+        struct QBIT { QuByte original; Qbyte inverse; PiPiPi witness; bool integrity; };
+        constexpr bool XYZ_SAME(T::XYZ a,T::XYZ b) noexcept {
+            return a.x==b.x&&a.y==b.y&&a.z==b.z;
+        }
+        constexpr bool RELEASE_SAME(const T::RELEASE& a,const T::RELEASE& b) noexcept {
+            return a.valid==b.valid&&XYZ_SAME(a.original.source,b.original.source)&&
+                XYZ_SAME(a.folded,b.folded)&&a.original.route==b.original.route&&
+                a.original.sequence==b.original.sequence&&a.x==b.x&&a.y==b.y&&
+                a.captured==b.captured&&a.width==b.width&&a.residual==b.residual;
+        }
+        constexpr QBIT TALON(QuByte tx,Qbyte rx,Qbyte repeat,
+            SMEGMA_CATCHER::GUARD guard) noexcept {
+            QBIT out{tx,rx,{},false};
+            if(!tx.source||!tx.route||!tx.protocol||!rx.receipt||!repeat.receipt||
+               rx.receipt==repeat.receipt||tx.source!=rx.source||tx.source!=repeat.source||
+               tx.route!=rx.route||tx.route!=repeat.route||tx.protocol!=rx.protocol||
+               tx.protocol!=repeat.protocol||!SAME(tx.time,rx.time)||!SAME(tx.time,repeat.time)||
+               guard.route!=tx.route||guard.expected_sequence!=tx.sequence)return out;
+            const auto expected=T::TX({tx.position,tx.route,tx.sequence},tx.x,tx.y,tx.width);
+            out.witness.forward=expected.valid&&RELEASE_SAME(expected,rx.received);
+            out.witness.inverse=SMEGMA_CATCHER::CHECK(rx.received,guard).release&&
+                XYZ_SAME(T::TURN(rx.received.folded,tx.x,tx.y,true),tx.position);
+            out.witness.repeatability=RELEASE_SAME(expected,repeat.received)&&
+                SMEGMA_CATCHER::CHECK(repeat.received,guard).release;
+            out.integrity=out.witness.forward&&out.witness.inverse&&out.witness.repeatability&&
+                R::CLOSED(tx.recycler);
+            return out;
+        }
+        // A prediction is never evidence of observed repeatability.
+        struct FORECAST { T::XYZ proposed; U64 model,source; };
+        // Logical capacity redistribution only. No physical energy claim.
+        struct POOL { U64 available; };
+        struct RECOVERY { U64 source,receipt,units; EVIDENCE qualification; };
+        struct REDISTRIBUTION { POOL next; RECOVERY original; U64 moved; bool valid; };
+        constexpr REDISTRIBUTION REDIRECT(POOL cold,RECOVERY r) noexcept {
+            if(!r.source||!r.receipt||!r.units||r.qualification!=EVIDENCE::VERIFIED||
+                r.units>cold.available)return {cold,r,0,false};
+            return {{cold.available-r.units},r,r.units,true};
+        }
+        // Namespaced nested detour stack, bounded and LIFO. No automatic merge.
+        namespace DETOUR=GLONASS::DETOUR;
+        struct STACK {
+            DETOUR::RECORD frames[2]{}; U32 depth{};
+            constexpr bool PUSH(DETOUR::PLAN p,DETOUR::REQUEST r) noexcept {
+                if(depth>=2)return false;
+                if(depth&&(frames[depth-1].state!=DETOUR::STATE::DETOUR||
+                    p.active!=frames[depth-1].request.waypoint||
+                    p.route!=frames[depth-1].original.route||
+                    p.revision!=frames[depth-1].original.revision))return false;
+                const auto f=DETOUR::INSERT(p,r);if(!f.valid)return false;
+                frames[depth++]=f;return true;
+            }
+            constexpr RESULT<DETOUR::PLAN> POP(DETOUR::RETURN_WITNESS w,U64 revision) noexcept {
+                if(!depth||depth>2)return {{},EVIDENCE::REJECTED};
+                const auto closed=DETOUR::RETURN(frames[depth-1],w);
+                const auto p=DETOUR::RESUME(closed,revision);
+                if(p.WITNESS==EVIDENCE::VERIFIED){frames[depth-1]=closed;--depth;}
+                return p;
+            }
+        };
+        constexpr bool FIXTURE() noexcept {
+            const QuByte tx{1,2,3,{1,4,3},{1,-2,3},1,2,4,5,{true,true,true,true}};
+            const auto t=T::TX({tx.position,2,5},1,2,4);
+            const Qbyte rx{1,2,3,{1,4,3},t,6}, rep{1,2,3,{1,4,3},t,7};
+            if(!TALON(tx,rx,rep,{2,5,4}).integrity||TALON(tx,rx,rx,{2,5,4}).integrity)return false;
+            auto wrong=rep;wrong.received.folded.x+=1;
+            if(TALON(tx,rx,wrong,{2,5,4}).integrity)return false;
+            if(TALON(tx,rx,rep,{2,6,4}).integrity)return false;
+            STACK s{};
+            if(!s.PUSH({1,2,10,30,4},{1,2,20,5,EVIDENCE::VERIFIED})||
+               !s.PUSH({1,2,20,30,4},{1,2,25,8,EVIDENCE::VERIFIED}))return false;
+            if(s.POP({1,2,20,5,6,EVIDENCE::VERIFIED},2).WITNESS!=EVIDENCE::REJECTED)return false;
+            if(s.POP({1,2,25,8,9,EVIDENCE::VERIFIED},2).VALUE.active!=20||s.depth!=1)return false;
+            if(s.POP({1,2,20,5,6,EVIDENCE::VERIFIED},2).VALUE.active!=10||s.depth)return false;
+            R::BIT128 b{};return b.put(31,13)&&LADDERDI::BiDi(b)&&
+                REDIRECT({5},{1,2,3,EVIDENCE::VERIFIED}).next.available==2&&
+                !REDIRECT({2},{1,2,3,EVIDENCE::VERIFIED}).valid;
+        }
+        static_assert(FIXTURE());
+        inline constexpr bool PHYSICAL_QUBIT=false, NATIVE_VERIFIED=false,
+            INDEPENDENT_REPEATABILITY_VERIFIED=false;
     }
 
     constexpr bool QUALIFY_MODEL() noexcept {
