@@ -6301,7 +6301,6 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::CLEO::TOPAZ {
     static_assert(ALIVE);
     namespace THAIZARKEEPERS::ACK_CUSTODY {
         using U32=unsigned int;
-        using U64=unsigned long long;
         static_assert(sizeof(U32)==4);
         // Little-endian LONGA; borrowed input must be readable and stable
         // under exclusive custody, with no allocator callback reentrancy.
@@ -6326,28 +6325,52 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::CLEO::TOPAZ {
                 r.publication==EVIDENCE::VERIFIED&&r.readback==EVIDENCE::VERIFIED&&
                 r.provenance==EVIDENCE::VERIFIED&&r.durability==EVIDENCE::VERIFIED;
         }
-        // Physical traversal budget only; mathematical magnitude is a limb chain.
-        // Cycles exhaust budget; noncanonical high zero is rejected.
-        constexpr STATUS inspect(const LIMB* p,U64& budget) noexcept {
+        // INFINITILONGA work budget: caller owns a finite, readable,
+        // acyclic mutable limb chain, disjoint from every input and ACK.
+        // No scalar conversion, wrap, allocation or narrowing on decrement.
+        // Leading zero limbs are allowed in mutable budget storage.
+        class INFINITILONGA_BUDGET {
+            LIMB* root;
+        public:
+            explicit constexpr INFINITILONGA_BUDGET(LIMB& storage) noexcept:root(&storage){}
+            INFINITILONGA_BUDGET(const INFINITILONGA_BUDGET&)=delete;
+            INFINITILONGA_BUDGET& operator=(const INFINITILONGA_BUDGET&)=delete;
+            constexpr bool consume() noexcept {
+                LIMB* p=root;
+                while(p&&p->word==0)p=p->next;
+                if(!p)return false; // zero is not mutated
+                for(LIMB* q=root;q!=p;q=q->next)q->word=~U32(0);
+                --p->word;
+                return true;
+            }
+        };
+        // One unit per inspected limb; Floyd cycle rejection is independent
+        // of the numerical budget. Readable stable pointers are a precondition.
+        constexpr STATUS inspect(const LIMB* p,INFINITILONGA_BUDGET& budget) noexcept {
             if(!p)return STATUS::INVALID;
+            const LIMB* slow=p;const LIMB* fast=p;
             while(p){
-                if(!budget)return STATUS::BUDGET;
-                --budget;
+                if(!budget.consume())return STATUS::BUDGET;
                 if(!p->next&&p->word==0)return STATUS::INVALID;
                 p=p->next;
+                slow=slow?slow->next:nullptr;
+                fast=fast&&fast->next?fast->next->next:nullptr;
+                if(fast&&slow==fast)return STATUS::INVALID;
             }
             return STATUS::PENDING;
         }
-        constexpr int compare(const LIMB* a,const LIMB* b) noexcept {
-            int order=0;
+        constexpr STATUS compare(const LIMB* a,const LIMB* b,
+            INFINITILONGA_BUDGET& budget,int& order) noexcept {
+            order=0;
             while(a||b){
+                if(!budget.consume())return STATUS::BUDGET;
                 U32 x=a?a->word:0,y=b?b->word:0;
                 if(x<y)order=-1;
                 if(x>y)order=1;
                 if(a)a=a->next;
                 if(b)b=b->next;
             }
-            return order;
+            return STATUS::PENDING;
         }
         class OWNER {
             ALLOCATOR alloc;
@@ -6361,10 +6384,11 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::CLEO::TOPAZ {
             OWNER(const OWNER&)=delete;
             OWNER& operator=(const OWNER&)=delete;
             // Internal caller only; source has already passed bounded inspect.
-            STATUS stage(const LIMB* source) noexcept {
+            STATUS stage(const LIMB* source,INFINITILONGA_BUDGET& budget) noexcept {
                 if(root||!alloc.acquire||!alloc.release)return STATUS::INVALID;
                 LIMB** tail=&root;
                 while(source){
+                    if(!budget.consume())return STATUS::BUDGET;
                     LIMB* p=alloc.acquire(alloc.context);
                     if(!p)return STATUS::ALLOCATION_FAILED;
                     p->word=source->word;p->next=nullptr;
@@ -6393,25 +6417,40 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::CLEO::TOPAZ {
             // Receipt evidence must originate in an independently trusted adapter.
             // This function does not write files or certify physical durability.
             STATUS commit(const RECEIPT& r,const LIMB* requested,
-                const LIMB* live_revision,U64 physical_budget) noexcept {
+                const LIMB* live_revision,INFINITILONGA_BUDGET& budget) noexcept {
                 if(!pending)return STATUS::CONFLICT;
                 if(!qualified(r))return STATUS::EVIDENCE_MISSING;
                 const LIMB* inputs[4]={r.generation,r.revision,requested,live_revision};
                 for(unsigned i=0;i<4;++i){
-                    auto s=inspect(inputs[i],physical_budget);
+                    auto s=inspect(inputs[i],budget);
                     if(s!=STATUS::PENDING)return s;
                 }
-                if(compare(r.generation,requested)||compare(r.revision,live_revision))
-                    return STATUS::CONFLICT;
-                if(generation.view()&&compare(requested,generation.view())<=0)
-                    return STATUS::CONFLICT;
-                if(revision.view()&&compare(live_revision,revision.view())<=0)
-                    return STATUS::CONFLICT;
+                int order=0;
+                auto s=compare(r.generation,requested,budget,order);
+                if(s!=STATUS::PENDING)return s;
+                if(order)return STATUS::CONFLICT;
+                s=compare(r.revision,live_revision,budget,order);
+                if(s!=STATUS::PENDING)return s;
+                if(order)return STATUS::CONFLICT;
+                if(generation.view()){
+                    s=compare(requested,generation.view(),budget,order);
+                    if(s!=STATUS::PENDING)return s;
+                    if(order<=0)return STATUS::CONFLICT;
+                }
+                if(revision.view()){
+                    s=compare(live_revision,revision.view(),budget,order);
+                    if(s!=STATUS::PENDING)return s;
+                    if(order<=0)return STATUS::CONFLICT;
+                }
                 OWNER g(alloc),v(alloc);
-                auto s=g.stage(r.generation);if(s!=STATUS::PENDING)return s;
-                s=v.stage(r.revision);if(s!=STATUS::PENDING)return s;
-                if(compare(g.view(),requested)||compare(v.view(),live_revision)||
-                    !qualified(r))return STATUS::CONFLICT;
+                s=g.stage(r.generation,budget);if(s!=STATUS::PENDING)return s;
+                s=v.stage(r.revision,budget);if(s!=STATUS::PENDING)return s;
+                s=compare(g.view(),requested,budget,order);
+                if(s!=STATUS::PENDING)return s;
+                if(order)return STATUS::CONFLICT;
+                s=compare(v.view(),live_revision,budget,order);
+                if(s!=STATUS::PENDING)return s;
+                if(order||!qualified(r))return STATUS::CONFLICT;
                 // No allocation after this point. Exclusive caller required.
                 generation.swap_same_allocator(g);
                 revision.swap_same_allocator(v);
@@ -6422,13 +6461,21 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::CLEO::TOPAZ {
         constexpr bool fixture() noexcept {
             LIMB a,b,c;a.word=67;b.word=65;c.word=1;
             a.next=&c;
-            U64 budget=2;
+            LIMB work,high;work.word=2;
+            INFINITILONGA_BUDGET budget(work);
             bool ok=true;
-            ok &= inspect(&a,budget)==STATUS::PENDING&&budget==0;
-            ok &= compare(&a,&b)>0;
-            budget=1;ok &= inspect(&a,budget)==STATUS::BUDGET;
+            ok &= inspect(&a,budget)==STATUS::PENDING&&work.word==0;
+            int order=0;work.word=2;
+            ok &= compare(&a,&b,budget,order)==STATUS::PENDING&&order>0;
+            work.word=1;ok &= inspect(&a,budget)==STATUS::BUDGET;
             RECEIPT r;ok &= !qualified(r);
-            a.next=&a;budget=3;ok &= inspect(&a,budget)==STATUS::BUDGET;
+            a.next=&a;work.word=3;ok &= inspect(&a,budget)==STATUS::INVALID;
+            work.word=0;high.word=1;work.next=&high;
+            ok &= budget.consume()&&work.word==~U32(0)&&high.word==0;
+            work.word=0;ok &= !budget.consume()&&high.word==0;
+            LIMB upper;upper.word=1;high.next=&upper;
+            ok &= budget.consume()&&work.word==~U32(0)&&
+                high.word==~U32(0)&&upper.word==0;
             return ok;
         }
         static_assert(fixture());
