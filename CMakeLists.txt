@@ -1632,6 +1632,15 @@ if(MSVC AND BUILD_TESTING)
   add_test(NAME goldenfold_recovery_82 COMMAND goldenfold_recovery_test)
 endif()
 
+# GLONASS TOPAZ: native ownership and receipt admission fixtures.
+if(MSVC AND WIN32 AND BUILD_TESTING)
+  add_executable(topaz_custody_native_test tests/topaz_custody_native_test.cpp)
+  target_compile_features(topaz_custody_native_test PRIVATE cxx_std_20)
+  set_target_properties(topaz_custody_native_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(topaz_custody_native_test PRIVATE /EHsc /W4 /permissive-)
+  add_test(NAME topaz_custody_native COMMAND topaz_custody_native_test)
+endif()
+
 # PRECISION: single aggregate validation entry point. Existing checks remain.
 # Build all ordinary registered targets before running the configured tests.
 # This is build/test evidence, not independent release or standards certification.
