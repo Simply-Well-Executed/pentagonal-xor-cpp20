@@ -4110,3 +4110,186 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::SYMBOLOGY::KeLOGg {
     // 300/77 is an ideal thermal-noise ratio example, not measured gain.
     // No floating-point approximation, physical cooling phase claim or RF I/O.
 }
+
+// SPDX-License-Identifier: 0BSD
+// GLONASS-09: YARNING STREAMS, reference CAT4s/CAT6s and existing ATLAS.
+// Local codec evidence is not transport authentication or a performance receipt.
+namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::YARNING {
+    inline constexpr U8 ZERO_SYMBOL=100, ONE_SYMBOL=200;
+    inline constexpr U32 BLOCK=8;
+    inline constexpr bool LOSSLESS_REQUIRED=true,PRESERVE_SOURCE=true;
+    inline constexpr EVIDENCE NATIVE_EVIDENCE=EVIDENCE::UNKNOWN;
+    inline constexpr EVIDENCE PERFORMANCE_EVIDENCE=EVIDENCE::UNKNOWN;
+    enum class MODE:U8 { RAW, BINARY };
+    struct STREAM final {
+        MODE FORMAT=MODE::RAW;
+        U8 COUNT=0;
+        U8 DATA[BLOCK]{};
+    };
+    constexpr bool VALID(const STREAM& s) noexcept {
+        if(s.COUNT==0||s.COUNT>BLOCK)return false;
+        if(s.FORMAT!=MODE::RAW&&s.FORMAT!=MODE::BINARY)return false;
+        if(s.FORMAT==MODE::BINARY){
+            if((U32(s.DATA[0])>>s.COUNT)!=0)return false;
+            for(U32 i=1;i<BLOCK;++i)if(s.DATA[i]!=0)return false;
+        }else{
+            for(U32 i=s.COUNT;i<BLOCK;++i)if(s.DATA[i]!=0)return false;
+        }
+        return true;
+    }
+    // First symbol occupies the highest used bit, final symbol the lowest.
+    // Ineligible bytes fall back to RAW, never discarded.
+    constexpr RESULT<STREAM> PACK(const U8* source,U32 count) noexcept {
+        STREAM s;
+        if(source==nullptr||count==0||count>BLOCK)return {s,EVIDENCE::REJECTED};
+        s.COUNT=U8(count);
+        bool binary=true;
+        U32 bits=0;
+        for(U32 i=0;i<count;++i){
+            binary &= source[i]==ZERO_SYMBOL||source[i]==ONE_SYMBOL;
+            bits=(bits<<1)|U32(source[i]==ONE_SYMBOL);
+        }
+        s.FORMAT=binary?MODE::BINARY:MODE::RAW;
+        if(binary)s.DATA[0]=U8(bits);
+        else for(U32 i=0;i<count;++i)s.DATA[i]=source[i];
+        return {s,EVIDENCE::VERIFIED};
+    }
+    constexpr RESULT<U8> READ(const STREAM& s,U32 index) noexcept {
+        if(!VALID(s)||index>=s.COUNT)return {0,EVIDENCE::REJECTED};
+        return {s.FORMAT==MODE::RAW?s.DATA[index]:
+            ((s.DATA[0]>>(s.COUNT-1-index))&1u)?ONE_SYMBOL:ZERO_SYMBOL,
+            EVIDENCE::VERIFIED};
+    }
+    // Explicit reference wire schema: one header byte, then payload.
+    // Header bit 7 is BINARY; bits 0..3 are count; bits 4..6 reserved zero.
+    struct FRAME final {
+        U8 LENGTH=0;
+        U8 DATA[BLOCK+1]{};
+    };
+    constexpr RESULT<FRAME> TX(const STREAM& s) noexcept {
+        FRAME f;
+        if(!VALID(s))return {f,EVIDENCE::REJECTED};
+        const U32 n=s.FORMAT==MODE::BINARY?1u:s.COUNT;
+        f.LENGTH=U8(n+1);
+        f.DATA[0]=U8(s.COUNT|(s.FORMAT==MODE::BINARY?128u:0u));
+        for(U32 i=0;i<n;++i)f.DATA[i+1]=s.DATA[i];
+        return {f,EVIDENCE::VERIFIED};
+    }
+    constexpr RESULT<STREAM> RX(const FRAME& f) noexcept {
+        STREAM s;
+        if(f.LENGTH<2||f.LENGTH>BLOCK+1||(f.DATA[0]&0x70u))
+            return {s,EVIDENCE::REJECTED};
+        s.COUNT=U8(f.DATA[0]&15u);
+        s.FORMAT=(f.DATA[0]&128u)?MODE::BINARY:MODE::RAW;
+        const U32 n=s.FORMAT==MODE::BINARY?1u:s.COUNT;
+        if(n>BLOCK||f.LENGTH!=n+1)return {s,EVIDENCE::REJECTED};
+        for(U32 i=0;i<n;++i)s.DATA[i]=f.DATA[i+1];
+        return VALID(s)?RESULT<STREAM>{s,EVIDENCE::VERIFIED}:
+            RESULT<STREAM>{STREAM{},EVIDENCE::REJECTED};
+    }
+    // Immutable frame snapshot plus bounded cursor; no external mutable pointer.
+    // Resume within this frame only. Durable restart requires a custody adapter.
+    class DECODER final {
+        STREAM stream;
+        U32 cursor=0;
+        EVIDENCE witness=EVIDENCE::UNKNOWN;
+    public:
+        constexpr DECODER() noexcept=default;
+        constexpr explicit DECODER(const FRAME& f) noexcept {
+            const auto r=RX(f);stream=r.VALUE;witness=r.WITNESS;
+        }
+        constexpr EVIDENCE WITNESS() const noexcept{return witness;}
+        constexpr U32 POSITION() const noexcept{return cursor;}
+        constexpr bool COMPLETE() const noexcept {
+            return witness==EVIDENCE::VERIFIED&&cursor==stream.COUNT;
+        }
+        constexpr RESULT<U8> NEXT() noexcept {
+            if(witness!=EVIDENCE::VERIFIED)return {0,witness};
+            const auto r=READ(stream,cursor);
+            if(r.WITNESS==EVIDENCE::VERIFIED)++cursor;
+            return r;
+        }
+    };
+    // Proposed software packing names; no physical Ethernet-category claim.
+    namespace CAT4s_CAT6s {
+        constexpr U32 FOLD(U16 a,U16 b) noexcept {return (U32(a)<<16)|U32(b);}
+        constexpr U16 LEFT(U32 q) noexcept {return U16(q>>16);}
+        constexpr U16 RIGHT(U32 q) noexcept {return U16(q&0xFFFFu);}
+        static_assert(FOLD(0x1234,0xABCD)==0x1234ABCDu);
+        static_assert(LEFT(FOLD(0xFFFF,0))==0xFFFF&&RIGHT(FOLD(0,0xFFFF))==0xFFFF);
+    }
+    // Preserve existing ATLAS payload/reserved distinction. No new allocation
+    // of the 113 lazy codewords and no claim of compression by coordinate map.
+    namespace ATLAS {
+        constexpr RESULT<CODEWORD_ATLAS::Q> TX(U32 id) noexcept {
+            if(CODEWORD_ATLAS::CLASSIFY(id)!=CODEWORD_ATLAS::CLASS::PAYLOAD)
+                return {{},EVIDENCE::REJECTED};
+            return CODEWORD_ATLAS::TX(id);
+        }
+        constexpr RESULT<U32> RX(const CODEWORD_ATLAS::Q& q) noexcept {
+            const auto r=CODEWORD_ATLAS::RX(q);
+            if(r.WITNESS!=EVIDENCE::VERIFIED||
+                CODEWORD_ATLAS::CLASSIFY(r.VALUE)!=CODEWORD_ATLAS::CLASS::PAYLOAD)
+                return {0,EVIDENCE::REJECTED};
+            return r;
+        }
+    }
+    constexpr bool BINARY_FIXTURE() noexcept {
+        bool hot=true;
+        for(U32 n=1;n<=BLOCK;++n){
+            for(U32 pattern=0;pattern<(1u<<n);++pattern){
+                U8 bytes[BLOCK]{};
+                for(U32 i=0;i<n;++i)
+                    bytes[i]=((pattern>>(n-1-i))&1u)?ONE_SYMBOL:ZERO_SYMBOL;
+                const auto s=PACK(bytes,n);
+                const auto f=TX(s.VALUE);
+                hot &= s.WITNESS==EVIDENCE::VERIFIED&&s.VALUE.DATA[0]==pattern&&
+                    f.WITNESS==EVIDENCE::VERIFIED&&f.VALUE.LENGTH==2;
+                DECODER d(f.VALUE);
+                for(U32 i=0;i<n;++i){
+                    const auto r=d.NEXT();
+                    hot &= r.WITNESS==EVIDENCE::VERIFIED&&r.VALUE==bytes[i]&&d.POSITION()==i+1;
+                }
+                hot &= d.COMPLETE()&&d.NEXT().WITNESS==EVIDENCE::REJECTED&&d.POSITION()==n;
+            }
+        }
+        return hot;
+    }
+    constexpr bool RAW_FIXTURE() noexcept {
+        bool hot=true;
+        for(U32 i=0;i<256;++i){
+            U8 b[BLOCK]{U8(i),0,255,100,200,42,1,99};
+            const auto s=PACK(b,BLOCK);
+            const auto f=TX(s.VALUE);
+            hot &= s.VALUE.FORMAT==MODE::RAW&&f.VALUE.LENGTH==9;
+            DECODER d(f.VALUE);
+            for(U32 j=0;j<BLOCK;++j){const auto r=d.NEXT();hot &= r.WITNESS==EVIDENCE::VERIFIED&&r.VALUE==b[j];}
+            hot &= d.COMPLETE();
+        }
+        FRAME bad;bad.LENGTH=2;bad.DATA[0]=0x81;bad.DATA[1]=2;
+        hot &= RX(bad).WITNESS==EVIDENCE::REJECTED;
+        bad.DATA[0]=0x91;bad.DATA[1]=0;
+        hot &= RX(bad).WITNESS==EVIDENCE::REJECTED;
+        bad.DATA[0]=0x82;bad.LENGTH=1;
+        hot &= RX(bad).WITNESS==EVIDENCE::REJECTED;
+        return hot&&PACK(nullptr,1).WITNESS==EVIDENCE::REJECTED&&
+            PACK(nullptr,0).WITNESS==EVIDENCE::REJECTED;
+    }
+    constexpr bool ATLAS_FIXTURE() noexcept {
+        bool hot=true;
+        for(U32 i=0;i<CODEWORD_ATLAS::PAYLOAD;++i){
+            const auto t=ATLAS::TX(i);const auto r=ATLAS::RX(t.VALUE);
+            hot &= t.WITNESS==EVIDENCE::VERIFIED&&r.WITNESS==EVIDENCE::VERIFIED&&r.VALUE==i;
+        }
+        for(U32 i=CODEWORD_ATLAS::PAYLOAD;i<CODEWORD_ATLAS::SPACE;++i)
+            hot &= ATLAS::TX(i).WITNESS==EVIDENCE::REJECTED&&
+                ATLAS::RX(CODEWORD_ATLAS::TX(i).VALUE).WITNESS==EVIDENCE::REJECTED;
+        return hot&&ATLAS::TX(CODEWORD_ATLAS::SPACE).WITNESS==EVIDENCE::REJECTED;
+    }
+    static_assert(BINARY_FIXTURE());
+    static_assert(RAW_FIXTURE());
+    static_assert(ATLAS_FIXTURE());
+    // Eight compatible bytes -> one payload byte, two framed bytes.
+    // RAW full block -> nine framed bytes; no universal compression claim.
+    // No authentication, network I/O, MPEG or DEFLATE implementation.
+}
