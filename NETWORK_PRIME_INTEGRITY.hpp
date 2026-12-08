@@ -5213,3 +5213,123 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::SYMBOLOGY::GYROCOPTIC {
     static_assert(FIXTURE());
     // No waveform synthesis, physical folding, cryptography or native release.
 }
+
+// SPDX-License-Identifier: 0BSD
+// UZUMAKI8 LAB / GLONASS-01: exploratory calorimetry, not measured combustion.
+// Eight nonoverlapping time intervals; spatial spiral is a separate hypothesis.
+// Energy boundary includes net storage, sample transfer and environmental loss.
+// All quantities in integer millijoules; resolution/uncertainty remains external.
+namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::LAB::UZUMAKI8 {
+    namespace J=SYMBOLOGY::JEWEL;
+    namespace R=SYMBOLOGY::WONTHAIZER::R1;
+    inline constexpr U32 DEPTH=8,CALORIE_MJ=4184,KCAL_MJ=4184000;
+    inline constexpr bool REQUIRE_MEASUREMENT=true,CONSERVE_ENERGY=true;
+    inline constexpr EVIDENCE NATIVE_EVIDENCE=EVIDENCE::UNKNOWN;
+    inline constexpr EVIDENCE PHYSICAL_EVIDENCE=EVIDENCE::UNKNOWN;
+    enum class ORIGIN:U8 { SYNTHETIC,MEASURED };
+    struct INTERVAL final {
+        U64 ID=0,BEGIN=0,END=0;
+        U64 RELEASED=0,ABSORBED=0,LOSS=0;
+        J::BIPOLAR STORAGE;
+        EVIDENCE SOURCE=EVIDENCE::UNKNOWN;
+    };
+    struct RUN final {
+        INTERVAL STAGE[DEPTH]{};
+        ORIGIN KIND=ORIGIN::SYNTHETIC;
+    };
+    struct REPORT final {
+        bool NICE=true,KIND=true;
+        U32 COVERAGE=0;
+        EVIDENCE GEOMETRY=EVIDENCE::UNKNOWN,BALANCE=EVIDENCE::UNKNOWN;
+        J::VARIANCE RESIDUAL_VARIANCE;
+        U64 RELEASED=0;
+        EVIDENCE HALO=EVIDENCE::UNKNOWN,PHYSICAL=EVIDENCE::UNKNOWN;
+    };
+    constexpr bool ADD64(U64& a,U64 b) noexcept {
+        if(a>J::MAXIMUM-b)return false;
+        a+=b;return true;
+    }
+    // Signed residual = released - absorbed - loss - net storage increase.
+    // Positive storage is YIN; negative storage is YANG. No unsigned wrap.
+    constexpr RESULT<J::BIPOLAR> RESIDUAL(const INTERVAL& s) noexcept {
+        J::BIPOLAR q;
+        const auto e=R::JOIN(s.SOURCE,s.STORAGE.WITNESS);
+        if(e!=EVIDENCE::VERIFIED)return {q,e};
+        if(!J::VALID(s.STORAGE))return {q,EVIDENCE::REJECTED};
+        U64 incoming=s.RELEASED,outgoing=s.ABSORBED;
+        bool hot=true;hot &= ADD64(outgoing,s.LOSS);
+        if(s.STORAGE.SIGN==J::POLARITY::YIN)hot &= ADD64(outgoing,s.STORAGE.MAGNITUDE);
+        if(s.STORAGE.SIGN==J::POLARITY::YANG)hot &= ADD64(incoming,s.STORAGE.MAGNITUDE);
+        if(!hot)return {q,EVIDENCE::REJECTED};
+        q.MAGNITUDE=incoming>=outgoing?incoming-outgoing:outgoing-incoming;
+        q.SIGN=q.MAGNITUDE==0?J::POLARITY::NEUTRAL:
+            incoming>outgoing?J::POLARITY::YIN:J::POLARITY::YANG;
+        q.WITNESS=EVIDENCE::VERIFIED;return {q,EVIDENCE::VERIFIED};
+    }
+    constexpr REPORT INSPECT(const RUN& run) noexcept {
+        REPORT r;
+        EVIDENCE geometry=EVIDENCE::VERIFIED,balance=EVIDENCE::VERIFIED;
+        J::BIPOLAR residuals[DEPTH]{};
+        if(run.KIND!=ORIGIN::SYNTHETIC&&run.KIND!=ORIGIN::MEASURED){
+            r.GEOMETRY=EVIDENCE::REJECTED;r.HALO=EVIDENCE::REJECTED;
+            r.NICE=false;r.KIND=false;return r;
+        }
+        for(U32 i=0;i<DEPTH;++i){
+            const auto& s=run.STAGE[i];
+            geometry=R::JOIN(geometry,s.SOURCE);
+            if(s.SOURCE==EVIDENCE::VERIFIED){
+                bool valid=true;valid &= s.ID!=0&&s.BEGIN<s.END;
+                for(U32 j=0;j<i;++j)if(run.STAGE[j].SOURCE==EVIDENCE::VERIFIED){
+                    valid &= s.ID!=run.STAGE[j].ID&&run.STAGE[j].END<=s.BEGIN;
+                }
+                geometry=R::JOIN(geometry,R::CHECK(valid));
+                if(valid)r.COVERAGE|=1u<<i;
+                if(!ADD64(r.RELEASED,s.RELEASED))geometry=R::JOIN(geometry,EVIDENCE::REJECTED);
+            }
+            const auto q=RESIDUAL(s);
+            balance=R::JOIN(balance,q.WITNESS);
+            if(q.WITNESS==EVIDENCE::VERIFIED){
+                residuals[i]=q.VALUE;
+                balance=R::JOIN(balance,R::CHECK(q.VALUE.MAGNITUDE==0));
+            }else residuals[i].WITNESS=q.WITNESS;
+        }
+        r.RESIDUAL_VARIANCE=J::PERFECTED_VARIANCE(residuals,DEPTH);
+        r.GEOMETRY=geometry;r.BALANCE=balance;
+        r.NICE=geometry==EVIDENCE::VERIFIED&&r.COVERAGE==255;
+        r.KIND=balance==EVIDENCE::VERIFIED;
+        r.HALO=R::JOIN(geometry,balance);
+        if(r.HALO==EVIDENCE::VERIFIED)r.HALO=R::CHECK(r.NICE&&r.KIND);
+        // Even a MEASURED tag is not authenticated experimental evidence.
+        return r;
+    }
+    constexpr RUN FIXTURE_RUN() noexcept {
+        RUN r;
+        for(U32 i=0;i<DEPTH;++i){
+            auto& s=r.STAGE[i];s.ID=i+1;s.BEGIN=i;s.END=i+1;
+            s.RELEASED=i<4?523:522;
+            s.ABSORBED=400;s.LOSS=s.RELEASED-400;
+            s.SOURCE=EVIDENCE::VERIFIED;s.STORAGE.WITNESS=EVIDENCE::VERIFIED;
+        }
+        return r;
+    }
+    constexpr bool FIXTURE() noexcept {
+        bool hot=true;
+        auto r=FIXTURE_RUN();auto a=INSPECT(r);
+        hot &= a.RELEASED==CALORIE_MJ&&a.HALO==EVIDENCE::VERIFIED&&
+            a.COVERAGE==255&&a.RESIDUAL_VARIANCE.ZERO_V()&&a.PHYSICAL==EVIDENCE::UNKNOWN;
+        r.STAGE[0].LOSS--;a=INSPECT(r);
+        hot &= a.NICE&&!a.KIND&&a.HALO==EVIDENCE::REJECTED&&
+            a.RESIDUAL_VARIANCE.DENOMINATOR==64&&J::EQUAL(a.RESIDUAL_VARIANCE.NUMERATOR,J::FROM(7));
+        r=FIXTURE_RUN();r.STAGE[1].BEGIN=0;
+        hot &= INSPECT(r).GEOMETRY==EVIDENCE::REJECTED;
+        r=FIXTURE_RUN();r.STAGE[0].SOURCE=EVIDENCE::UNKNOWN;
+        hot &= INSPECT(r).HALO==EVIDENCE::UNKNOWN;
+        r=FIXTURE_RUN();r.STAGE[0].SOURCE=EVIDENCE::BREACHED;
+        hot &= INSPECT(r).HALO==EVIDENCE::BREACHED;
+        r=FIXTURE_RUN();r.STAGE[0].ABSORBED=J::MAXIMUM;
+        return hot&&INSPECT(r).BALANCE==EVIDENCE::REJECTED;
+    }
+    static_assert(FIXTURE());
+    // Zero variance is not conservation: a constant nonzero residual fails KIND.
+    // No flame control, fuel consumption claim, sensor I/O or physical validation.
+}
