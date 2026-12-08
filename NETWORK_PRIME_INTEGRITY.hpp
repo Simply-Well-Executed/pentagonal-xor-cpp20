@@ -5031,3 +5031,185 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::SYMBOLOGY::FIVEHAND {
     // R1 remains immutable; use BIND for the additional #03 structural core.
     // No P=NP claim, no physical isolation or independently authenticated anchor.
 }
+
+// SPDX-License-Identifier: 0BSD
+// GLONASS-05: equal-vertex tetrahedral PYRAMID, exact GYROCOPTIC projection.
+// Related but distinct source contracts (unchanged):
+// shared/STAR.hpp blob 8608900df84356b2f7a32e5cdfe7d106b2a293fd
+// shared/xdr_rdx_fold_tork.hpp blob aa332f2425f101356873cf158b677d78d9bc2852
+// shared/TALON.hpp blob c514cb841c661b43be7907d1fee31bb9c70af8a3
+// No canonical GYROCOPTIC definition found; this is an exploratory adapter.
+namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::SYMBOLOGY::GYROCOPTIC {
+    namespace W=WONTHAIZER;
+    namespace R=WONTHAIZER::R1;
+    namespace F=FIVEHAND;
+    inline constexpr U32 VERTICES=4,EDGES=6,FACES=4;
+    inline constexpr bool AIRGAP=true,PRESERVE_IDENTITY=true,NO_PRIVILEGED_APEX=true;
+    inline constexpr EVIDENCE NATIVE_EVIDENCE=EVIDENCE::UNKNOWN;
+    inline constexpr EVIDENCE PHYSICAL_EVIDENCE=EVIDENCE::UNKNOWN;
+    enum class CHANNEL:U8 { PACKER,FPHREAKER,CARRIER,MODULATOR };
+    enum class AXIS:U8 { X,Y,Z };
+    struct VERTEX final {
+        W::XYZ POINT;
+        CHANNEL KIND=CHANNEL::PACKER;
+        U64 ID=0;
+    };
+    struct PYRAMID final { VERTEX V[VERTICES]{}; };
+    constexpr PYRAMID SEED() noexcept {
+        PYRAMID p;
+        p.V[0].POINT.X=1;p.V[0].POINT.Y=1;p.V[0].POINT.Z=1;
+        p.V[1].POINT.X=1;p.V[1].POINT.Y=-1;p.V[1].POINT.Z=-1;
+        p.V[2].POINT.X=-1;p.V[2].POINT.Y=1;p.V[2].POINT.Z=-1;
+        p.V[3].POINT.X=-1;p.V[3].POINT.Y=-1;p.V[3].POINT.Z=1;
+        for(U32 i=0;i<VERTICES;++i){p.V[i].KIND=static_cast<CHANNEL>(i);p.V[i].ID=i+1;}
+        return p;
+    }
+    constexpr int DIST2(const W::XYZ& a,const W::XYZ& b) noexcept {
+        const int x=a.X-b.X,y=a.Y-b.Y,z=a.Z-b.Z;
+        return x*x+y*y+z*z;
+    }
+    constexpr bool VALID(const PYRAMID& p) noexcept {
+        bool hot=true;int x=0,y=0,z=0;U32 seen=0;
+        for(U32 i=0;i<VERTICES;++i){
+            const auto& v=p.V[i];
+            if(!W::VALID(v.POINT,1)||!v.ID||U32(v.KIND)>=VERTICES)return false;
+            if(v.POINT.X==0||v.POINT.Y==0||v.POINT.Z==0)return false;
+            const U32 bit=1u<<U32(v.KIND);
+            if(seen&bit)return false;
+            seen|=bit;x+=v.POINT.X;y+=v.POINT.Y;z+=v.POINT.Z;
+        }
+        for(U32 i=0;i<VERTICES;++i)for(U32 j=i+1;j<VERTICES;++j)
+            hot &= p.V[i].ID!=p.V[j].ID&&DIST2(p.V[i].POINT,p.V[j].POINT)==8;
+        return hot&&seen==15&&x==0&&y==0&&z==0;
+    }
+    constexpr bool SAME(const PYRAMID& a,const PYRAMID& b) noexcept {
+        bool hot=true;
+        for(U32 i=0;i<VERTICES;++i)
+            hot &= W::SAME(a.V[i].POINT,b.V[i].POINT)&&a.V[i].KIND==b.V[i].KIND&&a.V[i].ID==b.V[i].ID;
+        return hot;
+    }
+    constexpr bool VALID_AXIS(AXIS a) noexcept {return a==AXIS::X||a==AXIS::Y||a==AXIS::Z;}
+    constexpr W::XYZ QUARTER(W::XYZ p,AXIS a,bool reverse) noexcept {
+        W::XYZ q;
+        const int s=reverse?-1:1;
+        switch(a){
+        case AXIS::X:q.X=p.X;q.Y=-s*p.Z;q.Z=s*p.Y;break;
+        case AXIS::Y:q.X=s*p.Z;q.Y=p.Y;q.Z=-s*p.X;break;
+        case AXIS::Z:q.X=-s*p.Y;q.Y=s*p.X;q.Z=p.Z;break;
+        default:break;
+        }
+        return q;
+    }
+    constexpr RESULT<PYRAMID> ROTATE(const PYRAMID& p,AXIS a,bool reverse=false) noexcept {
+        PYRAMID q;
+        if(!VALID(p)||!VALID_AXIS(a))return {q,EVIDENCE::REJECTED};
+        q=p;
+        for(U32 i=0;i<VERTICES;++i)q.V[i].POINT=QUARTER(p.V[i].POINT,a,reverse);
+        return {q,VALID(q)?EVIDENCE::VERIFIED:EVIDENCE::REJECTED};
+    }
+    // Exact projection with a retained depth coordinate. Dropping depth
+    // is not a reversible representation of general 3D coordinates.
+    struct PLANE final {
+        int U=0,V=0,DEPTH=0;
+        CHANNEL KIND=CHANNEL::PACKER;
+        U64 ID=0;
+    };
+    struct FOLDED final {PLANE P[VERTICES]{};AXIS VIEW=AXIS::Z;};
+    constexpr RESULT<FOLDED> PROJECT(const PYRAMID& p,AXIS view) noexcept {
+        FOLDED f;f.VIEW=view;
+        if(!VALID(p)||!VALID_AXIS(view))return {f,EVIDENCE::REJECTED};
+        for(U32 i=0;i<VERTICES;++i){
+            const auto& a=p.V[i];auto& b=f.P[i];
+            b.KIND=a.KIND;b.ID=a.ID;
+            switch(view){
+            case AXIS::X:b.U=a.POINT.Y;b.V=a.POINT.Z;b.DEPTH=a.POINT.X;break;
+            case AXIS::Y:b.U=a.POINT.Z;b.V=a.POINT.X;b.DEPTH=a.POINT.Y;break;
+            case AXIS::Z:b.U=a.POINT.X;b.V=a.POINT.Y;b.DEPTH=a.POINT.Z;break;
+            default:break;
+            }
+        }
+        return {f,EVIDENCE::VERIFIED};
+    }
+    constexpr RESULT<PYRAMID> RECONSTRUCT(const FOLDED& f) noexcept {
+        PYRAMID p;
+        if(!VALID_AXIS(f.VIEW))return {p,EVIDENCE::REJECTED};
+        for(U32 i=0;i<VERTICES;++i){
+            const auto& a=f.P[i];auto& b=p.V[i];
+            b.KIND=a.KIND;b.ID=a.ID;
+            switch(f.VIEW){
+            case AXIS::X:b.POINT.X=a.DEPTH;b.POINT.Y=a.U;b.POINT.Z=a.V;break;
+            case AXIS::Y:b.POINT.X=a.V;b.POINT.Y=a.DEPTH;b.POINT.Z=a.U;break;
+            case AXIS::Z:b.POINT.X=a.U;b.POINT.Y=a.V;b.POINT.Z=a.DEPTH;break;
+            default:break;
+            }
+        }
+        return VALID(p)?RESULT<PYRAMID>{p,EVIDENCE::VERIFIED}:RESULT<PYRAMID>{PYRAMID{},EVIDENCE::REJECTED};
+    }
+    // TALON reference: exact complementary partition, 89+55=144.
+    // Golden-ratio approximation is rational; no transcendental claim.
+    // Keep source span as two numerators over common denominator 144.
+    struct TALON_SPLIT final {U64 A=0,B=0;static constexpr U32 DEN=144;};
+    constexpr RESULT<TALON_SPLIT> TALON(U64 span) noexcept {
+        TALON_SPLIT t;
+        if(span>(~0ULL)/144ULL)return {t,EVIDENCE::REJECTED};
+        t.A=span*89ULL;t.B=span*55ULL;return {t,EVIDENCE::VERIFIED};
+    }
+    constexpr RESULT<U64> JOIN_TALON(const TALON_SPLIT& t) noexcept {
+        if(t.A>(~0ULL)-t.B||t.A%89ULL||t.B%55ULL||t.A/89ULL!=t.B/55ULL)
+            return {0,EVIDENCE::REJECTED};
+        return {(t.A+t.B)/TALON_SPLIT::DEN,EVIDENCE::VERIFIED};
+    }
+    struct REPORT final {
+        EVIDENCE GEOMETRY=EVIDENCE::UNKNOWN,CORE=EVIDENCE::UNKNOWN,RELEASE=EVIDENCE::UNKNOWN;
+        U64 CLEO=0;
+    };
+    // Recompute the core from inputs rather than admitting a bare true flag.
+    constexpr REPORT BIND(const PYRAMID& source,const FOLDED& observed,
+        const F::BUNDLE& hands,const F::ANCHOR& anchor,const R::RECORD& yin,
+        const R::RECORD& yang,const R::RECEIPT& rx,EVIDENCE observation) noexcept {
+        REPORT r;
+        if(observation==EVIDENCE::VERIFIED){
+            const auto p=RECONSTRUCT(observed);
+            r.GEOMETRY=R::CHECK(VALID(source)&&p.WITNESS==EVIDENCE::VERIFIED&&SAME(source,p.VALUE));
+        }else r.GEOMETRY=R::JOIN(observation,EVIDENCE::UNKNOWN);
+        const auto core=F::BIND(hands,anchor,yin,yang,rx);
+        r.CORE=R::JOIN(r.GEOMETRY,core.CORE);
+        r.CLEO=~0ULL*U64(r.CORE==EVIDENCE::VERIFIED);
+        r.RELEASE=R::JOIN(r.CORE,R::JOIN(core.RELEASE,R::JOIN(NATIVE_EVIDENCE,PHYSICAL_EVIDENCE)));
+        return r;
+    }
+    constexpr bool FIXTURE() noexcept {
+        bool hot=true;const auto p=SEED();
+        hot &= VALID(p);
+        for(U32 i=0;i<3;++i){
+            const auto a=static_cast<AXIS>(i);
+            auto q=p;
+            for(U32 j=0;j<4;++j){
+                const auto t=ROTATE(q,a);
+                hot &= t.WITNESS==EVIDENCE::VERIFIED;
+                const auto b=ROTATE(t.VALUE,a,true);
+                hot &= b.WITNESS==EVIDENCE::VERIFIED&&SAME(b.VALUE,q);
+                for(U32 k=0;k<3;++k){
+                    const auto f=PROJECT(t.VALUE,static_cast<AXIS>(k));
+                    const auto r=RECONSTRUCT(f.VALUE);
+                    hot &= f.WITNESS==EVIDENCE::VERIFIED&&r.WITNESS==EVIDENCE::VERIFIED&&SAME(t.VALUE,r.VALUE);
+                }
+                q=t.VALUE;
+            }
+            hot &= SAME(p,q);
+        }
+        const auto f=PROJECT(p,AXIS::Z);
+        auto bad=f.VALUE;bad.P[0].DEPTH=0;
+        hot &= RECONSTRUCT(bad).WITNESS==EVIDENCE::REJECTED;
+        bad=f.VALUE;bad.P[1].ID=bad.P[0].ID;
+        hot &= RECONSTRUCT(bad).WITNESS==EVIDENCE::REJECTED;
+        for(U64 i=0;i<=144;++i){
+            const auto t=TALON(i);const auto j=JOIN_TALON(t.VALUE);
+            hot &= t.WITNESS==EVIDENCE::VERIFIED&&j.WITNESS==EVIDENCE::VERIFIED&&j.VALUE==i;
+        }
+        return hot&&TALON(~0ULL).WITNESS==EVIDENCE::REJECTED&&
+            ROTATE(p,static_cast<AXIS>(3)).WITNESS==EVIDENCE::REJECTED;
+    }
+    static_assert(FIXTURE());
+    // No waveform synthesis, physical folding, cryptography or native release.
+}
