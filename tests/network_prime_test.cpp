@@ -3,6 +3,7 @@
 #include "../NETWORK_PRIME_INTEGRITY.hpp"
 #include "../shared/NETWORK_PRIME_PRIVY.hpp"
 #include "../shared/NETWORK_PRIME_RETORQUE.hpp"
+#include "../shared/NETWORK_PRIME_GOLDFOLD.hpp"
 int main(){
  namespace N=SWE::NETWORK_PRIME;
  for(unsigned v=0;v<256;++v){
@@ -69,5 +70,6 @@ int main(){
     !R::BOOLEANSTAR::RECYCLER::FIXTURE<396>())return 23;
  if(!N::PRIVY_CONSUMER::FIXTURE())return 24;
  if(!N::RETORQUE::FIXTURE())return 25;
+ if(!N::GOLDFOLD::PROOFING())return 26;
  return 0;
 }
