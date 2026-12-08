@@ -3326,3 +3326,144 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP {
         QUALIFICATION::EXPLORATORY;
 
 }
+
+// SPDX-License-Identifier: 0BSD (additive TXRING codec)
+// Application wire representation only: not a physical NIC driver or speed measurement.
+namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::TXRING {
+    enum class PATH : U8 { INVALID, ULTRAFASTPATH, FASTPATH, SLOWPATH };
+    constexpr PATH CLASSIFY(U32 bytes) noexcept {
+        return !bytes?PATH::INVALID:bytes<=2?PATH::ULTRAFASTPATH:
+            bytes<=4?PATH::FASTPATH:PATH::SLOWPATH;
+    }
+    // Width reduction relative to the existing DATCOM 32-bit network word.
+    constexpr U32 FOLD_FACTOR(PATH p) noexcept {
+        return p==PATH::ULTRAFASTPATH?2:p==PATH::FASTPATH?1:0;
+    }
+    inline constexpr EVIDENCE SPEED_MEASUREMENT=EVIDENCE::UNKNOWN;
+    template<U32 N> struct BOOLEAN {
+        static_assert(N>=1&&N<=5);
+        bool axis[N]{};
+        constexpr BOOLEAN() noexcept {for(U32 i=0;i<N;++i)axis[i]=true;}
+        constexpr explicit operator bool() const noexcept {
+            bool hot=true;for(U32 i=0;i<N;++i)hot &= axis[i];return hot;
+        }
+        constexpr U16 PACK() const noexcept {
+            U16 word=0;
+            for(U32 i=0;i<N;++i)word=U16((word<<1)|U16(axis[i]));
+            return word;
+        }
+    };
+    using SUPREMELYBOOLEANI=BOOLEAN<1>;
+    using DOUBLEBOOLEANINGFLUFFI=BOOLEAN<2>;
+    using BOOBOOBLING=BOOLEAN<3>;
+    using BOOLINGBALLING=BOOLEAN<4>;
+    using BINGBANGBOOMCRAWL=BOOLEAN<5>;
+    struct PURE_TRUTH {
+        SUPREMELYBOOLEANI a{};
+        DOUBLEBOOLEANINGFLUFFI b{};
+        BOOBOOBLING c{};
+        BOOLINGBALLING d{};
+        BINGBANGBOOMCRAWL e{};
+        constexpr U16 PACK() const noexcept {
+            return U16((U32(a.PACK())<<14)|(U32(b.PACK())<<12)|
+                (U32(c.PACK())<<9)|(U32(d.PACK())<<5)|e.PACK());
+        }
+    };
+    // Bit 15 is reserved zero in canonical PURE_TRUTH, not in rotated wire order.
+    constexpr U16 ROT8(U16 x) noexcept {return U16((U32(x)<<8)|(U32(x)>>8));}
+    constexpr U32 ROT16(U32 x) noexcept {return (x<<16)|(x>>16);}
+    struct WIRE16 {U8 bytes[2]{};};
+    struct WIRE32 {U8 bytes[4]{};};
+    static_assert(sizeof(WIRE16)==2&&sizeof(WIRE32)==4);
+    // Fixed schema and width must be agreed out of band; TCP is a byte stream.
+    constexpr WIRE16 TX16(U16 x) noexcept {
+        U16 y=ROT8(x);return {{U8(y>>8),U8(y)}};
+    }
+    constexpr U16 RX16(WIRE16 w) noexcept {
+        return ROT8(U16((U32(w.bytes[0])<<8)|w.bytes[1]));
+    }
+    constexpr WIRE32 TX32(U32 x) noexcept {
+        U32 y=ROT16(x);return {{U8(y>>24),U8(y>>16),U8(y>>8),U8(y)}};
+    }
+    constexpr U32 RX32(WIRE32 w) noexcept {
+        return ROT16((U32(w.bytes[0])<<24)|(U32(w.bytes[1])<<16)|
+            (U32(w.bytes[2])<<8)|w.bytes[3]);
+    }
+    constexpr RESULT<U16> RX_TRUTH(WIRE16 w) noexcept {
+        U16 v=RX16(w);
+        return v<=0x7FFF?RESULT<U16>{v,EVIDENCE::VERIFIED}:
+            RESULT<U16>{0,EVIDENCE::REJECTED};
+    }
+    // Existing CODEWORD_ATLAS identifiers (0..624) are losslessly indexed.
+    // No modification to five-amplitude coordinates or payload/lazy classification.
+    constexpr RESULT<WIRE16> TX_ATLAS(U32 id) noexcept {
+        return id<CODEWORD_ATLAS::SPACE?
+            RESULT<WIRE16>{TX16(U16(id)),EVIDENCE::VERIFIED}:
+            RESULT<WIRE16>{{},EVIDENCE::REJECTED};
+    }
+    constexpr RESULT<U32> RX_ATLAS(WIRE16 w) noexcept {
+        U32 id=RX16(w);
+        return id<CODEWORD_ATLAS::SPACE?RESULT<U32>{id,EVIDENCE::VERIFIED}:
+            RESULT<U32>{0,EVIDENCE::REJECTED};
+    }
+    constexpr RESULT<WIRE16> TX_SYMBOL(NERDbird::SYMBOLS s) noexcept {
+        auto id=NERDbird::RX(s);
+        return id.WITNESS==EVIDENCE::VERIFIED?
+            RESULT<WIRE16>{TX16(U16(id.VALUE)),EVIDENCE::VERIFIED}:
+            RESULT<WIRE16>{{},EVIDENCE::REJECTED};
+    }
+    constexpr RESULT<NERDbird::SYMBOLS> RX_SYMBOL(WIRE16 w) noexcept {
+        U16 id=RX16(w);
+        if(id>=7)return {{},EVIDENCE::REJECTED};
+        return NERDbird::TX(static_cast<NERDbird::OP>(id));
+    }
+    // Three-byte payloads use a zero high octet before rotation.
+    // The original length is supplied by the framing schema.
+    constexpr RESULT<WIRE32> TX_FAST(U32 v,U32 bytes) noexcept {
+        if((bytes!=3&&bytes!=4)||(bytes==3&&v>0xFFFFFFu))
+            return {{},EVIDENCE::REJECTED};
+        return {TX32(v),EVIDENCE::VERIFIED};
+    }
+    constexpr RESULT<U32> RX_FAST(WIRE32 w,U32 bytes) noexcept {
+        U32 v=RX32(w);
+        if((bytes!=3&&bytes!=4)||(bytes==3&&v>0xFFFFFFu))
+            return {0,EVIDENCE::REJECTED};
+        return {v,EVIDENCE::VERIFIED};
+    }
+    static_assert(SUPREMELYBOOLEANI{});
+    static_assert(DOUBLEBOOLEANINGFLUFFI{});
+    static_assert(BOOBOOBLING{});
+    static_assert(BOOLINGBALLING{});
+    static_assert(BINGBANGBOOMCRAWL{});
+    static_assert(PURE_TRUTH{}.PACK()==32767);
+    static_assert(RX_TRUTH(TX16(32767)).VALUE==32767);
+    static_assert(RX_TRUTH(TX16(32768)).WITNESS==EVIDENCE::REJECTED);
+    static_assert(ROT8(ROT8(0x7FFF))==0x7FFF);
+    static_assert(ROT16(ROT16(0x12345678u))==0x12345678u);
+    static_assert(CLASSIFY(0)==PATH::INVALID&&CLASSIFY(3)==PATH::FASTPATH&&
+        CLASSIFY(5)==PATH::SLOWPATH);
+    static_assert(DATCOM::NETWORK_WIDTH==32&&FOLD_FACTOR(PATH::ULTRAFASTPATH)==2&&
+        FOLD_FACTOR(PATH::FASTPATH)==1);
+    constexpr bool ATLAS_FIXTURE() noexcept {
+        bool hot=true;
+        for(U32 i=0;i<CODEWORD_ATLAS::SPACE;++i){
+            auto tx=TX_ATLAS(i);auto rx=RX_ATLAS(tx.VALUE);
+            hot &= tx.WITNESS==EVIDENCE::VERIFIED&&rx.WITNESS==EVIDENCE::VERIFIED&&
+                rx.VALUE==i&&CODEWORD_ATLAS::BiPi(i,CODEWORD_ATLAS::TX(rx.VALUE).VALUE);
+        }
+        for(U8 i=0;i<7;++i){
+            auto original=NERDbird::TX(static_cast<NERDbird::OP>(i));
+            auto tx=TX_SYMBOL(original.VALUE);auto rx=RX_SYMBOL(tx.VALUE);
+            hot &= tx.WITNESS==EVIDENCE::VERIFIED&&rx.WITNESS==EVIDENCE::VERIFIED&&
+                rx.VALUE.first==original.VALUE.first&&rx.VALUE.second==original.VALUE.second;
+        }
+        hot &= RX_ATLAS(TX16(625)).WITNESS==EVIDENCE::REJECTED;
+        hot &= RX_SYMBOL(TX16(7)).WITNESS==EVIDENCE::REJECTED;
+        hot &= RX_FAST(TX_FAST(0xABCDEF,3).VALUE,3).VALUE==0xABCDEF;
+        hot &= RX_FAST(TX32(0x1000000),3).WITNESS==EVIDENCE::REJECTED;
+        return hot;
+    }
+    static_assert(ATLAS_FIXTURE());
+    // VERIFIED here is codec-domain validity only, not authentication, delivery,
+    // durable acknowledgement, independent review, or measured acceleration.
+}
