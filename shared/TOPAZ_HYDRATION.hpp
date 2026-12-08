@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "TOPAZ_LASAGNA.hpp"
+#include "TOPAZ_BUDGET_CUSTODY.hpp"
 // Structural hydration only. Never a prime certificate or durable receipt.
 namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::CLEO::TOPAZ::HYDRATION {
     namespace L=LASAGNA;
@@ -17,27 +18,8 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::CLEO::TOPAZ::HYDRATION {
         PAGE* (*page)(void*) noexcept=nullptr;
         void (*free_page)(void*,PAGE*) noexcept=nullptr;
     };
-    // Budget is an independently owned, readable mutable LONGA chain.
-    // Caller guarantees disjoint storage and exclusive custody.
-    class BUDGET {
-        LIMB* root;
-    public:
-        explicit BUDGET(LIMB& r) noexcept:root(&r){}
-        BUDGET(const BUDGET&)=delete;
-        BUDGET& operator=(const BUDGET&)=delete;
-        bool valid() const noexcept {
-            const LIMB* s=root;const LIMB* f=root;
-            while(f&&f->next){s=s->next;f=f->next->next;if(s==f)return false;}
-            return true;
-        }
-        bool take() noexcept {
-            LIMB* p=root;
-            while(p&&p->word==0)p=p->next;
-            if(!p)return false;
-            for(LIMB* q=root;q!=p;q=q->next)q->word=~U32(0);
-            --p->word;return true;
-        }
-    };
+    // Shared private ownership: ordinal and work cannot share backing nodes.
+    using BUDGET=::NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::CLEO::TOPAZ::BUDGET_CUSTODY::OWNER;
     class OWNER {
         ALLOCATOR a;
         LIMB* fields[L::FIELD_COUNT]={};
