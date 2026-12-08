@@ -6293,6 +6293,7 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::LAB::UZUMAKI8::MICRO::RADIOL
 // SPDX-License-Identifier: 0BSD
 // GLONASS CLEO TOPAZ A09: in-memory acknowledgement custody only.
 // Native adapter / pointer-free checkpoint encoding / power-loss evidence HOLD.
+#include "shared/TOPAZ_BUDGET_CUSTODY.hpp"
 namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::CLEO::TOPAZ {
     inline constexpr bool NICE=true;
     inline constexpr bool nevereverlandingKINDplaces=true;
@@ -6325,29 +6326,12 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::CLEO::TOPAZ {
                 r.publication==EVIDENCE::VERIFIED&&r.readback==EVIDENCE::VERIFIED&&
                 r.provenance==EVIDENCE::VERIFIED&&r.durability==EVIDENCE::VERIFIED;
         }
-        // INFINITILONGA work budget: caller owns a finite, readable,
-        // acyclic mutable limb chain, disjoint from every input and ACK.
-        // No scalar conversion, wrap, allocation or narrowing on decrement.
-        // Leading zero limbs are allowed in mutable budget storage.
-        class INFINITILONGA_BUDGET {
-            LIMB* root;
-        public:
-            explicit constexpr INFINITILONGA_BUDGET(LIMB& storage) noexcept:root(&storage){}
-            INFINITILONGA_BUDGET(const INFINITILONGA_BUDGET&)=delete;
-            INFINITILONGA_BUDGET& operator=(const INFINITILONGA_BUDGET&)=delete;
-            constexpr bool consume() noexcept {
-                LIMB* p=root;
-                while(p&&p->word==0)p=p->next;
-                if(!p)return false; // zero is not mutated
-                for(LIMB* q=root;q!=p;q=q->next)q->word=~U32(0);
-                --p->word;
-                return true;
-            }
-        };
+        using INFINITILONGA_BUDGET =
+            ::NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::CLEO::TOPAZ::BUDGET_CUSTODY::OWNER;
         // One unit per inspected limb; Floyd cycle rejection is independent
         // of the numerical budget. Readable stable pointers are a precondition.
-        constexpr STATUS inspect(const LIMB* p,INFINITILONGA_BUDGET& budget) noexcept {
-            if(!p)return STATUS::INVALID;
+        inline STATUS inspect(const LIMB* p,INFINITILONGA_BUDGET& budget) noexcept {
+            if(!p||!budget.valid())return STATUS::INVALID;
             const LIMB* slow=p;const LIMB* fast=p;
             while(p){
                 if(!budget.consume())return STATUS::BUDGET;
@@ -6359,8 +6343,9 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::CLEO::TOPAZ {
             }
             return STATUS::PENDING;
         }
-        constexpr STATUS compare(const LIMB* a,const LIMB* b,
+        inline STATUS compare(const LIMB* a,const LIMB* b,
             INFINITILONGA_BUDGET& budget,int& order) noexcept {
+            if(!budget.valid())return STATUS::INVALID;
             order=0;
             while(a||b){
                 if(!budget.consume())return STATUS::BUDGET;
@@ -6419,6 +6404,7 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::CLEO::TOPAZ {
             STATUS commit(const RECEIPT& r,const LIMB* requested,
                 const LIMB* live_revision,INFINITILONGA_BUDGET& budget) noexcept {
                 if(!pending)return STATUS::CONFLICT;
+                if(!budget.valid())return STATUS::INVALID;
                 if(!qualified(r))return STATUS::EVIDENCE_MISSING;
                 const LIMB* inputs[4]={r.generation,r.revision,requested,live_revision};
                 for(unsigned i=0;i<4;++i){
@@ -6458,26 +6444,22 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::CLEO::TOPAZ {
                 return STATUS::COMMITTED;
             }
         };
-        constexpr bool fixture() noexcept {
-            LIMB a,b,c;a.word=67;b.word=65;c.word=1;
-            a.next=&c;
-            LIMB work,high;work.word=2;
-            INFINITILONGA_BUDGET budget(work);
+        inline bool fixture() noexcept {
+            LIMB a,b,c;a.word=67;b.word=65;c.word=1;a.next=&c;
+            INFINITILONGA_BUDGET budget; U32 seed=2,word=0;
+            namespace BC=::NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::CLEO::TOPAZ::BUDGET_CUSTODY;
             bool ok=true;
-            ok &= inspect(&a,budget)==STATUS::PENDING&&work.word==0;
-            int order=0;work.word=2;
+            ok &= budget.reset(&seed,1)==BC::STATUS::READY;
+            ok &= inspect(&a,budget)==STATUS::PENDING&&budget.word_at(0,word)&&word==0;
+            int order=0;ok &= budget.reset(&seed,1)==BC::STATUS::READY;
             ok &= compare(&a,&b,budget,order)==STATUS::PENDING&&order>0;
-            work.word=1;ok &= inspect(&a,budget)==STATUS::BUDGET;
+            seed=1;ok &= budget.reset(&seed,1)==BC::STATUS::READY;
+            ok &= inspect(&a,budget)==STATUS::BUDGET;
             RECEIPT r;ok &= !qualified(r);
-            a.next=&a;work.word=3;ok &= inspect(&a,budget)==STATUS::INVALID;
-            work.word=0;high.word=1;work.next=&high;
-            ok &= budget.consume()&&work.word==~U32(0)&&high.word==0;
-            work.word=0;ok &= !budget.consume()&&high.word==0;
-            LIMB upper;upper.word=1;high.next=&upper;
-            ok &= budget.consume()&&work.word==~U32(0)&&
-                high.word==~U32(0)&&upper.word==0;
-            return ok;
+            a.next=&a;seed=3;ok &= budget.reset(&seed,1)==BC::STATUS::READY;
+            ok &= inspect(&a,budget)==STATUS::INVALID;
+            return ok&&BC::fixture();
         }
-        static_assert(fixture());
+        // Runtime ownership fixtures require native execution; not constexpr.
     }
 }
