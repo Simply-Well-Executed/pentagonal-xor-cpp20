@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 #include "../shared/NETWORK_PRIME.hpp"
 #include "../NETWORK_PRIME_INTEGRITY.hpp"
+#include "../shared/NETWORK_PRIME_PRIVY.hpp"
 int main(){
  namespace N=SWE::NETWORK_PRIME;
  for(unsigned v=0;v<256;++v){
@@ -65,5 +66,6 @@ int main(){
     !R::BOOLEANSTAR::RECYCLER::FIXTURE<128>()||
     !R::BOOLEANSTAR::RECYCLER::FIXTURE<132>()||
     !R::BOOLEANSTAR::RECYCLER::FIXTURE<396>())return 23;
+ if(!N::PRIVY_CONSUMER::FIXTURE())return 24;
  return 0;
 }
