@@ -1480,3 +1480,5 @@ shared/GLONASS_RETURN_06.hpp	2f7f3f67b0b155b311ac1682e8434ac66c1868c2	PENCE_REVI
 docs/GLONASS_RETURN_06.md	20b709fb9e44ae364ea254de2bcfcf11759a9f3a	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS return 06 BUNTUNTING; native qualification HOLD
 shared/DAVINCI_DANCE.hpp	2b7ded4826c3ac05bbbba74395d4cbd3fbb97441	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	DAVINCI DANCE DANCING DEATHBYDISCO; native qualification HOLD
 docs/DAVINCI_DANCE.md	5c45af5f461a0f95da7494a90e873c1e89f08c16	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	DAVINCI DANCE DANCING DEATHBYDISCO; native qualification HOLD
+shared/GLONASS_RETURN_07.hpp	dc718b6c0d6fdd693ec594eb73342584050b4ad8	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS return 07 NORTHSTAR; native qualification HOLD
+docs/GLONASS_RETURN_07.md	711e38fd31f65e8fac0be0f29a5cde974732e1a4	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS return 07 NORTHSTAR; native qualification HOLD
