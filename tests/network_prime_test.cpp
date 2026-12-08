@@ -5,6 +5,7 @@
 #include "../shared/NETWORK_PRIME_RETORQUE.hpp"
 #include "../shared/NETWORK_PRIME_GOLDFOLD.hpp"
 #include "../shared/NETWORK_PRIME_PRECISION.hpp"
+#include "../shared/NETWORK_PRIME_ATOMIC.hpp"
 #include "../shared/NETWORK_PRIME_BLOCKCHAIN.hpp"
 int main(){
  namespace N=SWE::NETWORK_PRIME;
@@ -73,6 +74,11 @@ int main(){
  if(!N::PRIVY_CONSUMER::FIXTURE())return 24;
  if(!N::RETORQUE::FIXTURE())return 25;
  const auto ledger=N::PRECISION::RUN();
+ // Synthetic run handles only; no external registry or publication.
+ const auto atomic=N::PRECISION::ATOMIC::CAPTURE(ledger,{1,2,3,4,5});
+ if(!atomic.valid||atomic.bound!=N::GOLDFOLD::COUNT)return 28;
+ for(unsigned i=0;i<N::GOLDFOLD::COUNT;++i)
+  if(!atomic.entries[i].valid||atomic.entries[i].record.outcome!=ledger.AT(i))return 29;
  if(!ledger.QUALIFIED())return 26;
  if(!N::PRECISION::FIXTURE())return 27;
  return 0;
