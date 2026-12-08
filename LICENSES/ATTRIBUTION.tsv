@@ -1476,3 +1476,5 @@ shared/GLONASS_RETURN_05.hpp	704a894bcf2ffc0be68f0b607b7164cf000ea186	PENCE_REVI
 docs/GLONASS_RETURN_05.md	a87de6879450783c498712a195ba31d7bf094811	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS return 05 SINTOSATO; native qualification HOLD
 shared/GLONASS_UZUMAKI_ANALOGIES.hpp	2e414517e83289f2b447cc3cf81ec1f17dd28bc9	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS UZUMAKI analogy registry; native qualification HOLD
 docs/GLONASS_UZUMAKI_ANALOGIES.md	f5e0490ec262e11dd70ce620bf3f027f679d747d	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS UZUMAKI analogy registry; native qualification HOLD
+shared/GLONASS_RETURN_06.hpp	2f7f3f67b0b155b311ac1682e8434ac66c1868c2	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS return 06 BUNTUNTING; native qualification HOLD
+docs/GLONASS_RETURN_06.md	20b709fb9e44ae364ea254de2bcfcf11759a9f3a	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS return 06 BUNTUNTING; native qualification HOLD
