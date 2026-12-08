@@ -1442,3 +1442,5 @@ shared/REELNATIVE_HELICAL_INTERPREDICT.hpp	123529b44f451326196f6a1ab15626ded1a00
 shared/REELNATIVE_OPTICAL.hpp	f3dc7ee600bcec501b6af810fbf73f38f54d6fca	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS bounded reference models; native and external qualification HOLD
 shared/MAXIMUM_NUANCE_SS99.hpp	950ad385bcb6fc02a171e197a76f3a96f395612a	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS bounded reference models; native and external qualification HOLD
 shared/JOANDAR.hpp	ce7b575aeb7d501b3f7e628cf374965a3b85712f	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	COREAO review snapshot of three original source blobs; native qualification HOLD
+shared/northsouthwesteast.hpp	68e4b26314826a9509f032c6e90e232470b6bbfc	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS integrated pyramid and reversible coordinate fold; native qualification HOLD
+shared/JOANDAR_COREAO.hpp	47e33c024352ad37918c171e8fe6d90ffda3de25	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS integrated pyramid and reversible coordinate fold; native qualification HOLD
