@@ -3525,3 +3525,73 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::COREAO {
         inline constexpr EVIDENCE REALTIME_EVIDENCE=EVIDENCE::UNKNOWN;
     }
 }
+
+// SPDX-License-Identifier: 0BSD
+// SNAPSETHIKE: explicit positive -> sign-tagged -> negative magnitude.
+// The SET tag is an intermediate sign/magnitude representation, not a
+// two's-complement numerical value. HIKE emits signed two's-complement.
+// A separately negotiated schema is mandatory; legacy RX_TRUTH is unchanged.
+namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::TXRING::SNAPSETHIKE {
+    using S16=signed short;
+    static_assert(sizeof(S16)==2&&S16(-32768)<0);
+    template<U32 N> struct PLAY final {
+        static_assert(N>=1&&N<=15);
+        static constexpr U16 MASK=U16((1u<<N)-1u);
+        static constexpr U16 SIGN=U16(1u<<N);
+        static constexpr U16 SNAP=MASK;
+        static constexpr U16 SET=U16(SIGN|SNAP);
+        static constexpr S16 HIKE=S16(-int(SET&MASK));
+        static_assert((SET&SIGN)==SIGN&&(SET&MASK)==SNAP);
+        static_assert(-int(HIKE)==SNAP);
+    };
+    using P1=PLAY<1>;using P2=PLAY<2>;using P3=PLAY<3>;
+    using P4=PLAY<4>;using P5=PLAY<5>;using P15=PLAY<15>;
+    static_assert(P1::SNAP==SUPREMELYBOOLEANI::TRUTH&&P1::SET==0b11&&P1::HIKE==-0b1);
+    static_assert(P2::SNAP==DOUBLEBOOLEANINGFLUFFI::TRUTH&&P2::SET==0b111&&P2::HIKE==-0b11);
+    static_assert(P3::SNAP==BOOBOOBLING::TRUTH&&P3::SET==0b1111&&P3::HIKE==-0b111);
+    static_assert(P4::SNAP==BOOLINGBALLING::TRUTH&&P4::SET==0b11111&&P4::HIKE==-0b1111);
+    static_assert(P5::SNAP==BINGBANGBOOMCRAWL::TRUTH&&P5::SET==0b111111&&P5::HIKE==-0b11111);
+    static_assert(P15::SNAP==PURE_TRUTH::TRUTH&&P15::SET==0xFFFF&&P15::HIKE==-32767);
+    // Runtime variable truth masks use the same reversible transform.
+    // Zero has one canonical representation; -32768 is outside this schema.
+    constexpr RESULT<S16> HIKE(U16 snap) noexcept {
+        if(snap>P15::MASK)return {0,EVIDENCE::REJECTED};
+        return {S16(-int(snap)),EVIDENCE::VERIFIED};
+    }
+    constexpr RESULT<U16> UNSNAP(S16 hike) noexcept {
+        if(hike>0||hike==-32768)return {0,EVIDENCE::REJECTED};
+        return {U16(-int(hike)),EVIDENCE::VERIFIED};
+    }
+    constexpr RESULT<WIRE16> TX(U16 snap) noexcept {
+        const auto h=HIKE(snap);
+        if(h.WITNESS!=EVIDENCE::VERIFIED)return {{},EVIDENCE::REJECTED};
+        return {TX16(U16(h.VALUE)),EVIDENCE::VERIFIED};
+    }
+    constexpr RESULT<U16> RX(WIRE16 wire) noexcept {
+        const U16 raw=RX16(wire);
+        const int signed_value=raw<=0x7FFF?int(raw):int(raw)-65536;
+        return UNSNAP(S16(signed_value));
+    }
+    // FASTPATH carries the identical signed value sign-extended to 32 bits.
+    constexpr RESULT<WIRE32> TX_FAST(U16 snap) noexcept {
+        const auto h=HIKE(snap);
+        if(h.WITNESS!=EVIDENCE::VERIFIED)return {{},EVIDENCE::REJECTED};
+        return {TX32(U32(int(h.VALUE))),EVIDENCE::VERIFIED};
+    }
+    constexpr RESULT<U16> RX_FAST(WIRE32 wire) noexcept {
+        const U32 raw=RX32(wire);
+        if(raw==0)return {0,EVIDENCE::VERIFIED};
+        if(raw<0xFFFF8001u)return {0,EVIDENCE::REJECTED};
+        return {U16(0u-raw),EVIDENCE::VERIFIED};
+    }
+    static_assert(RX16(TX(P15::SNAP).VALUE)==0x8001);
+    static_assert(RX(TX(P15::SNAP).VALUE).VALUE==P15::SNAP);
+    static_assert(RX_FAST(TX_FAST(P15::SNAP).VALUE).VALUE==P15::SNAP);
+    static_assert(RX(TX16(0x8000)).WITNESS==EVIDENCE::REJECTED);
+    static_assert(RX(TX16(1)).WITNESS==EVIDENCE::REJECTED);
+    static_assert(RX_FAST(TX32(0xFFFF8000u)).WITNESS==EVIDENCE::REJECTED);
+    static_assert(TX(0x8000).WITNESS==EVIDENCE::REJECTED);
+    static_assert(RX(TX(0).VALUE).WITNESS==EVIDENCE::VERIFIED);
+    static_assert(RX_FAST(TX_FAST(0).VALUE).VALUE==0);
+    // No socket I/O, parity authentication, or performance claim.
+}
