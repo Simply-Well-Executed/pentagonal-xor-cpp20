@@ -27,12 +27,23 @@ template<unsigned N> constexpr REVIEW MEDIA_DIET(const RECORD (&r)[N],U claim) n
   const auto e=r[i].evidence;
   if(e.claim_id!=claim)continue;
   if(!NICE(e)||!r[i].lineage||!e.contradiction_preserved){++out.unqualified;continue;}
+  // Aggregate each lineage once, retaining any contradiction.
   bool seen=false;
-  for(unsigned j=0;j<i;++j)if(r[j].evidence.claim_id==claim&&NICE(r[j].evidence)&&r[j].evidence.contradiction_preserved&&r[j].lineage==r[i].lineage&&r[j].position==r[i].position&&r[j].evidence.independent==e.independent&&r[j].evidence.state==e.state)seen=true;
+  for(unsigned j=0;j<i;++j)if(r[j].evidence.claim_id==claim&&KIND(r[j].evidence)&&r[j].lineage==r[i].lineage)seen=true;
   if(seen)continue;
-  if(r[i].position==POSITION::CONTRADICT)++out.contradict;
-  else if(r[i].position==POSITION::SUPPORT&&QUALIFIED(e))++out.support;
+  bool support=false,contradict=false,uncertain=false;
+  for(unsigned j=i;j<N;++j){
+   const auto v=r[j].evidence;
+   if(v.claim_id!=claim||!KIND(v)||r[j].lineage!=r[i].lineage)continue;
+   if(r[j].position==POSITION::CONTRADICT)contradict=true;
+   else if(r[j].position==POSITION::SUPPORT&&QUALIFIED(v))support=true;
+   else uncertain=true;
+  }
+  if(contradict)++out.contradict;
+  else if(support)++out.support;
   else ++out.uncertain;
+  // A mixed lineage is not additional independent support.
+  (void)uncertain;
  }
  return out;
 }
