@@ -20,3 +20,6 @@ F01|10|2|10
 F02|20|3|5
 F03|30|5|5
 Capacities illustrative and not demonstrated; shared technician time and equipment must be validated before summation becomes feasible forecast. Revenue = quantity * fee; contribution = quantity * (fee-cost); subtract fixed costs separately, avoid counting variable costs twice. Existing baseline 2500 capital, 1090 revenue, 825 total expense, 265 surplus remains unchanged. Expanded scenario 15000 capital, 5000 revenue, 4000 expenses, 1000 surplus, 15 month payback, 45000 net at 60 months, 300% simple ROI. This is slider-ceiling scenario, not proven capacity or demand. Zero fusion revenue. No financial guarantee.
+
+## MAKING_CCOTS economic qualification erratum (2026-12-07)
+See [MAKING_CCOTS_ERRATA](MAKING_CCOTS_ERRATA.md). Unqualified research remains HOLD and excluded from qualified commercial offerings. Manufacturing feasibility and economic viability are not established; energy demand may be prohibitive. Only demonstrated fabrication plus verified excessive energy cost supports an energy-cost failure finding. Synthetic arithmetic or ROI does not establish commercial PASS. Original records preserved.

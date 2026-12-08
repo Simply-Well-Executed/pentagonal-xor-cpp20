@@ -1,5 +1,6 @@
 //Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824
 #pragma once
+#include "shared/DONBASS.hpp"
 
 // NETWORK_PRIME_INTEGRITY.hpp
 //
@@ -2347,6 +2348,940 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP {
     // ========================================================
     // 26. FINAL INTEGRITY WITNESS
     // ========================================================
+
+
+    // NERDbird is a reversible presentation vocabulary, not a cipher.
+    namespace NERDbird {
+        enum class OP : U8 { HUTCH, INITIALIZE, TWIST_FOLD, CATCH_RELEASE,
+            OBSERVE, CLOSE, BEGIN_AGAIN };
+        struct SYMBOLS { char32_t first, second; };
+        inline constexpr SYMBOLS ATLAS[] = {
+            {U'\u229E',U'\u22A1'}, {U'\u25C7',U'\u27F3'},
+            {U'\u27F3',U'\u22C8'}, {U'\u229E',U'\u21E5'},
+            {U'\u2299',U'\u0000'}, {U'\u2713',U'\u0000'},
+            {U'\u21BB',U'\u0000'}
+        };
+        constexpr RESULT<SYMBOLS> TX(OP op) noexcept {
+            const U8 i=static_cast<U8>(op);
+            if(i>=7)return {{},EVIDENCE::REJECTED};
+            return {ATLAS[i],EVIDENCE::VERIFIED};
+        }
+        constexpr RESULT<OP> RX(SYMBOLS s) noexcept {
+            for(U8 i=0;i<7;++i)
+                if(s.first==ATLAS[i].first&&s.second==ATLAS[i].second)
+                    return {static_cast<OP>(i),EVIDENCE::VERIFIED};
+            return {{},EVIDENCE::REJECTED};
+        }
+        constexpr bool BiDi(OP op) noexcept {
+            const auto t=TX(op);
+            const auto r=RX(t.VALUE);
+            return t.WITNESS==EVIDENCE::VERIFIED &&
+                r.WITNESS==EVIDENCE::VERIFIED && r.VALUE==op;
+        }
+        // Each actual scalar uses the existing BiPi contract.
+        // The zero second slot is a local length sentinel, not transmitted.
+        constexpr bool BiPi(OP op,const METAL_TONGUE::TX& a,
+            const METAL_TONGUE::RX& ar,const METAL_TONGUE::TX& b,
+            const METAL_TONGUE::RX& br) noexcept {
+            const auto t=TX(op);
+            if(t.WITNESS!=EVIDENCE::VERIFIED||!a.SEQUENCE||
+               a.SYMBOL!=t.VALUE.first||!METAL_TONGUE::BiPi(a,ar))return false;
+            if(!t.VALUE.second)return b.SYMBOL==0&&br.SYMBOL==0&&b.SEQUENCE==0&&br.SEQUENCE==0;
+            return b.SEQUENCE>a.SEQUENCE&&b.SYMBOL==t.VALUE.second&&METAL_TONGUE::BiPi(b,br);
+        }
+        namespace CALIBRATION_OF_INTERCEPT_AT_INCEPTION {
+            inline constexpr int X=33,Y=33;
+            inline constexpr U32 SIGNATURE=3333;
+        }
+        // Existing security and provenance gates remain separate from symbol equality.
+        constexpr bool ADMIT(const DREAMS::CONVERSATION& session,
+            const PEACEMEALED::PROVENANCE& source,const PHYSICAL::LINK& link) noexcept {
+            return DREAMS::TX_READY(session)&&PEACEMEALED::HOT(source)&&
+                PHYSICAL::TX_READY(link)&&PHYSICAL::RX_READY(link.RECEIVER);
+        }
+        constexpr bool ATLAS_CHECK() noexcept {
+            for(U8 i=0;i<7;++i)if(!BiDi(static_cast<OP>(i)))return false;
+            return !BiDi(static_cast<OP>(7))&&RX({U'?',0}).WITNESS==EVIDENCE::REJECTED;
+        }
+        static_assert(ATLAS_CHECK());
+        static_assert(!ADMIT({}, {}, {}));
+        inline constexpr bool CRYPTOGRAPHIC_PROVIDER_IMPLEMENTED=false;
+        inline constexpr bool SPATIAL_INVERSE_VERIFIED=false;
+    }
+
+
+    namespace GLONASS::DETOUR {
+        // Suspend the active task, preserve destination and cursor, then return.
+        enum class STATE:U8 { ACTIVE, DETOUR, RETURNED };
+        struct PLAN { U64 route,revision,active,destination; U32 cursor; };
+        struct REQUEST { U64 route,revision,waypoint,receipt; EVIDENCE authorization; };
+        struct RECORD { PLAN original; REQUEST request; STATE state; U64 completion; bool valid; };
+        constexpr RECORD INSERT(PLAN p,REQUEST r) noexcept {
+            RECORD out{p,r,STATE::ACTIVE,0,false};
+            if(!p.route||!p.revision||!p.active||!p.destination||
+               r.route!=p.route||r.revision!=p.revision||!r.waypoint||
+               r.waypoint==p.active||!r.receipt||
+               r.authorization!=EVIDENCE::VERIFIED)return out;
+            out.state=STATE::DETOUR;out.valid=true;return out;
+        }
+        struct RETURN_WITNESS { U64 route,revision,waypoint,request_receipt,receipt; EVIDENCE evidence; };
+        constexpr RECORD RETURN(RECORD r,RETURN_WITNESS w) noexcept {
+            if(!r.valid||r.state!=STATE::DETOUR||r.completion||
+               !INSERT(r.original,r.request).valid||
+               w.route!=r.original.route||w.revision!=r.original.revision||
+               w.waypoint!=r.request.waypoint||w.request_receipt!=r.request.receipt||
+               !w.receipt||w.receipt==r.request.receipt||w.evidence!=EVIDENCE::VERIFIED)return r;
+            r.state=STATE::RETURNED;r.completion=w.receipt;return r;
+        }
+        constexpr RESULT<PLAN> RESUME(const RECORD& r,U64 refreshed_revision) noexcept {
+            if(!r.valid||r.state!=STATE::RETURNED||!r.completion||
+               r.completion==r.request.receipt||!INSERT(r.original,r.request).valid||
+               refreshed_revision!=r.original.revision)return {{},EVIDENCE::REJECTED};
+            return {r.original,EVIDENCE::VERIFIED};
+        }
+        // A changed source revision requires ALONZ replanning, not blind resume.
+        inline constexpr PLAN example{1,2,10,30,4};
+        inline constexpr auto diverted=INSERT(example,{1,2,20,5,EVIDENCE::VERIFIED});
+        inline constexpr auto returned=RETURN(diverted,{1,2,20,5,6,EVIDENCE::VERIFIED});
+        static_assert(diverted.valid&&diverted.state==STATE::DETOUR);
+        static_assert(RESUME(diverted,2).WITNESS==EVIDENCE::REJECTED);
+        static_assert(RESUME(returned,2).VALUE.active==10);
+        static_assert(RESUME(returned,2).VALUE.destination==30);
+        static_assert(RESUME(returned,2).VALUE.cursor==4);
+        static_assert(RESUME(returned,3).WITNESS==EVIDENCE::REJECTED);
+        static_assert(RETURN(diverted,{1,2,20,5,5,EVIDENCE::VERIFIED}).state==STATE::DETOUR);
+    }
+
+    namespace THEORYSWITCH {
+        // Exact quarter-turn lattice model; 3333 remains display calibration only.
+        struct XYZ { I64 x,y,z; };
+        constexpr bool BOUNDED(XYZ p) noexcept {
+            return p.x>=-1000000000LL&&p.x<=1000000000LL&&
+                   p.y>=-1000000000LL&&p.y<=1000000000LL&&
+                   p.z>=-1000000000LL&&p.z<=1000000000LL;
+        }
+        constexpr XYZ XTURN(XYZ p) noexcept {return {p.x,-p.z,p.y};}
+        constexpr XYZ YTURN(XYZ p) noexcept {return {p.z,p.y,-p.x};}
+        constexpr XYZ TURN(XYZ p,U8 x,U8 y,bool inverse=false) noexcept {
+            if(!BOUNDED(p)||x>3||y>3)return {};
+            if(!inverse){for(U8 i=0;i<x;++i)p=XTURN(p);for(U8 i=0;i<y;++i)p=YTURN(p);}
+            else {for(U8 i=0;i<(4-y)%4;++i)p=YTURN(p);for(U8 i=0;i<(4-x)%4;++i)p=XTURN(p);}
+            return p;
+        }
+        struct HUTCH { XYZ source; U64 route,sequence; };
+        struct RELEASE { HUTCH original; XYZ folded; U8 x,y; U64 captured,width,residual; bool valid; };
+        constexpr RELEASE TX(HUTCH h,U8 x,U8 y,U64 width) noexcept {
+            if(!BOUNDED(h.source)||!h.route||!h.sequence||x>3||y>3||!width||width>(~U64(0))/2)return {};
+            const U64 caught=width*2;
+            return {h,TURN(h.source,x,y),x,y,caught,caught/2,caught%2,true};
+        }
+        constexpr bool BiDi(const RELEASE& r) noexcept {
+            if(!r.valid||!BOUNDED(r.folded)||!r.original.route||!r.original.sequence||
+               r.x>3||r.y>3||!r.width||r.width>(~U64(0))/2||
+               r.captured!=2*r.width||r.residual)return false;
+            const auto p=TURN(r.folded,r.x,r.y,true);
+            return p.x==r.original.source.x&&p.y==r.original.source.y&&p.z==r.original.source.z;
+        }
+        static_assert(BiDi(TX({{1,2,3},1,1},1,2,4)));
+        static_assert(!TX({{1,2,3},1,1},1,2,~U64(0)).valid);
+    }
+
+
+    // Project-local name for a rejected-residual catcher, not a physical mechanism.
+    namespace SMEGMA_CATCHER {
+        enum class SIGNALUM:U8 { UNKNOWN, CLEAN, LOSS, DUPLICATE, REORDER,
+            GUARD_BREACH, TRANSFORM_ERROR, ROUTE_ERROR };
+        struct GUARD { U64 route,expected_sequence,max_width; };
+        struct RECEIPT { THEORYSWITCH::RELEASE original; GUARD guard;
+            SIGNALUM signal; U64 missing; bool release; };
+        constexpr RECEIPT CHECK(THEORYSWITCH::RELEASE r,GUARD g) noexcept {
+            RECEIPT out{r,g,SIGNALUM::UNKNOWN,0,false};
+            if(!g.route||!g.expected_sequence||!g.max_width)return out;
+            if(r.original.route!=g.route){out.signal=SIGNALUM::ROUTE_ERROR;return out;}
+            if(!r.original.sequence){out.signal=SIGNALUM::UNKNOWN;return out;}
+            if(r.original.sequence>g.expected_sequence){
+                out.signal=SIGNALUM::LOSS;out.missing=r.original.sequence-g.expected_sequence;return out;
+            }
+            if(r.original.sequence<g.expected_sequence){out.signal=SIGNALUM::REORDER;return out;}
+            if(!r.width||r.width>g.max_width){out.signal=SIGNALUM::GUARD_BREACH;return out;}
+            if(!THEORYSWITCH::BiDi(r)){out.signal=SIGNALUM::TRANSFORM_ERROR;return out;}
+            out.signal=SIGNALUM::CLEAN;out.release=true;return out;
+        }
+        // Lossless residual classification, not a nonlinear companding curve.
+        // No inferred duplicate identity, physical guardband or authentication.
+        constexpr bool ERROR_CHECK(const RECEIPT& r) noexcept {
+            return CHECK(r.original,r.guard).release;
+        }
+        inline constexpr auto sample=THEORYSWITCH::TX({{1,2,3},1,5},1,2,4);
+        static_assert(CHECK(sample,{1,5,4}).release);
+        static_assert(CHECK(sample,{1,3,4}).missing==2);
+        static_assert(CHECK(sample,{1,3,4}).signal==SIGNALUM::LOSS);
+        static_assert(CHECK(sample,{1,6,4}).signal==SIGNALUM::REORDER);
+        static_assert(CHECK(sample,{1,5,3}).signal==SIGNALUM::GUARD_BREACH);
+        static_assert(CHECK(sample,{2,5,4}).signal==SIGNALUM::ROUTE_ERROR);
+        static_assert(!CHECK(sample,{}).release);
+    }
+    namespace ERROR_COMPANDER = SMEGMA_CATCHER;
+
+
+    namespace SMEGMA_CATCHER::DICKFOLD {
+        inline constexpr U32 CAPACITY=RIBOSOME::DIMENSIONS;
+        enum class ACTION:U8 { COLD, NOP, PASS, FOLD_REQUIRED, HOLD };
+        struct LANE { bool hot,occupied; U64 jaggies;
+            THEORYSWITCH::RELEASE payload; GUARD guard; };
+        struct WITNESS { LANE original; RECEIPT checked; ACTION action; };
+        constexpr WITNESS INSPECT(LANE l) noexcept {
+            WITNESS w{l,{},ACTION::COLD};
+            if(l.jaggies){w.action=ACTION::FOLD_REQUIRED;return w;}
+            if(!l.hot){if(l.occupied)w.action=ACTION::HOLD;return w;}
+            if(!l.occupied){w.action=ACTION::NOP;return w;}
+            w.checked=CHECK(l.payload,l.guard);
+            w.action=w.checked.release?ACTION::PASS:ACTION::FOLD_REQUIRED;
+            return w;
+        }
+        struct BANK { LANE lanes[CAPACITY]; U32 count; };
+        struct SWEEP { WITNESS lanes[CAPACITY]; U32 count,hot,occupied,nop,passed,pending; bool valid; };
+        constexpr SWEEP LOOP(const BANK& b) noexcept {
+            SWEEP s{};
+            if(b.count>CAPACITY)return s;
+            s.count=b.count;s.valid=true;
+            for(U32 i=0;i<b.count;++i){
+                s.lanes[i]=INSPECT(b.lanes[i]);
+                s.hot+=b.lanes[i].hot?1u:0u;
+                s.occupied+=b.lanes[i].occupied?1u:0u;
+                const auto a=s.lanes[i].action;
+                s.nop+=a==ACTION::NOP?1u:0u;
+                s.passed+=a==ACTION::PASS?1u:0u;
+                s.pending+=(a==ACTION::FOLD_REQUIRED||a==ACTION::HOLD)?1u:0u;
+            }
+            return s;
+        }
+        // JAGGIES is caller-reported discrete residual count, not measured aliasing.
+        // A sweep retains original evidence; no automatic clearance or disposal.
+        constexpr bool CLOSED(const SWEEP& s) noexcept {
+            return s.valid&&s.pending==0;
+        }
+        constexpr bool FIXTURE() noexcept {
+            BANK b{};b.count=CAPACITY;
+            for(U32 i=0;i<CAPACITY;++i)b.lanes[i].hot=true;
+            b.lanes[98].jaggies=1;
+            const auto s=LOOP(b);
+            if(s.hot!=99||s.nop!=98||s.pending!=1||CLOSED(s))return false;
+            if(s.lanes[98].original.jaggies!=1)return false;
+            b.lanes[98].jaggies=0;
+            const auto clean=LOOP(b);
+            if(!CLOSED(clean)||clean.nop!=99)return false;
+            b.count=100;return !LOOP(b).valid;
+        }
+        static_assert(FIXTURE());
+        static_assert(INSPECT({true,false,0,{},{}}).action==ACTION::NOP);
+        static_assert(INSPECT({true,true,0,sample,{1,5,4}}).action==ACTION::PASS);
+        static_assert(INSPECT({false,false,1,{},{}}).action==ACTION::FOLD_REQUIRED);
+    }
+
+
+    namespace BOOLEANSTAR::RECYCLER {
+        inline constexpr U8 MASK=15;
+        enum VERTEX:U8 { CATCH=1,FOLD=2,RECOVER=4,REDIRECT=8 };
+        constexpr U8 NEXT(U8 e) noexcept {
+            if(e>MASK)return 0xFF;
+            const U32 missing=MASK^e;
+            return U8(missing&(U32(0)-missing));
+        }
+        // nBIT: exact extent; no native 128-bit extension.
+        template<U32 N> struct REGISTER {
+            static_assert(N>0 && N%4==0);
+            static constexpr U32 WORDS=1+(N-1)/64;
+            U64 word[WORDS]{};
+            constexpr bool canonical() const noexcept {
+                if constexpr(N%64) return (word[WORDS-1]>>(N%64))==0;
+                else return true;
+            }
+            constexpr U8 get(U32 lane) const noexcept {
+                if(lane>=N/4||!canonical())return 0xFF;
+                return U8((word[lane/16]>>((lane%16)*4))&15);
+            }
+            constexpr bool put(U32 lane,U8 e) noexcept {
+                if(lane>=N/4||e>15||!canonical())return false;
+                const U32 shift=(lane%16)*4;
+                word[lane/16]=(word[lane/16]&~(U64(15)<<shift))|(U64(e)<<shift);
+                return true;
+            }
+            constexpr bool closed() const noexcept {
+                if(!canonical())return false;
+                for(U32 i=0;i<N/4;++i)if(get(i)!=15)return false;
+                return true;
+            }
+        };
+        using BIT16=REGISTER<16>;
+        using BIT32=REGISTER<32>;
+        using BIT64=REGISTER<64>;
+        using BIT128=REGISTER<128>;
+        // BITLESS means width-independent vertex representation, not zero information.
+        struct BITLESS {bool caught,folded,recovered,redirected;};
+        constexpr U8 PACK(BITLESS b) noexcept {
+            return U8(U8(b.caught)|(U8(b.folded)<<1)|(U8(b.recovered)<<2)|(U8(b.redirected)<<3));
+        }
+        constexpr BITLESS UNPACK(U8 e) noexcept {
+            return {bool(e&1),bool(e&2),bool(e&4),bool(e&8)};
+        }
+        constexpr bool CLOSED(BITLESS b) noexcept {return PACK(b)==MASK;}
+        template<U32 N> constexpr bool FIXTURE() noexcept {
+            REGISTER<N> r{};
+            for(U32 i=0;i<N/4;++i){
+                for(U8 e=0;e<16;++e){
+                    if(!r.put(i,e)||r.get(i)!=e||PACK(UNPACK(e))!=e)return false;
+                    U8 expected=0;
+                    for(U8 bit=1;bit<=8;bit=U8(bit*2))if(!(e&bit)){expected=bit;break;}
+                    if(NEXT(e)!=expected)return false;
+                    for(U32 j=0;j<N/4;++j)if(j!=i&&r.get(j)!=(j<i?15:0))return false;
+                }
+            }
+            return r.closed()&&!r.put(N/4,15)&&!r.put(0,16)&&r.get(N/4)==0xFF;
+        }
+        static_assert(FIXTURE<16>());
+        static_assert(FIXTURE<32>());
+        static_assert(FIXTURE<64>());
+        static_assert(FIXTURE<128>());
+        static_assert(FIXTURE<132>());
+        static_assert(FIXTURE<396>()); // 99 logical recyclers.
+        static_assert(NEXT(16)==0xFF);
+        // Evidence is caller supplied; no energy or authentication claim.
+    }
+
+
+    namespace BOOLEANSTAR::RECYCLER::QUBITS {
+        // Classical Q-indexed recycler vertices. VEC9A original archive is
+        // provenance only; maintained DONBASS supplies the timing contract.
+        using CycleTick=::SWE::DONBASS::CycleTick;
+        struct Q { CycleTick inception,intercept,elapsed; };
+        constexpr RESULT<Q> CAPTURE(const ::SWE::DONBASS::Vec9a& v) noexcept {
+            if(v.B!=&v||!v.Q||v.zQ<v.Q||v.b!=v.zQ-v.Q||v.b!=3)
+                return {{},EVIDENCE::REJECTED};
+            return {{v.Q,v.zQ,v.b},EVIDENCE::VERIFIED};
+        }
+        constexpr bool VALID(Q q) noexcept {
+            return q.inception&&q.intercept>=q.inception&&
+                q.elapsed==3&&q.intercept-q.inception==q.elapsed;
+        }
+        struct CELL { Q epoch; U32 lane; BITLESS vertices; };
+        template<U32 N> struct PYRAMID {
+            static_assert(N>0);
+            CELL cells[N]{};
+            constexpr bool bind(U32 lane,Q q,BITLESS v) noexcept {
+                if(lane>=N||!VALID(q)||cells[lane].epoch.inception)return false;
+                cells[lane]={q,lane,v};return true;
+            }
+            constexpr RESULT<U8> NEXT(U32 lane,Q q) const noexcept {
+                if(lane>=N||!VALID(q))return {0,EVIDENCE::REJECTED};
+                const auto& c=cells[lane];
+                if(c.lane!=lane||!VALID(c.epoch)||c.epoch.inception!=q.inception||
+                   c.epoch.intercept!=q.intercept)return {0,EVIDENCE::REJECTED};
+                return {RECYCLER::NEXT(PACK(c.vertices)),EVIDENCE::VERIFIED};
+            }
+        };
+        constexpr bool FIXTURE() noexcept {
+            ::SWE::DONBASS::CascadeContext ctx{100,100};
+            ::SWE::DONBASS::SLOT slot;
+            const auto* v=::SWE::DONBASS::COSMICIK(&ctx,slot,nullptr,3,1,2);
+            if(!v)return false;
+            const auto q=CAPTURE(*v);
+            if(q.WITNESS!=EVIDENCE::VERIFIED||q.VALUE.inception!=1||
+               q.VALUE.intercept!=4||q.VALUE.elapsed!=3)return false;
+            PYRAMID<99> p{};
+            if(!p.bind(98,q.VALUE,{true,true,false,false}))return false;
+            if(p.bind(98,q.VALUE,{}))return false;
+            return p.NEXT(98,q.VALUE).VALUE==RECOVER&&
+               p.NEXT(97,q.VALUE).WITNESS==EVIDENCE::REJECTED&&
+               p.NEXT(98,{2,5,3}).WITNESS==EVIDENCE::REJECTED&&
+               p.NEXT(99,q.VALUE).WITNESS==EVIDENCE::REJECTED;
+        }
+        static_assert(FIXTURE());
+        inline constexpr bool PHYSICAL_QUBITS=false;
+    }
+
+
+    namespace INDUSTRIAL_REVOLUTION {
+        namespace R=BOOLEANSTAR::RECYCLER;
+        namespace T=THEORYSWITCH;
+        namespace D=SMEGMA_CATCHER::DICKFOLD;
+        using Q=R::QUBITS::Q;
+        constexpr bool SAME(Q a,Q b) noexcept {
+            return R::QUBITS::VALID(a)&&R::QUBITS::VALID(b)&&
+                a.inception==b.inception&&a.intercept==b.intercept&&a.elapsed==b.elapsed;
+        }
+        namespace LADDERDI {
+            inline constexpr U32 WIDTHS[]{16,32,64,128,132,396};
+            constexpr U32 FIXTURES(U32 width) noexcept {return width%4?0:width*4;}
+            constexpr U32 TOTAL() noexcept {U32 n=0;for(auto w:WIDTHS)n+=FIXTURES(w);return n;}
+            static_assert(TOTAL()==3072&&TOTAL()*3==9216);
+            template<U32 N> constexpr bool BiDi(const R::REGISTER<N>& source) noexcept {
+                if(!source.canonical())return false;
+                R::REGISTER<N> restored{};
+                for(U32 i=N/4;i>0;--i){
+                    const auto e=source.get(i-1);
+                    if(e>15||!restored.put(i-1,R::PACK(R::UNPACK(e))))return false;
+                }
+                for(U32 i=0;i<source.WORDS;++i)if(source.word[i]!=restored.word[i])return false;
+                return true;
+            }
+        }
+        // QuByte is the admitted full source; Qbyte is the inverse-path receipt.
+        // QBIT retains the original evidence. No arbitrary compression claim.
+        struct QuByte { U64 source,route,protocol; Q time; T::XYZ position;
+            U8 x,y; U64 width,sequence; R::BITLESS recycler; };
+        struct Qbyte { U64 source,route,protocol; Q time; T::RELEASE received;
+            U64 receipt; };
+        struct PiPiPi { bool forward,inverse,repeatability; };
+        struct QBIT { QuByte original; Qbyte inverse; PiPiPi witness; bool integrity; };
+        constexpr bool XYZ_SAME(T::XYZ a,T::XYZ b) noexcept {
+            return a.x==b.x&&a.y==b.y&&a.z==b.z;
+        }
+        constexpr bool RELEASE_SAME(const T::RELEASE& a,const T::RELEASE& b) noexcept {
+            return a.valid==b.valid&&XYZ_SAME(a.original.source,b.original.source)&&
+                XYZ_SAME(a.folded,b.folded)&&a.original.route==b.original.route&&
+                a.original.sequence==b.original.sequence&&a.x==b.x&&a.y==b.y&&
+                a.captured==b.captured&&a.width==b.width&&a.residual==b.residual;
+        }
+        constexpr QBIT TALON(QuByte tx,Qbyte rx,Qbyte repeat,
+            SMEGMA_CATCHER::GUARD guard) noexcept {
+            QBIT out{tx,rx,{},false};
+            if(!tx.source||!tx.route||!tx.protocol||!rx.receipt||!repeat.receipt||
+               rx.receipt==repeat.receipt||tx.source!=rx.source||tx.source!=repeat.source||
+               tx.route!=rx.route||tx.route!=repeat.route||tx.protocol!=rx.protocol||
+               tx.protocol!=repeat.protocol||!SAME(tx.time,rx.time)||!SAME(tx.time,repeat.time)||
+               guard.route!=tx.route||guard.expected_sequence!=tx.sequence)return out;
+            const auto expected=T::TX({tx.position,tx.route,tx.sequence},tx.x,tx.y,tx.width);
+            out.witness.forward=expected.valid&&RELEASE_SAME(expected,rx.received);
+            out.witness.inverse=SMEGMA_CATCHER::CHECK(rx.received,guard).release&&
+                XYZ_SAME(T::TURN(rx.received.folded,tx.x,tx.y,true),tx.position);
+            out.witness.repeatability=RELEASE_SAME(expected,repeat.received)&&
+                SMEGMA_CATCHER::CHECK(repeat.received,guard).release;
+            out.integrity=out.witness.forward&&out.witness.inverse&&out.witness.repeatability&&
+                R::CLOSED(tx.recycler);
+            return out;
+        }
+        // A prediction is never evidence of observed repeatability.
+        struct FORECAST { T::XYZ proposed; U64 model,source; };
+        // Logical capacity redistribution only. No physical energy claim.
+        struct POOL { U64 available; };
+        struct RECOVERY { U64 source,receipt,units; EVIDENCE qualification; };
+        struct REDISTRIBUTION { POOL next; RECOVERY original; U64 moved; bool valid; };
+        constexpr REDISTRIBUTION REDIRECT(POOL cold,RECOVERY r) noexcept {
+            if(!r.source||!r.receipt||!r.units||r.qualification!=EVIDENCE::VERIFIED||
+                r.units>cold.available)return {cold,r,0,false};
+            return {{cold.available-r.units},r,r.units,true};
+        }
+        // Namespaced nested detour stack, bounded and LIFO. No automatic merge.
+        namespace DETOUR=GLONASS::DETOUR;
+        struct STACK {
+            DETOUR::RECORD frames[2]{}; U32 depth{};
+            constexpr bool PUSH(DETOUR::PLAN p,DETOUR::REQUEST r) noexcept {
+                if(depth>=2)return false;
+                if(depth&&(frames[depth-1].state!=DETOUR::STATE::DETOUR||
+                    p.active!=frames[depth-1].request.waypoint||
+                    p.route!=frames[depth-1].original.route||
+                    p.revision!=frames[depth-1].original.revision))return false;
+                const auto f=DETOUR::INSERT(p,r);if(!f.valid)return false;
+                frames[depth++]=f;return true;
+            }
+            constexpr RESULT<DETOUR::PLAN> POP(DETOUR::RETURN_WITNESS w,U64 revision) noexcept {
+                if(!depth||depth>2)return {{},EVIDENCE::REJECTED};
+                const auto closed=DETOUR::RETURN(frames[depth-1],w);
+                const auto p=DETOUR::RESUME(closed,revision);
+                if(p.WITNESS==EVIDENCE::VERIFIED){frames[depth-1]=closed;--depth;}
+                return p;
+            }
+        };
+        constexpr bool FIXTURE() noexcept {
+            const QuByte tx{1,2,3,{1,4,3},{1,-2,3},1,2,4,5,{true,true,true,true}};
+            const auto t=T::TX({tx.position,2,5},1,2,4);
+            const Qbyte rx{1,2,3,{1,4,3},t,6}, rep{1,2,3,{1,4,3},t,7};
+            if(!TALON(tx,rx,rep,{2,5,4}).integrity||TALON(tx,rx,rx,{2,5,4}).integrity)return false;
+            auto wrong=rep;wrong.received.folded.x+=1;
+            if(TALON(tx,rx,wrong,{2,5,4}).integrity)return false;
+            if(TALON(tx,rx,rep,{2,6,4}).integrity)return false;
+            STACK s{};
+            if(!s.PUSH({1,2,10,30,4},{1,2,20,5,EVIDENCE::VERIFIED})||
+               !s.PUSH({1,2,20,30,4},{1,2,25,8,EVIDENCE::VERIFIED}))return false;
+            if(s.POP({1,2,20,5,6,EVIDENCE::VERIFIED},2).WITNESS!=EVIDENCE::REJECTED)return false;
+            if(s.POP({1,2,25,8,9,EVIDENCE::VERIFIED},2).VALUE.active!=20||s.depth!=1)return false;
+            if(s.POP({1,2,20,5,6,EVIDENCE::VERIFIED},2).VALUE.active!=10||s.depth)return false;
+            R::BIT128 b{};return b.put(31,13)&&LADDERDI::BiDi(b)&&
+                REDIRECT({5},{1,2,3,EVIDENCE::VERIFIED}).next.available==2&&
+                !REDIRECT({2},{1,2,3,EVIDENCE::VERIFIED}).valid;
+        }
+        static_assert(FIXTURE());
+        inline constexpr bool PHYSICAL_QUBIT=false, NATIVE_VERIFIED=false,
+            INDEPENDENT_REPEATABILITY_VERIFIED=false;
+    }
+
+
+    namespace INDUSTRIAL_REVOLUTION::QBYTER {
+        // STD-free adaptation of the documented MINZA/NINZA/PING 9x6 braid.
+        // CCE/CCO/CCP exact applicable manufacturing clauses unresolved.
+        inline constexpr U32 LANES=9,COLUMNS=6;
+        struct FRAME { U8 data[LANES][COLUMNS]; U64 source,route,sequence; };
+        struct MINZA { U64 source,route,sequence; EVIDENCE authorization; };
+        struct NINZA { FRAME primary,mirror; };
+        struct PING { U8 braid[LANES*COLUMNS]; };
+        constexpr U32 lane(U32 c,U32 p) noexcept {
+            const U32 s=(p+c)%LANES;return c%2?LANES-1-s:s;
+        }
+        constexpr bool SAME_FRAME(const FRAME& a,const FRAME& b) noexcept {
+            if(a.source!=b.source||a.route!=b.route||a.sequence!=b.sequence)return false;
+            for(U32 i=0;i<LANES;++i)for(U32 j=0;j<COLUMNS;++j)
+                if(a.data[i][j]!=b.data[i][j])return false;
+            return true;
+        }
+        constexpr PING TX(const FRAME& f) noexcept {
+            PING p{};for(U32 c=0;c<COLUMNS;++c)for(U32 i=0;i<LANES;++i)
+                p.braid[c*LANES+i]=f.data[lane(c,i)][c];
+            return p;
+        }
+        constexpr FRAME RX(PING p,MINZA g) noexcept {
+            FRAME f{{},g.source,g.route,g.sequence};
+            for(U32 c=0;c<COLUMNS;++c)for(U32 i=0;i<LANES;++i)
+                f.data[lane(c,i)][c]=p.braid[c*LANES+i];
+            return f;
+        }
+        struct RECTIFIED { FRAME restored; bool mirror_match,ping_match,release; };
+        constexpr RECTIFIED RECTIFY(const QBIT& q,MINZA g,const NINZA& n,PING observed) noexcept {
+            RECTIFIED out{};
+            if(!q.integrity||!q.original.source||!q.original.route||!q.original.sequence||
+                g.authorization!=EVIDENCE::VERIFIED||g.source!=q.original.source||
+                g.route!=q.original.route||g.sequence!=q.original.sequence||
+                n.primary.source!=g.source||n.primary.route!=g.route||n.primary.sequence!=g.sequence)return out;
+            out.restored=RX(observed,g);
+            out.mirror_match=SAME_FRAME(n.primary,n.mirror);
+            out.ping_match=SAME_FRAME(n.primary,out.restored);
+            out.release=out.mirror_match&&out.ping_match;
+            return out;
+        }
+        constexpr bool FIXTURE() noexcept {
+            const QuByte tx{1,2,3,{1,4,3},{1,-2,3},1,2,4,5,{true,true,true,true}};
+            const auto t=T::TX({tx.position,2,5},1,2,4);
+            const auto q=TALON(tx,{1,2,3,{1,4,3},t,6},{1,2,3,{1,4,3},t,7},{2,5,4});
+            FRAME f{{},1,2,5};
+            for(U32 i=0;i<LANES;++i)for(U32 j=0;j<COLUMNS;++j)f.data[i][j]=U8(i*COLUMNS+j);
+            const MINZA g{1,2,5,EVIDENCE::VERIFIED};
+            NINZA n{f,f};auto p=TX(f);
+            if(!RECTIFY(q,g,n,p).release)return false;
+            for(U32 i=0;i<LANES*COLUMNS;++i){auto bad=p;bad.braid[i]^=1;
+                if(RECTIFY(q,g,n,bad).release)return false;}
+            n.mirror.data[0][0]^=1;
+            return !RECTIFY(q,g,n,p).release&&!RECTIFY(q,{},NINZA{f,f},p).release;
+        }
+        static_assert(FIXTURE());
+        inline constexpr bool MANUFACTURING_CERTIFIED=false, SPEED_VERIFIED=false;
+        // Local logical subprocess contract, not a process launcher or cipher breaker.
+    }
+
+
+    namespace INDUSTRIAL_REVOLUTION::EXCURSION {
+        // Classical transport model. No hardware, physical qubit or certification claim.
+        namespace LAMBDAZE {
+            enum class STAGE:U8 { THROW,CATCH,BOUNCE };
+            struct WAVE { U64 source,route,sequence,wavelength_pm; STAGE stage; };
+            constexpr RESULT<WAVE> BOUNCE(WAVE w) noexcept {
+                if(!w.source||!w.route||!w.sequence||!w.wavelength_pm||w.stage!=STAGE::CATCH)
+                    return {w,EVIDENCE::REJECTED};
+                w.stage=STAGE::BOUNCE;return {w,EVIDENCE::VERIFIED};
+            }
+        }
+        namespace ALMBDA {
+            inline constexpr U32 N=9, CELLS=N*N;
+            constexpr U32 TX(U32 t,U32 offset) noexcept {
+                return t<N&&offset<N?(2*t+offset)%N:N;
+            }
+            constexpr U32 RX(U32 w,U32 offset) noexcept {
+                return w<N&&offset<N?((w+N-offset)*5)%N:N;
+            }
+            constexpr bool RAINBOW() noexcept {
+                bool hot=true;
+                for(U32 o=0;o<N;++o)for(U32 t=0;t<N;++t)hot &= RX(TX(t,o),o)==t;
+                return hot;
+            }
+            static_assert(RAINBOW());
+            struct CHANNEL { U64 route,frequency_hz,rate_mbps,source,destination; EVIDENCE qualification; };
+            constexpr bool BOND(CHANNEL a,CHANNEL b) noexcept {
+                bool hot=true;
+                hot &= a.route!=0&&a.route==b.route;
+                hot &= a.source!=0&&a.destination!=0&&a.source!=a.destination;
+                hot &= a.source==b.destination&&a.destination==b.source;
+                hot &= a.frequency_hz!=0&&b.frequency_hz!=0&&a.frequency_hz!=b.frequency_hz;
+                hot &= a.rate_mbps!=0&&a.rate_mbps==b.rate_mbps;
+                hot &= a.qualification==EVIDENCE::VERIFIED&&b.qualification==EVIDENCE::VERIFIED;
+                return hot;
+            }
+            // Candidate allocation only, not a throughput or hardware claim.
+            inline constexpr U32 CWDM_SLOTS=18,E4R_CORES=2,E4R_WAVES=2,E44R_WAVES=8;
+            inline constexpr U32 E44R_CHANNELS=E4R_CORES*E44R_WAVES;
+            inline constexpr U32 E44R_NM[]{1471,1491,1511,1531,1551,1571,1591,1611};
+            static_assert(E44R_CHANNELS==16&&CWDM_SLOTS-E44R_WAVES==10);
+        }
+        namespace DUTCH_FOLD {
+            constexpr U32 COUNTER(U32 x) noexcept {return x<9?8-x:9;}
+            constexpr bool CONTENTION(U32 x) noexcept {return x==4;}
+            static_assert(COUNTER(COUNTER(0))==0&&COUNTER(4)==4&&COUNTER(9)==9);
+        }
+        namespace DIAGONAL_FOLD {
+            struct POINT {U32 row,col;};
+            constexpr bool VALID(POINT p) noexcept {return p.row<9&&p.col<9;}
+            constexpr bool UP(POINT p) noexcept {return VALID(p)&&p.row+p.col==8;}
+            constexpr bool DOWN(POINT p) noexcept {return VALID(p)&&p.row==p.col;}
+            constexpr bool CROSS(POINT p) noexcept {return UP(p)&&DOWN(p);}
+            static_assert(CROSS({4,4})&&!CROSS({3,4}));
+        }
+        namespace SPINDLE_FILAMENT_THREAD {
+            struct FILAMENT { I64 up,down; EVIDENCE core,cladding,jacket; };
+            constexpr bool BiDi(FILAMENT f) noexcept {
+                return f.up>0&&f.up<=90&&f.down==-f.up;
+            }
+            static_assert(BiDi({45,-45,{},{},{}}));
+        }
+        namespace SOCK {
+            enum class MODE:U8 { OPTICAL_DIFFUSER,ACOUSTIC_TRANSDUCER,ACOUSTIC_DIFFUSER,FILTER };
+            struct BOUNDARY { MODE mode; EVIDENCE material,thermal,exposure; };
+            constexpr bool MINZA(BOUNDARY b) noexcept {
+                bool hot=true;
+                hot &= U8(b.mode)<=U8(MODE::FILTER);
+                hot &= b.material==EVIDENCE::VERIFIED;
+                hot &= b.thermal==EVIDENCE::VERIFIED;
+                hot &= b.exposure==EVIDENCE::VERIFIED;
+                return hot;
+            }
+        }
+        namespace P_TRAP {
+            struct CHANNEL { EVIDENCE clear,barrier,balanced,authorized,ready; };
+            constexpr bool MINZA(CHANNEL c) noexcept {
+                bool hot=true;
+                hot &= c.clear==EVIDENCE::VERIFIED;
+                hot &= c.barrier==EVIDENCE::VERIFIED;
+                hot &= c.balanced==EVIDENCE::VERIFIED;
+                hot &= c.authorized==EVIDENCE::VERIFIED;
+                hot &= c.ready==EVIDENCE::VERIFIED;
+                return hot;
+            }
+        }
+        namespace GUARDED {
+            enum class ORIENTATION:U8 { HORIZONTAL,VERTICAL,BiDIAGONAL,COUNTER_BiDIAGONAL };
+            enum class DISTRIBUTION:U8 { OMNI,SECTOR,DIRECTIONAL };
+            struct Q { U64 source,route,sequence; ORIENTATION orientation; DISTRIBUTION distribution; };
+            struct BOUNDARY { EVIDENCE core,cladding,jacket,filter,minza,ninza,regulatory; };
+            constexpr bool MINZA(Q q,BOUNDARY b) noexcept {
+                bool hot=true;
+                hot &= q.source!=0&&q.route!=0&&q.sequence!=0;
+                hot &= U8(q.orientation)<4&&U8(q.distribution)<3;
+                hot &= b.core==EVIDENCE::VERIFIED&&b.cladding==EVIDENCE::VERIFIED;
+                hot &= b.jacket==EVIDENCE::VERIFIED&&b.filter==EVIDENCE::VERIFIED;
+                hot &= b.minza==EVIDENCE::VERIFIED&&b.ninza==EVIDENCE::VERIFIED;
+                hot &= b.regulatory==EVIDENCE::VERIFIED;
+                return hot;
+            }
+            inline constexpr U32 CONFIGURATIONS=9*9*4*3, CODE_ADDRESSES=9*9*9*9;
+            static_assert(CONFIGURATIONS==972&&CODE_ADDRESSES==6561);
+            namespace CRICKET {
+                enum class SIGNAL:U8 { NOP,HOLD,FOLD,PING,DOUBLE_CRICKET,TRIPLE_CRICKET,TRIPPLE_cRICKET,STOP };
+                enum class STATE:U8 { ACTIVE,SLEEP_PENDING,SLEEP,WAKE_PENDING };
+                struct TRIPLE_CRICKET { static constexpr U8 P_HATCH=1; static constexpr STATE INTENT=STATE::SLEEP_PENDING; };
+                struct TRIPPLE_cRICKET { static constexpr U8 P_HATCH=2; };
+                struct SESSION { EVIDENCE authorization,boundary,ready; U32 budget; STATE state; };
+                struct DECISION { SIGNAL signal; U32 remaining; STATE state; };
+                constexpr DECISION NEXT(SESSION s,SIGNAL request) noexcept {
+                    if(s.authorization!=EVIDENCE::VERIFIED||s.boundary!=EVIDENCE::VERIFIED)
+                        return {SIGNAL::STOP,s.budget,s.state};
+                    if(s.ready!=EVIDENCE::VERIFIED||U8(s.state)>3||U8(request)>7)
+                        return {SIGNAL::HOLD,s.budget,s.state};
+                    if(request==SIGNAL::TRIPLE_CRICKET&&s.state==STATE::ACTIVE)
+                        return {request,s.budget,STATE::SLEEP_PENDING};
+                    if(s.state!=STATE::ACTIVE&&request!=SIGNAL::STOP)
+                        return {SIGNAL::HOLD,s.budget,s.state};
+                    if(request==SIGNAL::DOUBLE_CRICKET||request==SIGNAL::TRIPPLE_cRICKET||
+                       request==SIGNAL::FOLD||request==SIGNAL::PING)
+                        return s.budget?DECISION{request,s.budget-1,s.state}:DECISION{SIGNAL::HOLD,0,s.state};
+                    return {request,s.budget,s.state};
+                }
+                static_assert(TRIPLE_CRICKET::P_HATCH==1&&TRIPPLE_cRICKET::P_HATCH==2);
+            }
+            namespace SHIELDED {
+                struct COPPER { EVIDENCE provenance,physical,shield,crosstalk,insertion,reflection,emsec,encryption,authentication; };
+                constexpr bool MINZA(COPPER c) noexcept {
+                    bool hot=true;
+                    hot &= c.provenance==EVIDENCE::VERIFIED&&c.physical==EVIDENCE::VERIFIED;
+                    hot &= c.shield==EVIDENCE::VERIFIED&&c.crosstalk==EVIDENCE::VERIFIED;
+                    hot &= c.insertion==EVIDENCE::VERIFIED&&c.reflection==EVIDENCE::VERIFIED;
+                    hot &= c.emsec==EVIDENCE::VERIFIED&&c.encryption==EVIDENCE::VERIFIED&&c.authentication==EVIDENCE::VERIFIED;
+                    return hot;
+                }
+            }
+            namespace DUTCH_TRIHORN {
+                struct YIN {EVIDENCE exposure,leakage;};
+                struct YANG {EVIDENCE encryption,integrity;};
+                struct CORE {EVIDENCE identity,authorization;};
+                struct Q {YIN yin;YANG yang;CORE core;};
+                constexpr bool MINZA(Q q) noexcept {
+                    bool hot=true;
+                    hot &= q.yin.exposure==EVIDENCE::VERIFIED&&q.yin.leakage==EVIDENCE::VERIFIED;
+                    hot &= q.yang.encryption==EVIDENCE::VERIFIED&&q.yang.integrity==EVIDENCE::VERIFIED;
+                    hot &= q.core.identity==EVIDENCE::VERIFIED&&q.core.authorization==EVIDENCE::VERIFIED;
+                    return hot;
+                }
+            }
+            namespace INVARIANT {
+                inline constexpr bool REQUIRE_EVIDENCE=true, REQUIRE_AUTHORIZATION=true,
+                    PROTECT_INDEPENDENT_OF_FREQUENCY=true, PROTECT_INDEPENDENT_OF_COST=true;
+            }
+            namespace RF_BAND {
+                struct RANGE {U32 low_ghz,high_ghz;};
+                inline constexpr RANGE X{8,12},Q{33,50}; // conventional overlapping designations
+            }
+            namespace OPTICAL_BAND {
+                struct RANGE {U32 low_nm,high_nm;};
+                inline constexpr RANGE O{1260,1360},E{1360,1460},S{1460,1530},C{1530,1565},L{1565,1625},U{1625,1675};
+            }
+            namespace ACOUSTIC_BAND {inline constexpr U32 AUDIBLE_LOW_HZ=20,AUDIBLE_HIGH_HZ=20000;}
+            namespace EXPOSURE {
+                struct WITNESS {EVIDENCE detectable,readable,authorized;};
+                constexpr bool ACCESS(WITNESS w) noexcept {
+                    return w.authorized==EVIDENCE::VERIFIED;
+                }
+                static_assert(!ACCESS({EVIDENCE::VERIFIED,EVIDENCE::VERIFIED,EVIDENCE::UNKNOWN}));
+            }
+            constexpr bool FIXTURE() noexcept {
+                constexpr auto V=EVIDENCE::VERIFIED;
+                bool hot=true;
+                hot &= !MINZA({},{});
+                hot &= MINZA({1,2,3,ORIENTATION::BiDIAGONAL,DISTRIBUTION::SECTOR},{V,V,V,V,V,V,V});
+                hot &= !SHIELDED::MINZA({});
+                hot &= !DUTCH_TRIHORN::MINZA({});
+                hot &= DUTCH_TRIHORN::MINZA({{V,V},{V,V},{V,V}});
+                using namespace CRICKET;
+                const SESSION s{V,V,V,1,STATE::ACTIVE};
+                hot &= NEXT(s,SIGNAL::TRIPLE_CRICKET).state==STATE::SLEEP_PENDING;
+                hot &= NEXT(s,SIGNAL::TRIPPLE_cRICKET).remaining==0;
+                hot &= NEXT({V,V,V,0,STATE::ACTIVE},SIGNAL::TRIPPLE_cRICKET).signal==SIGNAL::HOLD;
+                hot &= NEXT({},SIGNAL::TRIPPLE_cRICKET).signal==SIGNAL::STOP;
+                return hot;
+            }
+            static_assert(FIXTURE());
+        }
+        // Three nested checkpoints, source revision and distinct receipt checks.
+        namespace VOYAGE {
+            namespace D=GLONASS::DETOUR;
+            struct STACK {
+                D::RECORD frames[3]{}; U32 depth{};
+                constexpr bool PUSH(D::PLAN p,D::REQUEST r) noexcept {
+                    if(depth>=3)return false;
+                    if(depth){const auto& prev=frames[depth-1];
+                        if(prev.state!=D::STATE::DETOUR||p.active!=prev.request.waypoint||
+                           p.route!=prev.original.route||p.revision!=prev.original.revision||
+                           p.destination!=prev.original.destination||p.cursor!=prev.original.cursor)return false;}
+                    for(U32 i=0;i<depth;++i)if(frames[i].request.receipt==r.receipt)return false;
+                    const auto f=D::INSERT(p,r);if(!f.valid)return false;
+                    frames[depth++]=f;return true;
+                }
+                constexpr RESULT<D::PLAN> POP(D::RETURN_WITNESS w,U64 revision) noexcept {
+                    if(!depth||depth>3)return {{},EVIDENCE::REJECTED};
+                    for(U32 i=0;i<3;++i)if(w.receipt==frames[i].request.receipt||
+                        w.receipt==frames[i].completion)return {{},EVIDENCE::REJECTED};
+                    const auto f=D::RETURN(frames[depth-1],w);
+                    const auto p=D::RESUME(f,revision);
+                    if(p.WITNESS==EVIDENCE::VERIFIED){frames[depth-1]=f;--depth;}
+                    return p;
+                }
+            };
+            constexpr bool FIXTURE() noexcept {
+                constexpr auto V=EVIDENCE::VERIFIED;
+                STACK s{};
+                if(!s.PUSH({1,2,10,30,4},{1,2,20,5,V})||
+                   !s.PUSH({1,2,20,30,4},{1,2,25,8,V})||
+                   !s.PUSH({1,2,25,30,4},{1,2,27,11,V}))return false;
+                if(s.POP({1,2,20,5,6,V},2).WITNESS!=EVIDENCE::REJECTED)return false;
+                if(s.POP({1,2,27,11,12,V},2).VALUE.active!=25)return false;
+                if(s.POP({1,2,25,8,9,V},2).VALUE.active!=20)return false;
+                const auto p=s.POP({1,2,20,5,6,V},2);
+                return p.WITNESS==V&&p.VALUE.active==10&&p.VALUE.destination==30&&p.VALUE.cursor==4&&s.depth==0;
+            }
+            static_assert(FIXTURE());
+        }
+        // Unknown qualification remains UNKNOWN; true is the AND reduction identity only.
+        inline constexpr QUALIFICATION PHYSICAL_STATUS=QUALIFICATION::EXPLORATORY;
+        inline constexpr QUALIFICATION NATIVE_STATUS=QUALIFICATION::EXPLORATORY;
+    }
+
+
+    namespace ZERO_TRUST {
+        // Project-local SWORD/SHIELD/SELF adaptation; not terminology from NIST.
+        struct SWORD {
+            bool REQUIRE_AUTHORIZATION=true;
+            bool REQUIRE_PROPORTIONALITY=true;
+        };
+        struct SHIELD {
+            bool PROTECT_BOUNDARIES=true;
+            bool REQUIRE_VERIFICATION=true;
+        };
+        struct SELF {
+            bool PRESERVE_IDENTITY=true;
+            bool PRESERVE_AGENCY=true;
+            bool PRESERVE_RIGHT_TO_REFUSE=true;
+        };
+        struct DUTCH_TRIHORN { SWORD yang{}; SHIELD yin{}; SELF core{}; };
+        constexpr bool POLICY(const DUTCH_TRIHORN& p) noexcept {
+            bool hot=true;
+            hot &= p.yang.REQUIRE_AUTHORIZATION;
+            hot &= p.yang.REQUIRE_PROPORTIONALITY;
+            hot &= p.yin.PROTECT_BOUNDARIES;
+            hot &= p.yin.REQUIRE_VERIFICATION;
+            hot &= p.core.PRESERVE_IDENTITY;
+            hot &= p.core.PRESERVE_AGENCY;
+            hot &= p.core.PRESERVE_RIGHT_TO_REFUSE;
+            return hot;
+        }
+        // Transaction-specific evidence; never inferred from location or capability.
+        struct REQUEST { U64 subject,resource,operation,revision; };
+        struct WITNESS { REQUEST scope; EVIDENCE identity,authorization,proportionality,boundary,verification; };
+        constexpr bool MINZA(DUTCH_TRIHORN p,REQUEST r,WITNESS w) noexcept {
+            bool hot=true;
+            hot &= POLICY(p);
+            hot &= r.subject!=0&&r.resource!=0&&r.operation!=0&&r.revision!=0;
+            hot &= r.subject==w.scope.subject&&r.resource==w.scope.resource;
+            hot &= r.operation==w.scope.operation&&r.revision==w.scope.revision;
+            hot &= w.identity==EVIDENCE::VERIFIED;
+            hot &= w.authorization==EVIDENCE::VERIFIED;
+            hot &= w.proportionality==EVIDENCE::VERIFIED;
+            hot &= w.boundary==EVIDENCE::VERIFIED;
+            hot &= w.verification==EVIDENCE::VERIFIED;
+            return hot;
+        }
+        constexpr bool FIXTURE() noexcept {
+            constexpr auto V=EVIDENCE::VERIFIED;
+            const REQUEST r{1,2,3,4};
+            WITNESS w{r,V,V,V,V,V};
+            bool hot=true;
+            hot &= POLICY({});
+            hot &= !MINZA({},r,{});
+            hot &= MINZA({},r,w);
+            hot &= !MINZA({}, {1,2,3,5},w);
+            w.authorization=EVIDENCE::UNKNOWN;
+            hot &= !MINZA({},r,w);
+            DUTCH_TRIHORN p{};p.core.PRESERVE_RIGHT_TO_REFUSE=false;
+            hot &= !POLICY(p);
+            return hot;
+        }
+        static_assert(FIXTURE());
+        // Evidence supplied by external enforcement; no authentication implementation claim.
+    }
+
+    // PRIVY: exact classical cardinality; no electrical or quantum actuation.
+    namespace PRIVY {
+        constexpr U64 CELLS(U32 n) noexcept {
+            if(n<1||n>18)return 0;
+            U64 q=1;for(U32 i=0;i<n;++i)q*=3;return q;
+        }
+        template<U32 N> struct TRINITY {
+            static_assert(N>=1&&N<=18);
+            static constexpr U64 TOTAL=CELLS(N), BRANCH=TOTAL/3;
+            static constexpr U64 SWORD=BRANCH, SHIELD=BRANCH, SKALLYWAG=BRANCH;
+            static_assert(SWORD+SHIELD+SKALLYWAG==TOTAL);
+        };
+        using TRINITY1=TRINITY<1>;
+        using TRINITY2=TRINITY<2>;
+        using TRINITY3=TRINITY<3>;
+        using TRINITY4=TRINITY<4>;
+        using TRINITY5=TRINITY<5>;
+        using TRINITY6=TRINITY<6>;
+        using TRINITY7=TRINITY<7>;
+        using TRINITY8=TRINITY<8>;
+        using TRINITY9=TRINITY<9>;
+        using TRINITY10=TRINITY<10>;
+        using TRINITY11=TRINITY<11>;
+        using TRINITY12=TRINITY<12>;
+        using TRINITY13=TRINITY<13>;
+        using TRINITY14=TRINITY<14>;
+        using TRINITY15=TRINITY<15>;
+        using TRINITY16=TRINITY<16>;
+        using TRINITY17=TRINITY<17>;
+        using TRINITY18=TRINITY<18>;
+        using ARCWAVEFORMSDONOTSTANDNEARTHESEUNSAFE=TRINITY17;
+        using RAWELECTRICALCURRENTDONOTTOUCH=TRINITY18;
+        struct UNION_JACK { U32 sword=1,shield=1,skallywag=1; };
+        class ATOMIC_SELF {
+            U32 level_;
+        public:
+            constexpr explicit ATOMIC_SELF(U32 n) noexcept:level_(n){}
+            constexpr RESULT<UNION_JACK> SHROUD() const noexcept {
+                return CELLS(level_)?RESULT<UNION_JACK>{{},EVIDENCE::VERIFIED}:
+                    RESULT<UNION_JACK>{{0,0,0},EVIDENCE::REJECTED};
+            }
+        };
+        // Language-level abstraction only, not cryptographic confidentiality.
+        inline constexpr bool SIMULATION_ONLY=true;
+    }
+    namespace GLONASS::PRIVY_PIPELINE {
+        struct FRAME { U64 route,revision,sequence; U32 level; };
+        struct WITNESS {
+            FRAME scope;
+            EVIDENCE authorization,provenance,readiness;
+        };
+        constexpr bool MATCH(FRAME a,FRAME b) noexcept {
+            return a.route==b.route&&a.revision==b.revision&&
+                a.sequence==b.sequence&&a.level==b.level;
+        }
+        constexpr bool ADMIT(FRAME f,WITNESS w) noexcept {
+            return f.route&&f.revision&&f.sequence&&f.level>=1&&f.level<=16&&
+                MATCH(f,w.scope)&&w.authorization==EVIDENCE::VERIFIED&&
+                w.provenance==EVIDENCE::VERIFIED&&w.readiness==EVIDENCE::VERIFIED;
+        }
+        // Candidate network pipeline admission, never hardware execution.
+        constexpr SIGNAL DRIVER(FRAME f,WITNESS w) noexcept {
+            if(f.level>=17||!PRIVY::CELLS(f.level))return SIGNAL::STOP;
+            return ADMIT(f,w)?SIGNAL::ACK:SIGNAL::HOLD;
+        }
+        constexpr SIGNAL TONGUE(FRAME f,WITNESS w,
+            const METAL_TONGUE::TX& tx,const METAL_TONGUE::RX& rx) noexcept {
+            const auto gate=DRIVER(f,w);
+            if(gate!=SIGNAL::ACK)return gate;
+            return tx.SEQUENCE==f.sequence&&tx.SYMBOL!=U'\0'&&
+                METAL_TONGUE::BiPi(tx,rx)?SIGNAL::ACK:SIGNAL::HOLD;
+        }
+        namespace SCIENCE_LAB {
+            inline constexpr const char* LABELS[18]={
+                "TRIAD","MOLECULAR","ATOMIC","NUCLEAR","NUCLEON","HADRONIC",
+                "BARYONIC","PARTONIC","CHROMODYNAMIC","QUARKONIC","LEPTONIC",
+                "GENERATIONAL","FERMIONIC","BOSONIC","QUANTUMFIELD","QUTRITSPACE",
+                "ARCWAVEFORMSDONOTSTANDNEARTHESEUNSAFE","RAWELECTRICALCURRENTDONOTTOUCH"};
+            struct SAMPLE { U32 level; U64 cells; const char* label; };
+            constexpr RESULT<SAMPLE> MODEL(U32 n) noexcept {
+                if(!PRIVY::CELLS(n))return {{},EVIDENCE::REJECTED};
+                return {{n,PRIVY::CELLS(n),LABELS[n-1]},EVIDENCE::VERIFIED};
+            }
+            // VERIFIED means arithmetic only; physical equivalence remains unknown.
+            inline constexpr EVIDENCE PHYSICAL_EQUIVALENCE=EVIDENCE::UNKNOWN;
+        }
+        constexpr bool FIXTURE() noexcept {
+            constexpr auto V=EVIDENCE::VERIFIED;
+            U64 q=1;
+            for(U32 n=1;n<=18;++n){
+                q*=3;
+                const FRAME f{1,2,3,n};
+                const WITNESS w{f,V,V,V};
+                if(SCIENCE_LAB::MODEL(n).VALUE.cells!=q)return false;
+                if(DRIVER(f,w)!=(n<=16?SIGNAL::ACK:SIGNAL::STOP))return false;
+                if(DRIVER(f,{f,EVIDENCE::UNKNOWN,V,V})==SIGNAL::ACK)return false;
+                const auto s=PRIVY::ATOMIC_SELF(n).SHROUD();
+                if(s.WITNESS!=V||s.VALUE.sword!=1||s.VALUE.shield!=1||s.VALUE.skallywag!=1)return false;
+            }
+            const FRAME f{1,2,3,9};const WITNESS w{f,V,V,V};
+            const METAL_TONGUE::TX tx{HEARTSTAR,3,V};
+            const METAL_TONGUE::RX rx{HEARTSTAR,3,METAL_TONGUE::RESPONSE::VALID,V};
+            return TONGUE(f,w,tx,rx)==SIGNAL::ACK&&
+                TONGUE({1,3,3,9},w,tx,rx)==SIGNAL::HOLD&&
+                TONGUE(f,w,tx,{HEARTSTAR,4,METAL_TONGUE::RESPONSE::VALID,V})==SIGNAL::HOLD&&
+                DRIVER({}, {})==SIGNAL::STOP&&SCIENCE_LAB::MODEL(19).WITNESS==EVIDENCE::REJECTED;
+        }
+        static_assert(FIXTURE());
+    }
 
     constexpr bool QUALIFY_MODEL() noexcept {
 

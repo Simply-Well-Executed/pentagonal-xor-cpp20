@@ -8,3 +8,6 @@ Base surplus 265/month; payback 2500/265 months; 12-month net return 680, ROI 27
 Additional planning scenario: startup 15000, monthly revenue 3500, expenses 3000, horizon 60 months. Surplus 500; payback 30 months; net return 15000; ROI 100%. Assumptions, not verified user financial data.
 Funding example: education grant 1000, university equipment 500, cooperative 500, sponsor 500; no funding confirmed. Validate demand, local wages, import costs, insurance, licensing, safety and currency before spending.
 Commercial priorities: ELECTRICLONGA diagnostics, COOLLONGA thermal inspection, OCEANLONGA renewable services. LIGHTLONGA optical training; CAPACILONGA component testing; SOLARLONGA materials education; LASERCHROMALONGA computational optics; DREAMLONGA computational cryogenics; SPECTRALONGA spectroscopy education. Physical advanced research excluded.
+
+## MAKING_CCOTS economic qualification erratum (2026-12-07)
+See [MAKING_CCOTS_ERRATA](MAKING_CCOTS_ERRATA.md). Unqualified research remains HOLD and excluded from qualified commercial offerings. Manufacturing feasibility and economic viability are not established; energy demand may be prohibitive. Only demonstrated fabrication plus verified excessive energy cost supports an energy-cost failure finding. Synthetic arithmetic or ROI does not establish commercial PASS. Original records preserved.
