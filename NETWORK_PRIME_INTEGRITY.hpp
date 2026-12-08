@@ -5333,3 +5333,109 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::LAB::UZUMAKI8 {
     // Zero variance is not conservation: a constant nonzero residual fails KIND.
     // No flame control, fuel consumption claim, sensor I/O or physical validation.
 }
+
+// SPDX-License-Identifier: 0BSD
+// UZUMAKI8 DISPLAY/1: exact thermochemical units, canonical integer mJ.
+// A food-label Cal is a kcal, not a small cal. No percent-to-energy cast.
+// Rational inputs that cannot map to integer mJ are rejected, never rounded.
+namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::LAB::UZUMAKI8::DISPLAY {
+    enum class UNIT:U8 { MILLJOULE,JOULE,SMALL_CAL,KILOCALORIE,FOOD_CAL };
+    inline constexpr bool PRESERVE_ENERGY=true,EXACT_ONLY=true;
+    inline constexpr EVIDENCE NATIVE_EVIDENCE=EVIDENCE::UNKNOWN;
+    constexpr U64 SCALE(UNIT unit) noexcept {
+        switch(unit){
+        case UNIT::MILLJOULE:return 1;
+        case UNIT::JOULE:return 1000;
+        case UNIT::SMALL_CAL:return CALORIE_MJ;
+        case UNIT::KILOCALORIE:
+        case UNIT::FOOD_CAL:return KCAL_MJ;
+        default:return 0;
+        }
+    }
+    constexpr const char* LABEL(UNIT unit) noexcept {
+        switch(unit){
+        case UNIT::MILLJOULE:return "mJ";
+        case UNIT::JOULE:return "J";
+        case UNIT::SMALL_CAL:return "cal";
+        case UNIT::KILOCALORIE:return "kcal";
+        case UNIT::FOOD_CAL:return "Cal";
+        default:return "";
+        }
+    }
+    constexpr U64 GCD(U64 a,U64 b) noexcept {
+        while(b){const U64 t=a%b;a=b;b=t;}
+        return a;
+    }
+    struct FRACTION final {
+        U64 NUMERATOR=0,DENOMINATOR=1;
+        UNIT KIND=UNIT::MILLJOULE;
+    };
+    constexpr RESULT<FRACTION> EXACT(U64 mj,UNIT unit) noexcept {
+        FRACTION r;r.KIND=unit;
+        const U64 s=SCALE(unit);
+        if(!s)return {r,EVIDENCE::REJECTED};
+        const U64 g=GCD(mj,s);
+        r.NUMERATOR=mj/g;r.DENOMINATOR=s/g;
+        return {r,EVIDENCE::VERIFIED};
+    }
+    // Cancel denominator against both factors before multiplication.
+    constexpr RESULT<U64> CANONICAL(const FRACTION& f) noexcept {
+        const U64 s=SCALE(f.KIND);
+        if(!s||!f.DENOMINATOR)return {0,EVIDENCE::REJECTED};
+        U64 n=f.NUMERATOR,d=f.DENOMINATOR,m=s;
+        U64 g=GCD(n,d);n/=g;d/=g;
+        g=GCD(m,d);m/=g;d/=g;
+        if(d!=1||n>J::MAXIMUM/m)return {0,EVIDENCE::REJECTED};
+        return {n*m,EVIDENCE::VERIFIED};
+    }
+    constexpr RESULT<FRACTION> CONVERT(const FRACTION& f,UNIT unit) noexcept {
+        const auto q=CANONICAL(f);
+        if(q.WITNESS!=EVIDENCE::VERIFIED)return {FRACTION{},q.WITNESS};
+        return EXACT(q.VALUE,unit);
+    }
+    // Presentation-only ratio. A dimensionless percent is not an energy.
+    struct RATIO final {U64 NUMERATOR=0,DENOMINATOR=1;};
+    constexpr RESULT<RATIO> SHARE(U64 part,U64 total) noexcept {
+        RATIO r;
+        if(!total||part>total)return {r,EVIDENCE::REJECTED};
+        const U64 g=GCD(part,total);
+        r.NUMERATOR=part/g;r.DENOMINATOR=total/g;
+        return {r,EVIDENCE::VERIFIED};
+    }
+    constexpr bool FIXTURE() noexcept {
+        bool hot=true;
+        constexpr U64 samples[]={0,1,984,3200,4184,4184000,8368000000ULL,J::MAXIMUM};
+        for(U32 i=0;i<8;++i)for(U32 u=0;u<5;++u){
+            const auto unit=static_cast<UNIT>(u);
+            const auto q=EXACT(samples[i],unit);
+            hot &= q.WITNESS==EVIDENCE::VERIFIED;
+            const auto back=CANONICAL(q.VALUE);
+            hot &= back.WITNESS==EVIDENCE::VERIFIED&&back.VALUE==samples[i];
+            for(U32 v=0;v<5;++v){
+                const auto t=CONVERT(q.VALUE,static_cast<UNIT>(v));
+                hot &= t.WITNESS==EVIDENCE::VERIFIED&&CANONICAL(t.VALUE).VALUE==samples[i];
+            }
+        }
+        FRACTION food;food.NUMERATOR=2000;food.KIND=UNIT::FOOD_CAL;
+        hot &= CANONICAL(food).VALUE==8368000000ULL;
+        const auto cal=CONVERT(food,UNIT::SMALL_CAL);
+        hot &= cal.VALUE.NUMERATOR==2000000&&cal.VALUE.DENOMINATOR==1;
+        const auto kcal=CONVERT(food,UNIT::KILOCALORIE);
+        hot &= kcal.VALUE.NUMERATOR==2000&&kcal.VALUE.DENOMINATOR==1;
+        const auto loss=EXACT(984,UNIT::FOOD_CAL);
+        hot &= loss.VALUE.NUMERATOR==123&&loss.VALUE.DENOMINATOR==523000;
+        const auto share=SHARE(984,4184);
+        hot &= share.VALUE.NUMERATOR==123&&share.VALUE.DENOMINATOR==523;
+        FRACTION bad;bad.DENOMINATOR=0;
+        hot &= CANONICAL(bad).WITNESS==EVIDENCE::REJECTED;
+        bad.DENOMINATOR=2;bad.NUMERATOR=1;
+        hot &= CANONICAL(bad).WITNESS==EVIDENCE::REJECTED;
+        bad.DENOMINATOR=1;bad.NUMERATOR=J::MAXIMUM;bad.KIND=UNIT::FOOD_CAL;
+        hot &= CANONICAL(bad).WITNESS==EVIDENCE::REJECTED;
+        return hot&&EXACT(1,static_cast<UNIT>(255)).WITNESS==EVIDENCE::REJECTED&&
+            SHARE(1,0).WITNESS==EVIDENCE::REJECTED&&SHARE(2,1).WITNESS==EVIDENCE::REJECTED;
+    }
+    static_assert(FIXTURE());
+    // Display fractions are exact; decimal formatting is a separate UI concern.
+    // No nutrition-label regulatory rounding or physical calorimetry claim.
+}
