@@ -1496,3 +1496,5 @@ shared/GLONASS_REVERSE_08.hpp	d7605dd53b9d1ea5fe390228fa9141afb92642e4	PENCE_REV
 docs/GLONASS_REVERSE_08.md	9db519d55377276dcbd823c1e974b31e1eaf2e71	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS reverse 08 RELENTLESS double ORB SKYBOX; native qualification HOLD
 shared/GLONASS_REVERSE_07.hpp	5a7cfc0afe090c083795178e29098a96816dbbd9	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS reverse 07 SOUNDBOX frame composition; native qualification HOLD
 docs/GLONASS_REVERSE_07.md	7f8e82c602e2e08b4795f9f640fbe767fcc11d21	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS reverse 07 SOUNDBOX frame composition; native qualification HOLD
+shared/GLONASS_REVERSE_06.hpp	a1e8bb35126985f6014e4e4d4a782afe7e81daa4	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS reverse 06 DATUMODELNOFUN BUNTUNTING backplane; native qualification HOLD
+docs/GLONASS_REVERSE_06.md	d5ef1c9e04fec90370d166bfe68e7e287634f1ab	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS reverse 06 DATUMODELNOFUN BUNTUNTING backplane; native qualification HOLD
