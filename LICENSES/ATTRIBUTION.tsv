@@ -1516,3 +1516,5 @@ shared/OPTIMAL.hpp	be0c233d83f17cb5a22827634b8b1dff527fd8de	PENCE_REVIEW	0BSD	SP
 docs/OPTIMAL.md	8bfe66946b174044271c2766d765f0349e0a74e4	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	OPTIMAL default pause game logic boundary; native qualification HOLD
 shared/OPTIMAL_TIMELINE.hpp	7be2a1e92a123cb3eefe4c491f44f4a9ae3f68cf	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	OPTIMAL femtosecond timeline and AlwaysSave; native qualification HOLD
 docs/OPTIMAL_TIMELINE.md	1284cca5474257eac853247c41d9cfb6d8abdcf4	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	OPTIMAL femtosecond timeline and AlwaysSave; native qualification HOLD
+shared/THAIZARKEEPERS.hpp	4fae37031510a8dc9baecb616d7e71bb1ec809b9	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	THAIZARKEEPERS canonical timeline designation; native qualification HOLD
+docs/THAIZARKEEPERS.md	6b692c8a503861eaa0245184afdee79a39abee57	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	THAIZARKEEPERS canonical timeline designation; native qualification HOLD
