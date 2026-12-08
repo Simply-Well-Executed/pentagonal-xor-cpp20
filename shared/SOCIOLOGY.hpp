@@ -287,5 +287,4 @@ static_assert(reconciled >= -50.0 && reconciled <= 50.0);
 // The surrendered monolith's loose HTML <eval> renderer is intentionally not
 // embedded here: presentation must not become the authority for source data.
 // A renderer may serialize Evaluation later without changing canonical values.
-}
-}
+} // namespace SOCIOLOGY

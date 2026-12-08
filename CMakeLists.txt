@@ -397,10 +397,10 @@ if(BUILD_TESTING)
     add_executable(economy_test tests/economy_test.cpp)
     target_compile_features(economy_test PRIVATE cxx_std_20)
     add_test(NAME economy_source_preservation COMMAND economy_test)
-    add_executable(elitism_test tests/elitism_test.cpp)
+    # V406-02: reuse the existing elitism_test target; retain distinct CTest registration.
     target_compile_features(elitism_test PRIVATE cxx_std_20)
     add_test(NAME elitism_no_waiver COMMAND elitism_test)
-    add_executable(communism_test tests/communism_test.cpp)
+    # V406-02: reuse the existing communism_test target; retain distinct CTest registration.
     target_compile_features(communism_test PRIVATE cxx_std_20)
     add_test(NAME communism_common_standard COMMAND communism_test)
     add_executable(quantum_vision_test tests/quantum_vision_test.cpp)
@@ -417,7 +417,7 @@ if(BUILD_TESTING)
 endif()
 
 if(BUILD_TESTING)
-    add_executable(tree_pli_worker_test tests/tree_pli_worker_test.cpp)
+    # V406-02: reuse the existing tree_pli_worker_test target; retain distinct CTest registration.
     target_compile_features(tree_pli_worker_test PRIVATE cxx_std_20)
     add_test(NAME tree_pli_qualification_testing COMMAND tree_pli_worker_test)
 
@@ -1229,14 +1229,14 @@ endif()
 install(FILES shared/COMMON_CORE_LEARNING_FOUNDATIONAL_MODEL.hpp DESTINATION include/swe)
 
 if(MSVC AND BUILD_TESTING)
-  add_executable(honesty_test tests/honesty_test.cpp)
+  # V406-02: reuse the existing honesty_test target; retain distinct CTest registration.
   add_test(NAME honesty_test COMMAND honesty_test)
 endif()
 install(FILES shared/HONESTY.hpp DESTINATION include/swe)
 install(FILES shared/JUNGIAN_ROOF.hpp DESTINATION include/swe)
 
 if(MSVC AND BUILD_TESTING)
-  add_executable(psychology_thesis_test tests/psychology_thesis_test.cpp)
+  # V406-02: reuse the existing psychology_thesis_test target; retain distinct CTest registration.
   set_target_properties(psychology_thesis_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
   target_compile_options(psychology_thesis_test PRIVATE /O2 /W4 /permissive- /utf-8)
   add_test(NAME psychology_thesis_standard COMMAND psychology_thesis_test)
@@ -1244,12 +1244,13 @@ endif()
 install(FILES shared/STANDARD.hpp shared/PSYCHOLOGY_THESIS.hpp DESTINATION include/swe)
 
 if(MSVC AND BUILD_TESTING)
-  add_executable(continuity_test tests/continuity_test.cpp)
+  # V406-02: reuse the existing continuity_test target; retain distinct CTest registration.
   set_target_properties(continuity_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
   target_compile_options(continuity_test PRIVATE /O2 /W4 /permissive- /utf-8)
   add_test(NAME continuity_exact_inventory COMMAND continuity_test)
 endif()
 install(FILES shared/CONTINUITY.hpp DESTINATION include/swe)
+if(MSVC AND BUILD_TESTING)
   add_executable(kumate_test tests/KUMATE_TEST.cpp)
   target_compile_features(kumate_test PRIVATE cxx_std_20)
   set_target_properties(kumate_test PROPERTIES CXX_EXTENSIONS NO)
@@ -1619,6 +1620,16 @@ if(BUILD_TESTING)
       "-DCANONICAL=${CMAKE_CURRENT_SOURCE_DIR}/LICENSES/text/0BSD.txt"
       "-DTEST_ROOT=${CMAKE_CURRENT_BINARY_DIR}/component-admission-fixtures"
       -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/component_admission_test.cmake")
+endif()
+
+# GOLDENFOLD: synthetic software-record recovery only.
+if(MSVC AND BUILD_TESTING)
+  add_executable(goldenfold_recovery_test tests/goldenfold_recovery_test.cpp)
+  target_compile_features(goldenfold_recovery_test PRIVATE cxx_std_20)
+  set_target_properties(goldenfold_recovery_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(goldenfold_recovery_test PRIVATE /W4 /permissive-)
+  add_dependencies(goldenfold_recovery_test WATCHGUARD)
+  add_test(NAME goldenfold_recovery_82 COMMAND goldenfold_recovery_test)
 endif()
 
 # PRECISION: single aggregate validation entry point. Existing checks remain.
