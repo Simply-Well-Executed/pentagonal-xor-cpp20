@@ -1484,3 +1484,5 @@ shared/GLONASS_RETURN_07.hpp	dc718b6c0d6fdd693ec594eb73342584050b4ad8	PENCE_REVI
 docs/GLONASS_RETURN_07.md	711e38fd31f65e8fac0be0f29a5cde974732e1a4	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS return 07 NORTHSTAR; native qualification HOLD
 shared/GLONASS_RETURN_08.hpp	d4f9c06963736c90962e49b006eab05c4a9fe7f1	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS return 08 APEXJEWEL LONGAPLEX PLAYER; native qualification HOLD
 docs/GLONASS_RETURN_08.md	9f2424824b78238ff037ddd9ce52d25c87b7d523	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS return 08 APEXJEWEL LONGAPLEX PLAYER; native qualification HOLD
+shared/GLONASS_RETURN_09.hpp	92d8fb548d44006c61da2025a3eac8ba51b140ef	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS return 09 LADDERDI SCENE; native qualification HOLD
+docs/GLONASS_RETURN_09.md	771e56dbc96b60a8b610b64339d5cfc04a2d10d2	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS return 09 LADDERDI SCENE; native qualification HOLD
