@@ -2877,6 +2877,239 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP {
         // Local logical subprocess contract, not a process launcher or cipher breaker.
     }
 
+
+    namespace INDUSTRIAL_REVOLUTION::EXCURSION {
+        // Classical transport model. No hardware, physical qubit or certification claim.
+        namespace LAMBDAZE {
+            enum class STAGE:U8 { THROW,CATCH,BOUNCE };
+            struct WAVE { U64 source,route,sequence,wavelength_pm; STAGE stage; };
+            constexpr RESULT<WAVE> BOUNCE(WAVE w) noexcept {
+                if(!w.source||!w.route||!w.sequence||!w.wavelength_pm||w.stage!=STAGE::CATCH)
+                    return {w,EVIDENCE::REJECTED};
+                w.stage=STAGE::BOUNCE;return {w,EVIDENCE::VERIFIED};
+            }
+        }
+        namespace ALMBDA {
+            inline constexpr U32 N=9, CELLS=N*N;
+            constexpr U32 TX(U32 t,U32 offset) noexcept {
+                return t<N&&offset<N?(2*t+offset)%N:N;
+            }
+            constexpr U32 RX(U32 w,U32 offset) noexcept {
+                return w<N&&offset<N?((w+N-offset)*5)%N:N;
+            }
+            constexpr bool RAINBOW() noexcept {
+                bool hot=true;
+                for(U32 o=0;o<N;++o)for(U32 t=0;t<N;++t)hot &= RX(TX(t,o),o)==t;
+                return hot;
+            }
+            static_assert(RAINBOW());
+            struct CHANNEL { U64 route,frequency_hz,rate_mbps,source,destination; EVIDENCE qualification; };
+            constexpr bool BOND(CHANNEL a,CHANNEL b) noexcept {
+                bool hot=true;
+                hot &= a.route!=0&&a.route==b.route;
+                hot &= a.source!=0&&a.destination!=0&&a.source!=a.destination;
+                hot &= a.source==b.destination&&a.destination==b.source;
+                hot &= a.frequency_hz!=0&&b.frequency_hz!=0&&a.frequency_hz!=b.frequency_hz;
+                hot &= a.rate_mbps!=0&&a.rate_mbps==b.rate_mbps;
+                hot &= a.qualification==EVIDENCE::VERIFIED&&b.qualification==EVIDENCE::VERIFIED;
+                return hot;
+            }
+            // Candidate allocation only, not a throughput or hardware claim.
+            inline constexpr U32 CWDM_SLOTS=18,E4R_CORES=2,E4R_WAVES=2,E44R_WAVES=8;
+            inline constexpr U32 E44R_CHANNELS=E4R_CORES*E44R_WAVES;
+            inline constexpr U32 E44R_NM[]{1471,1491,1511,1531,1551,1571,1591,1611};
+            static_assert(E44R_CHANNELS==16&&CWDM_SLOTS-E44R_WAVES==10);
+        }
+        namespace DUTCH_FOLD {
+            constexpr U32 COUNTER(U32 x) noexcept {return x<9?8-x:9;}
+            constexpr bool CONTENTION(U32 x) noexcept {return x==4;}
+            static_assert(COUNTER(COUNTER(0))==0&&COUNTER(4)==4&&COUNTER(9)==9);
+        }
+        namespace DIAGONAL_FOLD {
+            struct POINT {U32 row,col;};
+            constexpr bool VALID(POINT p) noexcept {return p.row<9&&p.col<9;}
+            constexpr bool UP(POINT p) noexcept {return VALID(p)&&p.row+p.col==8;}
+            constexpr bool DOWN(POINT p) noexcept {return VALID(p)&&p.row==p.col;}
+            constexpr bool CROSS(POINT p) noexcept {return UP(p)&&DOWN(p);}
+            static_assert(CROSS({4,4})&&!CROSS({3,4}));
+        }
+        namespace SPINDLE_FILAMENT_THREAD {
+            struct FILAMENT { I64 up,down; EVIDENCE core,cladding,jacket; };
+            constexpr bool BiDi(FILAMENT f) noexcept {
+                return f.up>0&&f.up<=90&&f.down==-f.up;
+            }
+            static_assert(BiDi({45,-45,{},{},{}}));
+        }
+        namespace SOCK {
+            enum class MODE:U8 { OPTICAL_DIFFUSER,ACOUSTIC_TRANSDUCER,ACOUSTIC_DIFFUSER,FILTER };
+            struct BOUNDARY { MODE mode; EVIDENCE material,thermal,exposure; };
+            constexpr bool MINZA(BOUNDARY b) noexcept {
+                bool hot=true;
+                hot &= U8(b.mode)<=U8(MODE::FILTER);
+                hot &= b.material==EVIDENCE::VERIFIED;
+                hot &= b.thermal==EVIDENCE::VERIFIED;
+                hot &= b.exposure==EVIDENCE::VERIFIED;
+                return hot;
+            }
+        }
+        namespace P_TRAP {
+            struct CHANNEL { EVIDENCE clear,barrier,balanced,authorized,ready; };
+            constexpr bool MINZA(CHANNEL c) noexcept {
+                bool hot=true;
+                hot &= c.clear==EVIDENCE::VERIFIED;
+                hot &= c.barrier==EVIDENCE::VERIFIED;
+                hot &= c.balanced==EVIDENCE::VERIFIED;
+                hot &= c.authorized==EVIDENCE::VERIFIED;
+                hot &= c.ready==EVIDENCE::VERIFIED;
+                return hot;
+            }
+        }
+        namespace GUARDED {
+            enum class ORIENTATION:U8 { HORIZONTAL,VERTICAL,BiDIAGONAL,COUNTER_BiDIAGONAL };
+            enum class DISTRIBUTION:U8 { OMNI,SECTOR,DIRECTIONAL };
+            struct Q { U64 source,route,sequence; ORIENTATION orientation; DISTRIBUTION distribution; };
+            struct BOUNDARY { EVIDENCE core,cladding,jacket,filter,minza,ninza,regulatory; };
+            constexpr bool MINZA(Q q,BOUNDARY b) noexcept {
+                bool hot=true;
+                hot &= q.source!=0&&q.route!=0&&q.sequence!=0;
+                hot &= U8(q.orientation)<4&&U8(q.distribution)<3;
+                hot &= b.core==EVIDENCE::VERIFIED&&b.cladding==EVIDENCE::VERIFIED;
+                hot &= b.jacket==EVIDENCE::VERIFIED&&b.filter==EVIDENCE::VERIFIED;
+                hot &= b.minza==EVIDENCE::VERIFIED&&b.ninza==EVIDENCE::VERIFIED;
+                hot &= b.regulatory==EVIDENCE::VERIFIED;
+                return hot;
+            }
+            inline constexpr U32 CONFIGURATIONS=9*9*4*3, CODE_ADDRESSES=9*9*9*9;
+            static_assert(CONFIGURATIONS==972&&CODE_ADDRESSES==6561);
+            namespace CRICKET {
+                enum class SIGNAL:U8 { NOP,HOLD,FOLD,PING,DOUBLE_CRICKET,TRIPLE_CRICKET,TRIPPLE_cRICKET,STOP };
+                enum class STATE:U8 { ACTIVE,SLEEP_PENDING,SLEEP,WAKE_PENDING };
+                struct TRIPLE_CRICKET { static constexpr U8 P_HATCH=1; static constexpr STATE INTENT=STATE::SLEEP_PENDING; };
+                struct TRIPPLE_cRICKET { static constexpr U8 P_HATCH=2; };
+                struct SESSION { EVIDENCE authorization,boundary,ready; U32 budget; STATE state; };
+                struct DECISION { SIGNAL signal; U32 remaining; STATE state; };
+                constexpr DECISION NEXT(SESSION s,SIGNAL request) noexcept {
+                    if(s.authorization!=EVIDENCE::VERIFIED||s.boundary!=EVIDENCE::VERIFIED)
+                        return {SIGNAL::STOP,s.budget,s.state};
+                    if(s.ready!=EVIDENCE::VERIFIED||U8(s.state)>3||U8(request)>7)
+                        return {SIGNAL::HOLD,s.budget,s.state};
+                    if(request==SIGNAL::TRIPLE_CRICKET&&s.state==STATE::ACTIVE)
+                        return {request,s.budget,STATE::SLEEP_PENDING};
+                    if(s.state!=STATE::ACTIVE&&request!=SIGNAL::STOP)
+                        return {SIGNAL::HOLD,s.budget,s.state};
+                    if(request==SIGNAL::DOUBLE_CRICKET||request==SIGNAL::TRIPPLE_cRICKET||
+                       request==SIGNAL::FOLD||request==SIGNAL::PING)
+                        return s.budget?DECISION{request,s.budget-1,s.state}:DECISION{SIGNAL::HOLD,0,s.state};
+                    return {request,s.budget,s.state};
+                }
+                static_assert(TRIPLE_CRICKET::P_HATCH==1&&TRIPPLE_cRICKET::P_HATCH==2);
+            }
+            namespace SHIELDED {
+                struct COPPER { EVIDENCE provenance,physical,shield,crosstalk,insertion,reflection,emsec,encryption,authentication; };
+                constexpr bool MINZA(COPPER c) noexcept {
+                    bool hot=true;
+                    hot &= c.provenance==EVIDENCE::VERIFIED&&c.physical==EVIDENCE::VERIFIED;
+                    hot &= c.shield==EVIDENCE::VERIFIED&&c.crosstalk==EVIDENCE::VERIFIED;
+                    hot &= c.insertion==EVIDENCE::VERIFIED&&c.reflection==EVIDENCE::VERIFIED;
+                    hot &= c.emsec==EVIDENCE::VERIFIED&&c.encryption==EVIDENCE::VERIFIED&&c.authentication==EVIDENCE::VERIFIED;
+                    return hot;
+                }
+            }
+            namespace DUTCH_TRIHORN {
+                struct YIN {EVIDENCE exposure,leakage;};
+                struct YANG {EVIDENCE encryption,integrity;};
+                struct CORE {EVIDENCE identity,authorization;};
+                struct Q {YIN yin;YANG yang;CORE core;};
+                constexpr bool MINZA(Q q) noexcept {
+                    bool hot=true;
+                    hot &= q.yin.exposure==EVIDENCE::VERIFIED&&q.yin.leakage==EVIDENCE::VERIFIED;
+                    hot &= q.yang.encryption==EVIDENCE::VERIFIED&&q.yang.integrity==EVIDENCE::VERIFIED;
+                    hot &= q.core.identity==EVIDENCE::VERIFIED&&q.core.authorization==EVIDENCE::VERIFIED;
+                    return hot;
+                }
+            }
+            namespace INVARIANT {
+                inline constexpr bool REQUIRE_EVIDENCE=true, REQUIRE_AUTHORIZATION=true,
+                    PROTECT_INDEPENDENT_OF_FREQUENCY=true, PROTECT_INDEPENDENT_OF_COST=true;
+            }
+            namespace RF_BAND {
+                struct RANGE {U32 low_ghz,high_ghz;};
+                inline constexpr RANGE X{8,12},Q{33,50}; // conventional overlapping designations
+            }
+            namespace OPTICAL_BAND {
+                struct RANGE {U32 low_nm,high_nm;};
+                inline constexpr RANGE O{1260,1360},E{1360,1460},S{1460,1530},C{1530,1565},L{1565,1625},U{1625,1675};
+            }
+            namespace ACOUSTIC_BAND {inline constexpr U32 AUDIBLE_LOW_HZ=20,AUDIBLE_HIGH_HZ=20000;}
+            namespace EXPOSURE {
+                struct WITNESS {EVIDENCE detectable,readable,authorized;};
+                constexpr bool ACCESS(WITNESS w) noexcept {
+                    return w.authorized==EVIDENCE::VERIFIED;
+                }
+                static_assert(!ACCESS({EVIDENCE::VERIFIED,EVIDENCE::VERIFIED,EVIDENCE::UNKNOWN}));
+            }
+            constexpr bool FIXTURE() noexcept {
+                constexpr auto V=EVIDENCE::VERIFIED;
+                bool hot=true;
+                hot &= !MINZA({},{});
+                hot &= MINZA({1,2,3,ORIENTATION::BiDIAGONAL,DISTRIBUTION::SECTOR},{V,V,V,V,V,V,V});
+                hot &= !SHIELDED::MINZA({});
+                hot &= !DUTCH_TRIHORN::MINZA({});
+                hot &= DUTCH_TRIHORN::MINZA({{V,V},{V,V},{V,V}});
+                using namespace CRICKET;
+                const SESSION s{V,V,V,1,STATE::ACTIVE};
+                hot &= NEXT(s,SIGNAL::TRIPLE_CRICKET).state==STATE::SLEEP_PENDING;
+                hot &= NEXT(s,SIGNAL::TRIPPLE_cRICKET).remaining==0;
+                hot &= NEXT({V,V,V,0,STATE::ACTIVE},SIGNAL::TRIPPLE_cRICKET).signal==SIGNAL::HOLD;
+                hot &= NEXT({},SIGNAL::TRIPPLE_cRICKET).signal==SIGNAL::STOP;
+                return hot;
+            }
+            static_assert(FIXTURE());
+        }
+        // Three nested checkpoints, source revision and distinct receipt checks.
+        namespace VOYAGE {
+            namespace D=GLONASS::DETOUR;
+            struct STACK {
+                D::RECORD frames[3]{}; U32 depth{};
+                constexpr bool PUSH(D::PLAN p,D::REQUEST r) noexcept {
+                    if(depth>=3)return false;
+                    if(depth){const auto& prev=frames[depth-1];
+                        if(prev.state!=D::STATE::DETOUR||p.active!=prev.request.waypoint||
+                           p.route!=prev.original.route||p.revision!=prev.original.revision||
+                           p.destination!=prev.original.destination||p.cursor!=prev.original.cursor)return false;}
+                    for(U32 i=0;i<depth;++i)if(frames[i].request.receipt==r.receipt)return false;
+                    const auto f=D::INSERT(p,r);if(!f.valid)return false;
+                    frames[depth++]=f;return true;
+                }
+                constexpr RESULT<D::PLAN> POP(D::RETURN_WITNESS w,U64 revision) noexcept {
+                    if(!depth||depth>3)return {{},EVIDENCE::REJECTED};
+                    for(U32 i=0;i<3;++i)if(w.receipt==frames[i].request.receipt||
+                        w.receipt==frames[i].completion)return {{},EVIDENCE::REJECTED};
+                    const auto f=D::RETURN(frames[depth-1],w);
+                    const auto p=D::RESUME(f,revision);
+                    if(p.WITNESS==EVIDENCE::VERIFIED){frames[depth-1]=f;--depth;}
+                    return p;
+                }
+            };
+            constexpr bool FIXTURE() noexcept {
+                constexpr auto V=EVIDENCE::VERIFIED;
+                STACK s{};
+                if(!s.PUSH({1,2,10,30,4},{1,2,20,5,V})||
+                   !s.PUSH({1,2,20,30,4},{1,2,25,8,V})||
+                   !s.PUSH({1,2,25,30,4},{1,2,27,11,V}))return false;
+                if(s.POP({1,2,20,5,6,V},2).WITNESS!=EVIDENCE::REJECTED)return false;
+                if(s.POP({1,2,27,11,12,V},2).VALUE.active!=25)return false;
+                if(s.POP({1,2,25,8,9,V},2).VALUE.active!=20)return false;
+                const auto p=s.POP({1,2,20,5,6,V},2);
+                return p.WITNESS==V&&p.VALUE.active==10&&p.VALUE.destination==30&&p.VALUE.cursor==4&&s.depth==0;
+            }
+            static_assert(FIXTURE());
+        }
+        // Unknown qualification remains UNKNOWN; true is the AND reduction identity only.
+        inline constexpr QUALIFICATION PHYSICAL_STATUS=QUALIFICATION::EXPLORATORY;
+        inline constexpr QUALIFICATION NATIVE_STATUS=QUALIFICATION::EXPLORATORY;
+    }
+
     constexpr bool QUALIFY_MODEL() noexcept {
 
         bool HOT = true;
