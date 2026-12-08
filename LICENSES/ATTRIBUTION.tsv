@@ -1444,4 +1444,5 @@ docs/PHYSICS_LAB/MAKING_CCOTS_LIGHTLONGA.hpp	6d7ac0c79e3eb3fa8039ce68449403796e1
 docs/PHYSICS_LAB/README.md	aa9acbc2d41224704a44b88ef8d37a001c0f06dd	PENCE_REVIEW	NO_CONCLUSION	Independent rights review pending	PR407 inventory; native NOT_TESTED; source evidence pending
 docs/PHYSICS_LAB/VALIDATION.md	9bc86af20164b3a98527b50e86ec07f44153e47e	PENCE_REVIEW	NO_CONCLUSION	Independent rights review pending	PR407 inventory; native NOT_TESTED; source evidence pending
 
-NETWORK_PRIME_INTEGRITY.hpp	437fec8635a36e53156f91f4116c871607669a77	PENCE_REVIEW	NO_CONCLUSION	Independent rights review pending	PR407 source reconciliation; native NOT_TESTED
+NETWORK_PRIME_INTEGRITY.hpp	9193019784802753a249d938922fa1b8d65677a9	PENCE_REVIEW	NO_CONCLUSION	Independent rights review pending	PR407 source reconciliation; native NOT_TESTED; prior 437fec8635a36e53156f91f4116c871607669a77; QBYTER and GUARDED excursion; native NOT_TESTED
+docs/GLONASS_GUARDED_EXCURSION.md	1a2fcfbc7084869db23fb4e2b6a41e3ec6b4a565	PENCE_REVIEW	NO_CONCLUSION	Independent rights review pending	PR407 research synthesis; external links and CWNA summary; no source redistribution; native NOT_TESTED
