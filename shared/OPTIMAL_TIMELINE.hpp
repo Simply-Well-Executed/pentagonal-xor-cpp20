@@ -3,6 +3,7 @@
 #include "OPTIMAL.hpp"
 #include "RULER.hpp"
 #include "GLONASS_REVERSE_01.hpp"
+namespace DAVINCI::OPTIMAL::NATIVE_SAVE { class STORE; }
 namespace DAVINCI::OPTIMAL::TIMELINE {
 namespace R=SWE::physical_sciences::RULER;
 namespace S=DAVINCI::REACTOR::STATE_SAVE;
@@ -36,7 +37,7 @@ constexpr TIME_RULER MEASURE(CLOCK c,U source,U protocol) noexcept {
 }
 struct XY { B::I x{},y{}; };
 enum class EVENT { PAUSED, ADVANCED, REJECTED, CLOCK_INVALID };
-enum class SAVE_STATUS { DISABLED, CLEAN, REQUESTED, NATIVE_IO_NOT_IMPLEMENTED };
+enum class SAVE_STATUS { DISABLED, CLEAN, REQUESTED, NATIVE_IO_NOT_IMPLEMENTED, NATIVE_ACKNOWLEDGED };
 struct SNAPSHOT {
  B::BACKPLANE world{};
  CLOCK clock{};
@@ -45,10 +46,12 @@ struct SNAPSHOT {
  U revision{};
 };
 class GAME {
+ friend class DAVINCI::OPTIMAL::NATIVE_SAVE::STORE;
  GAME_LOGIC logic_;
  CLOCK clock_{};
  U revision_{},acknowledged_{};
  bool always_save_=true;
+ bool native_acknowledged_=false;
  constexpr bool ROOM() const noexcept {return revision_!=~U(0);}
 public:
  constexpr explicit GAME(B::BACKPLANE b) noexcept:logic_(b){}
@@ -81,7 +84,7 @@ public:
   return revision_!=acknowledged_?SAVE_STATUS::REQUESTED:SAVE_STATUS::CLEAN;
  }
  // No acknowledgement of disk durability until a native backend exists.
- constexpr SAVE_STATUS PERSISTENCE() const noexcept {return SAVE_STATUS::NATIVE_IO_NOT_IMPLEMENTED;}
+ constexpr SAVE_STATUS PERSISTENCE() const noexcept {return native_acknowledged_&&revision_==acknowledged_?SAVE_STATUS::NATIVE_ACKNOWLEDGED:SAVE_STATUS::NATIVE_IO_NOT_IMPLEMENTED;}
  constexpr B::PRESENTATION PRESENT(U frame,B::S::CAMERA camera,B::S::VISIBILITY v={}) const noexcept {
   return logic_.PRESENT(frame,camera,v);
  }
