@@ -5439,3 +5439,173 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::LAB::UZUMAKI8::DISPLAY {
     // Display fractions are exact; decimal formatting is a separate UI concern.
     // No nutrition-label regulatory rounding or physical calorimetry claim.
 }
+
+// SPDX-License-Identifier: 0BSD
+// RADIOLOLOGIST / UZUMAKI8 MICRO / exploratory accounting vehicle.
+// MACRO combustion and MICRO metabolism share conservation, not identical
+// mechanisms. Colon is anatomically GI; pulmonary exchange is separate.
+// HEAVY energy, tissue mass and elemental burden are distinct dimensions.
+// No diagnosis, detox, hydration limit, exercise prescription or P=NP claim.
+namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::LAB::UZUMAKI8::MICRO::RADIOLOLOGIST {
+    namespace W=SYMBOLOGY::JEWEL;
+    namespace R=SYMBOLOGY::WONTHAIZER::R1;
+    inline constexpr bool PRESERVE_DIMENSIONS=true,REQUIRE_EVIDENCE=true;
+    inline constexpr EVIDENCE NATIVE_EVIDENCE=EVIDENCE::UNKNOWN;
+    inline constexpr EVIDENCE PHYSICAL_EVIDENCE=EVIDENCE::UNKNOWN;
+    enum class BASIS:U8 { GROSS_PARTITION,METABOLIZABLE_LABEL };
+    struct ENERGY_MJ final {U64 VALUE=0;};
+    struct MASS_MG final {U64 VALUE=0;};
+    struct ELEMENT_UG final {U64 VALUE=0;};
+    // Bounded exact wide subtraction, only after proving minuend >= subtrahend.
+    constexpr int COMPARE(const W::WIDE& a,const W::WIDE& b) noexcept {
+        for(U32 i=W::LIMBS;i>0;--i){
+            if(a.WORD[i-1]<b.WORD[i-1])return -1;
+            if(a.WORD[i-1]>b.WORD[i-1])return 1;
+        }
+        return 0;
+    }
+    constexpr RESULT<W::WIDE> SUBTRACT(const W::WIDE& a,const W::WIDE& b) noexcept {
+        W::WIDE q;
+        if(COMPARE(a,b)<0)return {q,EVIDENCE::REJECTED};
+        U64 borrow=0;
+        for(U32 i=0;i<W::LIMBS;++i){
+            const U64 x=a.WORD[i],y=U64(b.WORD[i])+borrow;
+            q.WORD[i]=U32((1ULL<<32)+x-y);
+            borrow=U64(x<y);
+        }
+        return {q,borrow?EVIDENCE::REJECTED:EVIDENCE::VERIFIED};
+    }
+    struct SIGNED_WIDE final {
+        W::WIDE MAGNITUDE;
+        W::POLARITY SIGN=W::POLARITY::NEUTRAL;
+        EVIDENCE STATE=EVIDENCE::UNKNOWN;
+    };
+    constexpr SIGNED_WIDE DIFFERENCE(const W::WIDE& a,const W::WIDE& b) noexcept {
+        SIGNED_WIDE q;const int c=COMPARE(a,b);
+        const auto d=c<0?SUBTRACT(b,a):SUBTRACT(a,b);
+        q.MAGNITUDE=d.VALUE;q.STATE=d.WITNESS;
+        q.SIGN=c<0?W::POLARITY::YANG:c>0?W::POLARITY::YIN:W::POLARITY::NEUTRAL;
+        return q;
+    }
+    // GROSS_PARTITION requires explicit gross-to-metabolizable partition.
+    // RECOVERED is host-available energy from microbial products, NOT total
+    // microbial fermentation energy. OTHER_LOSS includes unavailable energy.
+    // LABEL basis already includes estimated metabolizable energy: do not
+    // add colonic recovery a second time.
+    struct GI final {
+        BASIS KIND=BASIS::GROSS_PARTITION;
+        ENERGY_MJ GROSS,PRIMARY,RECOVERED,OTHER_LOSS,LABEL;
+        EVIDENCE SOURCE=EVIDENCE::UNKNOWN;
+    };
+    constexpr RESULT<ENERGY_MJ> AVAILABLE(const GI& g) noexcept {
+        ENERGY_MJ q;
+        if(g.SOURCE!=EVIDENCE::VERIFIED)return {q,R::JOIN(g.SOURCE,EVIDENCE::UNKNOWN)};
+        if(g.KIND==BASIS::METABOLIZABLE_LABEL){
+            if(g.GROSS.VALUE||g.PRIMARY.VALUE||g.RECOVERED.VALUE||g.OTHER_LOSS.VALUE)
+                return {q,EVIDENCE::REJECTED};
+            return {g.LABEL,EVIDENCE::VERIFIED};
+        }
+        if(g.KIND!=BASIS::GROSS_PARTITION||g.LABEL.VALUE)return {q,EVIDENCE::REJECTED};
+        U64 a=g.PRIMARY.VALUE;
+        if(!ADD64(a,g.RECOVERED.VALUE))return {q,EVIDENCE::REJECTED};
+        U64 b=a;
+        if(!ADD64(b,g.OTHER_LOSS.VALUE)||b!=g.GROSS.VALUE)return {q,EVIDENCE::REJECTED};
+        q.VALUE=a;return {q,EVIDENCE::VERIFIED};
+    }
+    struct METABOLISM final {
+        ENERGY_MJ RESTING,ACTIVITY,DIGESTION;
+        EVIDENCE SOURCE=EVIDENCE::UNKNOWN;
+    };
+    // Net body energy storage, not a direct body-fat or exercise estimate.
+    constexpr SIGNED_WIDE HEAVY_ENERGY(const GI& g,const METABOLISM& m) noexcept {
+        SIGNED_WIDE q;const auto a=AVAILABLE(g);
+        q.STATE=R::JOIN(a.WITNESS,m.SOURCE);
+        if(q.STATE!=EVIDENCE::VERIFIED)return q;
+        auto expenditure=W::FROM(m.RESTING.VALUE);
+        bool hot=true;hot &= W::ADD(expenditure,W::FROM(m.ACTIVITY.VALUE));
+        hot &= W::ADD(expenditure,W::FROM(m.DIGESTION.VALUE));
+        if(!hot){q.STATE=EVIDENCE::REJECTED;return q;}
+        return DIFFERENCE(W::FROM(a.VALUE.VALUE),expenditure);
+    }
+    struct TISSUE final {
+        MASS_MG FAT,LEAN,OTHER;
+        EVIDENCE SOURCE=EVIDENCE::UNKNOWN;
+    };
+    constexpr SIGNED_WIDE HEAVY_MASS(const TISSUE& before,const TISSUE& after) noexcept {
+        SIGNED_WIDE q;q.STATE=R::JOIN(before.SOURCE,after.SOURCE);
+        if(q.STATE!=EVIDENCE::VERIFIED)return q;
+        auto b=W::FROM(before.FAT.VALUE),a=W::FROM(after.FAT.VALUE);
+        bool hot=true;hot &= W::ADD(b,W::FROM(before.LEAN.VALUE));
+        hot &= W::ADD(b,W::FROM(before.OTHER.VALUE));
+        hot &= W::ADD(a,W::FROM(after.LEAN.VALUE));
+        hot &= W::ADD(a,W::FROM(after.OTHER.VALUE));
+        if(!hot){q.STATE=EVIDENCE::REJECTED;return q;}
+        return DIFFERENCE(a,b);
+    }
+    enum class ELEMENT:U8 { LEAD,CADMIUM,MERCURY,ARSENIC };
+    struct BURDEN final {
+        ELEMENT SPECIES=ELEMENT::LEAD;
+        ELEMENT_UG INITIAL,ABSORBED,ELIMINATED,RECIRCULATED;
+        EVIDENCE SOURCE=EVIDENCE::UNKNOWN;
+    };
+    // Whole-body elemental balance: internal transfer does not create exposure.
+    // Species/chemical form and organ-level kinetics require separate models.
+    constexpr RESULT<W::WIDE> HEAVY_ELEMENTAL(const BURDEN& b) noexcept {
+        W::WIDE q;
+        if(b.SOURCE!=EVIDENCE::VERIFIED)return {q,R::JOIN(b.SOURCE,EVIDENCE::UNKNOWN)};
+        if(U32(b.SPECIES)>U32(ELEMENT::ARSENIC))return {q,EVIDENCE::REJECTED};
+        q=W::FROM(b.INITIAL.VALUE);
+        if(!W::ADD(q,W::FROM(b.ABSORBED.VALUE)))return {W::WIDE{},EVIDENCE::REJECTED};
+        return SUBTRACT(q,W::FROM(b.ELIMINATED.VALUE));
+    }
+    struct COLON_RECYCLER final {
+        MASS_MG WATER_IN,WATER_RECOVERED,WATER_OUT;
+        EVIDENCE SOURCE=EVIDENCE::UNKNOWN;
+    };
+    constexpr EVIDENCE WATER_BALANCE(const COLON_RECYCLER& c) noexcept {
+        if(c.SOURCE!=EVIDENCE::VERIFIED)return R::JOIN(c.SOURCE,EVIDENCE::UNKNOWN);
+        U64 sum=c.WATER_RECOVERED.VALUE;
+        return R::CHECK(ADD64(sum,c.WATER_OUT.VALUE)&&sum==c.WATER_IN.VALUE);
+    }
+    // Approximate water heat capacity 4.184 J/(g K), not a metabolic burn
+    // estimate. Input mass in grams and signed temperature difference in
+    // integer kelvin magnitude; output exact mJ for this frozen approximation.
+    constexpr RESULT<ENERGY_MJ> HYDROTHERMAL(U64 grams,U64 delta_kelvin) noexcept {
+        ENERGY_MJ q;
+        if(delta_kelvin&&grams>W::MAXIMUM/delta_kelvin)return {q,EVIDENCE::REJECTED};
+        const U64 product=grams*delta_kelvin;
+        if(product>W::MAXIMUM/CALORIE_MJ)return {q,EVIDENCE::REJECTED};
+        q.VALUE=product*CALORIE_MJ;return {q,EVIDENCE::VERIFIED};
+    }
+    // Pulmonary gas exchange is not equivalent to microbial fermentation
+    // or cellular respiration. No unmeasured numerical crosswalk.
+    enum class PATH:U8 { COLON_GI,PORTAL_CIRCULATION,CELLULAR_RESPIRATION,PULMONARY_EXCHANGE };
+    inline constexpr EVIDENCE GUT_LUNG_CAUSAL_MODEL=EVIDENCE::UNKNOWN;
+    constexpr bool FIXTURE() noexcept {
+        bool hot=true;
+        GI g;g.GROSS.VALUE=100;g.PRIMARY.VALUE=70;g.RECOVERED.VALUE=10;
+        g.OTHER_LOSS.VALUE=20;g.SOURCE=EVIDENCE::VERIFIED;
+        METABOLISM m;m.RESTING.VALUE=50;m.ACTIVITY.VALUE=20;m.DIGESTION.VALUE=10;
+        m.SOURCE=EVIDENCE::VERIFIED;
+        hot &= AVAILABLE(g).VALUE.VALUE==80&&W::ZERO(HEAVY_ENERGY(g,m).MAGNITUDE);
+        m.ACTIVITY.VALUE=21;hot &= HEAVY_ENERGY(g,m).SIGN==W::POLARITY::YANG;
+        GI label;label.KIND=BASIS::METABOLIZABLE_LABEL;label.LABEL.VALUE=80;
+        label.SOURCE=EVIDENCE::VERIFIED;hot &= AVAILABLE(label).VALUE.VALUE==80;
+        label.RECOVERED.VALUE=10;hot &= AVAILABLE(label).WITNESS==EVIDENCE::REJECTED;
+        BURDEN b;b.INITIAL.VALUE=10;b.ABSORBED.VALUE=2;b.ELIMINATED.VALUE=3;
+        b.RECIRCULATED.VALUE=100;b.SOURCE=EVIDENCE::VERIFIED;
+        hot &= W::EQUAL(HEAVY_ELEMENTAL(b).VALUE,W::FROM(9));
+        b.RECIRCULATED.VALUE=0;hot &= W::EQUAL(HEAVY_ELEMENTAL(b).VALUE,W::FROM(9));
+        b.ELIMINATED.VALUE=13;hot &= HEAVY_ELEMENTAL(b).WITNESS==EVIDENCE::REJECTED;
+        COLON_RECYCLER c;c.WATER_IN.VALUE=100;c.WATER_RECOVERED.VALUE=90;
+        c.WATER_OUT.VALUE=10;c.SOURCE=EVIDENCE::VERIFIED;
+        hot &= WATER_BALANCE(c)==EVIDENCE::VERIFIED;
+        hot &= HYDROTHERMAL(1000,1).VALUE.VALUE==KCAL_MJ;
+        hot &= HYDROTHERMAL(1000,15).VALUE.VALUE==62760000ULL;
+        return hot&&HYDROTHERMAL(W::MAXIMUM,2).WITNESS==EVIDENCE::REJECTED;
+    }
+    static_assert(FIXTURE());
+    // No physiology calibration or treatment claim. Source tags alone are
+    // not independent authenticated measurements. #01 variance is reusable
+    // only for homogeneous units and qualified residual samples.
+}
