@@ -6,6 +6,7 @@
 #include "../shared/NETWORK_PRIME_GOLDFOLD.hpp"
 #include "../shared/NETWORK_PRIME_PRECISION.hpp"
 #include "../shared/NETWORK_PRIME_ATOMIC.hpp"
+#include "../shared/NETWORK_PRIME_ATOMIC_CONFLICT.hpp"
 #include "../shared/NETWORK_PRIME_BLOCKCHAIN.hpp"
 int main(){
  namespace N=SWE::NETWORK_PRIME;
@@ -79,6 +80,20 @@ int main(){
  if(!atomic.valid||atomic.bound!=N::GOLDFOLD::COUNT)return 28;
  for(unsigned i=0;i<N::GOLDFOLD::COUNT;++i)
   if(!atomic.entries[i].valid||atomic.entries[i].record.outcome!=ledger.AT(i))return 29;
+ namespace A=N::PRECISION::ATOMIC;
+ A::CUSTODY<N::GOLDFOLD::COUNT> custody{};
+ for(unsigned i=0;i<N::GOLDFOLD::COUNT;++i)
+  if(custody.APPEND(atomic.entries[i].record)!=A::ADMISSION::APPENDED)return 30;
+ for(unsigned i=0;i<N::GOLDFOLD::COUNT;++i){
+  const auto& original=atomic.entries[i].record;
+  if(custody.APPEND(original)!=A::ADMISSION::REPLAY)return 31;
+  auto changed=original;
+  changed.outcome=original.outcome==N::PRECISION::OUTCOME::PASS?
+    N::PRECISION::OUTCOME::FAIL:N::PRECISION::OUTCOME::PASS;
+  if(custody.APPEND(changed)!=A::ADMISSION::CONFLICT||
+     !A::EXACT_RECORD(*custody.AT(i),original))return 32;
+ }
+ if(custody.SIZE()!=N::GOLDFOLD::COUNT||!A::CONFLICT_FIXTURE())return 33;
  if(!ledger.QUALIFIED())return 26;
  if(!N::PRECISION::FIXTURE())return 27;
  return 0;
