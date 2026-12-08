@@ -30,3 +30,6 @@ Reference leads (not newly verified): Wikipedia Molecule, Atom, Atomic nucleus, 
 
 ## Acceptance
 Compile-time fixtures cover 18 arithmetic and admission cases, unknown authorization, shroud, mismatched revision, mismatched signal sequence, and invalid levels. Native execution, separate driver/pipeline/lab consumer integration, independent physical research, replay protection, and rights review remain HOLD. Existing experiment protocols unchanged; no hardware operation. No main merge.
+
+## Consumer integration delta
+NETWORK_PRIME_PRIVY.hpp now provides a separate opt-in adapter to the existing NETWORK_PRIME MPEG_LAB synthetic TX/RX and UNCOMPUTE operations. A noncopyable, caller-serialized session binds route/revision and advances its in-memory sequence checkpoint only on successful round-trip verification. Duplicate/stale sequences HOLD; invalid/restricted levels STOP before transformation. Fixtures are wired into the existing network_prime_integrity CTest source. No existing raw API is removed or gated globally. No persistent replay defense, authenticated payload binding, independent physical driver or lab integration, native execution, or installation/package support claimed. Prior acceptance statement is historical for the previous revision; these are new candidate fixtures, not a mutation of prior experimental evidence.
