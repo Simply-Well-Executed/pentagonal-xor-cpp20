@@ -1514,3 +1514,5 @@ shared/GLONASS_REVERSE_01.hpp	d3d4334f0b5bb21b9bdf801985a9eb2a8876ba8f	PENCE_REV
 docs/GLONASS_REVERSE_01.md	05ec95befff80679973d301c259ac5b3c8c0fb37	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS reverse 01 STATE_SAVE flat-file codec; native qualification HOLD
 shared/OPTIMAL.hpp	be0c233d83f17cb5a22827634b8b1dff527fd8de	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	OPTIMAL default pause game logic boundary; native qualification HOLD
 docs/OPTIMAL.md	8bfe66946b174044271c2766d765f0349e0a74e4	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	OPTIMAL default pause game logic boundary; native qualification HOLD
+shared/OPTIMAL_TIMELINE.hpp	7be2a1e92a123cb3eefe4c491f44f4a9ae3f68cf	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	OPTIMAL femtosecond timeline and AlwaysSave; native qualification HOLD
+docs/OPTIMAL_TIMELINE.md	1284cca5474257eac853247c41d9cfb6d8abdcf4	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	OPTIMAL femtosecond timeline and AlwaysSave; native qualification HOLD
