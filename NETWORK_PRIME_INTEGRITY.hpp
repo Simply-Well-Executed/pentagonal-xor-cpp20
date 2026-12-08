@@ -3786,3 +3786,85 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::MODEL {
     }
     static_assert(REFERENCE_FIXTURE());
 }
+
+// SPDX-License-Identifier: 0BSD
+// GLONASS-08: logical ring geometry, not native socket or electrical evidence.
+// Depth, nonzero mask width and signed coordinate are independent.
+namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::TXRING::NINE {
+    inline constexpr U32 LIMIT=9, LEGACY_DEPTH=4;
+    inline constexpr bool REQUIRE_MASK=true, PRESERVE_CUSTODY=true;
+    inline constexpr EVIDENCE NATIVE_EVIDENCE=EVIDENCE::UNKNOWN;
+    constexpr bool VALID(U32 depth,U32 width,int coordinate) noexcept {
+        return depth>=1&&depth<=LIMIT&&width>=1&&width<=LIMIT&&
+            coordinate>=-9&&coordinate<=9;
+    }
+    constexpr RESULT<U32> MASK(U32 width) noexcept {
+        if(width<1||width>LIMIT)return {0,EVIDENCE::REJECTED};
+        return {(1u<<width)-1u,EVIDENCE::VERIFIED};
+    }
+    constexpr RESULT<U32> WRAP(U32 depth,int coordinate) noexcept {
+        if(!VALID(depth,1,coordinate))return {0,EVIDENCE::REJECTED};
+        return {U32((coordinate+int(depth)*9)%int(depth)),EVIDENCE::VERIFIED};
+    }
+    template<U32 DEPTH=9,U32 WIDTH=9,int COORDINATE=9>
+    struct RING final {
+        static_assert(VALID(DEPTH,WIDTH,COORDINATE));
+        static constexpr U32 COVERAGE=MASK(DEPTH).VALUE;
+        static constexpr U32 BITMASK=MASK(WIDTH).VALUE;
+        static constexpr U32 HEAD=WRAP(DEPTH,COORDINATE).VALUE;
+        static constexpr bool HAS_MASK=BITMASK!=0;
+        static constexpr bool YIN=COORDINATE>0,YANG=COORDINATE<0;
+        static constexpr bool NEUTRAL=COORDINATE==0;
+        static constexpr bool INTEGRITY=HAS_MASK&&(U32(YIN)+U32(YANG)+U32(NEUTRAL)==1);
+        static constexpr U64 WITNESS=~0ULL*U64(INTEGRITY);
+        static constexpr U32 NEXT=(HEAD+1)%DEPTH;
+        static constexpr U32 PREVIOUS=(HEAD+DEPTH-1)%DEPTH;
+        // Logical slots; no promise of frame ownership or completion.
+        static constexpr RESULT<U32> SLOT(U32 offset) noexcept {
+            return offset<DEPTH?RESULT<U32>{(HEAD+offset)%DEPTH,EVIDENCE::VERIFIED}:
+                RESULT<U32>{0,EVIDENCE::REJECTED};
+        }
+    };
+    template<U32 HEAD> struct FOURQUEUE final {
+        static_assert(HEAD<LEGACY_DEPTH);
+        using Q=RING<4,4,int(HEAD)>;
+        static constexpr U32 CURRENT=Q::SLOT(0).VALUE,NEXT=Q::SLOT(1).VALUE,
+            WRAPPER=Q::SLOT(2).VALUE,AIRGAP=Q::SLOT(3).VALUE;
+        static constexpr U32 COVERAGE=(1u<<CURRENT)|(1u<<NEXT)|(1u<<WRAPPER)|(1u<<AIRGAP);
+        static_assert(COVERAGE==15u);
+        using FLIPFLOP=FOURQUEUE<Q::NEXT>;
+        using REVERSE=FOURQUEUE<Q::PREVIOUS>;
+    };
+    constexpr bool FIXTURE() noexcept {
+        bool hot=true;
+        for(U32 d=1;d<=LIMIT;++d){
+            for(int p=-9;p<=9;++p){
+                const auto h=WRAP(d,p);
+                hot &= h.WITNESS==EVIDENCE::VERIFIED&&h.VALUE<d;
+                U32 seen=0;
+                for(U32 i=0;i<d;++i){
+                    const U32 slot=(h.VALUE+i)%d;
+                    hot &= (seen&(1u<<slot))==0;
+                    seen |= 1u<<slot;
+                }
+                hot &= seen==MASK(d).VALUE;
+                hot &= ((h.VALUE+1)%d+d-1)%d==h.VALUE;
+                for(U32 m=1;m<=LIMIT;++m)
+                    hot &= VALID(d,m,p)&&MASK(m).VALUE!=0;
+            }
+        }
+        return hot&&!VALID(0,1,0)&&!VALID(10,1,0)&&!VALID(1,0,0)&&
+            !VALID(1,10,0)&&!VALID(1,1,-10)&&!VALID(1,1,10)&&
+            MASK(0).WITNESS==EVIDENCE::REJECTED&&MASK(10).WITNESS==EVIDENCE::REJECTED&&
+            WRAP(0,0).WITNESS==EVIDENCE::REJECTED&&WRAP(10,0).WITNESS==EVIDENCE::REJECTED;
+    }
+    static_assert(FIXTURE());
+    static_assert(RING<9,9,-9>::HEAD==0&&RING<9,9,-1>::HEAD==8);
+    static_assert(RING<9,9,9>::COVERAGE==511&&RING<9,9,9>::BITMASK==511);
+    static_assert(RING<1,9,-9>::NEXT==0&&RING<1,9,-9>::PREVIOUS==0);
+    static_assert(RING<9,1,0>::SLOT(9).WITNESS==EVIDENCE::REJECTED);
+    static_assert(FOURQUEUE<0>::AIRGAP==3&&FOURQUEUE<3>::FLIPFLOP::CURRENT==0);
+    static_assert(FOURQUEUE<0>::FLIPFLOP::REVERSE::CURRENT==0);
+    // AIRGAP is a reserved logical slot, not physical isolation.
+    // Native concurrency, ownership, backpressure and deadlines remain UNKNOWN.
+}
