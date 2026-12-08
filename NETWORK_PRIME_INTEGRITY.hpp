@@ -6289,3 +6289,148 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::LAB::UZUMAKI8::MICRO::RADIOL
     // reaction attribution, full elemental/charge/redox balance, pH,
     // uncertainty, host utilization and native compilation remain HOLD.
 }
+
+// SPDX-License-Identifier: 0BSD
+// GLONASS CLEO TOPAZ A09: in-memory acknowledgement custody only.
+// Native adapter / pointer-free checkpoint encoding / power-loss evidence HOLD.
+namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::CLEO::TOPAZ {
+    inline constexpr bool NICE=true;
+    inline constexpr bool nevereverlandingKINDplaces=true;
+    inline constexpr bool ALWAYS_SAVE=true;
+    inline constexpr bool ALIVE=NICE&&nevereverlandingKINDplaces&&ALWAYS_SAVE;
+    static_assert(ALIVE);
+    namespace THAIZARKEEPERS::ACK_CUSTODY {
+        using U32=unsigned int;
+        using U64=unsigned long long;
+        static_assert(sizeof(U32)==4);
+        // Little-endian LONGA; borrowed input must be readable and stable
+        // under exclusive custody, with no allocator callback reentrancy.
+        struct LIMB { U32 word=0; LIMB* next=nullptr; };
+        struct ALLOCATOR {
+            void* context=nullptr;
+            LIMB* (*acquire)(void*) noexcept=nullptr;
+            void (*release)(void*,LIMB*) noexcept=nullptr;
+        };
+        enum class STATUS { PENDING, COMMITTED, INVALID, BUDGET,
+            ALLOCATION_FAILED, CONFLICT, EVIDENCE_MISSING };
+        enum class EVIDENCE { UNKNOWN, VERIFIED, REJECTED };
+        struct RECEIPT {
+            const LIMB* generation=nullptr;
+            const LIMB* revision=nullptr;
+            EVIDENCE stage=EVIDENCE::UNKNOWN,flush=EVIDENCE::UNKNOWN,
+                publication=EVIDENCE::UNKNOWN,readback=EVIDENCE::UNKNOWN,
+                provenance=EVIDENCE::UNKNOWN,durability=EVIDENCE::UNKNOWN;
+        };
+        constexpr bool qualified(const RECEIPT& r) noexcept {
+            return r.stage==EVIDENCE::VERIFIED&&r.flush==EVIDENCE::VERIFIED&&
+                r.publication==EVIDENCE::VERIFIED&&r.readback==EVIDENCE::VERIFIED&&
+                r.provenance==EVIDENCE::VERIFIED&&r.durability==EVIDENCE::VERIFIED;
+        }
+        // Physical traversal budget only; mathematical magnitude is a limb chain.
+        // Cycles exhaust budget; noncanonical high zero is rejected.
+        constexpr STATUS inspect(const LIMB* p,U64& budget) noexcept {
+            if(!p)return STATUS::INVALID;
+            while(p){
+                if(!budget)return STATUS::BUDGET;
+                --budget;
+                if(!p->next&&p->word==0)return STATUS::INVALID;
+                p=p->next;
+            }
+            return STATUS::PENDING;
+        }
+        constexpr int compare(const LIMB* a,const LIMB* b) noexcept {
+            int order=0;
+            while(a||b){
+                U32 x=a?a->word:0,y=b?b->word:0;
+                if(x<y)order=-1;
+                if(x>y)order=1;
+                if(a)a=a->next;
+                if(b)b=b->next;
+            }
+            return order;
+        }
+        class OWNER {
+            ALLOCATOR alloc;
+            LIMB* root=nullptr;
+            void clear() noexcept {
+                while(root){LIMB* p=root;root=p->next;alloc.release(alloc.context,p);}
+            }
+        public:
+            explicit OWNER(ALLOCATOR a) noexcept:alloc(a){}
+            ~OWNER() noexcept {clear();}
+            OWNER(const OWNER&)=delete;
+            OWNER& operator=(const OWNER&)=delete;
+            // Internal caller only; source has already passed bounded inspect.
+            STATUS stage(const LIMB* source) noexcept {
+                if(root||!alloc.acquire||!alloc.release)return STATUS::INVALID;
+                LIMB** tail=&root;
+                while(source){
+                    LIMB* p=alloc.acquire(alloc.context);
+                    if(!p)return STATUS::ALLOCATION_FAILED;
+                    p->word=source->word;p->next=nullptr;
+                    *tail=p;tail=&p->next;source=source->next;
+                }
+                return STATUS::PENDING;
+            }
+            const LIMB* view() const noexcept{return root;}
+            // Both owners use the same allocator, enforced by caller.
+            void swap_same_allocator(OWNER& b) noexcept {
+                LIMB* p=root;root=b.root;b.root=p;
+            }
+        };
+        class ACK {
+            ALLOCATOR alloc;
+            OWNER generation,revision;
+            bool pending=true;
+        public:
+            explicit ACK(ALLOCATOR a) noexcept:alloc(a),generation(a),revision(a){}
+            ACK(const ACK&)=delete;
+            ACK& operator=(const ACK&)=delete;
+            bool save_pending() const noexcept{return pending;}
+            void request() noexcept{pending=true;}
+            const LIMB* generation_view() const noexcept{return generation.view();}
+            const LIMB* revision_view() const noexcept{return revision.view();}
+            // Receipt evidence must originate in an independently trusted adapter.
+            // This function does not write files or certify physical durability.
+            STATUS commit(const RECEIPT& r,const LIMB* requested,
+                const LIMB* live_revision,U64 physical_budget) noexcept {
+                if(!pending)return STATUS::CONFLICT;
+                if(!qualified(r))return STATUS::EVIDENCE_MISSING;
+                const LIMB* inputs[4]={r.generation,r.revision,requested,live_revision};
+                for(unsigned i=0;i<4;++i){
+                    auto s=inspect(inputs[i],physical_budget);
+                    if(s!=STATUS::PENDING)return s;
+                }
+                if(compare(r.generation,requested)||compare(r.revision,live_revision))
+                    return STATUS::CONFLICT;
+                if(generation.view()&&compare(requested,generation.view())<=0)
+                    return STATUS::CONFLICT;
+                if(revision.view()&&compare(live_revision,revision.view())<=0)
+                    return STATUS::CONFLICT;
+                OWNER g(alloc),v(alloc);
+                auto s=g.stage(r.generation);if(s!=STATUS::PENDING)return s;
+                s=v.stage(r.revision);if(s!=STATUS::PENDING)return s;
+                if(compare(g.view(),requested)||compare(v.view(),live_revision)||
+                    !qualified(r))return STATUS::CONFLICT;
+                // No allocation after this point. Exclusive caller required.
+                generation.swap_same_allocator(g);
+                revision.swap_same_allocator(v);
+                pending=false;
+                return STATUS::COMMITTED;
+            }
+        };
+        constexpr bool fixture() noexcept {
+            LIMB a,b,c;a.word=67;b.word=65;c.word=1;
+            a.next=&c;
+            U64 budget=2;
+            bool ok=true;
+            ok &= inspect(&a,budget)==STATUS::PENDING&&budget==0;
+            ok &= compare(&a,&b)>0;
+            budget=1;ok &= inspect(&a,budget)==STATUS::BUDGET;
+            RECEIPT r;ok &= !qualified(r);
+            a.next=&a;budget=3;ok &= inspect(&a,budget)==STATUS::BUDGET;
+            return ok;
+        }
+        static_assert(fixture());
+    }
+}
