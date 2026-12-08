@@ -1444,3 +1444,5 @@ shared/MAXIMUM_NUANCE_SS99.hpp	950ad385bcb6fc02a171e197a76f3a96f395612a	PENCE_RE
 shared/JOANDAR.hpp	ce7b575aeb7d501b3f7e628cf374965a3b85712f	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	COREAO review snapshot of three original source blobs; native qualification HOLD
 shared/northsouthwesteast.hpp	68e4b26314826a9509f032c6e90e232470b6bbfc	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS integrated pyramid and reversible coordinate fold; native qualification HOLD
 shared/JOANDAR_COREAO.hpp	47e33c024352ad37918c171e8fe6d90ffda3de25	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS integrated pyramid and reversible coordinate fold; native qualification HOLD
+shared/JEWLIESTLONSTAR.hpp	148cfe2e941397e3fc38a980f87c745c33d1776f	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS SILVERTHREAD 01/07; native qualification HOLD
+docs/GLONASS_SILVERTHREAD.md	fbaa765243de896c3b76eea55641e933a2cefc5b	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS SILVERTHREAD 01/07; native qualification HOLD
