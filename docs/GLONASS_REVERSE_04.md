@@ -1,0 +1,11 @@
+<!-- SPDX-License-Identifier: 0BSD -->
+# GLONASS reverse 04: CENTRALBOOB × ABBY
+Provenance: user named reverse 04 computational organizer CENTRALBOOB on December 8, 2026. Selected interactive fixture: nine independent objects, one equivalent shared operation, three unique operations per object, organization enabled, display rotation 128 degrees. Rotation is presentation metadata, not arithmetic.
+## Contract
+ABBY remains the canonical exact organizer in GLONASS_RETURN_04.hpp. CENTRALBOOB reuses REDUX::factorize and REDUX::analyze from redux.hpp for bounded work accounting and dependency planning. REACTOR_FORMULIUM_REVISION_02.hpp remains the laboratory audit interface. Nine consumer records retain distinct IDs, formula/input/protocol identities and unique work. Matching formula/input/protocol IDs are caller declarations, not independent proof of equivalence or purity. Nonmatching shared declarations reject organization; independent mode is available. Duplicate consumers, missing IDs, overflow, invalid dependency plans and altered plan witnesses are rejected. Original records are retained.
+## Fixture
+Original work 9*(1+3)=36; organized work 1+9*3=28; difference 8; exact relative reduction 2/9 (22.222... percent). Dependency plan has ten nodes, one shared prerequisite and nine independent consumers. Critical path is four abstract cost units, not wall-clock latency. No benchmark or measured speedup. Original ABBY equivalence witness is reused.
+## Audit
+PLAN::valid denotes structural planning only. AUDIT retains the complete caller-supplied laboratory report and separately checks plan reconstruction. Laboratory readiness is not independently recomputed by this adapter. Conjunction begins TRUE and is reduced by plan verification and GAME_READY. Native qualification remains NATIVE_TEST_NOT_RUN even if plan passes. A laboratory hold remains visible in the retained report.
+## Pending
+THEADER, DESCHEDULER, GLONASS and MOSS integration beyond canonical REDUX dependency analysis remains pending. No actual cache execution, parallel threads, scheduler, native MSVC compilation or CTest run. Transitive include policy and independent rights review remain HOLD. No main changes, merges or deletions. Next reverse checkpoint 03.
