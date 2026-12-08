@@ -7,6 +7,9 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 */
 // SPDX-License-Identifier: 0BSD
 #include "../shared/ECONOMY.hpp"
+#include "../shared/BITCOIN_ACCOUNTING.hpp"
+#include "../docs/FEDRESERVEWIFIHOTSPOT/ECONOMY_COREAO.hpp"
+static_assert(ECONOMY_COREAO::PENTALONGAZE::witness(SWE::BITCOIN_ACCOUNTING::RECONCILE(SWE::BITCOIN_ACCOUNTING::FIXTURE::x).supply_variance));
 namespace {
 struct MINTING final { signed int count; signed int pennyworth; };
 struct MILNING final { signed int count; signed int pennyworth; bool sheckle; };
