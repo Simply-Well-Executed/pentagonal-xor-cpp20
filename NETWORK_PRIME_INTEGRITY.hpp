@@ -6092,3 +6092,200 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::LAB::UZUMAKI8::MICRO::RADIOL
     // Measured coupling, membrane potential, pH, heat and ATP turnover
     // remain independent evidence requirements.
 }
+
+// SPDX-License-Identifier: 0BSD
+// RADIOLOLOGIST R01/R02 / COLON RECYCLER / SCFA / exploratory LAB.
+// Colon is GI. Fermentation and host respiration are separate processes.
+// Nine channel groups; gas group retains CO2, CH4 and H2 separately.
+// No universal fermentation yield, clinical inference or animal protocol.
+namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::LAB::UZUMAKI8::MICRO::RADIOLOLOGIST::RECYCLER {
+    inline constexpr bool REQUIRE_EVIDENCE=true,PRESERVE_DIMENSIONS=true;
+    inline constexpr EVIDENCE NATIVE_EVIDENCE=EVIDENCE::UNKNOWN;
+    inline constexpr EVIDENCE PHYSICAL_EVIDENCE=EVIDENCE::UNKNOWN;
+    enum class SPECIES:U8 { WATER,SODIUM,CHLORIDE,POTASSIUM,BICARBONATE,
+        ACETATE,PROPIONATE,BUTYRATE,CO2,CH4,H2 };
+    enum class ORIGIN:U8 { SYNTHETIC,MEASURED };
+    inline constexpr U32 CHANNEL_GROUPS=9;
+    inline constexpr U32 SPECIES_COUNT=11;
+    // WATER in mg; all other lanes in nmol of their declared species.
+    // Each quantity is total over the same interval, not a flow rate.
+    template<SPECIES S> struct INVENTORY final {
+        static constexpr SPECIES KIND=S;
+        U64 START=0,END=0,INFLOW=0,OUTFLOW=0;
+        U64 ABSORBED=0,SECRETED=0,PRODUCED=0,CONSUMED=0;
+        EVIDENCE SOURCE=EVIDENCE::UNKNOWN;
+    };
+    template<SPECIES S> constexpr EVIDENCE BALANCE(const INVENTORY<S>& x) noexcept {
+        if(x.SOURCE!=EVIDENCE::VERIFIED)return R::JOIN(x.SOURCE,EVIDENCE::UNKNOWN);
+        auto lhs=W::FROM(x.START),rhs=W::FROM(x.END);
+        bool hot=true;
+        hot &= W::ADD(lhs,W::FROM(x.INFLOW));
+        hot &= W::ADD(lhs,W::FROM(x.SECRETED));
+        hot &= W::ADD(lhs,W::FROM(x.PRODUCED));
+        hot &= W::ADD(rhs,W::FROM(x.OUTFLOW));
+        hot &= W::ADD(rhs,W::FROM(x.ABSORBED));
+        hot &= W::ADD(rhs,W::FROM(x.CONSUMED));
+        return R::CHECK(hot&&W::EQUAL(lhs,rhs));
+    }
+    struct WINDOW final {
+        U64 ID=0,BEGIN_SECONDS=0,END_SECONDS=0;
+        ORIGIN KIND=ORIGIN::SYNTHETIC;
+        EVIDENCE SOURCE=EVIDENCE::UNKNOWN;
+    };
+    constexpr EVIDENCE WINDOW_STATE(const WINDOW& w) noexcept {
+        if(w.SOURCE!=EVIDENCE::VERIFIED)return R::JOIN(w.SOURCE,EVIDENCE::UNKNOWN);
+        return R::CHECK(w.ID&&w.END_SECONDS>w.BEGIN_SECONDS&&
+            (w.KIND==ORIGIN::SYNTHETIC||w.KIND==ORIGIN::MEASURED));
+    }
+    struct COLON final {
+        WINDOW TIME;
+        INVENTORY<SPECIES::WATER> WATER;
+        INVENTORY<SPECIES::SODIUM> SODIUM;
+        INVENTORY<SPECIES::CHLORIDE> CHLORIDE;
+        INVENTORY<SPECIES::POTASSIUM> POTASSIUM;
+        INVENTORY<SPECIES::BICARBONATE> BICARBONATE;
+        INVENTORY<SPECIES::ACETATE> ACETATE;
+        INVENTORY<SPECIES::PROPIONATE> PROPIONATE;
+        INVENTORY<SPECIES::BUTYRATE> BUTYRATE;
+        INVENTORY<SPECIES::CO2> CO2;
+        INVENTORY<SPECIES::CH4> CH4;
+        INVENTORY<SPECIES::H2> H2;
+    };
+    struct REPORT final {
+        bool NICE=true,KIND=true;
+        U32 COVERAGE=0;
+        EVIDENCE LANE[SPECIES_COUNT]{};
+        EVIDENCE GEOMETRY=EVIDENCE::UNKNOWN,HALO=EVIDENCE::UNKNOWN;
+        EVIDENCE PHYSICAL=EVIDENCE::UNKNOWN;
+    };
+    constexpr REPORT INSPECT(const COLON& c) noexcept {
+        REPORT r;
+        r.GEOMETRY=WINDOW_STATE(c.TIME);
+        r.LANE[0]=BALANCE(c.WATER);r.LANE[1]=BALANCE(c.SODIUM);
+        r.LANE[2]=BALANCE(c.CHLORIDE);r.LANE[3]=BALANCE(c.POTASSIUM);
+        r.LANE[4]=BALANCE(c.BICARBONATE);r.LANE[5]=BALANCE(c.ACETATE);
+        r.LANE[6]=BALANCE(c.PROPIONATE);r.LANE[7]=BALANCE(c.BUTYRATE);
+        r.LANE[8]=BALANCE(c.CO2);r.LANE[9]=BALANCE(c.CH4);r.LANE[10]=BALANCE(c.H2);
+        EVIDENCE combined=EVIDENCE::VERIFIED;
+        for(U32 i=0;i<SPECIES_COUNT;++i){
+            combined=R::JOIN(combined,r.LANE[i]);
+            if(r.LANE[i]==EVIDENCE::VERIFIED)r.COVERAGE|=1u<<i;
+        }
+        r.NICE=r.GEOMETRY==EVIDENCE::VERIFIED;
+        r.KIND=combined==EVIDENCE::VERIFIED&&r.COVERAGE==2047;
+        r.HALO=R::JOIN(r.GEOMETRY,combined);return r;
+    }
+    // R02: net reaction boundary, carbon atoms in nmol.
+    // Hexose equivalents are C6 units; other input and product carbon
+    // are explicit measured terms, not implicit balancing residuals.
+    // Carbon-only closure is necessary, not full H/O/charge or redox closure.
+    struct FERMENTATION final {
+        WINDOW TIME;
+        U64 HEXOSE_CONSUMED=0,OTHER_INPUT_C=0;
+        U64 ACETATE_NET=0,PROPIONATE_NET=0,BUTYRATE_NET=0;
+        U64 CO2_NET=0,CH4_NET=0,BIOMASS_C=0,OTHER_PRODUCT_C=0;
+        EVIDENCE INPUT=EVIDENCE::UNKNOWN,PRODUCTS=EVIDENCE::UNKNOWN;
+    };
+    struct CARBON_REPORT final {
+        W::WIDE IN,OUT;
+        SIGNED_WIDE RESIDUAL;
+        EVIDENCE STATE=EVIDENCE::UNKNOWN,PHYSICAL=EVIDENCE::UNKNOWN;
+    };
+    constexpr bool ADD_WEIGHTED(W::WIDE& target,U64 value,U64 weight) noexcept {
+        const auto q=NOSTRODOMAS::MULTIPLY(W::FROM(value),weight);
+        return q.WITNESS==EVIDENCE::VERIFIED&&W::ADD(target,q.VALUE);
+    }
+    constexpr CARBON_REPORT SCFA(const FERMENTATION& f) noexcept {
+        CARBON_REPORT r;r.STATE=R::JOIN(WINDOW_STATE(f.TIME),R::JOIN(f.INPUT,f.PRODUCTS));
+        if(r.STATE!=EVIDENCE::VERIFIED)return r;
+        bool hot=true;
+        hot &= ADD_WEIGHTED(r.IN,f.HEXOSE_CONSUMED,6);
+        hot &= ADD_WEIGHTED(r.IN,f.OTHER_INPUT_C,1);
+        hot &= ADD_WEIGHTED(r.OUT,f.ACETATE_NET,2);
+        hot &= ADD_WEIGHTED(r.OUT,f.PROPIONATE_NET,3);
+        hot &= ADD_WEIGHTED(r.OUT,f.BUTYRATE_NET,4);
+        hot &= ADD_WEIGHTED(r.OUT,f.CO2_NET,1);
+        hot &= ADD_WEIGHTED(r.OUT,f.CH4_NET,1);
+        hot &= ADD_WEIGHTED(r.OUT,f.BIOMASS_C,1);
+        hot &= ADD_WEIGHTED(r.OUT,f.OTHER_PRODUCT_C,1);
+        if(!hot){r.STATE=EVIDENCE::REJECTED;return r;}
+        r.RESIDUAL=DIFFERENCE(r.IN,r.OUT);
+        r.STATE=R::JOIN(r.RESIDUAL.STATE,R::CHECK(W::EQUAL(r.IN,r.OUT)));
+        return r;
+    }
+    // Fermentation net products must agree with independently supplied
+    // lumen net production (gross production minus consumption).
+    template<SPECIES S> constexpr EVIDENCE NET_MATCH(const INVENTORY<S>& x,U64 net) noexcept {
+        if(x.SOURCE!=EVIDENCE::VERIFIED)return R::JOIN(x.SOURCE,EVIDENCE::UNKNOWN);
+        auto expected=W::FROM(x.CONSUMED);
+        return R::CHECK(W::ADD(expected,W::FROM(net))&&W::EQUAL(expected,W::FROM(x.PRODUCED)));
+    }
+    struct INTEGRATION final {
+        REPORT TRANSPORT;
+        CARBON_REPORT FERMENT;
+        EVIDENCE MATCH=EVIDENCE::UNKNOWN,HALO=EVIDENCE::UNKNOWN;
+        EVIDENCE PHYSICAL=EVIDENCE::UNKNOWN;
+    };
+    constexpr INTEGRATION BIND(const COLON& c,const FERMENTATION& f) noexcept {
+        INTEGRATION r;r.TRANSPORT=INSPECT(c);r.FERMENT=SCFA(f);
+        r.MATCH=R::JOIN(WINDOW_STATE(c.TIME),R::JOIN(WINDOW_STATE(f.TIME),f.PRODUCTS));
+        if(r.MATCH==EVIDENCE::VERIFIED){
+            r.MATCH=R::CHECK(c.TIME.ID==f.TIME.ID&&c.TIME.BEGIN_SECONDS==f.TIME.BEGIN_SECONDS&&
+                c.TIME.END_SECONDS==f.TIME.END_SECONDS&&c.TIME.KIND==f.TIME.KIND);
+            r.MATCH=R::JOIN(r.MATCH,NET_MATCH(c.ACETATE,f.ACETATE_NET));
+            r.MATCH=R::JOIN(r.MATCH,NET_MATCH(c.PROPIONATE,f.PROPIONATE_NET));
+            r.MATCH=R::JOIN(r.MATCH,NET_MATCH(c.BUTYRATE,f.BUTYRATE_NET));
+            r.MATCH=R::JOIN(r.MATCH,NET_MATCH(c.CO2,f.CO2_NET));
+            r.MATCH=R::JOIN(r.MATCH,NET_MATCH(c.CH4,f.CH4_NET));
+        }
+        r.HALO=R::JOIN(r.MATCH,R::JOIN(r.TRANSPORT.HALO,r.FERMENT.STATE));
+        return r;
+    }
+    // No gross-to-label energy addition. Host recovered SCFA amounts are
+    // available as ABSORBED fields, but no universal energy conversion.
+    template<SPECIES S> constexpr void MARK_SYNTHETIC(INVENTORY<S>& x) noexcept {
+        x.SOURCE=EVIDENCE::VERIFIED;
+    }
+    constexpr COLON SAMPLE_COLON() noexcept {
+        COLON c;c.TIME.ID=1;c.TIME.END_SECONDS=60;c.TIME.SOURCE=EVIDENCE::VERIFIED;
+        MARK_SYNTHETIC(c.WATER);MARK_SYNTHETIC(c.SODIUM);
+        MARK_SYNTHETIC(c.CHLORIDE);MARK_SYNTHETIC(c.POTASSIUM);
+        MARK_SYNTHETIC(c.BICARBONATE);MARK_SYNTHETIC(c.ACETATE);
+        MARK_SYNTHETIC(c.PROPIONATE);MARK_SYNTHETIC(c.BUTYRATE);
+        MARK_SYNTHETIC(c.CO2);MARK_SYNTHETIC(c.CH4);MARK_SYNTHETIC(c.H2);
+        c.WATER.INFLOW=100;c.WATER.ABSORBED=90;c.WATER.OUTFLOW=10;
+        c.POTASSIUM.SECRETED=2;c.POTASSIUM.OUTFLOW=2;
+        c.BUTYRATE.PRODUCED=10;c.BUTYRATE.ABSORBED=8;c.BUTYRATE.OUTFLOW=2;
+        c.CO2.PRODUCED=20;c.CO2.OUTFLOW=20;
+        return c;
+    }
+    constexpr FERMENTATION SAMPLE_SCFA() noexcept {
+        FERMENTATION f;f.TIME.ID=1;f.TIME.END_SECONDS=60;
+        f.TIME.SOURCE=EVIDENCE::VERIFIED;f.INPUT=EVIDENCE::VERIFIED;
+        f.PRODUCTS=EVIDENCE::VERIFIED;f.HEXOSE_CONSUMED=10;
+        f.BUTYRATE_NET=10;f.CO2_NET=20;return f;
+    }
+    constexpr bool FIXTURE() noexcept {
+        bool hot=true;auto c=SAMPLE_COLON();auto f=SAMPLE_SCFA();
+        const auto a=BIND(c,f);
+        hot &= a.HALO==EVIDENCE::VERIFIED&&a.PHYSICAL==EVIDENCE::UNKNOWN&&
+            a.TRANSPORT.COVERAGE==2047;
+        hot &= W::EQUAL(a.FERMENT.IN,W::FROM(60))&&W::EQUAL(a.FERMENT.OUT,W::FROM(60));
+        c.WATER.ABSORBED++;hot &= BIND(c,f).HALO==EVIDENCE::REJECTED;
+        c=SAMPLE_COLON();f.BUTYRATE_NET++;hot &= BIND(c,f).HALO==EVIDENCE::REJECTED;
+        f=SAMPLE_SCFA();f.TIME.ID++;hot &= BIND(c,f).HALO==EVIDENCE::REJECTED;
+        f=SAMPLE_SCFA();c.CO2.SOURCE=EVIDENCE::UNKNOWN;
+        hot &= BIND(c,f).HALO==EVIDENCE::UNKNOWN;
+        c.CO2.SOURCE=EVIDENCE::BREACHED;hot &= BIND(c,f).HALO==EVIDENCE::BREACHED;
+        c=SAMPLE_COLON();c.BUTYRATE.PRODUCED++;c.BUTYRATE.OUTFLOW++;
+        hot &= BIND(c,f).HALO==EVIDENCE::REJECTED;
+        INVENTORY<SPECIES::WATER> max;max.SOURCE=EVIDENCE::VERIFIED;
+        max.START=W::MAXIMUM;max.INFLOW=W::MAXIMUM;
+        max.END=W::MAXIMUM;max.ABSORBED=W::MAXIMUM;
+        return hot&&BALANCE(max)==EVIDENCE::VERIFIED;
+    }
+    static_assert(FIXTURE());
+    // Independent authenticated measurement receipts, gross/net microbial
+    // reaction attribution, full elemental/charge/redox balance, pH,
+    // uncertainty, host utilization and native compilation remain HOLD.
+}
