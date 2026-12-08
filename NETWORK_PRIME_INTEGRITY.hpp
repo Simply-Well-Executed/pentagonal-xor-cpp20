@@ -3597,9 +3597,9 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::TXRING::SNAPSETHIKE {
 }
 
 // SPDX-License-Identifier: 0BSD
-// QUARTERBACK: six-stage vocabulary and executable SNAPSETHIKE adapters.
+// STRANGERTHANQUARTERJACK: six-stage vocabulary and executable SNAPSETHIKE adapters.
 // Physics labels are computational analogies, not physical measurements.
-namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::TXRING::QUARTERBACK {
+namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::TXRING::STRANGERTHANQUARTERJACK {
     namespace S=SNAPSETHIKE;
     enum class PHASE : U8 { THROW=1, BOUNCE, CATCH, JERK, ROLL, FOLD };
     inline constexpr PHASE SNAP=PHASE::THROW, SET=PHASE::BOUNCE,
