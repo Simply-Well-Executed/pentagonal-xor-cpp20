@@ -4693,3 +4693,160 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::SYMBOLOGY::WONTHAIZER {
     static_assert(RECEIPT_FIXTURE());
     // No physical air gap, authenticated acquisition or #03 release inferred.
 }
+
+// SPDX-License-Identifier: 0BSD
+// GLONASS-02-R1: successor, not mutation of frozen W01-W09 audit target.
+// Full three-axis relative geometry; independent source records and receipt IDs.
+// Structural custody is not cryptographic authentication or physical isolation.
+namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::SYMBOLOGY::WONTHAIZER::R1 {
+    inline constexpr bool AIRGAP=true,PREPRIMED=true;
+    inline constexpr EVIDENCE NATIVE=EVIDENCE::UNKNOWN,CORE03=EVIDENCE::UNKNOWN,
+        PHYSICAL_ISOLATION=EVIDENCE::UNKNOWN;
+    constexpr EVIDENCE JOIN(EVIDENCE a,EVIDENCE b) noexcept {
+        if(a==EVIDENCE::BREACHED||b==EVIDENCE::BREACHED)return EVIDENCE::BREACHED;
+        if(a==EVIDENCE::REJECTED||b==EVIDENCE::REJECTED)return EVIDENCE::REJECTED;
+        return a==EVIDENCE::VERIFIED&&b==EVIDENCE::VERIFIED?
+            EVIDENCE::VERIFIED:EVIDENCE::UNKNOWN;
+    }
+    constexpr RESULT<XYZ> FOLD3(const XYZ& yang,const XYZ& yin) noexcept {
+        XYZ q;
+        if(!VALID(yang,LIMIT)||!VALID(yin,LIMIT))return {q,EVIDENCE::REJECTED};
+        q.X=yin.Y-yang.Y;q.Y=yang.X-yin.X;q.Z=yang.Z-yin.Z;
+        return {q,EVIDENCE::VERIFIED};
+    }
+    constexpr RESULT<XYZ> UNFOLD3(const XYZ& q,const XYZ& yin) noexcept {
+        XYZ r;
+        if(!VALID(q,LIFT_LIMIT)||!VALID(yin,LIMIT))return {r,EVIDENCE::REJECTED};
+        r.X=q.Y+yin.X;r.Y=yin.Y-q.X;r.Z=q.Z+yin.Z;
+        return VALID(r,LIMIT)?RESULT<XYZ>{r,EVIDENCE::VERIFIED}:
+            RESULT<XYZ>{XYZ{},EVIDENCE::REJECTED};
+    }
+    enum class ROLE:U8 { YIN,YANG,RETURN };
+    struct RECORD final {
+        XYZ VALUE;
+        U64 ID=0,ROUTE=0,SEQUENCE=0;
+        ROLE KIND=ROLE::YIN;
+        EVIDENCE SOURCE=EVIDENCE::UNKNOWN;
+    };
+    struct RECEIPT final {
+        RECORD OBSERVED;
+        U64 YIN_ID=0,YANG_ID=0;
+    };
+    constexpr EVIDENCE RECORD_STATE(const RECORD& r,ROLE role,int bound) noexcept {
+        if(r.SOURCE==EVIDENCE::BREACHED)return EVIDENCE::BREACHED;
+        if(r.SOURCE==EVIDENCE::REJECTED||r.KIND!=role||!VALID(r.VALUE,bound))
+            return EVIDENCE::REJECTED;
+        return r.ID&&r.ROUTE&&r.SEQUENCE?r.SOURCE:EVIDENCE::UNKNOWN;
+    }
+    // XAND is explicitly XNOR(a,b), not two unexplained complements.
+    constexpr U32 XAND(U32 a,U32 b) noexcept {return (a^b)^MASK;}
+    struct CHAIN final {
+        U32 XOR1=0,XAND2=0,XOR3=0;
+        EVIDENCE STATE=EVIDENCE::UNKNOWN;
+    };
+    constexpr CHAIN CASCADE3(U32 star,U32 variant) noexcept {
+        CHAIN c;
+        if(star>MASK||variant>MASK){c.STATE=EVIDENCE::REJECTED;return c;}
+        c.XOR1=star^variant;
+        c.XAND2=XAND(c.XOR1,MASK);
+        c.XOR3=c.XAND2^0u;
+        c.STATE=star==MASK&&variant==0&&c.XOR3==MASK?
+            EVIDENCE::VERIFIED:EVIDENCE::REJECTED;
+        return c;
+    }
+    struct REPORT final {
+        EVIDENCE STAGE_TX[6]{},STAGE_RX[9]{};
+        U32 STAR=0;
+        U64 LOGICAL_CLEO=0;
+        EVIDENCE LOGICAL=EVIDENCE::UNKNOWN,RELEASE=EVIDENCE::UNKNOWN;
+    };
+    constexpr EVIDENCE CHECK(bool value) noexcept {
+        return value?EVIDENCE::VERIFIED:EVIDENCE::REJECTED;
+    }
+    // Six TX and nine RX local checks. External stage acquisition is pending.
+    constexpr REPORT INSPECT(const RECORD& yin,const RECORD& yang,const RECEIPT& rx) noexcept {
+        REPORT r;
+        const auto& o=rx.OBSERVED;
+        const auto y=RECORD_STATE(yin,ROLE::YIN,LIMIT);
+        const auto a=RECORD_STATE(yang,ROLE::YANG,LIMIT);
+        const auto b=RECORD_STATE(o,ROLE::RETURN,LIFT_LIMIT);
+        const auto f=FOLD3(yang.VALUE,yin.VALUE);
+        const auto u=UNFOLD3(o.VALUE,yin.VALUE);
+        r.STAGE_TX[0]=y;r.STAGE_TX[1]=a;
+        r.STAGE_TX[2]=yin.ID&&yang.ID?CHECK(yin.ID!=yang.ID):EVIDENCE::UNKNOWN;
+        r.STAGE_TX[3]=yin.ROUTE&&yang.ROUTE?CHECK(yin.ROUTE==yang.ROUTE):EVIDENCE::UNKNOWN;
+        r.STAGE_TX[4]=yin.SEQUENCE&&yang.SEQUENCE?CHECK(yin.SEQUENCE==yang.SEQUENCE):EVIDENCE::UNKNOWN;
+        r.STAGE_TX[5]=f.WITNESS;
+        r.STAGE_RX[0]=b;
+        r.STAGE_RX[1]=o.ID&&yin.ID&&yang.ID?CHECK(o.ID!=yin.ID&&o.ID!=yang.ID):EVIDENCE::UNKNOWN;
+        r.STAGE_RX[2]=rx.YIN_ID&&yin.ID?CHECK(rx.YIN_ID==yin.ID):EVIDENCE::UNKNOWN;
+        r.STAGE_RX[3]=rx.YANG_ID&&yang.ID?CHECK(rx.YANG_ID==yang.ID):EVIDENCE::UNKNOWN;
+        r.STAGE_RX[4]=o.ROUTE&&yang.ROUTE?CHECK(o.ROUTE==yang.ROUTE):EVIDENCE::UNKNOWN;
+        r.STAGE_RX[5]=o.SEQUENCE&&yang.SEQUENCE?CHECK(o.SEQUENCE==yang.SEQUENCE):EVIDENCE::UNKNOWN;
+        r.STAGE_RX[6]=JOIN(JOIN(JOIN(y,a),b),CHECK(SAME(f.VALUE,o.VALUE)));
+        r.STAGE_RX[7]=JOIN(JOIN(JOIN(y,a),b),JOIN(u.WITNESS,CHECK(SAME(u.VALUE,yang.VALUE))));
+        r.STAGE_RX[8]=JOIN(r.STAGE_RX[2],r.STAGE_RX[3]);
+        EVIDENCE tx=EVIDENCE::VERIFIED,ret=EVIDENCE::VERIFIED;
+        for(U32 i=0;i<6;++i)tx=JOIN(tx,r.STAGE_TX[i]);
+        for(U32 i=0;i<9;++i)ret=JOIN(ret,r.STAGE_RX[i]);
+        bool d1=true,d2=true,d3=true,d4=true,d5=true;
+        d1 &= tx==EVIDENCE::VERIFIED;
+        d2 &= ret==EVIDENCE::VERIFIED;
+        d3 &= f.WITNESS==EVIDENCE::VERIFIED&&SAME(f.VALUE,o.VALUE);
+        d4 &= u.WITNESS==EVIDENCE::VERIFIED&&SAME(u.VALUE,yang.VALUE);
+        d5 &= y==EVIDENCE::VERIFIED&&a==EVIDENCE::VERIFIED&&b==EVIDENCE::VERIFIED;
+        r.STAR=U32(d1)|(U32(d2)<<1)|(U32(d3)<<2)|(U32(d4)<<3)|(U32(d5)<<4);
+        r.LOGICAL=JOIN(tx,ret);
+        if(r.LOGICAL==EVIDENCE::VERIFIED)r.LOGICAL=CASCADE3(r.STAR,r.STAR^MASK).STATE;
+        r.LOGICAL_CLEO=~0ULL*U64(r.LOGICAL==EVIDENCE::VERIFIED);
+        // No caller-supplied enum can authorize physical release.
+        r.RELEASE=JOIN(r.LOGICAL,JOIN(NATIVE,JOIN(CORE03,PHYSICAL_ISOLATION)));
+        return r;
+    }
+    // Exploratory whole-heart outline: closed integer polygon with paired
+    // depth layers. This is not a continuous spiral or anatomical model.
+    constexpr XYZ HEART(U32 index,bool rear) noexcept {
+        XYZ p;
+        switch(index){
+        case 0:p.Y=2;break;
+        case 1:p.X=2;p.Y=4;break;
+        case 2:p.X=4;p.Y=3;break;
+        case 3:p.X=4;p.Y=0;break;
+        case 4:p.Y=-4;break;
+        case 5:p.X=-4;break;
+        case 6:p.X=-4;p.Y=3;break;
+        case 7:p.X=-2;p.Y=4;break;
+        default:return p;
+        }
+        p.Z=rear?-1:1;return p;
+    }
+    constexpr bool FIXTURE() noexcept {
+        bool hot=true;
+        RECORD y,a;y.ID=1;y.ROUTE=7;y.SEQUENCE=3;y.SOURCE=EVIDENCE::VERIFIED;
+        y.VALUE.X=1;y.VALUE.Y=2;y.VALUE.Z=4;
+        a=y;a.ID=2;a.KIND=ROLE::YANG;a.VALUE.X=7;a.VALUE.Y=3;a.VALUE.Z=0;
+        const auto f=FOLD3(a.VALUE,y.VALUE);
+        RECEIPT r;r.OBSERVED=a;r.OBSERVED.ID=3;r.OBSERVED.KIND=ROLE::RETURN;
+        r.OBSERVED.VALUE=f.VALUE;r.YIN_ID=1;r.YANG_ID=2;
+        hot &= f.VALUE.X==-1&&f.VALUE.Y==6&&f.VALUE.Z==-4;
+        hot &= INSPECT(y,a,r).LOGICAL_CLEO==~0ULL&&INSPECT(y,a,r).RELEASE==EVIDENCE::UNKNOWN;
+        r.YIN_ID=2;hot &= INSPECT(y,a,r).LOGICAL==EVIDENCE::REJECTED;r.YIN_ID=1;
+        r.OBSERVED.SOURCE=EVIDENCE::BREACHED;hot &= INSPECT(y,a,r).LOGICAL==EVIDENCE::BREACHED;
+        r.OBSERVED.SOURCE=EVIDENCE::UNKNOWN;hot &= INSPECT(y,a,r).LOGICAL==EVIDENCE::UNKNOWN;
+        r.OBSERVED.SOURCE=EVIDENCE::VERIFIED;
+        y.VALUE.X++;hot &= INSPECT(y,a,r).LOGICAL==EVIDENCE::REJECTED;y.VALUE.X--;
+        y.VALUE.Y++;hot &= INSPECT(y,a,r).LOGICAL==EVIDENCE::REJECTED;y.VALUE.Y--;
+        y.VALUE.Z++;hot &= INSPECT(y,a,r).LOGICAL==EVIDENCE::REJECTED;y.VALUE.Z--;
+        for(U32 i=0;i<8;++i)for(U32 z=0;z<2;++z){
+            const auto h=HEART(i,z!=0);const auto q=FOLD3(h,y.VALUE);
+            hot &= q.WITNESS==EVIDENCE::VERIFIED&&SAME(UNFOLD3(q.VALUE,y.VALUE).VALUE,h);
+        }
+        for(U32 i=0;i<=MASK;++i)for(U32 j=0;j<=MASK;++j)
+            hot &= (CASCADE3(i,j).STATE==EVIDENCE::VERIFIED)==(i==MASK&&j==0);
+        return hot;
+    }
+    static_assert(FIXTURE());
+    // W01/W02/W03 remain HOLD; W04 structural only; W05 diagnostics preserved;
+    // W06 all axes used; W07 XNOR explicit but algebraic cancellation remains;
+    // W08 exploratory outline; W09 local stages only, no native I/O.
+}
