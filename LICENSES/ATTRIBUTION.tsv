@@ -1488,3 +1488,5 @@ shared/GLONASS_RETURN_09.hpp	92d8fb548d44006c61da2025a3eac8ba51b140ef	PENCE_REVI
 docs/GLONASS_RETURN_09.md	771e56dbc96b60a8b610b64339d5cfc04a2d10d2	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS return 09 LADDERDI SCENE; native qualification HOLD
 shared/GLONASS_RETURN_10.hpp	d094984a80548b0b18b26b64a01f76b0e9c794be	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS return 10 LUMEN NOIR WIDOW; native qualification HOLD
 docs/GLONASS_RETURN_10.md	9751a001d424ab75d79ec440f977eb67aa9c1f1c	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS return 10 LUMEN NOIR WIDOW; native qualification HOLD
+shared/GLONASS_RETURN_11.hpp	c1ea2cacd92ff8f8863b16b47b42d7ba543db27d	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS return 11 FIRST HAND SECOND HAND; native qualification HOLD
+docs/GLONASS_RETURN_11.md	3611ce86d6f32f2178adf3e0d7af51adf17cb7dc	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS return 11 FIRST HAND SECOND HAND; native qualification HOLD
