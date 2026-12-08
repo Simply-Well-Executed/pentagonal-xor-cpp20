@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 #include "../shared/TOPAZ_NATIVE_CHECKPOINT.hpp"
 #include "../shared/TOPAZ_HYDRATION.hpp"
+#include "../shared/EMCLIP.hpp"
 namespace T=NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::CLEO::TOPAZ;
 namespace A=T::THAIZARKEEPERS::ACK_CUSTODY;
 namespace H=T::HYDRATION;
@@ -21,6 +22,8 @@ int main() {
     H::ALLOCATOR unavailable;
     H::OWNER owner(unavailable);
     if(owner.restore(nullptr,0,budget)!=H::STATUS::INVALID||owner.has_checkpoint())return 7;
+    if(!GLONASS::EMCLIP::VALIDATION::IDENTITY_FIXTURE())return 8;
+    if(!GLONASS::EMCLIP::VALIDATION::BIDI_FIXTURE())return 9;
     return 0;
 }
 // This target qualifies selected runtime and negative admission fixtures.
