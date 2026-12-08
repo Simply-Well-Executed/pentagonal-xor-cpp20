@@ -3173,6 +3173,116 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP {
         // Evidence supplied by external enforcement; no authentication implementation claim.
     }
 
+    // PRIVY: exact classical cardinality; no electrical or quantum actuation.
+    namespace PRIVY {
+        constexpr U64 CELLS(U32 n) noexcept {
+            if(n<1||n>18)return 0;
+            U64 q=1;for(U32 i=0;i<n;++i)q*=3;return q;
+        }
+        template<U32 N> struct TRINITY {
+            static_assert(N>=1&&N<=18);
+            static constexpr U64 TOTAL=CELLS(N), BRANCH=TOTAL/3;
+            static constexpr U64 SWORD=BRANCH, SHIELD=BRANCH, SKALLYWAG=BRANCH;
+            static_assert(SWORD+SHIELD+SKALLYWAG==TOTAL);
+        };
+        using TRINITY1=TRINITY<1>;
+        using TRINITY2=TRINITY<2>;
+        using TRINITY3=TRINITY<3>;
+        using TRINITY4=TRINITY<4>;
+        using TRINITY5=TRINITY<5>;
+        using TRINITY6=TRINITY<6>;
+        using TRINITY7=TRINITY<7>;
+        using TRINITY8=TRINITY<8>;
+        using TRINITY9=TRINITY<9>;
+        using TRINITY10=TRINITY<10>;
+        using TRINITY11=TRINITY<11>;
+        using TRINITY12=TRINITY<12>;
+        using TRINITY13=TRINITY<13>;
+        using TRINITY14=TRINITY<14>;
+        using TRINITY15=TRINITY<15>;
+        using TRINITY16=TRINITY<16>;
+        using TRINITY17=TRINITY<17>;
+        using TRINITY18=TRINITY<18>;
+        using ARCWAVEFORMSDONOTSTANDNEARTHESEUNSAFE=TRINITY17;
+        using RAWELECTRICALCURRENTDONOTTOUCH=TRINITY18;
+        struct UNION_JACK { U32 sword=1,shield=1,skallywag=1; };
+        class ATOMIC_SELF {
+            U32 level_;
+        public:
+            constexpr explicit ATOMIC_SELF(U32 n) noexcept:level_(n){}
+            constexpr RESULT<UNION_JACK> SHROUD() const noexcept {
+                return CELLS(level_)?RESULT<UNION_JACK>{{},EVIDENCE::VERIFIED}:
+                    RESULT<UNION_JACK>{{0,0,0},EVIDENCE::REJECTED};
+            }
+        };
+        // Language-level abstraction only, not cryptographic confidentiality.
+        inline constexpr bool SIMULATION_ONLY=true;
+    }
+    namespace GLONASS::PRIVY_PIPELINE {
+        struct FRAME { U64 route,revision,sequence; U32 level; };
+        struct WITNESS {
+            FRAME scope;
+            EVIDENCE authorization,provenance,readiness;
+        };
+        constexpr bool MATCH(FRAME a,FRAME b) noexcept {
+            return a.route==b.route&&a.revision==b.revision&&
+                a.sequence==b.sequence&&a.level==b.level;
+        }
+        constexpr bool ADMIT(FRAME f,WITNESS w) noexcept {
+            return f.route&&f.revision&&f.sequence&&f.level>=1&&f.level<=16&&
+                MATCH(f,w.scope)&&w.authorization==EVIDENCE::VERIFIED&&
+                w.provenance==EVIDENCE::VERIFIED&&w.readiness==EVIDENCE::VERIFIED;
+        }
+        // Candidate network pipeline admission, never hardware execution.
+        constexpr SIGNAL DRIVER(FRAME f,WITNESS w) noexcept {
+            if(f.level>=17||!PRIVY::CELLS(f.level))return SIGNAL::STOP;
+            return ADMIT(f,w)?SIGNAL::ACK:SIGNAL::HOLD;
+        }
+        constexpr SIGNAL TONGUE(FRAME f,WITNESS w,
+            const METAL_TONGUE::TX& tx,const METAL_TONGUE::RX& rx) noexcept {
+            const auto gate=DRIVER(f,w);
+            if(gate!=SIGNAL::ACK)return gate;
+            return tx.SEQUENCE==f.sequence&&tx.SYMBOL!=U'\0'&&
+                METAL_TONGUE::BiPi(tx,rx)?SIGNAL::ACK:SIGNAL::HOLD;
+        }
+        namespace SCIENCE_LAB {
+            inline constexpr const char* LABELS[18]={
+                "TRIAD","MOLECULAR","ATOMIC","NUCLEAR","NUCLEON","HADRONIC",
+                "BARYONIC","PARTONIC","CHROMODYNAMIC","QUARKONIC","LEPTONIC",
+                "GENERATIONAL","FERMIONIC","BOSONIC","QUANTUMFIELD","QUTRITSPACE",
+                "ARCWAVEFORMSDONOTSTANDNEARTHESEUNSAFE","RAWELECTRICALCURRENTDONOTTOUCH"};
+            struct SAMPLE { U32 level; U64 cells; const char* label; };
+            constexpr RESULT<SAMPLE> MODEL(U32 n) noexcept {
+                if(!PRIVY::CELLS(n))return {{},EVIDENCE::REJECTED};
+                return {{n,PRIVY::CELLS(n),LABELS[n-1]},EVIDENCE::VERIFIED};
+            }
+            // VERIFIED means arithmetic only; physical equivalence remains unknown.
+            inline constexpr EVIDENCE PHYSICAL_EQUIVALENCE=EVIDENCE::UNKNOWN;
+        }
+        constexpr bool FIXTURE() noexcept {
+            constexpr auto V=EVIDENCE::VERIFIED;
+            U64 q=1;
+            for(U32 n=1;n<=18;++n){
+                q*=3;
+                const FRAME f{1,2,3,n};
+                const WITNESS w{f,V,V,V};
+                if(SCIENCE_LAB::MODEL(n).VALUE.cells!=q)return false;
+                if(DRIVER(f,w)!=(n<=16?SIGNAL::ACK:SIGNAL::STOP))return false;
+                if(DRIVER(f,{f,EVIDENCE::UNKNOWN,V,V})==SIGNAL::ACK)return false;
+                const auto s=PRIVY::ATOMIC_SELF(n).SHROUD();
+                if(s.WITNESS!=V||s.VALUE.sword!=1||s.VALUE.shield!=1||s.VALUE.skallywag!=1)return false;
+            }
+            const FRAME f{1,2,3,9};const WITNESS w{f,V,V,V};
+            const METAL_TONGUE::TX tx{HEARTSTAR,3,V};
+            const METAL_TONGUE::RX rx{HEARTSTAR,3,METAL_TONGUE::RESPONSE::VALID,V};
+            return TONGUE(f,w,tx,rx)==SIGNAL::ACK&&
+                TONGUE({1,3,3,9},w,tx,rx)==SIGNAL::HOLD&&
+                TONGUE(f,w,tx,{HEARTSTAR,4,METAL_TONGUE::RESPONSE::VALID,V})==SIGNAL::HOLD&&
+                DRIVER({}, {})==SIGNAL::STOP&&SCIENCE_LAB::MODEL(19).WITNESS==EVIDENCE::REJECTED;
+        }
+        static_assert(FIXTURE());
+    }
+
     constexpr bool QUALIFY_MODEL() noexcept {
 
         bool HOT = true;
