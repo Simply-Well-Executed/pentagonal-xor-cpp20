@@ -4850,3 +4850,184 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::SYMBOLOGY::WONTHAIZER::R1 {
     // W06 all axes used; W07 XNOR explicit but algebraic cancellation remains;
     // W08 exploratory outline; W09 local stages only, no native I/O.
 }
+
+// SPDX-License-Identifier: 0BSD
+// GLONASS-03 FIVEHAND: ordered Gray cycle and separately supplied fifth witness.
+// The four-state XOR is zero; the fifth witness is NOT inferred from that zero.
+// Absolute source snapshot is compared separately from relative geometry.
+// Structural receipts are not authenticated acquisition, replay protection or release.
+namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::SYMBOLOGY::FIVEHAND {
+    namespace W=WONTHAIZER;
+    namespace R=WONTHAIZER::R1;
+    inline constexpr bool AIRGAP=true,PREPRIMED=true,PRESERVE_SOURCE=true;
+    inline constexpr EVIDENCE NATIVE_EVIDENCE=EVIDENCE::UNKNOWN;
+    inline constexpr EVIDENCE AUTHENTICATED_EVIDENCE=EVIDENCE::UNKNOWN;
+    inline constexpr EVIDENCE PHYSICAL_EVIDENCE=EVIDENCE::UNKNOWN;
+    enum class CLASS:U8 { KERNEL,ODD,INVALID };
+    constexpr CLASS PARITY(U32 x) noexcept {
+        if(x>3)return CLASS::INVALID;
+        return ((x^(x>>1))&1u)?CLASS::ODD:CLASS::KERNEL;
+    }
+    constexpr RESULT<U32> FUSION(U32 a,U32 b) noexcept {
+        return a<=3&&b<=3?RESULT<U32>{a^b,EVIDENCE::VERIFIED}:
+            RESULT<U32>{0,EVIDENCE::REJECTED};
+    }
+    constexpr RESULT<U32> GRAY(U32 i) noexcept {
+        return i<4?RESULT<U32>{i^(i>>1),EVIDENCE::VERIFIED}:
+            RESULT<U32>{0,EVIDENCE::REJECTED};
+    }
+    constexpr bool EDGE(U32 a,U32 b) noexcept {
+        return a<=3&&b<=3&&((a^b)==1||(a^b)==2);
+    }
+    struct HAND final {
+        U32 VALUE=0;
+        U64 ID=0,ROUTE=0,SEQUENCE=0;
+        EVIDENCE SOURCE=EVIDENCE::UNKNOWN;
+    };
+    struct BUNDLE final { HAND H[5]{}; };
+    struct REPORT final {
+        U32 NICE_RESIDUAL=0,KIND_RESIDUAL=0,CYCLE_XOR=0;
+        U32 MISMATCH=0;
+        bool NICE=false,KIND=false,HALO=false;
+        U64 CLEO=0;
+        EVIDENCE STATE=EVIDENCE::UNKNOWN;
+    };
+    constexpr EVIDENCE HAND_STATE(const HAND& h) noexcept {
+        if(h.SOURCE==EVIDENCE::BREACHED)return EVIDENCE::BREACHED;
+        if(h.SOURCE==EVIDENCE::REJECTED)return EVIDENCE::REJECTED;
+        if(h.SOURCE!=EVIDENCE::VERIFIED)return EVIDENCE::UNKNOWN;
+        if(h.VALUE>3)return EVIDENCE::REJECTED;
+        return h.ID&&h.ROUTE&&h.SEQUENCE?EVIDENCE::VERIFIED:EVIDENCE::UNKNOWN;
+    }
+    constexpr REPORT INSPECT(const BUNDLE& b) noexcept {
+        REPORT r;EVIDENCE state=EVIDENCE::VERIFIED;
+        for(U32 i=0;i<5;++i)state=R::JOIN(state,HAND_STATE(b.H[i]));
+        // Compare only independently available records; missing placeholders
+        // must not be diagnosed as corrupt values.
+        for(U32 i=0;i<5;++i)for(U32 j=i+1;j<5;++j){
+            if(HAND_STATE(b.H[i])!=EVIDENCE::VERIFIED||
+               HAND_STATE(b.H[j])!=EVIDENCE::VERIFIED)continue;
+            if(b.H[i].ID==b.H[j].ID)r.MISMATCH|=1u;
+            if(b.H[i].ROUTE!=b.H[j].ROUTE)r.MISMATCH|=2u;
+            if(b.H[i].SEQUENCE!=b.H[j].SEQUENCE)r.MISMATCH|=4u;
+        }
+        if(r.MISMATCH)state=R::JOIN(state,EVIDENCE::REJECTED);
+        if(state!=EVIDENCE::VERIFIED){r.STATE=state;return r;}
+        bool gray=true;
+        for(U32 i=0;i<4;++i){
+            gray &= b.H[i].VALUE==GRAY(i).VALUE&&EDGE(b.H[i].VALUE,b.H[(i+1)%4].VALUE);
+            r.CYCLE_XOR^=b.H[i].VALUE;
+        }
+        const U32 a=FUSION(b.H[0].VALUE,b.H[2].VALUE).VALUE;
+        const U32 k=FUSION(b.H[1].VALUE,b.H[3].VALUE).VALUE;
+        r.NICE_RESIDUAL=a^b.H[4].VALUE;
+        r.KIND_RESIDUAL=k^b.H[4].VALUE;
+        r.NICE=r.NICE_RESIDUAL==0;r.KIND=r.KIND_RESIDUAL==0;
+        r.HALO=gray&&r.CYCLE_XOR==0&&r.NICE&&r.KIND;
+        if(!gray)r.MISMATCH|=8u;
+        if(!r.NICE)r.MISMATCH|=16u;
+        if(!r.KIND)r.MISMATCH|=32u;
+        r.CLEO=~0ULL*U64(r.HALO);
+        r.STATE=r.HALO?EVIDENCE::VERIFIED:EVIDENCE::REJECTED;return r;
+    }
+    // Snapshot must be retained from an independently qualified source.
+    // This value type by itself does not make the snapshot immutable/authentic.
+    struct ANCHOR final {
+        R::RECORD YIN,YANG;
+        U64 ID=0;
+        EVIDENCE SOURCE=EVIDENCE::UNKNOWN;
+    };
+    constexpr bool SAME_RECORD(const R::RECORD& a,const R::RECORD& b) noexcept {
+        return W::SAME(a.VALUE,b.VALUE)&&a.ID==b.ID&&a.ROUTE==b.ROUTE&&
+            a.SEQUENCE==b.SEQUENCE&&a.KIND==b.KIND;
+    }
+    struct CORE_REPORT final {
+        REPORT HANDS;
+        R::REPORT GEOMETRY;
+        EVIDENCE ABSOLUTE=EVIDENCE::UNKNOWN,CORE=EVIDENCE::UNKNOWN,
+            RELEASE=EVIDENCE::UNKNOWN;
+        U64 CLEO=0;
+    };
+    constexpr CORE_REPORT BIND(const BUNDLE& b,const ANCHOR& anchor,
+        const R::RECORD& yin,const R::RECORD& yang,const R::RECEIPT& rx) noexcept {
+        CORE_REPORT c;c.HANDS=INSPECT(b);
+        EVIDENCE source=R::JOIN(R::JOIN(HAND_STATE(b.H[4]),
+            R::RECORD_STATE(yin,R::ROLE::YIN,W::LIMIT)),
+            R::JOIN(R::RECORD_STATE(yang,R::ROLE::YANG,W::LIMIT),
+            R::RECORD_STATE(rx.OBSERVED,R::ROLE::RETURN,W::LIFT_LIMIT)));
+        // Preserve missing observation diagnostics without comparing placeholders.
+        if(source==EVIDENCE::VERIFIED)c.GEOMETRY=R::INSPECT(yin,yang,rx);
+        else c.GEOMETRY.LOGICAL=source;
+        c.ABSOLUTE=R::JOIN(anchor.SOURCE,R::JOIN(
+            R::RECORD_STATE(anchor.YIN,R::ROLE::YIN,W::LIMIT),
+            R::RECORD_STATE(anchor.YANG,R::ROLE::YANG,W::LIMIT)));
+        c.ABSOLUTE=R::JOIN(c.ABSOLUTE,source);
+        if(c.ABSOLUTE==EVIDENCE::VERIFIED){
+            if(!anchor.ID)c.ABSOLUTE=EVIDENCE::UNKNOWN;
+            else {
+                bool distinct=anchor.ID!=yin.ID&&anchor.ID!=yang.ID&&anchor.ID!=rx.OBSERVED.ID;
+                for(U32 i=0;i<5;++i)distinct &= anchor.ID!=b.H[i].ID;
+                c.ABSOLUTE=R::CHECK(distinct&&SAME_RECORD(anchor.YIN,yin)&&
+                    SAME_RECORD(anchor.YANG,yang));
+            }
+        }
+        EVIDENCE link=source;
+        if(link==EVIDENCE::VERIFIED){
+            bool hot=true;
+            for(U32 i=0;i<5;++i){
+                const auto& h=b.H[i];
+                hot &= h.ROUTE==yin.ROUTE&&h.SEQUENCE==yin.SEQUENCE&&
+                    h.ID!=yin.ID&&h.ID!=yang.ID&&h.ID!=rx.OBSERVED.ID;
+            }
+            link=R::JOIN(c.HANDS.STATE,R::CHECK(hot));
+        }
+        c.CORE=R::JOIN(R::JOIN(c.HANDS.STATE,c.GEOMETRY.LOGICAL),
+            R::JOIN(c.ABSOLUTE,link));
+        c.CLEO=~0ULL*U64(c.CORE==EVIDENCE::VERIFIED);
+        c.RELEASE=R::JOIN(c.CORE,R::JOIN(NATIVE_EVIDENCE,
+            R::JOIN(AUTHENTICATED_EVIDENCE,PHYSICAL_EVIDENCE)));
+        return c;
+    }
+    constexpr BUNDLE SAMPLE() noexcept {
+        BUNDLE b;
+        for(U32 i=0;i<5;++i){
+            b.H[i].VALUE=i<4?GRAY(i).VALUE:3u;b.H[i].ID=10+i;
+            b.H[i].ROUTE=7;b.H[i].SEQUENCE=3;b.H[i].SOURCE=EVIDENCE::VERIFIED;
+        }
+        return b;
+    }
+    constexpr bool FIXTURE() noexcept {
+        bool hot=true;
+        for(U32 a=0;a<4;++a)for(U32 b=0;b<4;++b){
+            const auto q=FUSION(a,b);
+            hot &= q.WITNESS==EVIDENCE::VERIFIED&&FUSION(q.VALUE,b).VALUE==a;
+            hot &= (PARITY(q.VALUE)==CLASS::ODD)==
+                ((PARITY(a)==CLASS::ODD)!=(PARITY(b)==CLASS::ODD));
+        }
+        hot &= FUSION(4,0).WITNESS==EVIDENCE::REJECTED&&GRAY(4).WITNESS==EVIDENCE::REJECTED;
+        auto b=SAMPLE();hot &= INSPECT(b).HALO;
+        for(U32 v=0;v<4;++v){b.H[4].VALUE=v;hot &= INSPECT(b).HALO==(v==3);}
+        b=SAMPLE();b.H[4].SOURCE=EVIDENCE::UNKNOWN;b.H[4].VALUE=99;
+        hot &= INSPECT(b).STATE==EVIDENCE::UNKNOWN;
+        b=SAMPLE();b.H[4].ID=b.H[0].ID;hot &= INSPECT(b).STATE==EVIDENCE::REJECTED;
+        b=SAMPLE();
+        R::RECORD y,a;y.ID=1;y.ROUTE=7;y.SEQUENCE=3;y.SOURCE=EVIDENCE::VERIFIED;
+        y.VALUE.X=1;y.VALUE.Y=2;y.VALUE.Z=4;
+        a=y;a.ID=2;a.KIND=R::ROLE::YANG;a.VALUE.X=7;a.VALUE.Y=3;a.VALUE.Z=0;
+        R::RECEIPT rx;rx.OBSERVED=a;rx.OBSERVED.ID=3;rx.OBSERVED.KIND=R::ROLE::RETURN;
+        rx.OBSERVED.VALUE=R::FOLD3(a.VALUE,y.VALUE).VALUE;rx.YIN_ID=1;rx.YANG_ID=2;
+        ANCHOR s;s.YIN=y;s.YANG=a;s.ID=20;s.SOURCE=EVIDENCE::VERIFIED;
+        const auto good=BIND(b,s,y,a,rx);
+        hot &= good.CORE==EVIDENCE::VERIFIED&&good.RELEASE==EVIDENCE::UNKNOWN&&good.CLEO==~0ULL;
+        y.VALUE.X++;a.VALUE.X++;
+        hot &= BIND(b,s,y,a,rx).ABSOLUTE==EVIDENCE::REJECTED;
+        y.VALUE.X--;a.VALUE.X--;
+        rx.OBSERVED.SOURCE=EVIDENCE::UNKNOWN;rx.OBSERVED.VALUE=W::XYZ{};
+        hot &= BIND(b,s,y,a,rx).CORE==EVIDENCE::UNKNOWN;
+        rx.OBSERVED.SOURCE=EVIDENCE::BREACHED;
+        return hot&&BIND(b,s,y,a,rx).CORE==EVIDENCE::BREACHED;
+    }
+    static_assert(FIXTURE());
+    // R1 remains immutable; use BIND for the additional #03 structural core.
+    // No P=NP claim, no physical isolation or independently authenticated anchor.
+}
