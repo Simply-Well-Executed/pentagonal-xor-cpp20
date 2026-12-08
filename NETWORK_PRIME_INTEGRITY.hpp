@@ -4544,3 +4544,152 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::SYMBOLOGY::CROSSBIND_LONGA {
     // Local structural receipt only. No authenticated crosswalk to the
     // original nine-coordinate CROSSBIND or six-lane LONGAS is asserted.
 }
+
+// SPDX-License-Identifier: 0BSD
+// GLONASS-02 WONTHAIZER: reversible integer geometry and BOOLEANSTAR cascade.
+// YIN/YANG are mathematical roles, not people or relative human worth.
+// AIRGAP=true is a preprimed policy; independent isolation evidence is required.
+// GLONASS-03 FIVEHAND remains a separate dependency, not a manufactured receipt.
+namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::SYMBOLOGY::WONTHAIZER {
+    inline constexpr U32 MASK=BOOLEANSTAR::MASK;
+    inline constexpr bool AIRGAP=true,PREPRIMED=true,PRESERVE_SOURCE=true;
+    inline constexpr EVIDENCE NATIVE_EVIDENCE=EVIDENCE::UNKNOWN;
+    inline constexpr EVIDENCE CORE03_EVIDENCE=EVIDENCE::UNKNOWN;
+    inline constexpr EVIDENCE ISOLATION_EVIDENCE=EVIDENCE::UNKNOWN;
+    inline constexpr int LIMIT=9, LIFT_LIMIT=18;
+    struct XYZ final {int X=0,Y=0,Z=0;};
+    constexpr bool BOUND(int x,int limit) noexcept{return x>=-limit&&x<=limit;}
+    constexpr bool VALID(const XYZ& q,int limit) noexcept {
+        return BOUND(q.X,limit)&&BOUND(q.Y,limit)&&BOUND(q.Z,limit);
+    }
+    constexpr bool SAME(const XYZ& a,const XYZ& b) noexcept {
+        return a.X==b.X&&a.Y==b.Y&&a.Z==b.Z;
+    }
+    // Quarter turn about Z, followed by reversible shear/lift.
+    // Z retains the signed difference to the independent YIN reference.
+    constexpr RESULT<XYZ> DUTCH_FOLD(const XYZ& yang,const XYZ& yin) noexcept {
+        XYZ q;
+        if(!VALID(yang,LIMIT)||!VALID(yin,LIMIT))return {q,EVIDENCE::REJECTED};
+        q.X=-yang.Y;q.Y=yang.X;q.Z=yang.Z-yin.Z;
+        return {q,EVIDENCE::VERIFIED};
+    }
+    constexpr RESULT<XYZ> REVERSE(const XYZ& q,const XYZ& yin) noexcept {
+        XYZ r;
+        if(!VALID(q,LIFT_LIMIT)||!VALID(yin,LIMIT))return {r,EVIDENCE::REJECTED};
+        r.X=q.Y;r.Y=-q.X;r.Z=q.Z+yin.Z;
+        return VALID(r,LIMIT)?RESULT<XYZ>{r,EVIDENCE::VERIFIED}:
+            RESULT<XYZ>{XYZ{},EVIDENCE::REJECTED};
+    }
+    // Z lift for a planar source uses an independently retained YIN Z.
+    // This is a coordinate embedding, not generation of new source information.
+    constexpr RESULT<XYZ> TWIRL(const XYZ& q) noexcept {
+        XYZ r;
+        if(!VALID(q,LIFT_LIMIT))return {r,EVIDENCE::REJECTED};
+        r.X=-q.Y;r.Y=q.X;r.Z=q.Z;return {r,EVIDENCE::VERIFIED};
+    }
+    struct CASCADE final {
+        U32 STAR=0,VARIANTSTAR=0,XOR1=0,XAND=0,XOR2=0,RESIDUAL=0;
+        U64 BROADCAST=0;
+        EVIDENCE WITNESS=EVIDENCE::UNKNOWN;
+    };
+    // Five independent predicates must be asserted; complement symmetry alone
+    // is insufficient. XAND is XNOR inside the five-bit domain.
+    constexpr CASCADE XORXANDXOR(U32 star,U32 variant) noexcept {
+        CASCADE c;
+        if(star>MASK||variant>MASK){c.WITNESS=EVIDENCE::REJECTED;return c;}
+        c.STAR=star;c.VARIANTSTAR=variant;
+        c.XOR1=BOOLEANSTAR::XOR(star,variant);
+        c.XAND=BOOLEANSTAR::XOR(BOOLEANSTAR::XOR(c.XOR1,MASK),MASK);
+        c.XOR2=BOOLEANSTAR::XOR(c.XAND,0u);
+        c.RESIDUAL=BOOLEANSTAR::XOR(c.XOR2,MASK);
+        const bool valid=star==MASK&&variant==0&&c.RESIDUAL==0;
+        c.BROADCAST=~0ULL*U64(valid);
+        c.WITNESS=valid?EVIDENCE::VERIFIED:EVIDENCE::REJECTED;
+        return c;
+    }
+    // A mathematical witness may pass while release remains HOLD.
+    struct REPORT final {
+        CASCADE LOGIC;
+        EVIDENCE RELEASE=EVIDENCE::UNKNOWN;
+    };
+    constexpr REPORT VERIFY(const XYZ& yang,const XYZ& yin,const XYZ& observed,
+        EVIDENCE tx,EVIDENCE rx) noexcept {
+        REPORT r;
+        const auto f=DUTCH_FOLD(yang,yin);
+        const auto b=REVERSE(observed,yin);
+        bool d1=true,d2=true,d3=true,d4=true,d5=true;
+        d1 &= f.WITNESS==EVIDENCE::VERIFIED;
+        d2 &= b.WITNESS==EVIDENCE::VERIFIED&&SAME(b.VALUE,yang);
+        d3 &= SAME(f.VALUE,observed);
+        d4 &= tx==EVIDENCE::VERIFIED;
+        d5 &= rx==EVIDENCE::VERIFIED;
+        const U32 star=U32(d1)|(U32(d2)<<1)|(U32(d3)<<2)|(U32(d4)<<3)|(U32(d5)<<4);
+        r.LOGIC=XORXANDXOR(star,star^MASK);
+        // No independent #03 or physical isolation receipt available here.
+        return r;
+    }
+    constexpr bool BOOLEAN_FIXTURE() noexcept {
+        bool hot=true;
+        for(U32 a=0;a<=MASK;++a)for(U32 b=0;b<=MASK;++b){
+            const auto c=XORXANDXOR(a,b);
+            const bool expected=a==MASK&&b==0;
+            hot &= c.XOR1==(a^b)&&c.XAND==(a^b)&&c.XOR2==(a^b)&&
+                c.RESIDUAL==((a^b)^MASK)&&
+                (c.BROADCAST==~0ULL)==expected&&
+                (c.WITNESS==EVIDENCE::VERIFIED)==expected;
+        }
+        return hot&&XORXANDXOR(32,0).WITNESS==EVIDENCE::REJECTED;
+    }
+    constexpr bool GEOMETRY_FIXTURE() noexcept {
+        bool hot=true;
+        for(int x=-9;x<=9;++x)for(int y=-9;y<=9;++y)for(int z=-9;z<=9;++z){
+            XYZ a;a.X=x;a.Y=y;a.Z=z;
+            // Vary independent reference Z over boundary and neutral cases.
+            for(int k=-9;k<=9;k+=9){
+                XYZ b;b.Z=k;
+                const auto f=DUTCH_FOLD(a,b);
+                const auto r=REVERSE(f.VALUE,b);
+                hot &= f.WITNESS==EVIDENCE::VERIFIED&&r.WITNESS==EVIDENCE::VERIFIED&&SAME(a,r.VALUE);
+            }
+            const auto q=TWIRL(TWIRL(TWIRL(TWIRL(a).VALUE).VALUE).VALUE);
+            hot &= q.WITNESS==EVIDENCE::VERIFIED&&SAME(a,q.VALUE);
+        }
+        return hot;
+    }
+    // Split compile-time geometry into small chunks to keep native compiler
+    // evaluation budgets bounded; full domain fixture remains callable.
+    constexpr bool SLICE(int x) noexcept {
+        bool hot=true;
+        for(int y=-9;y<=9;++y)for(int z=-9;z<=9;++z){
+            XYZ a;a.X=x;a.Y=y;a.Z=z;
+            for(int k=-9;k<=9;k+=9){
+                XYZ b;b.Z=k;
+                const auto f=DUTCH_FOLD(a,b);const auto r=REVERSE(f.VALUE,b);
+                hot &= f.WITNESS==EVIDENCE::VERIFIED&&r.WITNESS==EVIDENCE::VERIFIED&&SAME(a,r.VALUE);
+            }
+            hot &= SAME(a,TWIRL(TWIRL(TWIRL(TWIRL(a).VALUE).VALUE).VALUE).VALUE);
+        }
+        return hot;
+    }
+    static_assert(BOOLEAN_FIXTURE());
+    static_assert(SLICE(-9));static_assert(SLICE(-8));static_assert(SLICE(-7));
+    static_assert(SLICE(-6));static_assert(SLICE(-5));static_assert(SLICE(-4));
+    static_assert(SLICE(-3));static_assert(SLICE(-2));static_assert(SLICE(-1));
+    static_assert(SLICE(0));static_assert(SLICE(1));static_assert(SLICE(2));
+    static_assert(SLICE(3));static_assert(SLICE(4));static_assert(SLICE(5));
+    static_assert(SLICE(6));static_assert(SLICE(7));static_assert(SLICE(8));static_assert(SLICE(9));
+    constexpr bool RECEIPT_FIXTURE() noexcept {
+        XYZ a;a.X=7;a.Y=3;
+        XYZ b;b.Z=4;
+        const auto f=DUTCH_FOLD(a,b);
+        const auto r=VERIFY(a,b,f.VALUE,EVIDENCE::VERIFIED,EVIDENCE::VERIFIED);
+        XYZ corrupt=f.VALUE;corrupt.Z+=1;
+        const auto bad=VERIFY(a,b,corrupt,EVIDENCE::VERIFIED,EVIDENCE::VERIFIED);
+        const auto missing=VERIFY(a,b,f.VALUE,EVIDENCE::VERIFIED,EVIDENCE::UNKNOWN);
+        return f.VALUE.X==-3&&f.VALUE.Y==7&&f.VALUE.Z==-4&&
+            r.LOGIC.BROADCAST==~0ULL&&r.RELEASE==EVIDENCE::UNKNOWN&&
+            bad.LOGIC.BROADCAST==0&&missing.LOGIC.BROADCAST==0;
+    }
+    static_assert(RECEIPT_FIXTURE());
+    // No physical air gap, authenticated acquisition or #03 release inferred.
+}
