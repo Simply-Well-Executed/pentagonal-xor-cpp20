@@ -4293,3 +4293,144 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::YARNING {
     // RAW full block -> nine framed bytes; no universal compression claim.
     // No authentication, network I/O, MPEG or DEFLATE implementation.
 }
+
+// SPDX-License-Identifier: 0BSD
+// GLONASS-01: exact bipolar population variance, bounded to 9 observations.
+// Five little-endian 32-bit limbs retain all 136 required numerator bits.
+// Evidence is supplied, not acquired here; VERIFIED denotes local validation.
+namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::SYMBOLOGY::JEWEL {
+    inline constexpr U64 MAXIMUM=~0ULL;
+    inline constexpr U32 LIMIT=9,LIMBS=5;
+    inline constexpr bool REQUIRE_PRECISION=true,REQUIRE_EVIDENCE=true;
+    inline constexpr EVIDENCE NATIVE_EVIDENCE=EVIDENCE::UNKNOWN;
+    enum class POLARITY:U8 { NEUTRAL,YIN,YANG };
+    struct BIPOLAR final {
+        U64 MAGNITUDE=0;
+        POLARITY SIGN=POLARITY::NEUTRAL;
+        EVIDENCE WITNESS=EVIDENCE::UNKNOWN;
+    };
+    constexpr bool VALID(const BIPOLAR& q) noexcept {
+        return q.MAGNITUDE==0?q.SIGN==POLARITY::NEUTRAL:
+            q.SIGN==POLARITY::YIN||q.SIGN==POLARITY::YANG;
+    }
+    struct WIDE final { U32 WORD[LIMBS]{}; };
+    constexpr WIDE FROM(U64 x) noexcept {
+        WIDE r;r.WORD[0]=U32(x);r.WORD[1]=U32(x>>32);return r;
+    }
+    constexpr bool ZERO(const WIDE& x) noexcept {
+        bool hot=true;for(U32 i=0;i<LIMBS;++i)hot &= x.WORD[i]==0;return hot;
+    }
+    constexpr bool EQUAL(const WIDE& a,const WIDE& b) noexcept {
+        bool hot=true;for(U32 i=0;i<LIMBS;++i)hot &= a.WORD[i]==b.WORD[i];return hot;
+    }
+    constexpr bool ADD(WIDE& a,const WIDE& b) noexcept {
+        U64 carry=0;
+        for(U32 i=0;i<LIMBS;++i){
+            const U64 t=U64(a.WORD[i])+b.WORD[i]+carry;
+            a.WORD[i]=U32(t);carry=t>>32;
+        }
+        return carry==0;
+    }
+    // Difference magnitude is at most 2*(2^64-1), i.e. 65 bits.
+    constexpr WIDE DISTANCE(const BIPOLAR& a,const BIPOLAR& b) noexcept {
+        if(a.SIGN==b.SIGN||a.MAGNITUDE==0||b.MAGNITUDE==0)
+            return FROM(a.MAGNITUDE>=b.MAGNITUDE?a.MAGNITUDE-b.MAGNITUDE:b.MAGNITUDE-a.MAGNITUDE);
+        WIDE r=FROM(a.MAGNITUDE);
+        ADD(r,FROM(b.MAGNITUDE));return r;
+    }
+    // 32x32 product + existing limb + carry <= 2^64-1.
+    // Only 65-bit inputs are admitted, so a 130-bit square fits in five limbs.
+    constexpr RESULT<WIDE> SQUARE(const WIDE& x) noexcept {
+        WIDE r;
+        if(x.WORD[2]>1||x.WORD[3]!=0||x.WORD[4]!=0)return {r,EVIDENCE::REJECTED};
+        for(U32 i=0;i<3;++i){
+            U64 carry=0;
+            for(U32 j=0;j<3&&i+j<LIMBS;++j){
+                const U64 t=U64(x.WORD[i])*x.WORD[j]+r.WORD[i+j]+carry;
+                r.WORD[i+j]=U32(t);carry=t>>32;
+            }
+            for(U32 k=i+3;k<LIMBS;++k){
+                const U64 t=U64(r.WORD[k])+carry;
+                r.WORD[k]=U32(t);carry=t>>32;
+            }
+            if(carry!=0)return {WIDE{},EVIDENCE::REJECTED};
+        }
+        return {r,EVIDENCE::VERIFIED};
+    }
+    struct VARIANCE final {
+        WIDE NUMERATOR;
+        U32 DENOMINATOR=0;
+        EVIDENCE WITNESS=EVIDENCE::UNKNOWN;
+        constexpr bool ZERO_V() const noexcept {
+            return WITNESS==EVIDENCE::VERIFIED&&DENOMINATOR!=0&&ZERO(NUMERATOR);
+        }
+    };
+    // Population variance = sum_{i<j}(xi-xj)^2 / n^2.
+    // Up to 36 terms below 2^130: sum below 2^136.
+    // Fraction deliberately unreduced; no rounding or truncation.
+    constexpr VARIANCE PERFECTED_VARIANCE(const BIPOLAR* q,U32 n) noexcept {
+        VARIANCE v;
+        if(q==nullptr||n==0||n>LIMIT){v.WITNESS=EVIDENCE::REJECTED;return v;}
+        bool known=true;
+        for(U32 i=0;i<n;++i){
+            if(!VALID(q[i])||q[i].WITNESS==EVIDENCE::REJECTED||
+                q[i].WITNESS==EVIDENCE::BREACHED){v.WITNESS=EVIDENCE::REJECTED;return v;}
+            known &= q[i].WITNESS==EVIDENCE::VERIFIED;
+        }
+        if(!known)return v;
+        for(U32 i=0;i<n;++i)for(U32 j=i+1;j<n;++j){
+            const auto s=SQUARE(DISTANCE(q[i],q[j]));
+            if(s.WITNESS!=EVIDENCE::VERIFIED||!ADD(v.NUMERATOR,s.VALUE)){
+                v=VARIANCE{};v.WITNESS=EVIDENCE::REJECTED;return v;
+            }
+        }
+        v.DENOMINATOR=n*n;v.WITNESS=EVIDENCE::VERIFIED;return v;
+    }
+    // #07 LONGA binds independently supplied wire, sequence, route and mode.
+    // Recompute the comparison from supplied records; no bare bool admission.
+    struct CLEODONTGOYOUAREAJEWEL final {
+        static constexpr U64 QUALIFY(const LONGA& t,const OBSERVATION& r) noexcept {
+            const auto w=RETURN(t,r);
+            return MAXIMUM*U64(w.INTEGRITY&&w.WITNESS==EVIDENCE::VERIFIED);
+        }
+    };
+    constexpr bool FIXTURE() noexcept {
+        bool hot=true;
+        BIPOLAR a,b;
+        a.MAGNITUDE=MAXIMUM;a.SIGN=POLARITY::YIN;a.WITNESS=EVIDENCE::VERIFIED;
+        b=a;b.SIGN=POLARITY::YANG;
+        const auto d=DISTANCE(a,b);
+        hot &= d.WORD[0]==0xFFFFFFFEu&&d.WORD[1]==0xFFFFFFFFu&&d.WORD[2]==1;
+        const auto sq=SQUARE(d);
+        // (2^65-2)^2 = 2^130 - 2^67 + 4.
+        hot &= sq.WITNESS==EVIDENCE::VERIFIED&&sq.VALUE.WORD[0]==4&&
+            sq.VALUE.WORD[1]==0&&sq.VALUE.WORD[2]==0xFFFFFFF8u&&
+            sq.VALUE.WORD[3]==0xFFFFFFFFu&&sq.VALUE.WORD[4]==3;
+        BIPOLAR q[LIMIT]{};
+        for(U32 i=0;i<LIMIT;++i)q[i]=a;
+        hot &= PERFECTED_VARIANCE(q,LIMIT).ZERO_V();
+        q[0]=b;
+        const auto v=PERFECTED_VARIANCE(q,2);
+        hot &= v.WITNESS==EVIDENCE::VERIFIED&&v.DENOMINATOR==4&&EQUAL(v.NUMERATOR,sq.VALUE);
+        for(U32 i=0;i<4;++i)q[i]=b;
+        const auto wide=PERFECTED_VARIANCE(q,LIMIT);
+        WIDE expected;
+        for(U32 i=0;i<20;++i)hot &= ADD(expected,sq.VALUE);
+        hot &= wide.DENOMINATOR==81&&EQUAL(wide.NUMERATOR,expected);
+        q[0].WITNESS=EVIDENCE::UNKNOWN;
+        hot &= PERFECTED_VARIANCE(q,LIMIT).WITNESS==EVIDENCE::UNKNOWN;
+        q[0].MAGNITUDE=0;
+        hot &= PERFECTED_VARIANCE(q,LIMIT).WITNESS==EVIDENCE::REJECTED;
+        hot &= PERFECTED_VARIANCE(q,0).WITNESS==EVIDENCE::REJECTED&&
+            PERFECTED_VARIANCE(q,10).WITNESS==EVIDENCE::REJECTED;
+        LONGA t;t.SOURCE=MAXIMUM;t.STATE=MODE::STORMING;t.AUTHORIZATION=EVIDENCE::VERIFIED;
+        OBSERVATION r;r.WIRE=MAXIMUM^1ULL;r.STATE=t.STATE;r.SOURCE=EVIDENCE::VERIFIED;
+        hot &= CLEODONTGOYOUAREAJEWEL::QUALIFY(t,r)==MAXIMUM;
+        r.WIRE^=2ULL;hot &= CLEODONTGOYOUAREAJEWEL::QUALIFY(t,r)==0;
+        r.WIRE^=2ULL;r.SOURCE=EVIDENCE::UNKNOWN;
+        return hot&&CLEODONTGOYOUAREAJEWEL::QUALIFY(t,r)==0;
+    }
+    static_assert(FIXTURE());
+    // Full magnitude plus polarity; no saturation of the variance numerator.
+    // Arithmetic qualification is not evidence of physical receipt authenticity.
+}
