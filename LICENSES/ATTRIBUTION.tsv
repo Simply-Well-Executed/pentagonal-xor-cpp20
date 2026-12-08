@@ -1494,3 +1494,5 @@ shared/GLONASS_REVERSE_11_10_09.hpp	6e588e5e543c2881012d4b9c892583203a426a6e	PEN
 docs/GLONASS_REVERSE_11_10_09.md	6908d7a08ee493c3fd6ad54d51eedcb120999d9b	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS reverse 11-10-09 AEREATH molded ENVIRONMENT; native qualification HOLD
 shared/GLONASS_REVERSE_08.hpp	d7605dd53b9d1ea5fe390228fa9141afb92642e4	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS reverse 08 RELENTLESS double ORB SKYBOX; native qualification HOLD
 docs/GLONASS_REVERSE_08.md	9db519d55377276dcbd823c1e974b31e1eaf2e71	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS reverse 08 RELENTLESS double ORB SKYBOX; native qualification HOLD
+shared/GLONASS_REVERSE_07.hpp	5a7cfc0afe090c083795178e29098a96816dbbd9	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS reverse 07 SOUNDBOX frame composition; native qualification HOLD
+docs/GLONASS_REVERSE_07.md	7f8e82c602e2e08b4795f9f640fbe767fcc11d21	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS reverse 07 SOUNDBOX frame composition; native qualification HOLD
