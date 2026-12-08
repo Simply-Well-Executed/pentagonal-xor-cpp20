@@ -25,7 +25,6 @@ function Invoke-Gate([string]$op,[string]$phase) {
     $args=@('-NoLogo','-NoProfile','-NonInteractive','-File',$gateScript,
             '-RepositoryRoot',$root,'-EvidenceDirectory',$evidence,
             '-Operation',$op,'-Phase',$phase)
-    if([IO.File]::Exists($nativeExe)){
     if($script:nativeProvenancePassed -and [IO.File]::Exists($nativeExe)){
         $args+=@('-NativeExecutable',$nativeExe)
     }elseif($op -notin @('configure-native','build-native','guard-external-evidence','atomix-half-phiping')){
@@ -53,7 +52,6 @@ function Invoke-Stage([string]$name,[scriptblock]$operation) {
 # No stage may proceed unless the independently recomputed owner records pass.
 Invoke-Stage 'configure-native' {
     & cmake -S (Join-Path $root 'ci/triforce') -B $nativeBuild `
-      -G 'Visual Studio 18 2026' -A x64
       -G 'Visual Studio 18 2026' -A x64 -DSWE_TRIFORCE_LANE=CORE
 }
 # Backported from bookstore PR #1 and fixed after upstream PR #79 findings.
@@ -97,6 +95,7 @@ Invoke-Stage 'execute-native' {
 Invoke-Stage 'configure-root' {
     & cmake -S $root -B $rootBuild -G 'Visual Studio 18 2026' -A x64 `
       -DBUILD_TESTING=ON -DSWE_STD_FREE_CORE_ONLY=OFF
+}
 Invoke-Stage 'configure-precision' {
     & cmake -S (Join-Path $root 'ci/triforce') -B $rootBuild `
       -G 'Visual Studio 18 2026' -A x64 -DSWE_TRIFORCE_LANE=PRECISION
@@ -110,6 +109,7 @@ Invoke-Stage 'ctest-toolong' {
     & ctest --test-dir $rootBuild -C Release `
       -R '^(toolong_exact_arithmetic|gammagamma_pi_precision_boundaries)$' `
       --output-on-failure --no-tests=error
+}
 Invoke-Stage 'SILVERHAND' {
     & pwsh -NoLogo -NoProfile -NonInteractive -File (Join-Path $root 'ci/Invoke-Silverhand.ps1') `
       -RepositoryRoot $root -BuildDirectory $rootBuild -EvidenceDirectory $evidence
