@@ -56,3 +56,4 @@ static_assert(!analyze(founder(7),founder(0),6).valid);
 // M2/M3/M9 HOLD if exact normalized tenths cannot be represented.
 // Neither dispersion nor covariance replaces canonical overlap rejection.
 // Native compilation and attribution pending.
+} // namespace BIGBANG_VARIANCE
