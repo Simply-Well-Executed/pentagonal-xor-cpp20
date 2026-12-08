@@ -1446,3 +1446,5 @@ shared/northsouthwesteast.hpp	68e4b26314826a9509f032c6e90e232470b6bbfc	PENCE_REV
 shared/JOANDAR_COREAO.hpp	47e33c024352ad37918c171e8fe6d90ffda3de25	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS integrated pyramid and reversible coordinate fold; native qualification HOLD
 shared/JEWLIESTLONSTAR.hpp	148cfe2e941397e3fc38a980f87c745c33d1776f	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS SILVERTHREAD 01/07; native qualification HOLD
 docs/GLONASS_SILVERTHREAD.md	fbaa765243de896c3b76eea55641e933a2cefc5b	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS SILVERTHREAD 01/07; native qualification HOLD
+shared/SILVERTHREAD_07.hpp	59f3b10e48c3cbd4fe85672249a5f427aa0f93f4	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS SILVERTHREAD 07 implementation / ERRATA / 09 commencement; native qualification HOLD
+docs/GLONASS_SILVERTHREAD_07_ERRATA_09.md	cf2bcc1125bcc21d5c44800184fb42d447ca622b	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS SILVERTHREAD 07 implementation / ERRATA / 09 commencement; native qualification HOLD
