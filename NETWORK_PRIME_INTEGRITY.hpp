@@ -3675,3 +3675,114 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::TXRING::STRANGERTHANQUARTERJ
     // Witness denotes local codec validity only. Transport acknowledgement,
     // independent parity, physical acceleration and native tests remain unqualified.
 }
+
+// SPDX-License-Identifier: 0BSD
+// MODEL: bounded symbolic session; no physical-layer or timing claim.
+namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::MODEL {
+    namespace W=TXRING;
+    namespace J=W::STRANGERTHANQUARTERJACK;
+    inline constexpr U32 ATLAS_LIMIT=22, THROW_COUNT=6, CATCH_COUNT=9;
+    enum class ROUTE:U8 { DWDM,CWDM,WIFI,XM,XRAY,ZULU,FOXTROT };
+    enum class CUSTODY:U8 { GUARDED,UNGUARDED,RECAPTURED,REJECTED };
+    struct XYZ final { U32 X=0,Y=0,Z=0; };
+    constexpr XYZ STACKUP(U32 phase) noexcept {
+        XYZ p;
+        p.X=phase==1||phase==4?0:phase==3||phase==5?1:2;
+        p.Y=0; p.Z=phase<=3?1:0; return p;
+    }
+    constexpr bool COVERAGE(U32 a,U32 b) noexcept {
+        if(a<1||a>3||b<4||b>6)return false;
+        const auto x=STACKUP(a),y=STACKUP(b);
+        return x.X==y.X&&x.Y==y.Y&&x.Z==y.Z+1;
+    }
+    static_assert(COVERAGE(1,4)&&COVERAGE(3,5)&&COVERAGE(2,6)&&!COVERAGE(1,5));
+    // Preserve source exactly, including unresolved outer bracket.
+    inline constexpr char PRACTUM[]="XAND-XOR-XAND-XONLY[XANDXAND]-XEITHER[XANDXORXAND]-XANY[XNULL[NULLANDNULL]XONLYXEITHER";
+    enum class OPCODE:U8 { XAND=1,XOR=2,XONLY=3,XEITHER=4,XANY=5,XNULL=6,
+        NULLANDNULL=7,XANDXAND=8,XANDXORXAND=9,NOP=10,OPEN=11,CLOSE=12 };
+    inline constexpr U64 OPCODE_HEAD=0x1213B8C4B9C5B6B7ULL;
+    inline constexpr U32 OPCODE_TAIL=0xC34, OPCODE_COUNT=19;
+    constexpr OPCODE DECODE(U32 index) noexcept {
+        return index<16?static_cast<OPCODE>((OPCODE_HEAD>>((15-index)*4))&15):
+            index<19?static_cast<OPCODE>((OPCODE_TAIL>>((18-index)*4))&15):
+            static_cast<OPCODE>(0);
+    }
+    constexpr RESULT<U32> EXECUTE(OPCODE op,U32 q,U32 a) noexcept {
+        if(q>0x7FFF||a>0x7FFF)return {0,EVIDENCE::REJECTED};
+        switch(op){
+        case OPCODE::XOR:return {BOOLEANSTAR::XOR(q,a),EVIDENCE::VERIFIED};
+        case OPCODE::XAND:return {BOOLEANSTAR::XOR(BOOLEANSTAR::XOR(q,a),0x7FFF),EVIDENCE::VERIFIED};
+        case OPCODE::NOP:return {BOOLEANSTAR::NOP(q),EVIDENCE::VERIFIED};
+        default:return {0,EVIDENCE::UNKNOWN};
+        }
+    }
+    inline constexpr EVIDENCE PRACTUM_EVIDENCE=EVIDENCE::UNKNOWN;
+    // Independent symbolic atlas permutation: complement four base-5 digits.
+    // This is a reference permutation, not an implementation of unresolved practum.
+    constexpr RESULT<U32> ATLAS22(U32 id,U32 depth) noexcept {
+        if(id>=CODEWORD_ATLAS::SPACE||depth>ATLAS_LIMIT)return {0,EVIDENCE::REJECTED};
+        const auto q=CODEWORD_ATLAS::TX(id);
+        if(q.WITNESS!=EVIDENCE::VERIFIED)return {0,EVIDENCE::REJECTED};
+        const auto r=CODEWORD_ATLAS::RX(q.VALUE);
+        if(r.WITNESS!=EVIDENCE::VERIFIED||r.VALUE!=id)return {0,EVIDENCE::REJECTED};
+        return {depth%2?CODEWORD_ATLAS::SPACE-1-id:id,EVIDENCE::VERIFIED};
+    }
+    class GUARDED final {
+        U32 q=0;
+        U64 sequence=0;
+        ROUTE route=ROUTE::DWDM;
+        EVIDENCE witness=EVIDENCE::UNKNOWN;
+    public:
+        constexpr GUARDED() noexcept=default;
+        constexpr GUARDED(U32 id,U64 seq,ROUTE r,EVIDENCE auth) noexcept:
+            q(id),sequence(seq),route(r),witness(auth==EVIDENCE::VERIFIED&&id<CODEWORD_ATLAS::SPACE&&
+            U32(r)<=U32(ROUTE::FOXTROT)?EVIDENCE::VERIFIED:EVIDENCE::REJECTED){}
+        constexpr U32 Q() const noexcept{return q;}
+        constexpr U64 SEQUENCE() const noexcept{return sequence;}
+        constexpr ROUTE PATH() const noexcept{return route;}
+        constexpr EVIDENCE WITNESS() const noexcept{return witness;}
+    };
+    // Reference codec only: unresolved PENTAPOLYGRAM is never admitted.
+    constexpr RESULT<W::WIRE16> UNGUARDED_REFERENCE(const GUARDED& g,U32 depth) noexcept {
+        if(g.WITNESS()!=EVIDENCE::VERIFIED)return {{},EVIDENCE::REJECTED};
+        const auto a=ATLAS22(g.Q(),depth);
+        if(a.WITNESS!=EVIDENCE::VERIFIED)return {{},EVIDENCE::REJECTED};
+        return J::SEND(U16(a.VALUE));
+    }
+    constexpr RESULT<W::WIRE32> UNGUARDED_REFERENCE_FAST(const GUARDED& g,U32 depth) noexcept {
+        if(g.WITNESS()!=EVIDENCE::VERIFIED)return {{},EVIDENCE::REJECTED};
+        const auto a=ATLAS22(g.Q(),depth);
+        if(a.WITNESS!=EVIDENCE::VERIFIED)return {{},EVIDENCE::REJECTED};
+        return J::SEND_FAST(U16(a.VALUE));
+    }
+    template<class WIRE> constexpr EVIDENCE RECAPTURE(const GUARDED& g,RESULT<WIRE> wire,
+        U32 depth,U64 sequence,ROUTE route) noexcept {
+        if(g.WITNESS()!=EVIDENCE::VERIFIED||g.SEQUENCE()!=sequence||g.PATH()!=route)
+            return EVIDENCE::REJECTED;
+        const auto r=J::RECEIVE(wire);
+        if(r.WITNESS!=EVIDENCE::VERIFIED)return EVIDENCE::REJECTED;
+        const auto a=ATLAS22(r.VALUE,depth);
+        return a.WITNESS==EVIDENCE::VERIFIED&&a.VALUE==g.Q()?EVIDENCE::VERIFIED:EVIDENCE::REJECTED;
+    }
+    constexpr bool DATUMCHAIN(const GUARDED& g,const METAL_TONGUE::TX& t,
+        const METAL_TONGUE::RX& r,EVIDENCE recapture) noexcept {
+        return g.WITNESS()==EVIDENCE::VERIFIED&&recapture==EVIDENCE::VERIFIED&&
+            g.SEQUENCE()==t.SEQUENCE&&METAL_TONGUE::BiPi(t,r);
+    }
+    static_assert(THROW_COUNT+CATCH_COUNT<=ATLAS_LIMIT);
+    static_assert(DECODE(0)==OPCODE::XAND&&DECODE(18)==OPCODE::XEITHER);
+    static_assert(EXECUTE(OPCODE::XAND,31,31).VALUE==0x7FFF);
+    static_assert(EXECUTE(OPCODE::XNULL,0,0).WITNESS==EVIDENCE::UNKNOWN);
+    static_assert(ATLAS22(624,23).WITNESS==EVIDENCE::REJECTED);
+    constexpr bool REFERENCE_FIXTURE() noexcept {
+        const GUARDED g(624,7,ROUTE::WIFI,EVIDENCE::VERIFIED);
+        const auto a=UNGUARDED_REFERENCE(g,21);
+        const auto b=UNGUARDED_REFERENCE_FAST(g,22);
+        return RECAPTURE(g,a,21,7,ROUTE::WIFI)==EVIDENCE::VERIFIED&&
+            RECAPTURE(g,b,22,7,ROUTE::WIFI)==EVIDENCE::VERIFIED&&
+            RECAPTURE(g,a,21,8,ROUTE::WIFI)==EVIDENCE::REJECTED&&
+            RECAPTURE(g,b,22,7,ROUTE::XM)==EVIDENCE::REJECTED&&
+            RECAPTURE(g,J::SEND(1),22,7,ROUTE::WIFI)==EVIDENCE::REJECTED;
+    }
+    static_assert(REFERENCE_FIXTURE());
+}
