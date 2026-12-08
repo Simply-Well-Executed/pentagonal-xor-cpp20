@@ -3595,3 +3595,83 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::TXRING::SNAPSETHIKE {
     static_assert(RX_FAST(TX_FAST(0).VALUE).VALUE==0);
     // No socket I/O, parity authentication, or performance claim.
 }
+
+// SPDX-License-Identifier: 0BSD
+// QUARTERBACK: six-stage vocabulary and executable SNAPSETHIKE adapters.
+// Physics labels are computational analogies, not physical measurements.
+namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::TXRING::QUARTERBACK {
+    namespace S=SNAPSETHIKE;
+    enum class PHASE : U8 { THROW=1, BOUNCE, CATCH, JERK, ROLL, FOLD };
+    inline constexpr PHASE SNAP=PHASE::THROW, SET=PHASE::BOUNCE,
+        HIKE=PHASE::CATCH, TX=PHASE::JERK, RX=PHASE::ROLL, UNSNAP=PHASE::FOLD;
+    template<U32 N> struct PLAY final {
+        static constexpr U16 THROW=S::PLAY<N>::SNAP;
+        static constexpr U16 BOUNCE=S::PLAY<N>::SET;
+        static constexpr S::S16 CATCH=S::PLAY<N>::HIKE;
+    };
+    constexpr RESULT<U16> THROW(U16 truth) noexcept {
+        return truth<=S::P15::MASK?RESULT<U16>{truth,EVIDENCE::VERIFIED}:
+            RESULT<U16>{0,EVIDENCE::REJECTED};
+    }
+    constexpr RESULT<U16> BOUNCE(RESULT<U16> snap) noexcept {
+        if(snap.WITNESS!=EVIDENCE::VERIFIED||snap.VALUE>S::P15::MASK)
+            return {0,EVIDENCE::REJECTED};
+        return {U16(S::P15::SIGN|snap.VALUE),EVIDENCE::VERIFIED};
+    }
+    constexpr RESULT<S::S16> CATCH(RESULT<U16> tagged) noexcept {
+        if(tagged.WITNESS!=EVIDENCE::VERIFIED||!(tagged.VALUE&S::P15::SIGN))
+            return {0,EVIDENCE::REJECTED};
+        return S::HIKE(U16(tagged.VALUE&S::P15::MASK));
+    }
+    constexpr RESULT<WIRE16> JERK(RESULT<S::S16> caught) noexcept {
+        if(caught.WITNESS!=EVIDENCE::VERIFIED||caught.VALUE>0||caught.VALUE==-32768)
+            return {{},EVIDENCE::REJECTED};
+        return {TX16(U16(caught.VALUE)),EVIDENCE::VERIFIED};
+    }
+    constexpr RESULT<WIRE32> JERK_FAST(RESULT<S::S16> caught) noexcept {
+        if(caught.WITNESS!=EVIDENCE::VERIFIED||caught.VALUE>0||caught.VALUE==-32768)
+            return {{},EVIDENCE::REJECTED};
+        return {TX32(U32(int(caught.VALUE))),EVIDENCE::VERIFIED};
+    }
+    constexpr RESULT<S::S16> ROLL(RESULT<WIRE16> wire) noexcept {
+        if(wire.WITNESS!=EVIDENCE::VERIFIED)return {0,EVIDENCE::REJECTED};
+        const U16 raw=RX16(wire.VALUE);
+        if(raw!=0&&raw<0x8001)return {0,EVIDENCE::REJECTED};
+        return {S::S16(raw?int(raw)-65536:0),EVIDENCE::VERIFIED};
+    }
+    constexpr RESULT<S::S16> ROLL(RESULT<WIRE32> wire) noexcept {
+        if(wire.WITNESS!=EVIDENCE::VERIFIED)return {0,EVIDENCE::REJECTED};
+        const U32 raw=RX32(wire.VALUE);
+        if(raw!=0&&raw<0xFFFF8001u)return {0,EVIDENCE::REJECTED};
+        return {S::S16(-int(0u-raw)),EVIDENCE::VERIFIED};
+    }
+    constexpr RESULT<U16> FOLD(RESULT<S::S16> rolled) noexcept {
+        if(rolled.WITNESS!=EVIDENCE::VERIFIED)return {0,EVIDENCE::REJECTED};
+        return S::UNSNAP(rolled.VALUE);
+    }
+    constexpr RESULT<WIRE16> SEND(U16 truth) noexcept {
+        return JERK(CATCH(BOUNCE(THROW(truth))));
+    }
+    constexpr RESULT<WIRE32> SEND_FAST(U16 truth) noexcept {
+        return JERK_FAST(CATCH(BOUNCE(THROW(truth))));
+    }
+    constexpr RESULT<U16> RECEIVE(RESULT<WIRE16> wire) noexcept {return FOLD(ROLL(wire));}
+    constexpr RESULT<U16> RECEIVE(RESULT<WIRE32> wire) noexcept {return FOLD(ROLL(wire));}
+    static_assert(PLAY<15>::THROW==32767&&PLAY<15>::BOUNCE==0xFFFF&&PLAY<15>::CATCH==-32767);
+    constexpr bool FIXTURE(U16 truth) noexcept {
+        const auto a=SEND(truth);const auto b=SEND_FAST(truth);
+        const auto ar=RECEIVE(a);const auto br=RECEIVE(b);
+        return a.WITNESS==EVIDENCE::VERIFIED&&b.WITNESS==EVIDENCE::VERIFIED&&
+            ar.WITNESS==EVIDENCE::VERIFIED&&br.WITNESS==EVIDENCE::VERIFIED&&
+            ar.VALUE==truth&&br.VALUE==truth&&RX16(a.VALUE)==RX16(S::TX(truth).VALUE)&&
+            RX32(b.VALUE)==RX32(S::TX_FAST(truth).VALUE);
+    }
+    static_assert(FIXTURE(0)&&FIXTURE(1)&&FIXTURE(3)&&FIXTURE(7)&&FIXTURE(15)&&
+        FIXTURE(31)&&FIXTURE(0x1234)&&FIXTURE(32767));
+    static_assert(RECEIVE(SEND(32768)).WITNESS==EVIDENCE::REJECTED);
+    static_assert(RECEIVE(SEND_FAST(32768)).WITNESS==EVIDENCE::REJECTED);
+    static_assert(RECEIVE(RESULT<WIRE16>{TX16(0x8000),EVIDENCE::VERIFIED}).WITNESS==EVIDENCE::REJECTED);
+    static_assert(RECEIVE(RESULT<WIRE32>{TX32(1),EVIDENCE::VERIFIED}).WITNESS==EVIDENCE::REJECTED);
+    // Witness denotes local codec validity only. Transport acknowledgement,
+    // independent parity, physical acceleration and native tests remain unqualified.
+}
