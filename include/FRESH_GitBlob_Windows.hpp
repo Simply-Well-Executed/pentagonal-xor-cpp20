@@ -136,6 +136,22 @@ inline bool guid_root(const wchar_t* s) noexcept {
     }
     return s[47]==L'}'&&s[48]==L'\\'&&s[49]==0;
 }
+// Compare the DOS-device targets themselves, not merely volume serials.
+// Reject SUBST-style subdirectory mappings and redirector device names.
+inline bool direct_disk_mapping(const wchar_t* drive,const wchar_t* volume) noexcept {
+    wchar_t letter[]{drive[0],L':',0};
+    wchar_t volume_name[45]{};
+    for(unsigned i=0;i<44;++i) volume_name[i]=volume[i+4];
+    wchar_t a[512]{},b[512]{};
+    if(!QueryDosDeviceW(letter,a,512)||!QueryDosDeviceW(volume_name,b,512))
+        return false;
+    constexpr wchar_t prefix[]=L"\\Device\\HarddiskVolume";
+    unsigned i=0;
+    for(;prefix[i];++i) if(a[i]!=prefix[i]) return false;
+    if(a[i]<L'0'||a[i]>L'9') return false;
+    for(;a[i];++i) if(a[i]<L'0'||a[i]>L'9') return false;
+    return same_text(a,b);
+}
 struct Held {
     HANDLE h[max_handles];
     unsigned count=0;
@@ -187,7 +203,8 @@ inline Result traverse(const wchar_t* path,const char* expected,U64 n,Held& held
     r.status=Status::remote_or_unsupported_volume;
     if(GetDriveTypeW(drive)!=DRIVE_FIXED ||
        !GetVolumeNameForVolumeMountPointW(drive,volume,64) ||
-       !guid_root(volume) || GetDriveTypeW(volume)!=DRIVE_FIXED) return r;
+       !guid_root(volume) || GetDriveTypeW(volume)!=DRIVE_FIXED ||
+       !direct_disk_mapping(drive,volume)) return r;
     // Bind to volume GUID instead of reopening through a mutable drive alias.
     HANDLE root=CreateFileW(volume,FILE_READ_ATTRIBUTES|FILE_TRAVERSE|SYNCHRONIZE,
         FILE_SHARE_READ,nullptr,OPEN_EXISTING,
@@ -273,7 +290,8 @@ inline Result traverse(const wchar_t* path,const char* expected,U64 n,Held& held
     // Detect drive-letter remapping during the operation.
     wchar_t final_volume[64]{};
     if(!GetVolumeNameForVolumeMountPointW(drive,final_volume,64)||
-       !same_text(volume,final_volume)) r.status=Status::changed;
+       !same_text(volume,final_volume)||!direct_disk_mapping(drive,volume))
+        r.status=Status::changed;
     return r;
 }
 } // namespace detail
