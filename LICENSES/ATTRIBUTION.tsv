@@ -1470,3 +1470,5 @@ shared/GLONASS_RETURN_01_02.hpp	190cf9095bc0a446c7ed5563b9527b0c711b69d2	PENCE_R
 docs/GLONASS_RETURN_01_02.md	5c8354469480b0dffc802e0fedac92d1375ff935	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS return 01-02; native qualification HOLD
 shared/GLONASS_RETURN_03.hpp	5bfab8650c01573ca282e7e10e5c22b1fa3b6357	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS return 03; native qualification HOLD
 docs/GLONASS_RETURN_03.md	42a2ad6317d8f8ad15d07b303f6a294fc6c0f8ac	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS return 03; native qualification HOLD
+shared/GLONASS_RETURN_04.hpp	3405a93f9e44315d6d4266dd9c47baf448038ebb	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS return 04 ABBY ORGANIZER; native qualification HOLD
+docs/GLONASS_RETURN_04.md	fd7b9945ab7038b6068eb3d5f7b0a56aa09a36e7	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS return 04 ABBY ORGANIZER; native qualification HOLD
