@@ -3975,3 +3975,138 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::SYMBOLOGY {
     // Full HOT/COLD, authentication, independent receipt acquisition and
     // native concurrency require separately qualified adapters.
 }
+
+// SPDX-License-Identifier: 0BSD
+// GLONASS-06 KeLOGg: exact symbolic logarithm and phase custody.
+// L=log_9(a/b); Q=exp(i*pi*L/2). No approximate log or RF measurement.
+namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::SYMBOLOGY::KeLOGg {
+    inline constexpr U64 BASE=9;
+    inline constexpr bool PRESERVE_RATIO=true,PRESERVE_PHASE=true;
+    inline constexpr EVIDENCE NATIVE_EVIDENCE=EVIDENCE::UNKNOWN;
+    inline constexpr EVIDENCE RF_EVIDENCE=EVIDENCE::UNKNOWN;
+    constexpr U64 GCD(U64 a,U64 b) noexcept {
+        while(b!=0){const U64 r=a%b;a=b;b=r;}return a;
+    }
+    // Positive dimensionless ratio, e.g. absolute temperatures in equal units.
+    struct RATIO final {
+        U64 NUMERATOR=0,DENOMINATOR=0;
+        EVIDENCE WITNESS=EVIDENCE::UNKNOWN;
+    };
+    constexpr RATIO REDUCE(U64 a,U64 b) noexcept {
+        RATIO r;
+        if(a==0||b==0){r.WITNESS=EVIDENCE::REJECTED;return r;}
+        const U64 g=GCD(a,b);
+        r.NUMERATOR=a/g;r.DENOMINATOR=b/g;r.WITNESS=EVIDENCE::VERIFIED;
+        return r;
+    }
+    constexpr bool VALID(const RATIO& r) noexcept {
+        return r.WITNESS==EVIDENCE::VERIFIED&&r.NUMERATOR!=0&&
+            r.DENOMINATOR!=0&&GCD(r.NUMERATOR,r.DENOMINATOR)==1;
+    }
+    // Expression L is symbolic for arbitrary positive rational arguments.
+    // Integer exponent is available only for an exact integral power of nine.
+    struct LOG final {
+        RATIO ARGUMENT;
+        int EXPONENT=0;
+        EVIDENCE INTEGER_EXPONENT=EVIDENCE::UNKNOWN;
+    };
+    constexpr LOG ENCODE(U64 a,U64 b) noexcept {
+        LOG l;l.ARGUMENT=REDUCE(a,b);
+        if(!VALID(l.ARGUMENT)){l.INTEGER_EXPONENT=EVIDENCE::REJECTED;return l;}
+        U64 n=l.ARGUMENT.NUMERATOR,d=l.ARGUMENT.DENOMINATOR;
+        int e=0;
+        while(n%BASE==0){n/=BASE;++e;}
+        while(d%BASE==0){d/=BASE;--e;}
+        if(n==1&&d==1){l.EXPONENT=e;l.INTEGER_EXPONENT=EVIDENCE::VERIFIED;}
+        return l;
+    }
+    constexpr bool VALID(const LOG& l) noexcept {
+        if(!VALID(l.ARGUMENT))return false;
+        const auto ref=ENCODE(l.ARGUMENT.NUMERATOR,l.ARGUMENT.DENOMINATOR);
+        return l.INTEGER_EXPONENT==ref.INTEGER_EXPONENT&&l.EXPONENT==ref.EXPONENT;
+    }
+    // LONGA stores the original ratio as well as the unwrapped signed phase.
+    // Q=exp(i*pi/2*log_9(ARGUMENT)); conjugation negates the phase.
+    struct PHASE final {
+        LOG L;
+        bool CONJUGATED=false;
+        EVIDENCE WITNESS=EVIDENCE::UNKNOWN;
+    };
+    constexpr PHASE MAKE(const LOG& l) noexcept {
+        PHASE p;p.L=l;p.WITNESS=VALID(l)?EVIDENCE::VERIFIED:EVIDENCE::REJECTED;return p;
+    }
+    constexpr bool VALID(const PHASE& p) noexcept {
+        return p.WITNESS==EVIDENCE::VERIFIED&&VALID(p.L);
+    }
+    constexpr PHASE CONJUGATE(PHASE p) noexcept {
+        if(!VALID(p)){p.WITNESS=EVIDENCE::REJECTED;return p;}
+        p.CONJUGATED=!p.CONJUGATED;return p;
+    }
+    // Exact Cartesian evaluation only for integer L, retaining symbolic
+    // phase for all other ratios. Four quarter turns return to the origin.
+    struct CARTESIAN final {
+        int REAL=0,IMAGINARY=0;
+        EVIDENCE WITNESS=EVIDENCE::UNKNOWN;
+    };
+    constexpr CARTESIAN EVALUATE(const PHASE& p) noexcept {
+        CARTESIAN q;
+        if(!VALID(p)){q.WITNESS=EVIDENCE::REJECTED;return q;}
+        if(p.L.INTEGER_EXPONENT!=EVIDENCE::VERIFIED)return q;
+        const int e=p.CONJUGATED?-p.L.EXPONENT:p.L.EXPONENT;
+        const int k=(e%4+4)%4;
+        q.REAL=(k==0)-(k==2);q.IMAGINARY=(k==1)-(k==3);
+        q.WITNESS=EVIDENCE::VERIFIED;return q;
+    }
+    constexpr RESULT<U32> UNITY(const PHASE& a,const PHASE& b) noexcept {
+        if(!VALID(a)||!VALID(b))return {0,EVIDENCE::REJECTED};
+        // Compare canonical source custody, not merely wrapped coordinates.
+        const bool same=a.L.ARGUMENT.NUMERATOR==b.L.ARGUMENT.NUMERATOR&&
+            a.L.ARGUMENT.DENOMINATOR==b.L.ARGUMENT.DENOMINATOR;
+        return same&&a.CONJUGATED!=b.CONJUGATED?
+            RESULT<U32>{1,EVIDENCE::VERIFIED}:RESULT<U32>{0,EVIDENCE::UNKNOWN};
+    }
+    // Physical power-ratio dB expression: 10*log10(a/b)
+    // = 10*ln(9)/ln(10)*L. Symbolic only, not rounded to an integer.
+    struct DECIBEL final {
+        LOG L;
+        static constexpr U32 SCALE=10,LOG_BASE=10;
+        EVIDENCE WITNESS=EVIDENCE::UNKNOWN;
+    };
+    constexpr DECIBEL POWER_DB(const LOG& l) noexcept {
+        DECIBEL d;d.L=l;d.WITNESS=VALID(l)?EVIDENCE::VERIFIED:EVIDENCE::REJECTED;return d;
+    }
+    constexpr bool FIXTURE() noexcept {
+        bool hot=true;
+        U64 power=1;
+        for(int e=0;e<=20;++e){
+            const auto pos=MAKE(ENCODE(power,1));
+            const auto neg=MAKE(ENCODE(1,power));
+            const auto cp=CONJUGATE(pos);
+            const auto x=EVALUATE(pos),y=EVALUATE(neg),z=EVALUATE(cp);
+            hot &= pos.L.INTEGER_EXPONENT==EVIDENCE::VERIFIED&&pos.L.EXPONENT==e&&
+                neg.L.INTEGER_EXPONENT==EVIDENCE::VERIFIED&&neg.L.EXPONENT==-e&&
+                x.WITNESS==EVIDENCE::VERIFIED&&y.WITNESS==EVIDENCE::VERIFIED&&
+                z.WITNESS==EVIDENCE::VERIFIED&&x.REAL==y.REAL&&x.IMAGINARY==-y.IMAGINARY&&
+                y.REAL==z.REAL&&y.IMAGINARY==z.IMAGINARY&&
+                x.REAL*x.REAL+x.IMAGINARY*x.IMAGINARY==1&&
+                UNITY(pos,cp).VALUE==1&&!CONJUGATE(cp).CONJUGATED;
+            if(e<20)power*=BASE;
+        }
+        const auto t=MAKE(ENCODE(300,77));
+        const auto r=MAKE(ENCODE(600,154));
+        hot &= VALID(t)&&t.L.INTEGER_EXPONENT==EVIDENCE::UNKNOWN&&
+            EVALUATE(t).WITNESS==EVIDENCE::UNKNOWN&&UNITY(t,CONJUGATE(r)).VALUE==1&&
+            POWER_DB(t.L).WITNESS==EVIDENCE::VERIFIED;
+        LOG forged=t.L;forged.EXPONENT=1;forged.INTEGER_EXPONENT=EVIDENCE::VERIFIED;
+        return hot&&MAKE(forged).WITNESS==EVIDENCE::REJECTED&&
+            MAKE(ENCODE(0,1)).WITNESS==EVIDENCE::REJECTED&&
+            MAKE(ENCODE(1,0)).WITNESS==EVIDENCE::REJECTED&&
+            UNITY(t,CONJUGATE(MAKE(ENCODE(301,77)))).WITNESS==EVIDENCE::UNKNOWN;
+    }
+    static_assert(FIXTURE());
+    static_assert(EVALUATE(MAKE(ENCODE(9,1))).IMAGINARY==1);
+    static_assert(EVALUATE(MAKE(ENCODE(1,9))).IMAGINARY==-1);
+    static_assert(EVALUATE(MAKE(ENCODE(6561,1))).REAL==1);
+    // 300/77 is an ideal thermal-noise ratio example, not measured gain.
+    // No floating-point approximation, physical cooling phase claim or RF I/O.
+}
