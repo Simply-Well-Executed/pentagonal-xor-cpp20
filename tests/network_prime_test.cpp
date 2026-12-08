@@ -5,6 +5,7 @@
 #include "../shared/NETWORK_PRIME_RETORQUE.hpp"
 #include "../shared/NETWORK_PRIME_GOLDFOLD.hpp"
 #include "../shared/NETWORK_PRIME_PRECISION.hpp"
+#include "../shared/NETWORK_PRIME_BLOCKCHAIN.hpp"
 int main(){
  namespace N=SWE::NETWORK_PRIME;
  for(unsigned v=0;v<256;++v){
