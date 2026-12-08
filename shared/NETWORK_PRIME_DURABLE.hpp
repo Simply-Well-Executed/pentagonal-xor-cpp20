@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
-#include "NETWORK_PRIME_BLOCKCHAIN_ATOMIC.hpp"
+#include "NETWORK_PRIME_BLOCKCHAIN_VALIDATION.hpp"
 #include "NETWORK_PRIME_PUBLICATION.hpp"
 #if defined(_WIN32) && defined(_MSC_VER) && !defined(__clang__)
 #ifndef NOMINMAX
@@ -16,9 +16,9 @@ namespace B=BLOCKCHAIN;
 enum class RESULT:unsigned char { HOLD, EXISTS, WRITE_FAILED, FLUSH_FAILED, REOPEN_FAILED, MISMATCH, STAGED_VERIFIED };
 inline constexpr unsigned SIZE=B::BLOCKS*(390+32);
 struct IMAGE { unsigned char bytes[SIZE]{}; };
-template<class HASH> constexpr bool PREPARE(const V::RECORD (&records)[B::BLOCKS],
-    A::RUN_SCOPE scope,B::DIGEST tip,HASH hash,IMAGE& out) noexcept {
-    if(!V::VERIFY_CHAIN(records,scope,tip,hash))return false;
+template<unsigned N,class HASH> constexpr bool PREPARE(const V::RECORD (&records)[B::BLOCKS],
+    const A::CUSTODY<N>& custody,A::RUN_SCOPE scope,B::DIGEST tip,HASH hash,IMAGE& out) noexcept {
+    if(!V::VALIDATION::VERIFY_CUSTODY(records,custody,scope,tip,hash))return false;
     IMAGE candidate{};unsigned at=0;
     for(const auto& r:records){
         const auto bytes=V::ENCODE(r.block);
