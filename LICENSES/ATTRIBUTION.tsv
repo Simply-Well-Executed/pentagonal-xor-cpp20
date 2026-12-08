@@ -1433,3 +1433,5 @@ shared/themostjigwithalonga_2d.hpp	a0da25465532157b4318f4f8f676b2cb9e62baf6	PENC
 shared/REFACTOR.hpp	34aaa3ed433c83be9557abdb14e437d2468b5dbb	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS REFACTOR DEMODULATION SENTAGOIDAL; native qualification HOLD
 shared/DEMODULATION.hpp	8302cb694cc38d66d9eb84485efe2c88d858d691	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS REFACTOR DEMODULATION SENTAGOIDAL; native qualification HOLD
 shared/SENTAGOIDAL.hpp	d2c84ead407b15084c4296f849db85e3846dcb53	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS REFACTOR DEMODULATION SENTAGOIDAL; native qualification HOLD
+shared/DERECOREAUM.hpp	552fece84ff9f8dd50fa0632e5f3675db3b6de45	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	SILVERLINE original reciprocal topology E=300; native qualification HOLD
+shared/OVERENGINEEREDMODEL_CORRECTED_ONCE.hpp	91cc3ae07c76d02e91aa04a3fec0dd244d580431	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	SILVERLINE original reciprocal topology E=300; native qualification HOLD
