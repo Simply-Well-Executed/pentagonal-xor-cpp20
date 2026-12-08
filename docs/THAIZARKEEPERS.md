@@ -1,0 +1,4 @@
+<!-- SPDX-License-Identifier: 0BSD -->
+# THAIZARKEEPERS
+User designation for OPTIMAL × RULER × TIMELINE, December 8, 2026. Public entrypoint shared/THAIZARKEEPERS.hpp exposes DAVINCI::OPTIMAL::THAIZARKEEPERS as an alias of the existing TIMELINE namespace. Original implementation and historical references remain intact; no duplicate clock or state authority.
+The exact logical femtosecond clock, canonical RULER, X/Y coordinate access, default IsPaused=true and AlwaysSave=true, and revision-based save requests are retained. See OPTIMAL_TIMELINE.md for the underlying contract. Native hardware timing, full-world serialization, actual disk autosaving, durable acknowledgement, global scheduler integration and MSVC/CTest qualification remain incomplete. Static assertions authored, not executed. No main change, merge or deletion.
