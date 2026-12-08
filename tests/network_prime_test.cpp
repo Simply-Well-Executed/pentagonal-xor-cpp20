@@ -9,6 +9,7 @@
 #include "../shared/NETWORK_PRIME_ATOMIC_CONFLICT.hpp"
 #include "../shared/NETWORK_PRIME_BLOCKCHAIN_ATOMIC.hpp"
 #include "../shared/NETWORK_PRIME_BLOCKCHAIN_VALIDATION.hpp"
+#include "../shared/NETWORK_PRIME_BLOCKCHAIN_HISTORY.hpp"
 #include "../shared/NETWORK_PRIME_BLOCKCHAIN.hpp"
 int main(){
  namespace N=SWE::NETWORK_PRIME;
@@ -98,6 +99,7 @@ int main(){
  if(custody.SIZE()!=N::GOLDFOLD::COUNT||!A::CONFLICT_FIXTURE())return 33;
  if(!N::BLOCKCHAIN::ATOMIC_V2::FIXTURE())return 35;
  if(!N::BLOCKCHAIN::ATOMIC_V2::VALIDATION::FIXTURE())return 36;
+ if(!N::BLOCKCHAIN::ATOMIC_V2::HISTORY::FIXTURE())return 37;
  if(!ledger.QUALIFIED())return 26;
  if(!N::PRECISION::FIXTURE())return 27;
  return 0;
