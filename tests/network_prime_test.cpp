@@ -7,6 +7,7 @@
 #include "../shared/NETWORK_PRIME_PRECISION.hpp"
 #include "../shared/NETWORK_PRIME_ATOMIC.hpp"
 #include "../shared/NETWORK_PRIME_ATOMIC_CONFLICT.hpp"
+#include "../shared/NETWORK_PRIME_BLOCKCHAIN_ATOMIC.hpp"
 #include "../shared/NETWORK_PRIME_PUBLICATION.hpp"
 #include "../shared/NETWORK_PRIME_BLOCKCHAIN.hpp"
 int main(){
@@ -95,6 +96,7 @@ int main(){
      !A::EXACT_RECORD(*custody.AT(i),original))return 32;
  }
  if(custody.SIZE()!=N::GOLDFOLD::COUNT||!A::CONFLICT_FIXTURE())return 33;
+ if(!N::BLOCKCHAIN::ATOMIC_V2::FIXTURE())return 35;
  if(!ledger.QUALIFIED())return 26;
  if(!N::PRECISION::FIXTURE())return 27;
  if(!N::PUBLICATION::FIXTURE())return 34;
