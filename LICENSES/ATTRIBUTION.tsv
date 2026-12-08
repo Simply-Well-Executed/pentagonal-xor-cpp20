@@ -1521,3 +1521,5 @@ docs/THAIZARKEEPERS.md	6b692c8a503861eaa0245184afdee79a39abee57	PENCE_REVIEW	0BS
 shared/OPTIMAL_ALONZ.hpp	770528d317bda7a5ead326366cdd7dd0d8310862	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	OPTIMAL ALONZ grid and STATE_SAVE v2 envelope; native qualification HOLD
 shared/OPTIMAL_STATE_SAVE.hpp	84e90cdc824fc0396f5afc11011ce3f89c809eab	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	OPTIMAL ALONZ grid and STATE_SAVE v2 envelope; native qualification HOLD
 docs/OPTIMAL_ALONZ_STATE_SAVE.md	91d22619f8adf66f9af4abf9c0021a789f571415	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	OPTIMAL ALONZ grid and STATE_SAVE v2 envelope; native qualification HOLD
+shared/OPTIMAL_COMPASS.hpp	17fc99e2b55437db923f2e13a1590243b964a5fa	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	OPTIMAL eight-direction compass; native qualification HOLD
+docs/OPTIMAL_COMPASS.md	c2c5faee8828e0b6befa6c16482b201bb14f0017	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	OPTIMAL eight-direction compass; native qualification HOLD
