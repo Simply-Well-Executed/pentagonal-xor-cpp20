@@ -5306,7 +5306,7 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::LAB::UZUMAKI8 {
         RUN r;
         for(U32 i=0;i<DEPTH;++i){
             auto& s=r.STAGE[i];s.ID=i+1;s.BEGIN=i;s.END=i+1;
-            s.RELEASED=i<4?523:522;
+            s.RELEASED=523; // 8 * 523 = 4184 mJ, exact thermochemical calorie.
             s.ABSORBED=400;s.LOSS=s.RELEASED-400;
             s.SOURCE=EVIDENCE::VERIFIED;s.STORAGE.WITNESS=EVIDENCE::VERIFIED;
         }
