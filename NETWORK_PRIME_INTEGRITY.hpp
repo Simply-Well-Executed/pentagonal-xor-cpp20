@@ -2816,6 +2816,67 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP {
             INDEPENDENT_REPEATABILITY_VERIFIED=false;
     }
 
+
+    namespace INDUSTRIAL_REVOLUTION::QBYTER {
+        // STD-free adaptation of the documented MINZA/NINZA/PING 9x6 braid.
+        // CCE/CCO/CCP exact applicable manufacturing clauses unresolved.
+        inline constexpr U32 LANES=9,COLUMNS=6;
+        struct FRAME { U8 data[LANES][COLUMNS]; U64 source,route,sequence; };
+        struct MINZA { U64 source,route,sequence; EVIDENCE authorization; };
+        struct NINZA { FRAME primary,mirror; };
+        struct PING { U8 braid[LANES*COLUMNS]; };
+        constexpr U32 lane(U32 c,U32 p) noexcept {
+            const U32 s=(p+c)%LANES;return c%2?LANES-1-s:s;
+        }
+        constexpr bool SAME_FRAME(const FRAME& a,const FRAME& b) noexcept {
+            if(a.source!=b.source||a.route!=b.route||a.sequence!=b.sequence)return false;
+            for(U32 i=0;i<LANES;++i)for(U32 j=0;j<COLUMNS;++j)
+                if(a.data[i][j]!=b.data[i][j])return false;
+            return true;
+        }
+        constexpr PING TX(const FRAME& f) noexcept {
+            PING p{};for(U32 c=0;c<COLUMNS;++c)for(U32 i=0;i<LANES;++i)
+                p.braid[c*LANES+i]=f.data[lane(c,i)][c];
+            return p;
+        }
+        constexpr FRAME RX(PING p,MINZA g) noexcept {
+            FRAME f{{},g.source,g.route,g.sequence};
+            for(U32 c=0;c<COLUMNS;++c)for(U32 i=0;i<LANES;++i)
+                f.data[lane(c,i)][c]=p.braid[c*LANES+i];
+            return f;
+        }
+        struct RECTIFIED { FRAME restored; bool mirror_match,ping_match,release; };
+        constexpr RECTIFIED RECTIFY(const QBIT& q,MINZA g,const NINZA& n,PING observed) noexcept {
+            RECTIFIED out{};
+            if(!q.integrity||!q.original.source||!q.original.route||!q.original.sequence||
+                g.authorization!=EVIDENCE::VERIFIED||g.source!=q.original.source||
+                g.route!=q.original.route||g.sequence!=q.original.sequence||
+                n.primary.source!=g.source||n.primary.route!=g.route||n.primary.sequence!=g.sequence)return out;
+            out.restored=RX(observed,g);
+            out.mirror_match=SAME_FRAME(n.primary,n.mirror);
+            out.ping_match=SAME_FRAME(n.primary,out.restored);
+            out.release=out.mirror_match&&out.ping_match;
+            return out;
+        }
+        constexpr bool FIXTURE() noexcept {
+            const QuByte tx{1,2,3,{1,4,3},{1,-2,3},1,2,4,5,{true,true,true,true}};
+            const auto t=T::TX({tx.position,2,5},1,2,4);
+            const auto q=TALON(tx,{1,2,3,{1,4,3},t,6},{1,2,3,{1,4,3},t,7},{2,5,4});
+            FRAME f{{},1,2,5};
+            for(U32 i=0;i<LANES;++i)for(U32 j=0;j<COLUMNS;++j)f.data[i][j]=U8(i*COLUMNS+j);
+            const MINZA g{1,2,5,EVIDENCE::VERIFIED};
+            NINZA n{f,f};auto p=TX(f);
+            if(!RECTIFY(q,g,n,p).release)return false;
+            for(U32 i=0;i<LANES*COLUMNS;++i){auto bad=p;bad.braid[i]^=1;
+                if(RECTIFY(q,g,n,bad).release)return false;}
+            n.mirror.data[0][0]^=1;
+            return !RECTIFY(q,g,n,p).release&&!RECTIFY(q,{},NINZA{f,f},p).release;
+        }
+        static_assert(FIXTURE());
+        inline constexpr bool MANUFACTURING_CERTIFIED=false, SPEED_VERIFIED=false;
+        // Local logical subprocess contract, not a process launcher or cipher breaker.
+    }
+
     constexpr bool QUALIFY_MODEL() noexcept {
 
         bool HOT = true;
