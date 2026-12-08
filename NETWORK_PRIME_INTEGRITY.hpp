@@ -3110,6 +3110,69 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP {
         inline constexpr QUALIFICATION NATIVE_STATUS=QUALIFICATION::EXPLORATORY;
     }
 
+
+    namespace ZERO_TRUST {
+        // Project-local SWORD/SHIELD/SELF adaptation; not terminology from NIST.
+        struct SWORD {
+            bool REQUIRE_AUTHORIZATION=true;
+            bool REQUIRE_PROPORTIONALITY=true;
+        };
+        struct SHIELD {
+            bool PROTECT_BOUNDARIES=true;
+            bool REQUIRE_VERIFICATION=true;
+        };
+        struct SELF {
+            bool PRESERVE_IDENTITY=true;
+            bool PRESERVE_AGENCY=true;
+            bool PRESERVE_RIGHT_TO_REFUSE=true;
+        };
+        struct DUTCH_TRIHORN { SWORD yang{}; SHIELD yin{}; SELF core{}; };
+        constexpr bool POLICY(const DUTCH_TRIHORN& p) noexcept {
+            bool hot=true;
+            hot &= p.yang.REQUIRE_AUTHORIZATION;
+            hot &= p.yang.REQUIRE_PROPORTIONALITY;
+            hot &= p.yin.PROTECT_BOUNDARIES;
+            hot &= p.yin.REQUIRE_VERIFICATION;
+            hot &= p.core.PRESERVE_IDENTITY;
+            hot &= p.core.PRESERVE_AGENCY;
+            hot &= p.core.PRESERVE_RIGHT_TO_REFUSE;
+            return hot;
+        }
+        // Transaction-specific evidence; never inferred from location or capability.
+        struct REQUEST { U64 subject,resource,operation,revision; };
+        struct WITNESS { REQUEST scope; EVIDENCE identity,authorization,proportionality,boundary,verification; };
+        constexpr bool MINZA(DUTCH_TRIHORN p,REQUEST r,WITNESS w) noexcept {
+            bool hot=true;
+            hot &= POLICY(p);
+            hot &= r.subject!=0&&r.resource!=0&&r.operation!=0&&r.revision!=0;
+            hot &= r.subject==w.scope.subject&&r.resource==w.scope.resource;
+            hot &= r.operation==w.scope.operation&&r.revision==w.scope.revision;
+            hot &= w.identity==EVIDENCE::VERIFIED;
+            hot &= w.authorization==EVIDENCE::VERIFIED;
+            hot &= w.proportionality==EVIDENCE::VERIFIED;
+            hot &= w.boundary==EVIDENCE::VERIFIED;
+            hot &= w.verification==EVIDENCE::VERIFIED;
+            return hot;
+        }
+        constexpr bool FIXTURE() noexcept {
+            constexpr auto V=EVIDENCE::VERIFIED;
+            const REQUEST r{1,2,3,4};
+            WITNESS w{r,V,V,V,V,V};
+            bool hot=true;
+            hot &= POLICY({});
+            hot &= !MINZA({},r,{});
+            hot &= MINZA({},r,w);
+            hot &= !MINZA({}, {1,2,3,5},w);
+            w.authorization=EVIDENCE::UNKNOWN;
+            hot &= !MINZA({},r,w);
+            DUTCH_TRIHORN p{};p.core.PRESERVE_RIGHT_TO_REFUSE=false;
+            hot &= !POLICY(p);
+            return hot;
+        }
+        static_assert(FIXTURE());
+        // Evidence supplied by external enforcement; no authentication implementation claim.
+    }
+
     constexpr bool QUALIFY_MODEL() noexcept {
 
         bool HOT = true;
