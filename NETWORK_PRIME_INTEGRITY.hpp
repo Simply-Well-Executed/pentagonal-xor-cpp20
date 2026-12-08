@@ -4434,3 +4434,113 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::SYMBOLOGY::JEWEL {
     // Full magnitude plus polarity; no saturation of the variance numerator.
     // Arithmetic qualification is not evidence of physical receipt authenticity.
 }
+
+// SPDX-License-Identifier: 0BSD
+// GLONASS-04: SEVENHEART and reversible pin-coordinate CROSSBIND reference.
+// Existing cross-model identity contract is separate: shared/crossbind.hpp
+// blob f8f324337ea2f27ea3bfc46b0a149aedc0f8c22f.
+// Existing six-lane LONGAS contract: shared/longa_vectoring.hpp
+// blob 5f675560b891bd0f1effb5460b341f7f790773f2.
+// No replacement, identity merger, physical link qualification or P=NP claim.
+namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::SYMBOLOGY::CROSSBIND_LONGA {
+    namespace J=JEWEL;
+    inline constexpr bool PRESERVE_ORDER=true,PRESERVE_ROUTE=true,REQUIRE_EVIDENCE=true;
+    inline constexpr EVIDENCE NATIVE_EVIDENCE=EVIDENCE::UNKNOWN;
+    inline constexpr EVIDENCE PHYSICAL_EVIDENCE=EVIDENCE::UNKNOWN;
+    struct SEVENHEART final {
+        static constexpr U64 A=7,B=3;
+        static constexpr U64 FOUR=A-B,CENTER=(A+B)/2;
+        static constexpr U64 YIN=A-CENTER,YANG=CENTER-B;
+        static constexpr U64 RECONSTRUCT_A=B+FOUR,RECONSTRUCT_B=A-FOUR;
+        static constexpr U64 SYMMETRY_RESIDUAL=YIN^YANG;
+        static constexpr U64 V_NUMERATOR=FOUR*FOUR,V_DENOMINATOR=4;
+        static constexpr bool INTEGRITY=RECONSTRUCT_A==A&&RECONSTRUCT_B==B&&
+            SYMMETRY_RESIDUAL==0;
+        static constexpr U64 CLEO=J::MAXIMUM*U64(INTEGRITY);
+    };
+    static_assert(SEVENHEART::FOUR==4&&SEVENHEART::CENTER==5);
+    static_assert(SEVENHEART::V_NUMERATOR==16&&SEVENHEART::V_DENOMINATOR==4);
+    static_assert(SEVENHEART::CLEO==J::MAXIMUM);
+    // T568A/B logical pin-color permutation (1 3)(2 6), not all
+    // possible Ethernet crossover cable specifications.
+    inline constexpr U32 PIN_COUNT=8;
+    constexpr RESULT<U32> PIN(U32 p) noexcept {
+        if(p<1||p>PIN_COUNT)return {0,EVIDENCE::REJECTED};
+        return {U32(int(p)+2*int(p==1)+4*int(p==2)-2*int(p==3)-4*int(p==6)),
+            EVIDENCE::VERIFIED};
+    }
+    struct PINS final { U64 VALUE[PIN_COUNT]{}; };
+    constexpr PINS FOLD(const PINS& a) noexcept {
+        PINS r;
+        for(U32 p=1;p<=PIN_COUNT;++p)r.VALUE[PIN(p).VALUE-1]=a.VALUE[p-1];
+        return r;
+    }
+    constexpr PINS UNFOLD(const PINS& a) noexcept {return FOLD(a);}
+    struct TX_RECORD final {
+        PINS SOURCE;
+        U64 ROUTE=0,SEQUENCE=0;
+        EVIDENCE AUTHORIZATION=EVIDENCE::UNKNOWN;
+    };
+    struct RX_RECORD final {
+        PINS OBSERVED;
+        U64 ROUTE=0,SEQUENCE=0;
+        EVIDENCE WITNESS=EVIDENCE::UNKNOWN;
+    };
+    struct REPORT final {
+        U32 MISMATCH=0;
+        U64 CLEO=0;
+        EVIDENCE WITNESS=EVIDENCE::UNKNOWN;
+    };
+    constexpr REPORT VERIFY(const TX_RECORD& t,const RX_RECORD& r) noexcept {
+        REPORT v;
+        if(t.AUTHORIZATION==EVIDENCE::REJECTED||t.AUTHORIZATION==EVIDENCE::BREACHED||
+            r.WITNESS==EVIDENCE::REJECTED||r.WITNESS==EVIDENCE::BREACHED){
+            v.WITNESS=EVIDENCE::REJECTED;return v;
+        }
+        if(t.AUTHORIZATION!=EVIDENCE::VERIFIED||r.WITNESS!=EVIDENCE::VERIFIED||
+            t.ROUTE==0||r.ROUTE==0||t.SEQUENCE==0||r.SEQUENCE==0)return v;
+        const auto a=UNFOLD(r.OBSERVED);
+        for(U32 i=0;i<PIN_COUNT;++i)
+            v.MISMATCH|=U32(a.VALUE[i]!=t.SOURCE.VALUE[i])<<i;
+        v.MISMATCH|=U32(t.ROUTE!=r.ROUTE)<<8;
+        v.MISMATCH|=U32(t.SEQUENCE!=r.SEQUENCE)<<9;
+        v.CLEO=J::MAXIMUM*U64(v.MISMATCH==0);
+        v.WITNESS=v.MISMATCH==0?EVIDENCE::VERIFIED:EVIDENCE::REJECTED;
+        return v;
+    }
+    constexpr bool FIXTURE() noexcept {
+        bool hot=true;U32 seen=0;
+        for(U32 p=1;p<=PIN_COUNT;++p){
+            const auto a=PIN(p);
+            hot &= a.WITNESS==EVIDENCE::VERIFIED&&PIN(a.VALUE).VALUE==p;
+            seen|=1u<<(a.VALUE-1);
+        }
+        hot &= seen==255&&PIN(0).WITNESS==EVIDENCE::REJECTED&&
+            PIN(9).WITNESS==EVIDENCE::REJECTED;
+        TX_RECORD t;t.ROUTE=7;t.SEQUENCE=3;t.AUTHORIZATION=EVIDENCE::VERIFIED;
+        for(U32 i=0;i<PIN_COUNT;++i)t.SOURCE.VALUE[i]=i+1;
+        RX_RECORD r;r.OBSERVED=FOLD(t.SOURCE);r.ROUTE=7;r.SEQUENCE=3;
+        r.WITNESS=EVIDENCE::VERIFIED;
+        hot &= VERIFY(t,r).CLEO==J::MAXIMUM;
+        for(U32 i=0;i<PIN_COUNT;++i){
+            r.OBSERVED.VALUE[i]^=1ULL;
+            const auto v=VERIFY(t,r);
+            hot &= v.MISMATCH==(1u<<(PIN(i+1).VALUE-1))&&v.CLEO==0;
+            r.OBSERVED.VALUE[i]^=1ULL;
+        }
+        r.ROUTE=8;hot &= VERIFY(t,r).MISMATCH==256;r.ROUTE=7;
+        r.SEQUENCE=4;hot &= VERIFY(t,r).MISMATCH==512;r.SEQUENCE=3;
+        r.WITNESS=EVIDENCE::UNKNOWN;hot &= VERIFY(t,r).WITNESS==EVIDENCE::UNKNOWN;
+        J::BIPOLAR pair[2]{};
+        pair[0].MAGNITUDE=SEVENHEART::A;pair[1].MAGNITUDE=SEVENHEART::B;
+        for(U32 i=0;i<2;++i){pair[i].SIGN=J::POLARITY::YIN;pair[i].WITNESS=EVIDENCE::VERIFIED;}
+        const auto v=J::PERFECTED_VARIANCE(pair,2);
+        return hot&&v.WITNESS==EVIDENCE::VERIFIED&&v.DENOMINATOR==4&&
+            J::EQUAL(v.NUMERATOR,J::FROM(16));
+    }
+    static_assert(FIXTURE());
+    static_assert(PIN(1).VALUE==3&&PIN(2).VALUE==6&&PIN(3).VALUE==1&&PIN(6).VALUE==2);
+    static_assert(PIN(4).VALUE==4&&PIN(5).VALUE==5&&PIN(7).VALUE==7&&PIN(8).VALUE==8);
+    // Local structural receipt only. No authenticated crosswalk to the
+    // original nine-coordinate CROSSBIND or six-lane LONGAS is asserted.
+}
