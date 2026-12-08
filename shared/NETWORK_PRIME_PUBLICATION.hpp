@@ -34,6 +34,27 @@ constexpr bool FIXTURE() noexcept {
     return REVIEW(bad,s)==STATUS::HOLD;
 }
 static_assert(FIXTURE());
+
+// Separate evidence dimensions: native HOLD does not erase storage evidence.
+// Structural review only, never actual durability certification.
+constexpr STATUS STORAGE_REVIEW(const RECEIPT& r,A::RUN_SCOPE expected) noexcept {
+    if(!A::VALID(expected)||!A::SAME_SCOPE(r.scope,expected)||
+       !r.journal||!r.flush||!r.reopen||!r.crash_recovery||!r.review||
+       !r.exact_replay||!r.no_partial_commit)return STATUS::HOLD;
+    const A::U ids[]={r.journal,r.flush,r.reopen,r.crash_recovery,r.review};
+    for(unsigned i=0;i<5;++i)for(unsigned j=0;j<i;++j)
+        if(ids[i]==ids[j])return STATUS::HOLD;
+    return STATUS::REVIEW_READY;
+}
+constexpr bool STORAGE_FIXTURE() noexcept {
+    constexpr A::RUN_SCOPE s{1,2,3,4,5};
+    RECEIPT r{s,0,0,12,13,14,15,16,false,false,true,true};
+    if(STORAGE_REVIEW(r,s)!=STATUS::REVIEW_READY||REVIEW(r,s)!=STATUS::HOLD)return false;
+    r.crash_recovery=0;
+    return STORAGE_REVIEW(r,s)==STATUS::HOLD;
+}
+static_assert(STORAGE_FIXTURE());
+
 inline constexpr bool DURABLE_PUBLICATION_QUALIFIED=false;
 inline constexpr bool NATIVE_EXECUTION_VERIFIED=false;
 }
