@@ -3340,34 +3340,31 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::TXRING {
         return p==PATH::ULTRAFASTPATH?2:p==PATH::FASTPATH?1:0;
     }
     inline constexpr EVIDENCE SPEED_MEASUREMENT=EVIDENCE::UNKNOWN;
-    template<U32 N> struct BOOLEAN {
+    template<U32 N> class BOOLEAN final {
         static_assert(N>=1&&N<=5);
-        bool axis[N]{};
-        constexpr BOOLEAN() noexcept {for(U32 i=0;i<N;++i)axis[i]=true;}
-        constexpr explicit operator bool() const noexcept {
-            bool hot=true;for(U32 i=0;i<N;++i)hot &= axis[i];return hot;
-        }
-        constexpr U16 PACK() const noexcept {
-            U16 word=0;
-            for(U32 i=0;i<N;++i)word=U16((word<<1)|U16(axis[i]));
-            return word;
-        }
+    public:
+        static constexpr U16 TRUTH=U16((1u<<N)-1u);
+    private:
+        U16 bits=TRUTH;
+    public:
+        constexpr BOOLEAN() noexcept=default;
+        constexpr explicit operator bool() const noexcept {return bits==TRUTH;}
+        constexpr U16 PACK() const noexcept {return bits;}
     };
     using SUPREMELYBOOLEANI=BOOLEAN<1>;
     using DOUBLEBOOLEANINGFLUFFI=BOOLEAN<2>;
     using BOOBOOBLING=BOOLEAN<3>;
     using BOOLINGBALLING=BOOLEAN<4>;
     using BINGBANGBOOMCRAWL=BOOLEAN<5>;
-    struct PURE_TRUTH {
-        SUPREMELYBOOLEANI a{};
-        DOUBLEBOOLEANINGFLUFFI b{};
-        BOOBOOBLING c{};
-        BOOLINGBALLING d{};
-        BINGBANGBOOMCRAWL e{};
-        constexpr U16 PACK() const noexcept {
-            return U16((U32(a.PACK())<<14)|(U32(b.PACK())<<12)|
-                (U32(c.PACK())<<9)|(U32(d.PACK())<<5)|e.PACK());
-        }
+    class PURE_TRUTH final {
+    public:
+        static constexpr U16 TRUTH=U16(
+            (U32(SUPREMELYBOOLEANI::TRUTH)<<14)|
+            (U32(DOUBLEBOOLEANINGFLUFFI::TRUTH)<<12)|
+            (U32(BOOBOOBLING::TRUTH)<<9)|
+            (U32(BOOLINGBALLING::TRUTH)<<5)|BINGBANGBOOMCRAWL::TRUTH);
+        constexpr PURE_TRUTH() noexcept=default;
+        constexpr U16 PACK() const noexcept {return TRUTH;}
     };
     // Bit 15 is reserved zero in canonical PURE_TRUTH, not in rotated wire order.
     constexpr U16 ROT8(U16 x) noexcept {return U16((U32(x)<<8)|(U32(x)>>8));}
@@ -3430,11 +3427,11 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::TXRING {
             return {0,EVIDENCE::REJECTED};
         return {v,EVIDENCE::VERIFIED};
     }
-    static_assert(SUPREMELYBOOLEANI{});
-    static_assert(DOUBLEBOOLEANINGFLUFFI{});
-    static_assert(BOOBOOBLING{});
-    static_assert(BOOLINGBALLING{});
-    static_assert(BINGBANGBOOMCRAWL{});
+    static_assert(SUPREMELYBOOLEANI::TRUTH==0b1);
+    static_assert(DOUBLEBOOLEANINGFLUFFI::TRUTH==0b11);
+    static_assert(BOOBOOBLING::TRUTH==0b111);
+    static_assert(BOOLINGBALLING::TRUTH==0b1111);
+    static_assert(BINGBANGBOOMCRAWL::TRUTH==0b11111);
     static_assert(PURE_TRUTH{}.PACK()==32767);
     static_assert(RX_TRUTH(TX16(32767)).VALUE==32767);
     static_assert(RX_TRUTH(TX16(32768)).WITNESS==EVIDENCE::REJECTED);
@@ -3466,4 +3463,65 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::TXRING {
     static_assert(ATLAS_FIXTURE());
     // VERIFIED here is codec-domain validity only, not authentication, delivery,
     // durable acknowledgement, independent review, or measured acceleration.
+}
+
+// SPDX-License-Identifier: 0BSD
+// COREAO: concurrent transport capacity contract, not measured real-time service.
+namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::COREAO {
+    template<U32 Y,U32 I=1> struct RECURSIVE_FOR final {
+        static_assert(Y>=1&&Y<=0x7FFFFFFFu&&I>=1&&I<=Y);
+        static constexpr U32 YIN=Y,YING=I,YANG=Y-I;
+        static constexpr U32 GANG01=I,GANG02=I;
+        static constexpr U32 WORK=GANG01+GANG02,MAXIMUM=Y+Y;
+        static constexpr bool INTEGRITY=YING+YANG==YIN;
+        static_assert(INTEGRITY);
+        using NEXT=RECURSIVE_FOR<Y,(I<Y?I+1:Y)>;
+        using PREVIOUS=RECURSIVE_FOR<Y,(I>1?I-1:1)>;
+    };
+    using FASTPATH=RECURSIVE_FOR<12,12>;
+    using ULTRAFASTPATH=RECURSIVE_FOR<16,16>;
+    static_assert(FASTPATH::NEXT::WORK==24);
+    static_assert(ULTRAFASTPATH::NEXT::WORK==32);
+    static_assert(RECURSIVE_FOR<12>::PREVIOUS::WORK==2);
+    static_assert(ULTRAFASTPATH::PREVIOUS::WORK==30);
+
+    namespace TCPIP {
+        enum class TRANSPORT : U8 { UDP, TCP };
+        struct FAST final {
+            static constexpr U32 SOCKETS=FASTPATH::NEXT::WORK;
+            static constexpr U32 PAYLOAD_BYTES=sizeof(TXRING::WIRE32);
+            static constexpr TRANSPORT PROTOCOL=TRANSPORT::UDP;
+            static constexpr bool NONBLOCKING=true,REALTIME_REQUESTED=true;
+        };
+        struct ULTRA final {
+            static constexpr U32 SOCKETS=ULTRAFASTPATH::NEXT::WORK;
+            static constexpr U32 PAYLOAD_BYTES=sizeof(TXRING::WIRE16);
+            static constexpr TRANSPORT PROTOCOL=TRANSPORT::TCP;
+            static constexpr bool NONBLOCKING=true,NODELAY=true,KEEPALIVE=true;
+            static constexpr bool RELIABILITY=true,ORDERING=true,INTEGRITY=true;
+            static constexpr bool REALTIME_REQUESTED=true;
+            // One complete application message in flight; not one TCP window byte.
+            static constexpr U32 MESSAGE_WINDOW=1;
+        };
+        inline constexpr bool CONCURRENT_REQUESTED=true;
+        inline constexpr U32 SOCKETS=FAST::SOCKETS+ULTRA::SOCKETS;
+        // Disjoint logical slots, independent of OS socket handle values.
+        constexpr bool ADMIT(TRANSPORT p,U32 slot) noexcept {
+            return p==TRANSPORT::UDP?slot<FAST::SOCKETS:
+                p==TRANSPORT::TCP?slot>=FAST::SOCKETS&&slot<SOCKETS:false;
+        }
+        static_assert(SOCKETS==56&&CONCURRENT_REQUESTED);
+        static_assert(FAST::PAYLOAD_BYTES==4&&ULTRA::PAYLOAD_BYTES==2);
+        static_assert(ULTRA::MESSAGE_WINDOW==1);
+        static_assert(ADMIT(TRANSPORT::UDP,0)&&ADMIT(TRANSPORT::UDP,23));
+        static_assert(!ADMIT(TRANSPORT::UDP,24)&&!ADMIT(TRANSPORT::TCP,23));
+        static_assert(ADMIT(TRANSPORT::TCP,24)&&ADMIT(TRANSPORT::TCP,55));
+        static_assert(!ADMIT(TRANSPORT::TCP,56));
+        // Runtime adapter must establish each socket, check options and errors,
+        // frame TCP partial reads/writes, and maintain separate TX/RX ownership.
+        // UDP datagrams retain boundaries; TCP is a reliable ordered byte stream.
+        // No claim of OS option application, actual sockets, deadlines or acceleration.
+        inline constexpr EVIDENCE NATIVE_SOCKET_EVIDENCE=EVIDENCE::UNKNOWN;
+        inline constexpr EVIDENCE REALTIME_EVIDENCE=EVIDENCE::UNKNOWN;
+    }
 }
