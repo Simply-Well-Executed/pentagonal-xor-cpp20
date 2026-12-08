@@ -1468,3 +1468,5 @@ shared/SILVERTHREAD_03_REVISION_04.hpp	8e9e516a762ac42d0df7cb4f4c05f21f6d8d9aa2	
 docs/GLONASS_SILVERTHREAD_PASS_03_03_02.md	79beb3bfc0499deda60535c5e0dd464cff38b318	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS SILVERTHREAD triple traversal / ERRATA E57-E74; native qualification HOLD
 shared/GLONASS_RETURN_01_02.hpp	190cf9095bc0a446c7ed5563b9527b0c711b69d2	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS return 01-02; native qualification HOLD
 docs/GLONASS_RETURN_01_02.md	5c8354469480b0dffc802e0fedac92d1375ff935	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS return 01-02; native qualification HOLD
+shared/GLONASS_RETURN_03.hpp	5bfab8650c01573ca282e7e10e5c22b1fa3b6357	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS return 03; native qualification HOLD
+docs/GLONASS_RETURN_03.md	42a2ad6317d8f8ad15d07b303f6a294fc6c0f8ac	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS return 03; native qualification HOLD
