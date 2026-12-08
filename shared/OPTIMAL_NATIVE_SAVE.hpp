@@ -49,6 +49,16 @@ inline bool READ(const PATH& p,S::FLAT& f,DWORD& err) noexcept {
 }
 class STORE {
 public:
+ // Single-threaded caller contract: no concurrent mutation of game.
+ static REPORT SAVE(P::T::GAME& game,const wchar_t* dir,const P::RECORD& prior,
+ S::STATE next,S::LOCK lock,ALONZ::CONFIG grid) noexcept {
+  auto req=P::PREPARE(game,prior.channels,next,lock,grid);
+  auto out=COMMIT(dir,prior,req);
+  if(out.status==STATUS::COMMITTED&&game.revision_==out.revision){
+   game.acknowledged_=out.revision;game.native_acknowledged_=true;
+  }
+  return out;
+ }
  // Existing generation remains untouched. No overwrite or deletion.
  // Same-directory staging plus write-through rename; crash/power-loss
  // behavior requires native filesystem and device qualification.
@@ -79,7 +89,7 @@ private:
   S::FLAT disk{};
   if(!READ(old,disk,out.os_error)){out.status=STATUS::READ_FAILED;return out;}
   if(!EQUAL(disk,P::ENCODE(prior))){out.status=STATUS::CONFLICT;return out;}
-  // Retry of an already-published exact generation is safe after readback.
+  // Existing generation is a conflict; recovery must qualify it separately.
   S::FLAT existing{};
   if(READ(next,existing,out.os_error)){
    if(!EQUAL(existing,req.bytes)){out.status=STATUS::CONFLICT;return out;}
