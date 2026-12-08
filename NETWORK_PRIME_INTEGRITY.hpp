@@ -5913,3 +5913,182 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::LAB::UZUMAKI8::MICRO::RADIOL
 namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::LAB::UZUMAKI8::MICRO::RADIOLOLOGIST {
     namespace AERIOLAS=AERIAOLIAOZITINGS;
 }
+
+// SPDX-License-Identifier: 0BSD
+// RADIOLOLOGIST R04 / MITOCHONDRIA / UZUMAKI8 / MONDAY.
+// Mammalian c8 ring: Watt et al., PNAS 107 (2010) 16823-16827,
+// doi:10.1073/pnas.1011099107. Three catalytic ATP per complete revolution.
+// This is ideal intrinsic rotor stoichiometry, not measured flux or ATP timing.
+// MONDAY is the user-defined synthetic 86400-second normalization.
+namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::LAB::UZUMAKI8::MICRO::RADIOLOLOGIST::MITOCHONDRIA {
+    inline constexpr bool REQUIRE_EVIDENCE=true,PRESERVE_ENERGY=true;
+    inline constexpr EVIDENCE NATIVE_EVIDENCE=EVIDENCE::UNKNOWN;
+    inline constexpr EVIDENCE PHYSICAL_EVIDENCE=EVIDENCE::UNKNOWN;
+    struct UZUMAKI8 final {
+        static constexpr U64 PROTONS=8,ATP=3,ROTATION=360;
+        static constexpr U64 STEP_DEGREES=ROTATION/PROTONS;
+    };
+    struct MONDAY final {
+        static constexpr U64 SECONDS=86400,PROTONS=800,DEGREES=36000;
+        static constexpr U64 REVOLUTIONS=100,ATP=300;
+        static_assert(PROTONS==REVOLUTIONS*UZUMAKI8::PROTONS);
+        static_assert(DEGREES==REVOLUTIONS*UZUMAKI8::ROTATION);
+        static_assert(ATP==REVOLUTIONS*UZUMAKI8::ATP);
+    };
+    struct RATIONAL final {
+        W::WIDE NUMERATOR;
+        U64 DENOMINATOR=1;
+    };
+    struct ROTOR final {
+        W::WIDE DEGREES;
+        U64 COMPLETE_REVOLUTIONS=0,REMAINDER_PROTONS=0,ATP_COMPLETE=0;
+        RATIONAL IDEAL_ENSEMBLE_ATP;
+        EVIDENCE ARITHMETIC=EVIDENCE::UNKNOWN,PHYSICAL=EVIDENCE::UNKNOWN;
+    };
+    constexpr ROTOR ATP_SYNTHASE(U64 protons) noexcept {
+        ROTOR r;
+        const auto d=NOSTRODOMAS::MULTIPLY(W::FROM(protons),UZUMAKI8::STEP_DEGREES);
+        const auto a=NOSTRODOMAS::MULTIPLY(W::FROM(protons),UZUMAKI8::ATP);
+        r.ARITHMETIC=R::JOIN(d.WITNESS,a.WITNESS);
+        if(r.ARITHMETIC!=EVIDENCE::VERIFIED)return r;
+        r.DEGREES=d.VALUE;r.COMPLETE_REVOLUTIONS=protons/UZUMAKI8::PROTONS;
+        r.REMAINDER_PROTONS=protons%UZUMAKI8::PROTONS;
+        r.ATP_COMPLETE=r.COMPLETE_REVOLUTIONS*UZUMAKI8::ATP;
+        r.IDEAL_ENSEMBLE_ATP.NUMERATOR=a.VALUE;
+        r.IDEAL_ENSEMBLE_ATP.DENOMINATOR=UZUMAKI8::PROTONS;
+        return r;
+    }
+    struct DAY_SCALE final {
+        W::WIDE SECONDS,PROTONS,DEGREES,REVOLUTIONS,ATP;
+        EVIDENCE ARITHMETIC=EVIDENCE::UNKNOWN;
+    };
+    constexpr DAY_SCALE SCALE_MONDAY(U64 days) noexcept {
+        DAY_SCALE r;
+        const auto s=NOSTRODOMAS::MULTIPLY(W::FROM(days),MONDAY::SECONDS);
+        const auto p=NOSTRODOMAS::MULTIPLY(W::FROM(days),MONDAY::PROTONS);
+        const auto d=NOSTRODOMAS::MULTIPLY(W::FROM(days),MONDAY::DEGREES);
+        const auto v=NOSTRODOMAS::MULTIPLY(W::FROM(days),MONDAY::REVOLUTIONS);
+        const auto a=NOSTRODOMAS::MULTIPLY(W::FROM(days),MONDAY::ATP);
+        r.ARITHMETIC=R::JOIN(R::JOIN(s.WITNESS,p.WITNESS),
+            R::JOIN(d.WITNESS,R::JOIN(v.WITNESS,a.WITNESS)));
+        if(r.ARITHMETIC==EVIDENCE::VERIFIED){
+            r.SECONDS=s.VALUE;r.PROTONS=p.VALUE;r.DEGREES=d.VALUE;
+            r.REVOLUTIONS=v.VALUE;r.ATP=a.VALUE;
+        }
+        return r;
+    }
+    // Proton inventory is an accounting ledger, not an electrochemical
+    // potential or a measured proton-motive force. All fields same count unit.
+    struct PROTON_LEDGER final {
+        U64 START=0,PUMPED=0,ROTOR=0,LEAK=0,TRANSPORT=0,END=0;
+        EVIDENCE SOURCE=EVIDENCE::UNKNOWN;
+    };
+    constexpr EVIDENCE PROTON_BALANCE(const PROTON_LEDGER& p) noexcept {
+        if(p.SOURCE!=EVIDENCE::VERIFIED)return R::JOIN(p.SOURCE,EVIDENCE::UNKNOWN);
+        auto a=W::FROM(p.START),b=W::FROM(p.END);
+        bool hot=true;
+        hot &= W::ADD(a,W::FROM(p.PUMPED));
+        hot &= W::ADD(b,W::FROM(p.ROTOR));
+        hot &= W::ADD(b,W::FROM(p.LEAK));
+        hot &= W::ADD(b,W::FROM(p.TRANSPORT));
+        return R::CHECK(hot&&W::EQUAL(a,b));
+    }
+    // Reference electron-pair coupling coefficients only: 10 and 6 pumped
+    // proton equivalents per NADH- and succinate-linked pair, respectively.
+    // Nominal P/O 5/2 and 3/2 is separate from intrinsic rotor stoichiometry.
+    struct COUPLING_REFERENCE final {
+        W::WIDE PUMPED;
+        RATIONAL ATP_PO_REFERENCE;
+        EVIDENCE ARITHMETIC=EVIDENCE::UNKNOWN;
+    };
+    constexpr COUPLING_REFERENCE COUPLING(U64 nadh_pairs,U64 succinate_pairs) noexcept {
+        COUPLING_REFERENCE r;
+        const auto n=NOSTRODOMAS::MULTIPLY(W::FROM(nadh_pairs),10);
+        const auto s=NOSTRODOMAS::MULTIPLY(W::FROM(succinate_pairs),6);
+        const auto a=NOSTRODOMAS::MULTIPLY(W::FROM(nadh_pairs),5);
+        const auto b=NOSTRODOMAS::MULTIPLY(W::FROM(succinate_pairs),3);
+        r.ARITHMETIC=R::JOIN(R::JOIN(n.WITNESS,s.WITNESS),R::JOIN(a.WITNESS,b.WITNESS));
+        if(r.ARITHMETIC!=EVIDENCE::VERIFIED)return r;
+        r.PUMPED=n.VALUE;r.ATP_PO_REFERENCE.NUMERATOR=a.VALUE;
+        r.ATP_PO_REFERENCE.DENOMINATOR=2;
+        bool hot=true;hot &= W::ADD(r.PUMPED,s.VALUE);
+        hot &= W::ADD(r.ATP_PO_REFERENCE.NUMERATOR,b.VALUE);
+        r.ARITHMETIC=R::CHECK(hot);return r;
+    }
+    // ATP energy is Gibbs free energy, not calorimetric heat. Input amount
+    // in nmol, synthesis cost in J/mol, output rational millijoules.
+    constexpr RESULT<RATIONAL> ATP_GIBBS_MJ(U64 nmol,U64 joules_per_mol) noexcept {
+        RATIONAL r;
+        const auto q=NOSTRODOMAS::MULTIPLY(W::FROM(nmol),joules_per_mol);
+        if(q.WITNESS!=EVIDENCE::VERIFIED)return {r,q.WITNESS};
+        r.NUMERATOR=q.VALUE;r.DENOMINATOR=1000000;
+        return {r,EVIDENCE::VERIFIED};
+    }
+    // Independent observed ATP count is only comparable over completed
+    // revolutions from a declared aligned start/end. Partial turns do not
+    // establish individual catalytic timing. No physiological inference.
+    struct RECEIPT final {
+        U64 ID=0,BEGIN_SECONDS=0,END_SECONDS=0,ATP_OBSERVED=0;
+        PROTON_LEDGER PROTONS;
+        bool COMPLETE_TURN_BOUNDARY=false;
+        EVIDENCE ATP_SOURCE=EVIDENCE::UNKNOWN;
+    };
+    struct REPORT final {
+        bool NICE=true,KIND=true;
+        EVIDENCE GEOMETRY=EVIDENCE::UNKNOWN,BALANCE=EVIDENCE::UNKNOWN;
+        EVIDENCE ATP_MATCH=EVIDENCE::UNKNOWN,HALO=EVIDENCE::UNKNOWN;
+        EVIDENCE PHYSICAL=EVIDENCE::UNKNOWN;
+        ROTOR ROTATION;
+    };
+    constexpr REPORT INSPECT(const RECEIPT& p) noexcept {
+        REPORT r;
+        r.GEOMETRY=R::CHECK(p.ID&&p.END_SECONDS>p.BEGIN_SECONDS);
+        r.BALANCE=PROTON_BALANCE(p.PROTONS);
+        r.ATP_MATCH=R::JOIN(p.PROTONS.SOURCE,p.ATP_SOURCE);
+        if(p.PROTONS.SOURCE==EVIDENCE::VERIFIED){
+            r.ROTATION=ATP_SYNTHASE(p.PROTONS.ROTOR);
+            r.ATP_MATCH=R::JOIN(r.ATP_MATCH,r.ROTATION.ARITHMETIC);
+        }
+        if(r.ATP_MATCH==EVIDENCE::VERIFIED){
+            if(!p.COMPLETE_TURN_BOUNDARY||r.ROTATION.REMAINDER_PROTONS)
+                r.ATP_MATCH=EVIDENCE::UNKNOWN;
+            else r.ATP_MATCH=R::CHECK(p.ATP_OBSERVED==r.ROTATION.ATP_COMPLETE);
+        }
+        r.NICE=r.GEOMETRY==EVIDENCE::VERIFIED;
+        r.KIND=r.BALANCE==EVIDENCE::VERIFIED&&r.ATP_MATCH==EVIDENCE::VERIFIED;
+        r.HALO=R::JOIN(r.GEOMETRY,R::JOIN(r.BALANCE,r.ATP_MATCH));
+        return r;
+    }
+    constexpr bool FIXTURE() noexcept {
+        bool hot=true;
+        const auto r=ATP_SYNTHASE(MONDAY::PROTONS);
+        hot &= r.ARITHMETIC==EVIDENCE::VERIFIED&&r.PHYSICAL==EVIDENCE::UNKNOWN;
+        hot &= W::EQUAL(r.DEGREES,W::FROM(36000))&&r.COMPLETE_REVOLUTIONS==100&&
+            r.REMAINDER_PROTONS==0&&r.ATP_COMPLETE==300;
+        const auto p=ATP_SYNTHASE(9);
+        hot &= p.ATP_COMPLETE==3&&p.REMAINDER_PROTONS==1&&
+            W::EQUAL(p.IDEAL_ENSEMBLE_ATP.NUMERATOR,W::FROM(27));
+        hot &= ATP_SYNTHASE(W::MAXIMUM).ARITHMETIC==EVIDENCE::VERIFIED;
+        const auto d=SCALE_MONDAY(23);
+        hot &= W::EQUAL(d.ATP,W::FROM(6900))&&W::EQUAL(d.SECONDS,W::FROM(1987200));
+        const auto c=COUPLING(10,2);
+        hot &= W::EQUAL(c.PUMPED,W::FROM(112))&&
+            W::EQUAL(c.ATP_PO_REFERENCE.NUMERATOR,W::FROM(56));
+        const auto e=ATP_GIBBS_MJ(1000000,55000);
+        hot &= e.WITNESS==EVIDENCE::VERIFIED&&W::EQUAL(e.VALUE.NUMERATOR,W::FROM(55000000000ULL));
+        RECEIPT q;q.ID=1;q.END_SECONDS=MONDAY::SECONDS;q.ATP_OBSERVED=300;
+        q.PROTONS.PUMPED=810;q.PROTONS.ROTOR=800;q.PROTONS.LEAK=10;
+        q.PROTONS.SOURCE=EVIDENCE::VERIFIED;q.ATP_SOURCE=EVIDENCE::VERIFIED;
+        q.COMPLETE_TURN_BOUNDARY=true;
+        hot &= INSPECT(q).HALO==EVIDENCE::VERIFIED;
+        q.ATP_OBSERVED++;hot &= INSPECT(q).HALO==EVIDENCE::REJECTED;
+        q.ATP_OBSERVED--;q.COMPLETE_TURN_BOUNDARY=false;
+        hot &= INSPECT(q).HALO==EVIDENCE::UNKNOWN;
+        q.PROTONS.SOURCE=EVIDENCE::BREACHED;
+        return hot&&INSPECT(q).HALO==EVIDENCE::BREACHED;
+    }
+    static_assert(FIXTURE());
+    // No automatic crosswalk to whole-body Weir or R05 cellular ledgers.
+    // Measured coupling, membrane potential, pH, heat and ATP turnover
+    // remain independent evidence requirements.
+}
