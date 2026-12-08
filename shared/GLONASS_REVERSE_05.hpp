@@ -12,13 +12,13 @@ struct PRIMEJEWEL {
  I midpoint[9]{};
  I residual[9]{};
  static constexpr I denominator=2;
- bool valid=false;
+ bool valid=true;
 };
 constexpr bool BOUNDED(I v) noexcept {return v>=-LIMIT&&v<=LIMIT;}
 constexpr PRIMEJEWEL FUSION(JEWEL j,LONGA l) noexcept {
  PRIMEJEWEL p{};
  for(unsigned i=0;i<9;++i){
-  if(!BOUNDED(j.axis[i])||!BOUNDED(l.axis[i]))return {};
+  if(!BOUNDED(j.axis[i])||!BOUNDED(l.axis[i])){p.valid=false;return p;}
   p.midpoint[i]=j.axis[i]+l.axis[i];
   p.residual[i]=j.axis[i]-l.axis[i];
  }
@@ -75,6 +75,7 @@ struct PREVIEW {
 };
 inline constexpr PREVIEW SELECTED_PREVIEW{100,-56,130,true,true};
 constexpr bool fixtures() noexcept {
+ if(!PRIMEJEWEL{}.valid||!UNFOLD(PRIMEJEWEL{}).valid)return false;
  constexpr JEWEL j{{1,-2,3,-4,5,-6,7,-8,LIMIT}};
  constexpr LONGA l{{0,3,-4,5,-6,7,-8,9,-LIMIT}};
  auto o=MAKE_ORB(1,2,j,l);
