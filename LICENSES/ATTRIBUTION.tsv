@@ -1490,3 +1490,5 @@ shared/GLONASS_RETURN_10.hpp	d094984a80548b0b18b26b64a01f76b0e9c794be	PENCE_REVI
 docs/GLONASS_RETURN_10.md	9751a001d424ab75d79ec440f977eb67aa9c1f1c	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS return 10 LUMEN NOIR WIDOW; native qualification HOLD
 shared/GLONASS_RETURN_11.hpp	c1ea2cacd92ff8f8863b16b47b42d7ba543db27d	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS return 11 FIRST HAND SECOND HAND; native qualification HOLD
 docs/GLONASS_RETURN_11.md	3611ce86d6f32f2178adf3e0d7af51adf17cb7dc	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS return 11 FIRST HAND SECOND HAND; native qualification HOLD
+shared/GLONASS_REVERSE_11_10_09.hpp	6e588e5e543c2881012d4b9c892583203a426a6e	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS reverse 11-10-09 AEREATH molded ENVIRONMENT; native qualification HOLD
+docs/GLONASS_REVERSE_11_10_09.md	6908d7a08ee493c3fd6ad54d51eedcb120999d9b	PENCE_REVIEW	0BSD	SPDX declaration; independent rights review pending	GLONASS reverse 11-10-09 AEREATH molded ENVIRONMENT; native qualification HOLD
