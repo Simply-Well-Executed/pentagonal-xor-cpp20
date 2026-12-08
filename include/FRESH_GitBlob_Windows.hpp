@@ -6,6 +6,7 @@
 #error FRESH_GitBlob Windows adapter requires native MSVC on Windows.
 #endif
 #include <Windows.h>
+#include <winternl.h>
 #include "FRESH_GitBlob_SHA1.hpp"
 
 namespace FRESH_GitBlob::Windows {
@@ -13,21 +14,22 @@ enum class Status : unsigned {
     verified, mismatch, invalid_argument, unsupported_path,
     open_failed, unsupported_file, metadata_failed, size_out_of_range,
     read_failed, premature_eof, unexpected_data, changed,
-    hash_failed, close_failed
+    hash_failed, close_failed, custody_failed, remote_or_unsupported_volume,
+    reparse_or_redirect, native_open_failed, repeat_mismatch
 };
 struct Result {
     Status status{Status::invalid_argument};
     DWORD win32_error{};
     U64 bytes_read{};
     Digest digest{};
+    LONG native_status{};
 };
 inline constexpr DWORD buffer_size=16384;
 static_assert(sizeof(DWORD)==4);
 
 // Restrict to ordinary absolute drive paths; no UNC, device namespace,
 // alternate stream, relative segments or slash aliases.
-// Fixed-drive check is not a sandbox: ancestor junctions can redirect.
-// Caller must provide a trusted local, offline evidence root.
+// Lexical check only; actual custody is established by retained handles.
 inline bool local_path(const wchar_t* p) noexcept {
     if(!p || !p[0]) return false;
     const wchar_t c=p[0];
@@ -44,14 +46,14 @@ inline bool local_path(const wchar_t* p) noexcept {
             segment=q+1;
         }
     }
-    wchar_t root[]{c,L':',L'\\',0};
-    return GetDriveTypeW(root)==DRIVE_FIXED;
+    return true;
 }
 inline bool expected_hex(const char* p,U64 n) noexcept {
     if(!p||n!=40) return false;
     for(unsigned i=0;i<40;++i) if(nibble(p[i])<0) return false;
     return true;
 }
+namespace detail {
 inline Result hash_open_handle(HANDLE h,const char* expected,U64 n) noexcept {
     Result r{};
     if(!expected_hex(expected,n)) return r;
@@ -114,21 +116,178 @@ inline Result hash_open_handle(HANDLE h,const char* expected,U64 n) noexcept {
     r.status=matches(r.digest,expected,n)?Status::verified:Status::mismatch;
     return r;
 }
-// Opens at offset zero, read-only, denies ordinary concurrent write/delete
-// opens, and refuses final-component reparse points. No files are created.
+// Each relative open has exactly one component, so there is no uninspected
+// intermediate path. Keep all ancestors open until hashing is complete.
+inline constexpr unsigned max_handles=128;
+inline constexpr unsigned max_component=255;
+using NtOpen = NTSTATUS (NTAPI*)(PHANDLE,ACCESS_MASK,POBJECT_ATTRIBUTES,
+    PIO_STATUS_BLOCK,PLARGE_INTEGER,ULONG,ULONG,ULONG,ULONG,PVOID,ULONG);
+inline bool same_text(const wchar_t* a,const wchar_t* b) noexcept {
+    return CompareStringOrdinal(a,-1,b,-1,TRUE)==CSTR_EQUAL;
+}
+inline bool guid_root(const wchar_t* s) noexcept {
+    constexpr wchar_t prefix[]=L"\\\\?\\Volume{";
+    for(unsigned i=0;i<11;++i) if(s[i]!=prefix[i]) return false;
+    for(unsigned i=11;i<47;++i) {
+        wchar_t c=s[i];
+        if(i==19||i==24||i==29||i==34) {if(c!=L'-') return false;}
+        else if(!((c>=L'0'&&c<=L'9')||(c>=L'a'&&c<=L'f')||
+                  (c>=L'A'&&c<=L'F'))) return false;
+    }
+    return s[47]==L'}'&&s[48]==L'\\'&&s[49]==0;
+}
+struct Held {
+    HANDLE h[max_handles];
+    unsigned count=0;
+    bool add(HANDLE x) noexcept {
+        if(count==max_handles) return false;
+        h[count++]=x;return true;
+    }
+    void close(Result& r) noexcept {
+        while(count) if(!CloseHandle(h[--count])) {
+            r.status=Status::close_failed;r.win32_error=GetLastError();
+        }
+    }
+};
+struct Stamp {
+    FILE_ID_INFO id{};
+    FILE_BASIC_INFO basic{};
+    FILE_STANDARD_INFO standard{};
+};
+inline bool inspect(HANDLE h,bool directory,Stamp& s) noexcept {
+    return GetFileType(h)==FILE_TYPE_DISK &&
+        GetFileInformationByHandleEx(h,FileIdInfo,&s.id,sizeof(s.id)) &&
+        GetFileInformationByHandleEx(h,FileBasicInfo,&s.basic,sizeof(s.basic)) &&
+        GetFileInformationByHandleEx(h,FileStandardInfo,&s.standard,sizeof(s.standard)) &&
+        bool(s.standard.Directory)==directory && !s.standard.DeletePending &&
+        !(s.basic.FileAttributes&(FILE_ATTRIBUTE_REPARSE_POINT|FILE_ATTRIBUTE_DEVICE|
+           FILE_ATTRIBUTE_OFFLINE|FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS|
+           FILE_ATTRIBUTE_RECALL_ON_OPEN));
+}
+inline bool stable(const Stamp& a,const Stamp& b) noexcept {
+    if(a.id.VolumeSerialNumber!=b.id.VolumeSerialNumber||
+       a.basic.FileAttributes!=b.basic.FileAttributes||
+       a.basic.ChangeTime.QuadPart!=b.basic.ChangeTime.QuadPart||
+       a.basic.LastWriteTime.QuadPart!=b.basic.LastWriteTime.QuadPart||
+       a.standard.EndOfFile.QuadPart!=b.standard.EndOfFile.QuadPart||
+       a.standard.NumberOfLinks!=b.standard.NumberOfLinks) return false;
+    for(unsigned i=0;i<16;++i)
+        if(a.id.FileId.Identifier[i]!=b.id.FileId.Identifier[i]) return false;
+    return true;
+}
+inline bool same_digest(const Digest& a,const Digest& b) noexcept {
+    unsigned diff=0;
+    for(unsigned i=0;i<20;++i) diff|=unsigned(a.b[i])^unsigned(b.b[i]);
+    return diff==0;
+}
+inline Result traverse(const wchar_t* path,const char* expected,U64 n,Held& held) noexcept {
+    Result r{};
+    wchar_t drive[]{path[0],L':',L'\\',0};
+    wchar_t volume[64]{}, resolved[64]{}, fs[16]{};
+    r.status=Status::remote_or_unsupported_volume;
+    if(GetDriveTypeW(drive)!=DRIVE_FIXED ||
+       !GetVolumeNameForVolumeMountPointW(drive,volume,64) ||
+       !guid_root(volume) || GetDriveTypeW(volume)!=DRIVE_FIXED) return r;
+    // Bind to volume GUID instead of reopening through a mutable drive alias.
+    HANDLE root=CreateFileW(volume,FILE_READ_ATTRIBUTES|FILE_TRAVERSE|SYNCHRONIZE,
+        FILE_SHARE_READ,nullptr,OPEN_EXISTING,
+        FILE_FLAG_BACKUP_SEMANTICS|FILE_FLAG_OPEN_REPARSE_POINT,nullptr);
+    if(root==INVALID_HANDLE_VALUE) {
+        r.status=Status::open_failed;r.win32_error=GetLastError();return r;
+    }
+    held.add(root);
+    DWORD len=GetFinalPathNameByHandleW(root,resolved,64,VOLUME_NAME_GUID|FILE_NAME_NORMALIZED);
+    if(!len||len>=64||!same_text(volume,resolved)||
+       !GetVolumeInformationByHandleW(root,nullptr,0,nullptr,nullptr,nullptr,fs,16)||
+       !same_text(fs,L"NTFS")) return r;
+    // On a remote handle, FileRemoteProtocolInfo can succeed. A failed
+    // query alone is not proof of locality; GUID + NTFS + fixed root is
+    // also required, and every child stays on that volume.
+    FILE_REMOTE_PROTOCOL_INFO remote{};
+    if(GetFileInformationByHandleEx(root,FileRemoteProtocolInfo,&remote,sizeof(remote))) return r;
+    Stamp first[max_handles];
+    if(!inspect(root,true,first[0])) {r.status=Status::custody_failed;return r;}
+    HMODULE nt=GetModuleHandleW(L"ntdll.dll");
+    auto open=nt?reinterpret_cast<NtOpen>(GetProcAddress(nt,"NtCreateFile")):nullptr;
+    if(!open) {r.status=Status::native_open_failed;return r;}
+    const wchar_t* p=path+3;
+    for(;;) {
+        unsigned count=0;
+        while(p[count]&&p[count]!=L'\\') {
+            if(count==max_component) {r.status=Status::unsupported_path;return r;}
+            ++count;
+        }
+        const bool directory=p[count]!=0;
+        if(!count||held.count==max_handles) {r.status=Status::unsupported_path;return r;}
+        UNICODE_STRING name{};
+        name.Length=static_cast<USHORT>(count*sizeof(wchar_t));
+        name.MaximumLength=name.Length;
+        name.Buffer=const_cast<wchar_t*>(p);
+        OBJECT_ATTRIBUTES oa{};
+        oa.Length=sizeof(oa);oa.RootDirectory=held.h[held.count-1];
+        oa.ObjectName=&name;oa.Attributes=0x40u|0x1000u; // CASE_INSENSITIVE | DONT_REPARSE
+        IO_STATUS_BLOCK io{};
+        HANDLE child=nullptr;
+        constexpr ULONG open_existing=1, sync_nonalert=0x20,
+            open_reparse=0x00200000, directory_file=1, non_directory_file=0x40;
+        ACCESS_MASK access=FILE_READ_ATTRIBUTES|SYNCHRONIZE|
+            (directory?FILE_TRAVERSE:FILE_READ_DATA);
+        NTSTATUS st=open(&child,access,&oa,&io,nullptr,0,FILE_SHARE_READ,
+            open_existing,sync_nonalert|open_reparse|
+            (directory?directory_file:non_directory_file),nullptr,0);
+        if(st<0) {
+            r.status=Status::native_open_failed;r.native_status=st;return r;
+        }
+        held.add(child);
+        Stamp& stamp=first[held.count-1];
+        if(!inspect(child,directory,stamp) ||
+           stamp.id.VolumeSerialNumber!=first[0].id.VolumeSerialNumber ||
+           GetFileInformationByHandleEx(child,FileRemoteProtocolInfo,&remote,sizeof(remote))) {
+            r.status=Status::reparse_or_redirect;return r;
+        }
+        if(!directory) {
+            // Deny hard-link aliases as an additional conservative restriction.
+            if(stamp.standard.NumberOfLinks!=1) {r.status=Status::unsupported_file;return r;}
+            break;
+        }
+        p+=count+1;
+    }
+    HANDLE file=held.h[held.count-1];
+    r=hash_open_handle(file,expected,n);
+    if(r.status!=Status::verified) return r;
+    LARGE_INTEGER zero{};
+    if(!SetFilePointerEx(file,zero,nullptr,FILE_BEGIN)) {
+        r.status=Status::read_failed;r.win32_error=GetLastError();return r;
+    }
+    Result second=hash_open_handle(file,expected,n);
+    if(second.status!=Status::verified||second.bytes_read!=r.bytes_read||
+       !same_digest(second.digest,r.digest)) {
+        r.status=Status::repeat_mismatch;r.win32_error=second.win32_error;return r;
+    }
+    for(unsigned i=0;i<held.count;++i) {
+        Stamp now{};
+        if(!inspect(held.h[i],i+1<held.count,now)||!stable(first[i],now)) {
+            r.status=Status::changed;return r;
+        }
+    }
+    // Detect drive-letter remapping during the operation.
+    wchar_t final_volume[64]{};
+    if(!GetVolumeNameForVolumeMountPointW(drive,final_volume,64)||
+       !same_text(volume,final_volume)) r.status=Status::changed;
+    return r;
+}
+} // namespace detail
+
+// Scoped to trusted offline local NTFS, ordinary drive paths and user-mode
+// filesystem sharing semantics. Not a defense against privileged kernel,
+// storage/filter-driver or pre-existing writable mapping adversaries.
 inline Result verify_file(const wchar_t* path,const char* expected,U64 n) noexcept {
     Result r{};
     if(!expected_hex(expected,n)||!path) return r;
     if(!local_path(path)) {r.status=Status::unsupported_path;return r;}
-    HANDLE h=CreateFileW(path,GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,
-                        FILE_FLAG_OPEN_REPARSE_POINT|FILE_FLAG_SEQUENTIAL_SCAN,nullptr);
-    if(h==INVALID_HANDLE_VALUE) {
-        r.status=Status::open_failed;r.win32_error=GetLastError();return r;
-    }
-    r=hash_open_handle(h,expected,n);
-    if(!CloseHandle(h)) {
-        r.status=Status::close_failed;r.win32_error=GetLastError();
-    }
+    detail::Held held;
+    r=detail::traverse(path,expected,n,held);
+    held.close(r);
     return r;
 }
 } // namespace FRESH_GitBlob::Windows
