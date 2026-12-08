@@ -5609,3 +5609,122 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::LAB::UZUMAKI8::MICRO::RADIOL
     // not independent authenticated measurements. #01 variance is reusable
     // only for homogeneous units and qualified residual samples.
 }
+
+// SPDX-License-Identifier: 0BSD
+// RADIOLOLOGIST R06 / NOSTRODOMAS WEIR / exploratory indirect calorimetry.
+// Abbreviated Weir equation: kcal/min = 3.941 VO2 + 1.106 VCO2 (L/min).
+// Reference: J B de V Weir, J Physiol 109 (1949) 1-9,
+// doi:10.1113/jphysiol.1949.sp004363. Urinary nitrogen correction omitted.
+// Exact arithmetic for frozen coefficients, not exact physiological truth.
+namespace NETWORK_PRIME::INTEGRITY_ROLLUP::GLONASS::LAB::UZUMAKI8::MICRO::RADIOLOLOGIST::NOSTRODOMAS {
+    inline constexpr U32 O2_COEFFICIENT=3941,CO2_COEFFICIENT=1106;
+    inline constexpr U64 FLOW_DENOMINATOR=1000000ULL;
+    inline constexpr U64 DURATION_DENOMINATOR=60000000ULL;
+    inline constexpr U64 DAY_SECONDS=86400ULL;
+    inline constexpr bool REQUIRE_EVIDENCE=true,PROTEIN_CORRECTION_OMITTED=true;
+    inline constexpr EVIDENCE NATIVE_EVIDENCE=EVIDENCE::UNKNOWN;
+    inline constexpr EVIDENCE PHYSICAL_EVIDENCE=EVIDENCE::UNKNOWN;
+    enum class ORIGIN:U8 { SYNTHETIC,MEASURED };
+    enum class GAS_BASIS:U8 { UNKNOWN,STPD };
+    enum class MODE:U8 { WINDOW_ESTIMATE,CONSTANT_RATE_EXTRAPOLATION };
+    struct GAS_FLOW final {
+        U64 O2_ML_MIN=0,CO2_ML_MIN=0;
+        U64 ID=0,BEGIN_SECONDS=0,END_SECONDS=0;
+        ORIGIN KIND=ORIGIN::SYNTHETIC;
+        GAS_BASIS BASIS=GAS_BASIS::UNKNOWN;
+        EVIDENCE O2_SOURCE=EVIDENCE::UNKNOWN,CO2_SOURCE=EVIDENCE::UNKNOWN;
+    };
+    struct RATIONAL final {
+        W::WIDE NUMERATOR;
+        U64 DENOMINATOR=1;
+    };
+    // Multiply five 32-bit limbs by a 64-bit factor using shift-free
+    // schoolbook multiplication. Every intermediate fits unsigned 64 bits.
+    constexpr RESULT<W::WIDE> MULTIPLY(const W::WIDE& x,U64 factor) noexcept {
+        W::WIDE r;
+        const U32 lo=U32(factor),hi=U32(factor>>32);
+        U64 carry=0;
+        for(U32 i=0;i<W::LIMBS;++i){
+            const U64 t=U64(x.WORD[i])*lo+carry;
+            r.WORD[i]=U32(t);carry=t>>32;
+        }
+        if(carry)return {W::WIDE{},EVIDENCE::REJECTED};
+        if(hi&&x.WORD[W::LIMBS-1])return {W::WIDE{},EVIDENCE::REJECTED};
+        carry=0;
+        for(U32 i=0;i+1<W::LIMBS;++i){
+            const U64 t=U64(x.WORD[i])*hi+r.WORD[i+1]+carry;
+            r.WORD[i+1]=U32(t);carry=t>>32;
+        }
+        return carry?RESULT<W::WIDE>{W::WIDE{},EVIDENCE::REJECTED}:
+            RESULT<W::WIDE>{r,EVIDENCE::VERIFIED};
+    }
+    // Unreduced rational kcal/min; no rounding and no 64-bit product overflow.
+    constexpr RESULT<RATIONAL> RATE(U64 o2,U64 co2) noexcept {
+        RATIONAL q;
+        const auto a=MULTIPLY(W::FROM(o2),O2_COEFFICIENT);
+        const auto b=MULTIPLY(W::FROM(co2),CO2_COEFFICIENT);
+        if(a.WITNESS!=EVIDENCE::VERIFIED||b.WITNESS!=EVIDENCE::VERIFIED)
+            return {q,EVIDENCE::REJECTED};
+        q.NUMERATOR=a.VALUE;q.DENOMINATOR=FLOW_DENOMINATOR;
+        if(!W::ADD(q.NUMERATOR,b.VALUE))return {RATIONAL{},EVIDENCE::REJECTED};
+        return {q,EVIDENCE::VERIFIED};
+    }
+    struct REPORT final {
+        RATIONAL KCAL_MIN,KCAL_WINDOW,MJ_WINDOW;
+        U64 RER_NUMERATOR=0,RER_DENOMINATOR=1,DURATION_SECONDS=0;
+        MODE KIND=MODE::WINDOW_ESTIMATE;
+        EVIDENCE ARITHMETIC=EVIDENCE::UNKNOWN,PHYSICAL=EVIDENCE::UNKNOWN;
+    };
+    constexpr REPORT INSPECT(const GAS_FLOW& g,MODE mode=MODE::WINDOW_ESTIMATE) noexcept {
+        REPORT r;r.KIND=mode;
+        r.ARITHMETIC=R::JOIN(g.O2_SOURCE,g.CO2_SOURCE);
+        if(r.ARITHMETIC!=EVIDENCE::VERIFIED)return r;
+        if((g.KIND!=ORIGIN::SYNTHETIC&&g.KIND!=ORIGIN::MEASURED)||
+            (mode!=MODE::WINDOW_ESTIMATE&&mode!=MODE::CONSTANT_RATE_EXTRAPOLATION)||
+            g.BASIS!=GAS_BASIS::STPD||!g.ID||!g.O2_ML_MIN||g.END_SECONDS<=g.BEGIN_SECONDS){
+            r.ARITHMETIC=EVIDENCE::REJECTED;return r;
+        }
+        const auto rate=RATE(g.O2_ML_MIN,g.CO2_ML_MIN);
+        r.ARITHMETIC=rate.WITNESS;
+        if(r.ARITHMETIC!=EVIDENCE::VERIFIED)return r;
+        r.KCAL_MIN=rate.VALUE;
+        r.RER_NUMERATOR=g.CO2_ML_MIN;r.RER_DENOMINATOR=g.O2_ML_MIN;
+        r.DURATION_SECONDS=mode==MODE::WINDOW_ESTIMATE?
+            g.END_SECONDS-g.BEGIN_SECONDS:DAY_SECONDS;
+        const auto window=MULTIPLY(rate.VALUE.NUMERATOR,r.DURATION_SECONDS);
+        r.ARITHMETIC=window.WITNESS;
+        if(r.ARITHMETIC!=EVIDENCE::VERIFIED)return r;
+        r.KCAL_WINDOW.NUMERATOR=window.VALUE;r.KCAL_WINDOW.DENOMINATOR=DURATION_DENOMINATOR;
+        const auto mj=MULTIPLY(window.VALUE,KCAL_MJ);
+        r.ARITHMETIC=mj.WITNESS;
+        if(r.ARITHMETIC!=EVIDENCE::VERIFIED)return r;
+        r.MJ_WINDOW.NUMERATOR=mj.VALUE;r.MJ_WINDOW.DENOMINATOR=DURATION_DENOMINATOR;
+        // A supplied MEASURED tag is not authenticated sensor evidence.
+        // No steady-state, calibration, leak or clinical validation inferred.
+        return r;
+    }
+    constexpr bool FIXTURE() noexcept {
+        bool hot=true;
+        GAS_FLOW g;g.ID=1;g.O2_ML_MIN=250;g.CO2_ML_MIN=200;
+        g.END_SECONDS=60;g.BASIS=GAS_BASIS::STPD;
+        g.O2_SOURCE=EVIDENCE::VERIFIED;g.CO2_SOURCE=EVIDENCE::VERIFIED;
+        const auto q=INSPECT(g);
+        hot &= q.ARITHMETIC==EVIDENCE::VERIFIED&&q.PHYSICAL==EVIDENCE::UNKNOWN;
+        hot &= W::EQUAL(q.KCAL_MIN.NUMERATOR,W::FROM(1206450))&&q.KCAL_MIN.DENOMINATOR==1000000;
+        hot &= W::EQUAL(q.KCAL_WINDOW.NUMERATOR,W::FROM(72387000))&&q.KCAL_WINDOW.DENOMINATOR==60000000;
+        hot &= W::EQUAL(q.MJ_WINDOW.NUMERATOR,W::FROM(302867208000000ULL));
+        const auto day=INSPECT(g,MODE::CONSTANT_RATE_EXTRAPOLATION);
+        hot &= day.DURATION_SECONDS==86400&&
+            W::EQUAL(day.KCAL_WINDOW.NUMERATOR,W::FROM(104237280000ULL));
+        g.CO2_SOURCE=EVIDENCE::BREACHED;hot &= INSPECT(g).ARITHMETIC==EVIDENCE::BREACHED;
+        g.CO2_SOURCE=EVIDENCE::UNKNOWN;hot &= INSPECT(g).ARITHMETIC==EVIDENCE::UNKNOWN;
+        g.CO2_SOURCE=EVIDENCE::VERIFIED;g.O2_ML_MIN=0;
+        hot &= INSPECT(g).ARITHMETIC==EVIDENCE::REJECTED;
+        const auto big=RATE(W::MAXIMUM,W::MAXIMUM);
+        hot &= big.WITNESS==EVIDENCE::VERIFIED;
+        W::WIDE max;for(U32 i=0;i<W::LIMBS;++i)max.WORD[i]=~0u;
+        hot &= MULTIPLY(max,2).WITNESS==EVIDENCE::REJECTED;
+        return hot;
+    }
+    static_assert(FIXTURE());
+}
