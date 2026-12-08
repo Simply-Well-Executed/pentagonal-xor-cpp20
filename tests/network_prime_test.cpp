@@ -7,6 +7,7 @@
 #include "../shared/NETWORK_PRIME_PRECISION.hpp"
 #include "../shared/NETWORK_PRIME_ATOMIC.hpp"
 #include "../shared/NETWORK_PRIME_ATOMIC_CONFLICT.hpp"
+#include "../shared/NETWORK_PRIME_PUBLICATION.hpp"
 #include "../shared/NETWORK_PRIME_BLOCKCHAIN.hpp"
 int main(){
  namespace N=SWE::NETWORK_PRIME;
@@ -96,5 +97,6 @@ int main(){
  if(custody.SIZE()!=N::GOLDFOLD::COUNT||!A::CONFLICT_FIXTURE())return 33;
  if(!ledger.QUALIFIED())return 26;
  if(!N::PRECISION::FIXTURE())return 27;
+ if(!N::PUBLICATION::FIXTURE())return 34;
  return 0;
 }
