@@ -13,7 +13,9 @@ constexpr I gcd(I a,I b) noexcept {
  while(b){I r=a%b;a=b;b=r;}return a;
 }
 constexpr POINT canonical(I x,I y,I d) noexcept {
- if(d<=0)return {};
+ if(d<=0||d>2000000000000000000LL||
+ x<-2000000000000000000LL||x>2000000000000000000LL||
+ y<-2000000000000000000LL||y>2000000000000000000LL)return {};
  I g=gcd(gcd(abs_i(x),abs_i(y)),d);
  x/=g;y/=g;d/=g;
  if(!bounded(x)||!bounded(y)||d>LIMIT)return {};
