@@ -8,6 +8,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 // SPDX-License-Identifier: 0BSD
 #include "../shared/physics_lab_geometry.hpp"
 #include "../shared/physics_lab_formulium.hpp"
+#include "../shared/physics_lab_privy.hpp"
 #include "../shared/toolong_photon_model.hpp"
 namespace P=SWE::PHYSICS_LAB;
 namespace F=P::FORMULIUM;
@@ -98,7 +99,7 @@ static bool iamkarate_regression(){
         rounded.residual==swe::toolong{1}&&!I::RENDER_DISTANCE(half,swe::toolong{0}).valid;
 }
 constexpr bool radiation_regression();
-int main() { return radiation_regression()&&masks()&&permutations()&&legal()&&torque_regression()&&iamkarate_regression()?0:1; }
+int main() { return P::PRIVY_LAB::FIXTURE()&&radiation_regression()&&masks()&&permutations()&&legal()&&torque_regression()&&iamkarate_regression()?0:1; }
 
 constexpr bool crown() {
     P::DANDY d({1,1,1});
