@@ -130,6 +130,10 @@ endfunction()
 
 option(SWE_STD_FREE_CORE_ONLY
   "Build native STD-free Suite plus canonical DecaSigma/TriPi/COREAO/stability headers" OFF)
+option(SWE_FRESH_GITBLOB_QUALIFICATION "Enable native FRESH Git blob qualification" OFF)
+if(SWE_FRESH_GITBLOB_QUALIFICATION AND SWE_STD_FREE_CORE_ONLY)
+  message(FATAL_ERROR "FRESH|HOLD|archive_only_mode_incompatible")
+endif()
 if(SWE_STD_FREE_CORE_ONLY)
   add_library(swe_std_free_portable_core STATIC
     tests/std_free_portable_probe.cpp)
@@ -1639,6 +1643,11 @@ if(MSVC AND WIN32 AND BUILD_TESTING)
   set_target_properties(topaz_custody_native_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
   target_compile_options(topaz_custody_native_test PRIVATE /EHsc /W4 /permissive-)
   add_test(NAME topaz_custody_native COMMAND topaz_custody_native_test)
+endif()
+
+# GLONASS FRESH: opt-in native Git blob qualification, before PRECISION discovery.
+if(SWE_FRESH_GITBLOB_QUALIFICATION)
+  include("${CMAKE_CURRENT_SOURCE_DIR}/ci/FRESH_GitBlob_Qualification.cmake")
 endif()
 
 # PRECISION: single aggregate validation entry point. Existing checks remain.
