@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
 
-// G/SHARP LADDERDI pass 07/09: independent per-bit complement verification.
+// G/SHARP LADDERDI pass 08/09: independent per-bit complement verification.
 // No authentication, encryption, runtime or external dependencies.
 // Initial flags are hypotheses, not native qualification receipts.
 namespace SWE::OCTADI::G_SHARP {
@@ -138,4 +138,14 @@ public:
         return present_&&SAME(key_,k)&&WIDE_CHECK(source_,observed,bits_);
     }
 };
+// THYROID: advisory bounded qualification, no admission or resource mutation.
+struct BUDGET {U64 free_units{},credits{},units_per_job{},credits_per_job{};unsigned active{},demand{},target{};};
+constexpr unsigned CAPACITY(BUDGET b) noexcept{
+    if(b.active>128||b.target>128||!b.units_per_job||!b.credits_per_job)return 0;
+    U64 n=128-b.active,u=b.free_units/b.units_per_job,e=b.credits/b.credits_per_job;
+    if(u<n)n=u;if(e<n)n=e;if(b.demand<n)n=b.demand;
+    unsigned room=b.target>b.active?b.target-b.active:0;if(room<n)n=room;
+    return static_cast<unsigned>(n);
+}
+static_assert(CAPACITY({100,20,2,4,120,100,128})==5);
 }
