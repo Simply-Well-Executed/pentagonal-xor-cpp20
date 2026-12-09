@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: 0BSD
+#include "../include/JSTAR_Independent_SHA256_Windows.hpp"
+#ifdef JSTAR_COMPARE_CNG
 #include "../include/JSTAR_Native_SHA256.hpp"
-namespace S=JSTAR::Native::SHA256;
+#endif
+namespace S=JSTAR::IndependentSHA256;
 namespace W=FRESH_GitBlob::Windows;
 // Fixed independent answers: RFC 6234 section 8.5 and SHA-256 empty message.
 struct Vector {const char* id; const char* hex; S::U64 bytes;};
@@ -38,6 +41,11 @@ int wmain(int argc,wchar_t** argv) {
         auto observer=[&](HANDLE h,const W::detail::Stamp&) noexcept {
             W::Result r{};
             evidence=S::repeat(h);
+#ifdef JSTAR_COMPARE_CNG
+            const auto cng=JSTAR::Native::SHA256::repeat(h);
+            if(!cng.complete||!evidence.complete||cng.bytes!=evidence.bytes){r.status=W::Status::hash_failed;return r;}
+            for(unsigned j=0;j<32;++j)if(cng.digest.bytes[j]!=evidence.digest.bytes[j]){r.status=W::Status::hash_failed;return r;}
+#endif
             r.status=!evidence.complete?W::Status::hash_failed:
                 S::equal(evidence.digest,expected)?W::Status::verified:W::Status::mismatch;
             return r;
