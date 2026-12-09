@@ -4,6 +4,7 @@
 namespace H=FRESH_GitBlob::Historical;
 namespace W=FRESH_GitBlob::Windows;
 namespace G=FRESH_GitBlob;
+namespace N=G::Newline;
 
 // ASCII-only receipts, explicit lengths, no CRT formatted I/O.
 struct Line {
@@ -63,7 +64,9 @@ int wmain(int argc,wchar_t** argv) {
         }
         path[end]=0;
         const auto r=W::verify_file(path,e.expected,40);
-        const bool pass=r.status==W::Status::verified&&r.bytes_read==e.bytes;
+        const auto shape=N::classify(r.newline,e.bytes,e.lf,r.observation_complete);
+        const bool pass=r.status==W::Status::verified&&r.bytes_read==e.bytes&&
+            shape==N::Shape::canonical_lf_shape;
         if(pass) {++passed;total+=r.bytes_read;}
         Line line;
         line.text("FRESH|HISTORICAL|");line.text(e.id);
@@ -74,6 +77,16 @@ int wmain(int argc,wchar_t** argv) {
         line.number(r.win32_error);line.ch('|');
         line.number(static_cast<unsigned long>(r.native_status));
         if(!line.emit()) return 94;
+        Line diagnostic;
+        diagnostic.text("FRESH|NEWLINE|");diagnostic.text(e.id);diagnostic.ch('|');
+        diagnostic.text(N::label(shape));diagnostic.ch('|');
+        diagnostic.text(r.observation_complete?"COMPLETE":"UNAVAILABLE");diagnostic.ch('|');
+        diagnostic.number(r.newline.bytes);diagnostic.ch('|');
+        diagnostic.number(r.newline.lf);diagnostic.ch('|');diagnostic.number(e.lf);diagnostic.ch('|');
+        diagnostic.number(r.newline.crlf);diagnostic.ch('|');
+        diagnostic.number(r.newline.cr-r.newline.crlf);diagnostic.ch('|');
+        diagnostic.number(r.newline.nul);diagnostic.ch('|');diagnostic.number(r.newline.last);
+        if(!diagnostic.emit()) return 94;
     }
     const bool pass=passed==H::count&&total==H::total_bytes();
     Line summary;
