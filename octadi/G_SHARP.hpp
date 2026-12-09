@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
 
-// G/SHARP LADDERDI pass 06/09: independent per-bit complement verification.
+// G/SHARP LADDERDI pass 07/09: independent per-bit complement verification.
 // No authentication, encryption, runtime or external dependencies.
 // Initial flags are hypotheses, not native qualification receipts.
 namespace SWE::OCTADI::G_SHARP {
@@ -123,4 +123,19 @@ constexpr RATIO UNFOLD(RATIO r) noexcept{
     return r;
 }
 static_assert(UNFOLD(FOLD(1,3)).south==3&&!FOLD(1,0).valid);
+// CELLULAR_INTEGRITY: exact source snapshot, bound to generation and receipt.
+struct KEY {U64 system{},layer{},generation{},receipt{};};
+constexpr bool VALID(KEY k) noexcept{return k.system>=1&&k.system<=12&&k.layer>=1&&k.layer<=4094&&k.generation&&k.receipt;}
+constexpr bool SAME(KEY a,KEY b) noexcept{return VALID(a)&&VALID(b)&&a.system==b.system&&a.layer==b.layer&&a.generation==b.generation&&a.receipt==b.receipt;}
+template<unsigned N> class SNAPSHOT {
+    KEY key_{};WIDE<N> source_{};unsigned bits_{};bool present_{};
+public:
+    constexpr bool bind(KEY k,const WIDE<N>& a,unsigned bits) noexcept{
+        WIDE<N> check{};if(present_||!VALID(k)||!LADDERDI(a,bits,check))return false;
+        key_=k;source_=a;bits_=bits;present_=true;return true;
+    }
+    constexpr bool verify(KEY k,const WIDE<N>& observed) const noexcept{
+        return present_&&SAME(key_,k)&&WIDE_CHECK(source_,observed,bits_);
+    }
+};
 }
