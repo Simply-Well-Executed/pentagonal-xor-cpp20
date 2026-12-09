@@ -422,3 +422,20 @@ add_custom_target(BOOLEANSTAR_CALCI_LADDERDI_MULTIPLICATION
     --output-on-failure --no-tests=error -V -R "^booleanstar_calci_ladderdi_multiplication$"
   WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
   DEPENDS booleanstar_calci_ladderdi_multiplication_test USES_TERMINAL VERBATIM)
+
+# TASKMASTER/1 (single-owner ALIVE128, 4094 layers).
+add_executable(schedule_integrity_taskmaster_test
+  "${CMAKE_CURRENT_LIST_DIR}/../tests/SCHEDULE_INTEGRITY_TASKMASTER_test.cpp")
+set_target_properties(schedule_integrity_taskmaster_test PROPERTIES
+  CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO
+  INTERPROCEDURAL_OPTIMIZATION OFF)
+target_compile_options(schedule_integrity_taskmaster_test PRIVATE /O2 /W4 /permissive-)
+add_dependencies(schedule_integrity_taskmaster_test WATCHGUARD)
+add_test(NAME schedule_integrity_taskmaster COMMAND schedule_integrity_taskmaster_test)
+set_tests_properties(schedule_integrity_taskmaster PROPERTIES
+  LABELS "ENGINE;TASKMASTER;ALIVE128;native" TIMEOUT 120)
+add_custom_target(SCHEDULE_INTEGRITY_TASKMASTER
+  COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>"
+    --output-on-failure --no-tests=error -V -R "^schedule_integrity_taskmaster$"
+  WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+  DEPENDS schedule_integrity_taskmaster_test USES_TERMINAL VERBATIM)
