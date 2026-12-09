@@ -30,6 +30,10 @@ inline Evidence read(HANDLE file) noexcept {
         r.crypto_status=BCryptOpenAlgorithmProvider(&alg,BCRYPT_SHA256_ALGORITHM,
                                                    MS_PRIMITIVE_PROVIDER,0);
         if(r.crypto_status!=0) break;
+        DWORD digest_length=0, returned=0;
+        r.crypto_status=BCryptGetProperty(alg,BCRYPT_HASH_LENGTH,
+            reinterpret_cast<PUCHAR>(&digest_length),sizeof(digest_length),&returned,0);
+        if(r.crypto_status!=0||returned!=sizeof(digest_length)||digest_length!=32) break;
         r.crypto_status=BCryptCreateHash(alg,&hash,nullptr,0,nullptr,0,0);
         if(r.crypto_status!=0) break;
         unsigned char buffer[4096];
