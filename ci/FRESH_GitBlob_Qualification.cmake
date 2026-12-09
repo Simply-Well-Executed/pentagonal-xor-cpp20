@@ -286,3 +286,20 @@ add_custom_target(BOOLEANSTAR_CONGRUENCE
     --output-on-failure --no-tests=error -V -R "^booleanstar_congruence$"
   WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
   DEPENDS booleanstar_congruence_test USES_TERMINAL VERBATIM)
+
+# THEORYMID/GOLD/P3/1; frozen GOLD/ROUTE/1 source unchanged.
+add_executable(booleanstar_theorymid_gold_test
+  "${CMAKE_CURRENT_LIST_DIR}/../tests/BOOLEANSTAR_CALCI_THEORYMID_GOLD_test.cpp")
+set_target_properties(booleanstar_theorymid_gold_test PROPERTIES
+  CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO
+  INTERPROCEDURAL_OPTIMIZATION OFF)
+target_compile_options(booleanstar_theorymid_gold_test PRIVATE /O2 /W4 /permissive-)
+add_dependencies(booleanstar_theorymid_gold_test WATCHGUARD)
+add_test(NAME booleanstar_theorymid_gold COMMAND booleanstar_theorymid_gold_test)
+set_tests_properties(booleanstar_theorymid_gold PROPERTIES
+  LABELS "BOOLEANSTAR;THEORYMID;P3;native" TIMEOUT 120)
+add_custom_target(BOOLEANSTAR_THEORYMID_GOLD
+  COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>"
+    --output-on-failure --no-tests=error -V -R "^booleanstar_theorymid_gold$"
+  WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+  DEPENDS booleanstar_theorymid_gold_test USES_TERMINAL VERBATIM)
