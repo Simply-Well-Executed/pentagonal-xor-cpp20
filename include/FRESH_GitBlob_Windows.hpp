@@ -138,9 +138,11 @@ inline bool guid_root(const wchar_t* s) noexcept {
 }
 // Compare the DOS-device targets themselves, not merely volume serials.
 // Reject SUBST-style subdirectory mappings and redirector device names.
-inline bool direct_disk_mapping(const wchar_t* drive,const wchar_t* volume) noexcept {
+inline bool direct_disk_mapping(const wchar_t* drive,const wchar_t* volume,
+                                wchar_t* target) noexcept {
     wchar_t letter[]{drive[0],L':',0};
     wchar_t volume_name[45]{};
+    // Volume{GUID} is 44 characters, excluding the trailing backslash.
     for(unsigned i=0;i<44;++i) volume_name[i]=volume[i+4];
     wchar_t a[512]{},b[512]{};
     if(!QueryDosDeviceW(letter,a,512)||!QueryDosDeviceW(volume_name,b,512))
@@ -150,7 +152,16 @@ inline bool direct_disk_mapping(const wchar_t* drive,const wchar_t* volume) noex
     for(;prefix[i];++i) if(a[i]!=prefix[i]) return false;
     if(a[i]<L'0'||a[i]>L'9') return false;
     for(;a[i];++i) if(a[i]<L'0'||a[i]>L'9') return false;
-    return same_text(a,b);
+    if(!same_text(a,b)) return false;
+    for(unsigned j=0;j<=i;++j) target[j]=a[j];
+    return true;
+}
+inline bool root_nt_identity(HANDLE root,const wchar_t* target) noexcept {
+    wchar_t actual[512]{};
+    DWORD n=GetFinalPathNameByHandleW(root,actual,512,VOLUME_NAME_NT|FILE_NAME_NORMALIZED);
+    if(!n||n>=512) return false;
+    if(actual[n-1]==L'\\') actual[--n]=0;
+    return same_text(actual,target);
 }
 struct Held {
     HANDLE h[max_handles];
@@ -170,8 +181,13 @@ struct Stamp {
     FILE_BASIC_INFO basic{};
     FILE_STANDARD_INFO standard{};
 };
+inline bool local_protocol(HANDLE h) noexcept {
+    FILE_REMOTE_PROTOCOL_INFO remote{};
+    if(GetFileInformationByHandleEx(h,FileRemoteProtocolInfo,&remote,sizeof(remote))) return false;
+    return GetLastError()==ERROR_INVALID_PARAMETER;
+}
 inline bool inspect(HANDLE h,bool directory,Stamp& s) noexcept {
-    return GetFileType(h)==FILE_TYPE_DISK &&
+    return GetFileType(h)==FILE_TYPE_DISK && local_protocol(h) &&
         GetFileInformationByHandleEx(h,FileIdInfo,&s.id,sizeof(s.id)) &&
         GetFileInformationByHandleEx(h,FileBasicInfo,&s.basic,sizeof(s.basic)) &&
         GetFileInformationByHandleEx(h,FileStandardInfo,&s.standard,sizeof(s.standard)) &&
@@ -199,12 +215,12 @@ inline bool same_digest(const Digest& a,const Digest& b) noexcept {
 inline Result traverse(const wchar_t* path,const char* expected,U64 n,Held& held) noexcept {
     Result r{};
     wchar_t drive[]{path[0],L':',L'\\',0};
-    wchar_t volume[64]{}, resolved[64]{}, fs[16]{};
+    wchar_t volume[64]{}, resolved[64]{}, fs[16]{}, target[512]{};
     r.status=Status::remote_or_unsupported_volume;
     if(GetDriveTypeW(drive)!=DRIVE_FIXED ||
        !GetVolumeNameForVolumeMountPointW(drive,volume,64) ||
        !guid_root(volume) || GetDriveTypeW(volume)!=DRIVE_FIXED ||
-       !direct_disk_mapping(drive,volume)) return r;
+       !direct_disk_mapping(drive,volume,target)) return r;
     // Bind to volume GUID instead of reopening through a mutable drive alias.
     HANDLE root=CreateFileW(volume,FILE_READ_ATTRIBUTES|FILE_TRAVERSE|SYNCHRONIZE,
         FILE_SHARE_READ,nullptr,OPEN_EXISTING,
@@ -214,14 +230,13 @@ inline Result traverse(const wchar_t* path,const char* expected,U64 n,Held& held
     }
     held.add(root);
     DWORD len=GetFinalPathNameByHandleW(root,resolved,64,VOLUME_NAME_GUID|FILE_NAME_NORMALIZED);
-    if(!len||len>=64||!same_text(volume,resolved)||
+    if(!len||len>=64||!same_text(volume,resolved)||!root_nt_identity(root,target)||
        !GetVolumeInformationByHandleW(root,nullptr,0,nullptr,nullptr,nullptr,fs,16)||
        !same_text(fs,L"NTFS")) return r;
     // On a remote handle, FileRemoteProtocolInfo can succeed. A failed
     // query alone is not proof of locality; GUID + NTFS + fixed root is
     // also required, and every child stays on that volume.
-    FILE_REMOTE_PROTOCOL_INFO remote{};
-    if(GetFileInformationByHandleEx(root,FileRemoteProtocolInfo,&remote,sizeof(remote))) return r;
+    if(!local_protocol(root)) return r;
     Stamp first[max_handles];
     if(!inspect(root,true,first[0])) {r.status=Status::custody_failed;return r;}
     HMODULE nt=GetModuleHandleW(L"ntdll.dll");
@@ -258,8 +273,7 @@ inline Result traverse(const wchar_t* path,const char* expected,U64 n,Held& held
         held.add(child);
         Stamp& stamp=first[held.count-1];
         if(!inspect(child,directory,stamp) ||
-           stamp.id.VolumeSerialNumber!=first[0].id.VolumeSerialNumber ||
-           GetFileInformationByHandleEx(child,FileRemoteProtocolInfo,&remote,sizeof(remote))) {
+           stamp.id.VolumeSerialNumber!=first[0].id.VolumeSerialNumber) {
             r.status=Status::reparse_or_redirect;return r;
         }
         if(!directory) {
@@ -288,9 +302,10 @@ inline Result traverse(const wchar_t* path,const char* expected,U64 n,Held& held
         }
     }
     // Detect drive-letter remapping during the operation.
-    wchar_t final_volume[64]{};
+    wchar_t final_volume[64]{}, final_target[512]{};
     if(!GetVolumeNameForVolumeMountPointW(drive,final_volume,64)||
-       !same_text(volume,final_volume)||!direct_disk_mapping(drive,volume))
+       !same_text(volume,final_volume)||!direct_disk_mapping(drive,volume,final_target)||
+       !same_text(target,final_target)||!root_nt_identity(root,target))
         r.status=Status::changed;
     return r;
 }
@@ -302,9 +317,18 @@ inline Result traverse(const wchar_t* path,const char* expected,U64 n,Held& held
 inline Result verify_file(const wchar_t* path,const char* expected,U64 n) noexcept {
     Result r{};
     if(!expected_hex(expected,n)||!path) return r;
-    if(!local_path(path)) {r.status=Status::unsupported_path;return r;}
+    // Caller must keep input memory readable and stable during this copy.
+    // A private bounded snapshot prevents subsequent caller-side edits.
+    constexpr unsigned path_capacity=32768;
+    wchar_t snapshot[path_capacity];
+    unsigned i=0;
+    for(;i<path_capacity;++i) { snapshot[i]=path[i]; if(!snapshot[i]) break; }
+    if(i==path_capacity||!local_path(snapshot)) {r.status=Status::unsupported_path;return r;}
+    char digest_text[40];
+    for(unsigned j=0;j<40;++j) digest_text[j]=expected[j];
+    if(!expected_hex(digest_text,40)) return r;
     detail::Held held;
-    r=detail::traverse(path,expected,n,held);
+    r=detail::traverse(snapshot,digest_text,40,held);
     held.close(r);
     return r;
 }
