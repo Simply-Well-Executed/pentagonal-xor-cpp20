@@ -8,6 +8,7 @@
 #include <Windows.h>
 #include <winternl.h>
 #include "FRESH_GitBlob_SHA1.hpp"
+#include "FRESH_GitBlob_Newline.hpp"
 
 namespace FRESH_GitBlob::Windows {
 enum class Status : unsigned {
@@ -23,6 +24,8 @@ struct Result {
     U64 bytes_read{};
     Digest digest{};
     LONG native_status{};
+    Newline::Counts newline{};
+    bool observation_complete{false};
 };
 inline constexpr DWORD buffer_size=4096;
 inline constexpr unsigned max_handles=32;
@@ -101,7 +104,7 @@ inline Result hash_open_handle(HANDLE h,const char* expected,U64 n) noexcept {
             r.status=Status::read_failed;r.win32_error=GetLastError();return r;
         }
         if(!got) {r.status=Status::premature_eof;return r;}
-        if(got>request||!hash.update(bytes,got)) {
+        if(got>request||!hash.update(bytes,got)||!r.newline.update(bytes,got)) {
             r.status=Status::hash_failed;return r;
         }
         r.bytes_read+=got;
@@ -189,6 +192,7 @@ struct Held {
     void close(Result& r) noexcept {
         while(count) if(!CloseHandle(h[--count])) {
             r.status=Status::close_failed;r.win32_error=GetLastError();
+            r.observation_complete=false;
         }
     }
 };
@@ -304,14 +308,14 @@ inline Result traverse(const wchar_t* path,const char* expected,U64 n,Held& held
     }
     HANDLE file=held.h[held.count-1];
     r=hash_open_handle(file,expected,n);
-    if(r.status!=Status::verified) return r;
+    if(r.status!=Status::verified&&r.status!=Status::mismatch) return r;
     LARGE_INTEGER zero{};
     if(!SetFilePointerEx(file,zero,nullptr,FILE_BEGIN)) {
         r.status=Status::read_failed;r.win32_error=GetLastError();return r;
     }
     Result second=hash_open_handle(file,expected,n);
-    if(second.status!=Status::verified||second.bytes_read!=r.bytes_read||
-       !same_digest(second.digest,r.digest)) {
+    if(second.status!=r.status||second.bytes_read!=r.bytes_read||
+       !same_digest(second.digest,r.digest)||!r.newline.same(second.newline)) {
         r.status=Status::repeat_mismatch;r.win32_error=second.win32_error;return r;
     }
     for(unsigned i=0;i<held.count;++i) {
@@ -326,6 +330,7 @@ inline Result traverse(const wchar_t* path,const char* expected,U64 n,Held& held
        !same_text(volume,final_volume)||!direct_disk_mapping(drive,volume,final_target)||
        !same_text(target,final_target)||!root_nt_identity(root,target))
         r.status=Status::changed;
+    else r.observation_complete=true;
     return r;
 }
 } // namespace detail
