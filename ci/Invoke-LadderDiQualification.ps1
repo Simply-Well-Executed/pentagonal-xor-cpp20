@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: 0BSD
-# LADDERDI-001: read exact local sources and run each available interpreter/compiler.
+# LADDERDI-002: fail-closed foreign dispatch retirement; native migration pending.
 # No installs, remote includes, dependency downloads, RPC, or auto-merges.
 # Unavailable/policy-invalid lanes are HOLD, never fabricated PASS.
 [CmdletBinding()]
@@ -59,25 +59,10 @@ $definitions=[ordered]@{
  OctaDi='octadi/G_SHARP.hpp'
 }
 if($Lane -ceq 'All' -or $Lane -ceq 'HeptaDi'){
- $beforeCount=$items.Count
- try {
-# This is not a claim of formal Lua3 lexical verification, nor a runtime PASS.
-$lua=Find 'HEPTADI_LUA_EXE' 'lua.exe'
-$source=Join-Path $root $definitions.HeptaDi
-if($null -eq $lua){Record 'HeptaDi' 'HOLD' 'LUA_3.2.2_UNAVAILABLE' (Hash $source) 'NONE' 'not_installed'}
-else{
- $version=Run 'hepta-version' $lua @('-v')
- if($version.Exit -ne 0 -or $version.Text -notmatch 'Lua 3[.]2[.]2'){
-  Record 'HeptaDi' 'HOLD' 'WRONG_LUA_VERSION' (Hash $source) (Hash $lua) 'must_be_3.2.2'
- }else{
-  $result=Run 'hepta-test' $lua @($source)
-  Record 'HeptaDi' $(if($result.Exit -eq 0){'PASS'}else{'HOLD'}) '3.2.2' (Hash $source) (Hash $lua) ('exit='+$result.Exit)
- }
-}
- }catch{
-  Write-Host 'LADDERDI|HeptaDi|HOLD|lane_exception'
-  if($items.Count -eq $beforeCount){Record 'HeptaDi' 'HOLD' 'LANE_EXCEPTION' 'NONE' 'NONE' 'see_native_diagnostics'}else{throw}
- }
+ # No executable lookup, invocation, download or foreign compiler fallback.
+ $legacy=Join-Path $root 'heptadi/HeptaDiLua3L.lua'
+ $digest=if([IO.File]::Exists($legacy)){Hash $legacy}else{'HISTORICAL_SOURCE_NOT_IN_ACTIVE_TREE'}
+ Record 'HeptaDi' 'HOLD' 'NATIVE_CPP20_MIGRATION_REQUIRED' $digest 'NOT_EXECUTED' 'foreign_dispatch_disabled_native_source_and_CTest_receipts_required'
 }
 if($Lane -ceq 'All' -or $Lane -ceq 'NonaDi'){
  $beforeCount=$items.Count
@@ -92,66 +77,16 @@ Record 'NonaDi' $(if($nonRun.Exit -eq 0){'PASS'}else{'HOLD'}) 'SELF_EXCLUDE' (Ha
  }
 }
 if($Lane -ceq 'All' -or $Lane -ceq 'EnneaDi'){
- $beforeCount=$items.Count
- try {
-$rust=Find 'ENNEADI_RUSTC_EXE' 'rustc.exe'
-$source=Join-Path $root $definitions.EnneaDi
-if($null -eq $rust){Record 'EnneaDi' 'HOLD' 'RUSTC_UNAVAILABLE' (Hash $source) 'NONE' 'native_only'}
-else{
- $ver=Run 'ennea-version' $rust @('--version')
- if($ver.Exit -ne 0 -or $ver.Text -notmatch '^rustc 1[.]100[.]0\b'){
-  Record 'EnneaDi' 'HOLD' $ver.Text.Trim() (Hash $source) (Hash $rust) 'requires_1.100.0'
- }else{
-  $exe=Join-Path $out 'ennea-native.exe'
-  $build=Run 'ennea-build' $rust @('-C','opt-level=2','-C','debuginfo=0',$source,'-o',$exe)
-  if($build.Exit -eq 0 -and [IO.File]::Exists($exe)){
-   $test=Run 'ennea-test' $exe @()
-   Record 'EnneaDi' $(if($test.Exit -eq 0 -and $test.Text.Contains('ENNEADI|PASS')){'PASS'}else{'HOLD'}) '1.100.0' (Hash $source) (Hash $exe) ('native_exit='+$test.Exit)
-  }else{Record 'EnneaDi' 'HOLD' '1.100.0' (Hash $source) (Hash $rust) 'native_compilation_failed'}
- }
-}
- }catch{
-  Write-Host 'LADDERDI|EnneaDi|HOLD|lane_exception'
-  if($items.Count -eq $beforeCount){Record 'EnneaDi' 'HOLD' 'LANE_EXCEPTION' 'NONE' 'NONE' 'see_native_diagnostics'}else{throw}
- }
+ # No executable lookup, invocation, download or foreign compiler fallback.
+ $legacy=Join-Path $root 'enneadi/EnneaDi.rs'
+ $digest=if([IO.File]::Exists($legacy)){Hash $legacy}else{'HISTORICAL_SOURCE_NOT_IN_ACTIVE_TREE'}
+ Record 'EnneaDi' 'HOLD' 'NATIVE_CPP20_MIGRATION_REQUIRED' $digest 'NOT_EXECUTED' 'foreign_dispatch_disabled_native_source_and_CTest_receipts_required'
 }
 if($Lane -ceq 'All' -or $Lane -ceq 'DecaDi'){
- $beforeCount=$items.Count
- try {
-$go=Find 'DECADI_GO_EXE' 'go.exe'
-$source=Join-Path $root $definitions.DecaDi
-$official='178ab98950ac69ab25069307dc6ade79f3816e414cce95b4da166a115cde1e7e'
-$archive=[Environment]::GetEnvironmentVariable('DECADI_GO_OFFICIAL_ARCHIVE')
-if($null -eq $go -or [string]::IsNullOrWhiteSpace($archive) -or -not [IO.File]::Exists($archive)){
- Record 'DecaDi' 'HOLD' 'GO_1.27.4' (Hash $source) 'NONE' 'requires_offline_official_google_archive_with_SHA256'
-}elseif((Hash $archive) -cne $official){
- Record 'DecaDi' 'HOLD' 'GO_1.27.4' (Hash $source) (Hash $archive) 'not_google_official_sha256'
-}else{
- $ver=Run 'deca-version' $go @('version')
- if($ver.Exit -ne 0 -or $ver.Text -notmatch '^go version go1[.]27[.]4 windows/amd64'){
-  Record 'DecaDi' 'HOLD' $ver.Text.Trim() (Hash $source) (Hash $go) 'toolchain_mismatch'
- }else{
-  $prior=@{}
-  foreach($key in @('GOTOOLCHAIN','GOPROXY','GOSUMDB','GO111MODULE','CGO_ENABLED','GOCACHE')){
-   $prior[$key]=[Environment]::GetEnvironmentVariable($key)
-  }
-  try{
-   $env:GOTOOLCHAIN='local';$env:GOPROXY='off';$env:GOSUMDB='off'
-   $env:GO111MODULE='off';$env:CGO_ENABLED='0'
-   $env:GOCACHE=Join-Path $out 'go-cache'
-   $exe=Join-Path $out 'deca-native.exe'
-   $build=Run 'deca-build' $go @('build','-o',$exe,$source)
-   if($build.Exit -eq 0 -and [IO.File]::Exists($exe)){
-    $test=Run 'deca-test' $exe @()
-    Record 'DecaDi' $(if($test.Exit -eq 0){'PASS'}else{'HOLD'}) '1.27.4' (Hash $source) (Hash $exe) ('native_exit='+$test.Exit+'|archive_verified_google')
-   }else{Record 'DecaDi' 'HOLD' '1.27.4' (Hash $source) (Hash $go) 'compile_failed'}
-  }finally{foreach($key in $prior.Keys){[Environment]::SetEnvironmentVariable($key,$prior[$key])}}
- }
-}
- }catch{
-  Write-Host 'LADDERDI|DecaDi|HOLD|lane_exception'
-  if($items.Count -eq $beforeCount){Record 'DecaDi' 'HOLD' 'LANE_EXCEPTION' 'NONE' 'NONE' 'see_native_diagnostics'}else{throw}
- }
+ # No executable lookup, invocation, download or foreign compiler fallback.
+ $legacy=Join-Path $root 'decadi/DecaDi.go'
+ $digest=if([IO.File]::Exists($legacy)){Hash $legacy}else{'HISTORICAL_SOURCE_NOT_IN_ACTIVE_TREE'}
+ Record 'DecaDi' 'HOLD' 'NATIVE_CPP20_MIGRATION_REQUIRED' $digest 'NOT_EXECUTED' 'foreign_dispatch_disabled_native_source_and_CTest_receipts_required'
 }
 if($Lane -ceq 'All' -or $Lane -ceq 'UnDecaDi'){
  $beforeCount=$items.Count
@@ -195,48 +130,16 @@ if($null -eq $masm -or $null -eq $cl -or -not [IO.File]::Exists($cpp)){
  }
 }
 if($Lane -ceq 'All' -or $Lane -ceq 'DoDecaDi'){
- $beforeCount=$items.Count
- try {
-$perl=Find 'DODECADI_PERL_EXE' 'perl.exe'
-$source=Join-Path $root $definitions.DoDecaDi
-if($null -eq $perl){Record 'DoDecaDi' 'HOLD' 'PERL_5.44.0_UNAVAILABLE' (Hash $source) 'NONE' 'offline_runtime_required'}
-else{
- $version=Run 'dodeca-version' $perl @('-v')
- if($version.Exit -ne 0 -or $version.Text -notmatch 'v5[.]44[.]0\b'){
-  Record 'DoDecaDi' 'HOLD' 'PERL_VERSION_MISMATCH' (Hash $source) (Hash $perl) 'requires_5.44.0'
- }else{
-  $result=Run 'dodeca-test' $perl @('-T',$source)
-  Record 'DoDecaDi' $(if($result.Exit -eq 0 -and $result.Text.Contains('DODECADI|PASS')){'PASS'}else{'HOLD'}) '5.44.0' (Hash $source) (Hash $perl) ('exit='+$result.Exit)
- }
-}
- }catch{
-  Write-Host 'LADDERDI|DoDecaDi|HOLD|lane_exception'
-  if($items.Count -eq $beforeCount){Record 'DoDecaDi' 'HOLD' 'LANE_EXCEPTION' 'NONE' 'NONE' 'see_native_diagnostics'}else{throw}
- }
+ # No executable lookup, invocation, download or foreign compiler fallback.
+ $legacy=Join-Path $root 'dodecadi/DoDecaDi.pl'
+ $digest=if([IO.File]::Exists($legacy)){Hash $legacy}else{'HISTORICAL_SOURCE_NOT_IN_ACTIVE_TREE'}
+ Record 'DoDecaDi' 'HOLD' 'NATIVE_CPP20_MIGRATION_REQUIRED' $digest 'NOT_EXECUTED' 'foreign_dispatch_disabled_native_source_and_CTest_receipts_required'
 }
 if($Lane -ceq 'All' -or $Lane -ceq 'TriDecaDi'){
- $beforeCount=$items.Count
- try {
-$ocaml=Find 'TRIDECADI_OCAMLOPT_EXE' 'ocamlopt.exe'
-$source=Join-Path $root $definitions.TriDecaDi
-if($null -eq $ocaml){Record 'TriDecaDi' 'HOLD' 'OCAML_5.5.2_UNAVAILABLE' (Hash $source) 'NONE' 'native_5.5.2_required'}
-else{
- $ver=Run 'trideca-version' $ocaml @('-version')
- if($ver.Exit -ne 0 -or $ver.Text.Trim() -cne '5.5.2'){
-  Record 'TriDecaDi' 'HOLD' $ver.Text.Trim() (Hash $source) (Hash $ocaml) 'requires_5.5.2'
- }else{
-  $exe=Join-Path $out 'trideca-native.exe'
-  $build=Run 'trideca-build' $ocaml @('-O2','-o',$exe,$source)
-  if($build.Exit -eq 0 -and [IO.File]::Exists($exe)){
-   $test=Run 'trideca-test' $exe @()
-   Record 'TriDecaDi' $(if($test.Exit -eq 0 -and $test.Text.Contains('TRIDECADI|PASS')){'PASS'}else{'HOLD'}) '5.5.2' (Hash $source) (Hash $exe) ('native_exit='+$test.Exit)
-  }else{Record 'TriDecaDi' 'HOLD' '5.5.2' (Hash $source) (Hash $ocaml) 'native_build_failed'}
- }
-}
- }catch{
-  Write-Host 'LADDERDI|TriDecaDi|HOLD|lane_exception'
-  if($items.Count -eq $beforeCount){Record 'TriDecaDi' 'HOLD' 'LANE_EXCEPTION' 'NONE' 'NONE' 'see_native_diagnostics'}else{throw}
- }
+ # No executable lookup, invocation, download or foreign compiler fallback.
+ $legacy=Join-Path $root 'tridecadi/TriDecaDi.ml'
+ $digest=if([IO.File]::Exists($legacy)){Hash $legacy}else{'HISTORICAL_SOURCE_NOT_IN_ACTIVE_TREE'}
+ Record 'TriDecaDi' 'HOLD' 'NATIVE_CPP20_MIGRATION_REQUIRED' $digest 'NOT_EXECUTED' 'foreign_dispatch_disabled_native_source_and_CTest_receipts_required'
 }
 if($Lane -ceq 'All' -or $Lane -ceq 'OctaDi'){
  $beforeCount=$items.Count
@@ -249,40 +152,10 @@ Record 'OctaDi' 'HOLD' 'NATIVE_CPP20' (Hash (Join-Path $root 'octadi/G_SHARP.hpp
  }
 }
 if($Lane -ceq 'All' -or $Lane -ceq 'HenDecaDi'){
- $beforeCount=$items.Count
- try {
-# HENDECA-RSTAR-001: separately provisioned interpreter; no installation.
-$han=Join-Path $root 'hendecadi/HenDecaDi.R'
-$fixture=Join-Path $root 'pentadi/PentaDiC11BranchRecords.reference.tsv'
-$rscript=Find 'HENDECADI_RSCRIPT_EXE' 'Rscript.exe'
-if(-not [IO.File]::Exists($han) -or -not [IO.File]::Exists($fixture)){
- Record 'HenDecaDi' 'HOLD' 'RSTAR' 'NONE' 'NONE' 'canonical_source_or_fixture_missing'
-}elseif($null -eq $rscript){
- Record 'HenDecaDi' 'HOLD' 'R_4.6.2_UNAVAILABLE' (Hash $han) 'NONE' 'separately_provisioned_runtime_required'
-}else{
- $hanHash=Hash $han
- $fixtureHash=Hash $fixture
- $hanOut=Join-Path $out 'hendecadi-receipt.tsv'
- $q=Run 'hendeca-test' $rscript @('--vanilla',$han,$fixture,$hanOut)
- $ok=$false
- $digest='NONE'
- if([IO.File]::Exists($hanOut)){
-  $digest=Hash $hanOut
-  $rows=@(Get-Content -LiteralPath $hanOut)
-  $ok=($q.Exit -eq 0 -and $q.Text.Contains('RSTAR|PASS|R=4.6.2|BASE_ONLY=YES|LAPS=255|OR_CANARY=PASS') -and $rows.Count -eq 256 -and (Hash $han) -ceq $hanHash -and (Hash $fixture) -ceq $fixtureHash)
-  if($ok){
-   for($i=1;$i -le 255;$i++){
-    $cols=$rows[$i].Split([char]9)
-    if($cols.Count -ne 8 -or $cols[0] -cne [string]$i -or $cols[1] -cne [string]((($i-1)%9)+1) -or $cols[7] -cne 'PASS'){$ok=$false;break}
-   }
-  }
- }
- Record 'HenDecaDi' $(if($ok){'PASS'}else{'HOLD'}) 'R_4.6.2' $hanHash (Hash $rscript) ('fixture_sha256='+$fixtureHash+'|receipt_sha256='+$digest+'|exit='+$q.Exit)
-}
- }catch{
-  Write-Host 'LADDERDI|HenDecaDi|HOLD|lane_exception'
-  if($items.Count -eq $beforeCount){Record 'HenDecaDi' 'HOLD' 'LANE_EXCEPTION' 'NONE' 'NONE' 'see_native_diagnostics'}else{throw}
- }
+ # No executable lookup, invocation, download or foreign compiler fallback.
+ $legacy=Join-Path $root 'hendecadi/HenDecaDi.R'
+ $digest=if([IO.File]::Exists($legacy)){Hash $legacy}else{'HISTORICAL_SOURCE_NOT_IN_ACTIVE_TREE'}
+ Record 'HenDecaDi' 'HOLD' 'NATIVE_CPP20_MIGRATION_REQUIRED' $digest 'NOT_EXECUTED' 'foreign_dispatch_disabled_native_source_and_CTest_receipts_required'
 }
 $expectedCount=if($Lane -ceq 'All'){9}else{1}
 if($items.Count -ne ($expectedCount+1)){throw 'LADDERDI|HOLD|lane_count_mismatch'}
