@@ -473,3 +473,20 @@ add_custom_target(PHYSIOLOGY_WHOLE_BODY_TASKMASTER
     --output-on-failure --no-tests=error -V -R "^physiology_whole_body_taskmaster$"
   WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
   DEPENDS physiology_whole_body_taskmaster_test USES_TERMINAL VERBATIM)
+
+# CELL_METABOLISM/1 (execution credits and generation-bound recycling).
+add_executable(physiology_mitochondria_lysosome_test
+  "${CMAKE_CURRENT_LIST_DIR}/../tests/PHYSIOLOGY_MITOCHONDRIA_LYSOSOME_test.cpp")
+set_target_properties(physiology_mitochondria_lysosome_test PROPERTIES
+  CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO
+  INTERPROCEDURAL_OPTIMIZATION OFF)
+target_compile_options(physiology_mitochondria_lysosome_test PRIVATE /O2 /W4 /permissive-)
+add_dependencies(physiology_mitochondria_lysosome_test WATCHGUARD)
+add_test(NAME physiology_mitochondria_lysosome COMMAND physiology_mitochondria_lysosome_test)
+set_tests_properties(physiology_mitochondria_lysosome PROPERTIES
+  LABELS "ENGINE;PHYSIOLOGY;CELL_METABOLISM;native" TIMEOUT 120)
+add_custom_target(PHYSIOLOGY_MITOCHONDRIA_LYSOSOME
+  COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>"
+    --output-on-failure --no-tests=error -V -R "^physiology_mitochondria_lysosome$"
+  WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+  DEPENDS physiology_mitochondria_lysosome_test USES_TERMINAL VERBATIM)
