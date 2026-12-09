@@ -1,0 +1,13 @@
+# G413 FRESH GATE 03 — literal transcript migration
+
+SPDX-License-Identifier: 0BSD
+
+Status: SOURCE_EQUIVALENCE_PASS; NATIVE_EXECUTION_PENDING; RELEASE=HOLD.
+
+Source retrieval commit e64b03573613eeb6178fd2971420ea94af85c072. Original ci/FRESH-GammaGamma.sh blob 0a9cea633ca0b3fa2cf2b4b7a98776a7765d6289. Gate 01 source ledger blob 6069e3ca71eee76b176415925f005cd713070437. Native include/FRESH_GammaGamma.hpp blob 98e9be0bbad4de6f3718b59b697666d041a2868e, commit 14d85638920bfab02b84b815d4eb1bdf3e914f2d.
+
+Method: retrieve pinned source as text; admit only literal single-quoted echo records without backslash, apostrophe, nonprintable/non-ASCII characters or leading option marker. Ignore source comments and blank lines; recognize exit 42. No shell interpretation or execution. Extract records in original sequence and append one LF per record. No unrecognized operational lines. Read back committed native literal array and compare decoded record strings one by one against the original extraction. 482/482 exact matches, 37916 output bytes, 178 PING, 126 COREAO, 126 ART, 52 other. This compares projected output records, not the full shell file bytes or experimentally observed shell stdout. The original and derived objects have distinct identities.
+
+All 17 wrapper paths at commit 44efd90c14e0df89d8e30ce70f18012aa342b8ab were separately retrieved and their GitHub-reported blob IDs, literal prefix and exec transfer statement matched the native entry table. Direct replay emits 482 records; wrapper replay emits its prefix and 482 records. Successful symbolic replay returns 42 (HOLD). Native extensions: unknown/null path returns 43 without output; sink failure returns 44 and stops. Sink must consume all requested bytes or report failure; a partial external write cannot be undone. No active historical build or deployment operation is migrated or authorized.
+
+Regression commit d96230f3f53ddeccafeaff8f759b795e3e5e31ec adds one direct case, 17 wrapper cases, two invalid entry cases and 482 direct sink failure positions (502 designed cases). Integration commit 44efd90c14e0df89d8e30ce70f18012aa342b8ab registers fresh_gammagamma_replay in opt-in FRESH_QUALIFICATION. Test checks counts, lengths, LF termination and statuses, not independent per-byte golden stream comparison. Native output adapter, independent golden output digest, wrapper prefix failure fixture, native compiler/CTest evidence and prohibited-import qualification remain pending. No claim of CRT-free executable; regression uses normal main startup. No historical source modifications, no POSIX scripts executed, no local repository build performed. Gate 02 native receipts remain pending. Main and frozen PR #410 must remain unchanged.
