@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
 
-// G/SHARP LADDERDI pass 03/09: independent per-bit complement verification.
+// G/SHARP LADDERDI pass 04/09: independent per-bit complement verification.
 // No authentication, encryption, runtime or external dependencies.
 // Initial flags are hypotheses, not native qualification receipts.
 namespace SWE::OCTADI::G_SHARP {
@@ -85,4 +85,17 @@ constexpr bool TRANSFORM(U64 x,unsigned n,U64& out) noexcept{
     if(!WORD(x,y,n))return false;out=y;return true;
 }
 static_assert(WORD(0x1234,0xedcb,16)&&WORD(0,~0ULL,64));
+// LADDERDI: exact little-endian limbs, no discarded high padding.
+template<unsigned N> struct WIDE {static_assert(N>=1&&N<=16);U64 limb[N]{};};
+template<unsigned N> constexpr bool WIDE_CHECK(const WIDE<N>& a,const WIDE<N>& b,unsigned bits) noexcept{
+    if(bits<=64*(N-1)||bits>64*N)return false;
+    for(unsigned i=0;i<N;++i)if(!WORD(a.limb[i],b.limb[i],i+1==N?bits-64*i:64))return false;
+    return true;
+}
+template<unsigned N> constexpr bool LADDERDI(const WIDE<N>& a,unsigned bits,WIDE<N>& out) noexcept{
+    if(bits<=64*(N-1)||bits>64*N)return false;
+    WIDE<N> b{};
+    for(unsigned i=0;i<N;++i)if(!TRANSFORM(a.limb[i],i+1==N?bits-64*i:64,b.limb[i]))return false;
+    if(!WIDE_CHECK(a,b,bits))return false;out=b;return true;
+}
 }
