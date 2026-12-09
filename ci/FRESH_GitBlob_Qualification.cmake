@@ -80,7 +80,7 @@ set_target_properties(jstar_sha256_kat PROPERTIES
   CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO
   INTERPROCEDURAL_OPTIMIZATION OFF)
 target_compile_options(jstar_sha256_kat PRIVATE /O2 /W4 /permissive-)
-target_link_libraries(jstar_sha256_kat PRIVATE kernel32 bcrypt)
+target_link_libraries(jstar_sha256_kat PRIVATE kernel32)
 add_dependencies(jstar_sha256_kat WATCHGUARD)
 set(_kat_root "${_fresh_root}/jstar_sha256")
 file(MAKE_DIRECTORY "${_kat_root}")
@@ -95,6 +95,28 @@ add_test(NAME jstar_sha256_known_answers COMMAND jstar_sha256_kat
   "${_kat_root}/two_block.bin" "${_kat_root}/million_a.bin")
 set_tests_properties(jstar_sha256_known_answers PROPERTIES
   LABELS "JSTAR;FRESH;SHA256;native" TIMEOUT 120)
+option(SWE_JSTAR_COMPARE_CNG "Enable separately admitted CNG comparison" OFF)
+if(SWE_JSTAR_COMPARE_CNG)
+  add_executable(jstar_sha256_crosscheck
+    "${CMAKE_CURRENT_LIST_DIR}/../tests/JSTAR_SHA256_KAT.cpp")
+  set_target_properties(jstar_sha256_crosscheck PROPERTIES
+    CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO
+    INTERPROCEDURAL_OPTIMIZATION OFF)
+  target_compile_definitions(jstar_sha256_crosscheck PRIVATE JSTAR_COMPARE_CNG=1)
+  target_compile_options(jstar_sha256_crosscheck PRIVATE /O2 /W4 /permissive-)
+  target_link_libraries(jstar_sha256_crosscheck PRIVATE kernel32 bcrypt)
+  add_dependencies(jstar_sha256_crosscheck WATCHGUARD)
+  add_test(NAME jstar_sha256_crosscheck COMMAND jstar_sha256_crosscheck
+    "${_kat_root}/empty.bin" "${_kat_root}/abc.bin"
+    "${_kat_root}/two_block.bin" "${_kat_root}/million_a.bin")
+  set_tests_properties(jstar_sha256_crosscheck PROPERTIES
+    LABELS "JSTAR;SHA256;CNG;native" TIMEOUT 120)
+  add_custom_target(JSTAR_SHA256_CNG_COMPARISON
+    COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>"
+      --output-on-failure --no-tests=error -V -R "^jstar_sha256_crosscheck$"
+    WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+    DEPENDS jstar_sha256_crosscheck USES_TERMINAL VERBATIM)
+endif()
 add_custom_target(FRESH_QUALIFICATION
   COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>"
     --output-on-failure --no-tests=error -V -R "^(fresh_(gitblob_(native|historical)|gammagamma_replay)|jstar_native_provenance|jstar_sha256_known_answers)$"
