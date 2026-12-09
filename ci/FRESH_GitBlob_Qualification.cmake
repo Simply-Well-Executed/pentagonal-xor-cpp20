@@ -176,3 +176,45 @@ if(SWE_BOOLEANSTAR_BENCHMARK)
     WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
     DEPENDS booleanstar_sha_benchmark USES_TERMINAL VERBATIM)
 endif()
+
+# Assembly evidence experiment: separate object and listing for each probe.
+option(SWE_BOOLEANSTAR_ASSEMBLY "Enable native x64 assembly and unwind probes" OFF)
+if(SWE_BOOLEANSTAR_ASSEMBLY)
+  if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
+    message(FATAL_ERROR "BOOLEANSTAR|HOLD|x64_required")
+  endif()
+  set(_bsa_root "${CMAKE_CURRENT_BINARY_DIR}/BOOLEANSTAR_assembly")
+  file(MAKE_DIRECTORY "${_bsa_root}")
+  foreach(_id RANGE 1 4)
+    add_library(booleanstar_assembly_${_id} OBJECT
+      "${CMAKE_CURRENT_LIST_DIR}/../tests/BOOLEANSTAR_SHA_Assembly_Probe.cpp")
+    set_target_properties(booleanstar_assembly_${_id} PROPERTIES
+      CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO
+      INTERPROCEDURAL_OPTIMIZATION OFF)
+    target_compile_definitions(booleanstar_assembly_${_id} PRIVATE BOOLEANSTAR_PROBE_ID=${_id})
+    target_compile_options(booleanstar_assembly_${_id} PRIVATE /O2 /W4 /permissive-
+      /FAcs "/Fa${_bsa_root}/probe_${_id}_$<CONFIG>.asm" /GL-)
+    add_dependencies(booleanstar_assembly_${_id} WATCHGUARD)
+  endforeach()
+  add_executable(booleanstar_assembly_receipts
+    "${CMAKE_CURRENT_LIST_DIR}/../tests/BOOLEANSTAR_SHA_Assembly_main.cpp"
+    $<TARGET_OBJECTS:booleanstar_assembly_1>
+    $<TARGET_OBJECTS:booleanstar_assembly_2>
+    $<TARGET_OBJECTS:booleanstar_assembly_3>
+    $<TARGET_OBJECTS:booleanstar_assembly_4>)
+  set_target_properties(booleanstar_assembly_receipts PROPERTIES
+    CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO
+    INTERPROCEDURAL_OPTIMIZATION OFF)
+  target_compile_options(booleanstar_assembly_receipts PRIVATE /O2 /W4 /permissive- /GL-)
+  target_link_options(booleanstar_assembly_receipts PRIVATE /OPT:NOICF /INCREMENTAL:NO)
+  target_link_libraries(booleanstar_assembly_receipts PRIVATE kernel32)
+  add_dependencies(booleanstar_assembly_receipts WATCHGUARD)
+  add_test(NAME booleanstar_assembly_frames COMMAND booleanstar_assembly_receipts)
+  set_tests_properties(booleanstar_assembly_frames PROPERTIES
+    LABELS "BOOLEANSTAR;assembly;native" TIMEOUT 120 RUN_SERIAL TRUE)
+  add_custom_target(BOOLEANSTAR_ASSEMBLY
+    COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>"
+      --output-on-failure --no-tests=error -V -R "^booleanstar_assembly_frames$"
+    WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+    DEPENDS booleanstar_assembly_receipts USES_TERMINAL VERBATIM)
+endif()
