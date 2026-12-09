@@ -232,7 +232,8 @@ inline bool same_digest(const Digest& a,const Digest& b) noexcept {
     for(unsigned i=0;i<20;++i) diff|=unsigned(a.b[i])^unsigned(b.b[i]);
     return diff==0;
 }
-inline Result traverse(const wchar_t* path,const char* expected,U64 n,Held& held,Stamp* first) noexcept {
+template<class Observe>
+inline Result traverse_observe(const wchar_t* path,Held& held,Stamp* first,Observe& observe) noexcept {
     Result r{};
     wchar_t drive[]{path[0],L':',L'\\',0};
     wchar_t volume[64]{}, resolved[64]{}, fs[16]{}, target[512]{};
@@ -307,17 +308,9 @@ inline Result traverse(const wchar_t* path,const char* expected,U64 n,Held& held
         p+=count+1;
     }
     HANDLE file=held.h[held.count-1];
-    r=hash_open_handle(file,expected,n);
+    r=observe(file,first[held.count-1]);
+    r.observation_complete=false;
     if(r.status!=Status::verified&&r.status!=Status::mismatch) return r;
-    LARGE_INTEGER zero{};
-    if(!SetFilePointerEx(file,zero,nullptr,FILE_BEGIN)) {
-        r.status=Status::read_failed;r.win32_error=GetLastError();return r;
-    }
-    Result second=hash_open_handle(file,expected,n);
-    if(second.status!=r.status||second.bytes_read!=r.bytes_read||
-       !same_digest(second.digest,r.digest)||!r.newline.same(second.newline)) {
-        r.status=Status::repeat_mismatch;r.win32_error=second.win32_error;return r;
-    }
     for(unsigned i=0;i<held.count;++i) {
         Stamp now{};
         if(!inspect(held.h[i],i+1<held.count,now)||!stable(first[i],now)) {
@@ -333,7 +326,44 @@ inline Result traverse(const wchar_t* path,const char* expected,U64 n,Held& held
     else r.observation_complete=true;
     return r;
 }
+inline Result traverse(const wchar_t* path,const char* expected,U64 n,Held& held,Stamp* first) noexcept {
+    auto observer=[&](HANDLE file,const Stamp&) noexcept -> Result {
+        Result r{};
+        r=hash_open_handle(file,expected,n);
+        if(r.status!=Status::verified&&r.status!=Status::mismatch) return r;
+        LARGE_INTEGER zero{};
+        if(!SetFilePointerEx(file,zero,nullptr,FILE_BEGIN)) {
+            r.status=Status::read_failed;r.win32_error=GetLastError();return r;
+        }
+        Result second=hash_open_handle(file,expected,n);
+        if(second.status!=r.status||second.bytes_read!=r.bytes_read||
+           !same_digest(second.digest,r.digest)||!r.newline.same(second.newline)) {
+            r.status=Status::repeat_mismatch;r.win32_error=second.win32_error;return r;
+        }
+        return r;
+    };
+    return traverse_observe(path,held,first,observer);
+}
 } // namespace detail
+
+// Borrowed read-only handle and initial stamp remain valid only during callback.
+// Callback returns verified/mismatch solely as a local observation result;
+// the outer custody check and handle closes must also succeed.
+template<class Observe> Result observe_file(const wchar_t* path,Observe& observe) noexcept {
+    Result r{};
+    if(!path) return r;
+    wchar_t snapshot[detail::path_capacity];
+    unsigned i=0;
+    for(;i<detail::path_capacity;++i) {snapshot[i]=path[i];if(!snapshot[i]) break;}
+    if(i==detail::path_capacity||!local_path(snapshot)) {
+        r.status=Status::unsupported_path;return r;
+    }
+    detail::Held held;
+    detail::Stamp stamps[max_handles];
+    r=detail::traverse_observe(snapshot,held,stamps,observe);
+    held.close(r);
+    return r;
+}
 
 // Scoped to trusted offline local NTFS, ordinary drive paths and user-mode
 // filesystem sharing semantics. Not a defense against privileged kernel,
