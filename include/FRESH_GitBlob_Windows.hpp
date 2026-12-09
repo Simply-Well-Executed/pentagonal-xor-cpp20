@@ -24,24 +24,36 @@ struct Result {
     Digest digest{};
     LONG native_status{};
 };
-inline constexpr DWORD buffer_size=16384;
-static_assert(sizeof(DWORD)==4);
+inline constexpr DWORD buffer_size=4096;
+inline constexpr unsigned max_handles=32;
+inline constexpr unsigned max_component=255;
+static_assert(sizeof(DWORD)==4 && sizeof(ULONG)==4 && sizeof(LONG)==4);
+static_assert(sizeof(NTSTATUS)==4 && sizeof(USHORT)==2 && sizeof(wchar_t)==2);
+static_assert(sizeof(LARGE_INTEGER)==8 && sizeof(ACCESS_MASK)==4);
+static_assert(sizeof(HANDLE)==sizeof(void*) && sizeof(ULONG_PTR)==sizeof(void*));
+static_assert(sizeof(void*)==8 || sizeof(void*)==4);
+static_assert(sizeof(UNICODE_STRING)==(sizeof(void*)==8?16:8));
+static_assert(sizeof(OBJECT_ATTRIBUTES)==(sizeof(void*)==8?48:24));
+static_assert(sizeof(IO_STATUS_BLOCK)==2*sizeof(void*));
+static_assert(buffer_size>0 && buffer_size<=0xffffffffu);
 
 // Restrict to ordinary absolute drive paths; no UNC, device namespace,
 // alternate stream, relative segments or slash aliases.
 // Lexical check only; actual custody is established by retained handles.
-inline bool local_path(const wchar_t* p) noexcept {
+inline constexpr bool local_path(const wchar_t* p) noexcept {
     if(!p || !p[0]) return false;
     const wchar_t c=p[0];
     if(!((c>=L'A'&&c<=L'Z')||(c>=L'a'&&c<=L'z'))) return false;
     if(p[1]!=L':' || p[2]!=L'\\' || !p[3]) return false;
+    unsigned depth=0;
     const wchar_t* segment=p+3;
     for(const wchar_t* q=segment;;++q) {
         const wchar_t ch=*q;
+        if(q-segment>max_component) return false;
         if(ch==L':'||ch==L'/'||ch==L'*'||ch==L'?'||ch==L'"'||
            ch==L'<'||ch==L'>'||ch==L'|'||(ch&&ch<32)) return false;
         if(ch==L'\\'||!ch) {
-            if(q==segment || q[-1]==L'.'||q[-1]==L' ') return false;
+            if(q==segment || q-segment>255 || ++depth>=max_handles || q[-1]==L'.'||q[-1]==L' ') return false;
             if(!ch) break;
             segment=q+1;
         }
@@ -118,14 +130,18 @@ inline Result hash_open_handle(HANDLE h,const char* expected,U64 n) noexcept {
 }
 // Each relative open has exactly one component, so there is no uninspected
 // intermediate path. Keep all ancestors open until hashing is complete.
-inline constexpr unsigned max_handles=128;
-inline constexpr unsigned max_component=255;
-using NtOpen = NTSTATUS (NTAPI*)(PHANDLE,ACCESS_MASK,POBJECT_ATTRIBUTES,
-    PIO_STATUS_BLOCK,PLARGE_INTEGER,ULONG,ULONG,ULONG,ULONG,PVOID,ULONG);
+
+// Use the SDK declaration itself, including calling convention.
+using NtOpen = decltype(&NtCreateFile);
+static_assert(max_component* sizeof(wchar_t)<=0xffffu);
+static_assert(max_handles>=2);
+inline constexpr unsigned path_capacity=1024;
+static_assert(path_capacity<=32768);
 inline bool same_text(const wchar_t* a,const wchar_t* b) noexcept {
     return CompareStringOrdinal(a,-1,b,-1,TRUE)==CSTR_EQUAL;
 }
-inline bool guid_root(const wchar_t* s) noexcept {
+inline constexpr bool guid_root(const wchar_t* s) noexcept {
+    if(!s) return false;
     constexpr wchar_t prefix[]=L"\\\\?\\Volume{";
     for(unsigned i=0;i<11;++i) if(s[i]!=prefix[i]) return false;
     for(unsigned i=11;i<47;++i) {
@@ -212,7 +228,7 @@ inline bool same_digest(const Digest& a,const Digest& b) noexcept {
     for(unsigned i=0;i<20;++i) diff|=unsigned(a.b[i])^unsigned(b.b[i]);
     return diff==0;
 }
-inline Result traverse(const wchar_t* path,const char* expected,U64 n,Held& held) noexcept {
+inline Result traverse(const wchar_t* path,const char* expected,U64 n,Held& held,Stamp* first) noexcept {
     Result r{};
     wchar_t drive[]{path[0],L':',L'\\',0};
     wchar_t volume[64]{}, resolved[64]{}, fs[16]{}, target[512]{};
@@ -237,7 +253,6 @@ inline Result traverse(const wchar_t* path,const char* expected,U64 n,Held& held
     // query alone is not proof of locality; GUID + NTFS + fixed root is
     // also required, and every child stays on that volume.
     if(!local_protocol(root)) return r;
-    Stamp first[max_handles];
     if(!inspect(root,true,first[0])) {r.status=Status::custody_failed;return r;}
     HMODULE nt=GetModuleHandleW(L"ntdll.dll");
     auto open=nt?reinterpret_cast<NtOpen>(GetProcAddress(nt,"NtCreateFile")):nullptr;
@@ -267,8 +282,12 @@ inline Result traverse(const wchar_t* path,const char* expected,U64 n,Held& held
         NTSTATUS st=open(&child,access,&oa,&io,nullptr,0,FILE_SHARE_READ,
             open_existing,sync_nonalert|open_reparse|
             (directory?directory_file:non_directory_file),nullptr,0);
-        if(st<0) {
-            r.status=Status::native_open_failed;r.native_status=st;return r;
+        if(st!=0 || !child || child==INVALID_HANDLE_VALUE) {
+            r.status=Status::native_open_failed;r.native_status=st;
+            if(child&&child!=INVALID_HANDLE_VALUE&&!CloseHandle(child)) {
+                r.status=Status::close_failed;r.win32_error=GetLastError();
+            }
+            return r;
         }
         held.add(child);
         Stamp& stamp=first[held.count-1];
@@ -319,17 +338,22 @@ inline Result verify_file(const wchar_t* path,const char* expected,U64 n) noexce
     if(!expected_hex(expected,n)||!path) return r;
     // Caller must keep input memory readable and stable during this copy.
     // A private bounded snapshot prevents subsequent caller-side edits.
-    constexpr unsigned path_capacity=32768;
+    constexpr unsigned path_capacity=detail::path_capacity;
     wchar_t snapshot[path_capacity];
     unsigned i=0;
     for(;i<path_capacity;++i) { snapshot[i]=path[i]; if(!snapshot[i]) break; }
-    if(i==path_capacity||!local_path(snapshot)) {r.status=Status::unsupported_path;return r;}
+    if(i==path_capacity||!local_path(snapshot)) {
+        r.status=Status::unsupported_path;
+        return r;
+    }
     char digest_text[40];
     for(unsigned j=0;j<40;++j) digest_text[j]=expected[j];
-    if(!expected_hex(digest_text,40)) return r;
-    detail::Held held;
-    r=detail::traverse(snapshot,digest_text,40,held);
-    held.close(r);
+    if(expected_hex(digest_text,40)) {
+        detail::Held held;
+        detail::Stamp stamps[detail::max_handles];
+        r=detail::traverse(snapshot,digest_text,40,held,stamps);
+        held.close(r);
+    }
     return r;
 }
 } // namespace FRESH_GitBlob::Windows
