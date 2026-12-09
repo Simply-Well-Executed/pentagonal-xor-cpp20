@@ -155,3 +155,24 @@ add_custom_target(FRESH_QUALIFICATION
 # The executable uses normal MSVC startup, not a certified CRT-free PE.
 # Historical test verifies 24 archived copies, not both historical Git trees.
 # Adversarial filesystem fixtures and CRT-free import qualification remain separate.
+
+# Explicit performance experiment; never a release or correctness gate.
+option(SWE_BOOLEANSTAR_BENCHMARK "Enable native BOOLEANSTAR paired performance experiment" OFF)
+if(SWE_BOOLEANSTAR_BENCHMARK)
+  add_executable(booleanstar_sha_benchmark
+    "${CMAKE_CURRENT_LIST_DIR}/../tests/BOOLEANSTAR_SHA_Benchmark.cpp")
+  set_target_properties(booleanstar_sha_benchmark PROPERTIES
+    CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO
+    INTERPROCEDURAL_OPTIMIZATION OFF)
+  target_compile_options(booleanstar_sha_benchmark PRIVATE /O2 /W4 /permissive-)
+  target_link_libraries(booleanstar_sha_benchmark PRIVATE kernel32)
+  add_dependencies(booleanstar_sha_benchmark WATCHGUARD)
+  add_test(NAME booleanstar_sha_performance COMMAND booleanstar_sha_benchmark)
+  set_tests_properties(booleanstar_sha_performance PROPERTIES
+    LABELS "BOOLEANSTAR;performance;native" TIMEOUT 300 RUN_SERIAL TRUE)
+  add_custom_target(BOOLEANSTAR_PERFORMANCE
+    COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>"
+      --output-on-failure --no-tests=error -V -R "^booleanstar_sha_performance$"
+    WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+    DEPENDS booleanstar_sha_benchmark USES_TERMINAL VERBATIM)
+endif()
