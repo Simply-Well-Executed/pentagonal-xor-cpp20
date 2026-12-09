@@ -490,3 +490,20 @@ add_custom_target(PHYSIOLOGY_MITOCHONDRIA_LYSOSOME
     --output-on-failure --no-tests=error -V -R "^physiology_mitochondria_lysosome$"
   WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
   DEPENDS physiology_mitochondria_lysosome_test USES_TERMINAL VERBATIM)
+
+# CELLULAR_INTEGRITY/1 (existing evidence observers and metabolic custody).
+add_executable(physiology_cellular_integrity_test
+  "${CMAKE_CURRENT_LIST_DIR}/../tests/PHYSIOLOGY_CELLULAR_INTEGRITY_test.cpp")
+set_target_properties(physiology_cellular_integrity_test PROPERTIES
+  CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO
+  INTERPROCEDURAL_OPTIMIZATION OFF)
+target_compile_options(physiology_cellular_integrity_test PRIVATE /O2 /W4 /permissive-)
+add_dependencies(physiology_cellular_integrity_test WATCHGUARD)
+add_test(NAME physiology_cellular_integrity COMMAND physiology_cellular_integrity_test)
+set_tests_properties(physiology_cellular_integrity PROPERTIES
+  LABELS "ENGINE;PHYSIOLOGY;CELLULAR_INTEGRITY;COREAO;native" TIMEOUT 120)
+add_custom_target(PHYSIOLOGY_CELLULAR_INTEGRITY
+  COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>"
+    --output-on-failure --no-tests=error -V -R "^physiology_cellular_integrity$"
+  WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+  DEPENDS physiology_cellular_integrity_test USES_TERMINAL VERBATIM)
