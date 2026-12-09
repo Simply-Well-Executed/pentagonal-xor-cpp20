@@ -162,4 +162,68 @@ template<unsigned N> constexpr STATE EXECUTE(KEY k,const WIDE<N>& source,unsigne
     for(unsigned i=0;i<N;++i)if(expected.limb[i]!=canonical.limb[i])return STATE::CONTRADICTED;
     output=canonical;return STATE::EXACT;
 }
+
+// Migration: canonical record protocol absorbed without changing the fold.
+struct RECORD {const char* data{};U size{};};
+struct RESULT {U folds[8]{};U total{};U transformations{};bool valid{};};
+constexpr bool shape(RECORD r) noexcept {
+    if(!r.data||!r.size||r.size>1024)return false;
+    U field=0,start=0;
+    for(U i=0;i<=r.size;++i){
+        if(i<r.size&&static_cast<B>(r.data[i])>=128)return false;
+        if(i<r.size&&r.data[i]!='|')continue;
+        if(i==start||field>=8)return false;
+        if(field==4){
+            const char* p=r.data+start;U n=i-start;
+            if(!((n==5&&p[0]=='S'&&p[1]=='H'&&p[2]=='O'&&p[3]=='R'&&p[4]=='T')||
+                 (n==4&&p[0]=='L'&&p[1]=='O'&&p[2]=='N'&&p[3]=='G')))return false;
+        }
+        ++field;start=i+1;
+    }
+    return field==8;
+}
+constexpr bool parse(const char* data,U size,RECORD (&rows)[9]) noexcept {
+    if(!data||!size||size>9216)return false;
+    U count=0,start=0;
+    for(U i=0;i<=size;++i){
+        if(i<size&&data[i]!='\n')continue;
+        if(i==size&&start==size)break;
+        if(count==9)return false;
+        U end=i;if(end>start&&data[end-1]=='\r')--end;
+        RECORD r{data+start,end-start};if(!shape(r))return false;
+        rows[count++]=r;start=i+1;
+    }
+    return count==9;
+}
+
+inline constexpr STRATEGY LAYOUT[8][3]={
+    {STRATEGY::TOP,STRATEGY::BOTTOM,STRATEGY::BRIDGE},{STRATEGY::BOTTOM,STRATEGY::TOP,STRATEGY::BRIDGE},
+    {STRATEGY::TOP,STRATEGY::BOTTOM,STRATEGY::BRIDGE},{STRATEGY::TOP,STRATEGY::BRIDGE,STRATEGY::BOTTOM},{STRATEGY::BOTTOM,STRATEGY::TOP,STRATEGY::BRIDGE},
+    {STRATEGY::BOTTOM,STRATEGY::BRIDGE,STRATEGY::TOP},{STRATEGY::BRIDGE,STRATEGY::TOP,STRATEGY::BOTTOM},{STRATEGY::BRIDGE,STRATEGY::BOTTOM,STRATEGY::TOP}};
+constexpr U mix(U a,U b) noexcept{return (a^b)*16777619u;}
+constexpr bool canary() noexcept {
+    B a{},b{};return transform(STRATEGY::TOP,0xdb,a)&&transform(STRATEGY::TOP,0xdf,b)&&a!=b&&(0x24|a)==(0x24|b);
+}
+constexpr RESULT inspect(const RECORD (&rows)[9]) noexcept {
+    for(auto r:rows)if(!shape(r))return {};
+    if(!canary())return {};
+    RESULT out{};out.total=2166136261u;
+    for(U i=0;i<8;++i){
+        U fold=2166136261u;
+        for(U lap=0;lap<255;++lap){
+            auto r=rows[lap%9];
+            for(U j=0;j<r.size;++j){
+                B byte=static_cast<B>(r.data[j]);
+                for(U k=0;k<(i<2?2u:3u);++k){
+                    B b{};if(!transform(LAYOUT[i][k],byte,b)||!QUALIFY(byte,b)||
+                        (0x69^(0x96^b))!=byte)return {};
+                    fold=mix(fold,b);++out.transformations;
+                }
+            }
+        }
+        out.folds[i]=fold;out.total=mix(out.total,fold);
+    }
+    out.valid=true;return out;
+}
+static_assert(canary());
 }
