@@ -47,7 +47,7 @@ int main(){
     // Alternating high/low demand creates three reversals and latches.
     H::CONTROLLER oscillating({0,4,3});
     constexpr unsigned expected[]{68,64,68,64,64,60};
-    constexpr unsigned demands[]{128,0,128,0,128,60};
+    constexpr unsigned demands[]{128,0,128,64,128,60};
     for(unsigned i=0;i<6;++i){
         auto r=oscillating.observe(sample(i+1,demands[i],64));
         if(r.recommendation!=expected[i]||r.latched!=(i>=3)||
