@@ -21,6 +21,9 @@ constexpr bool bounds() noexcept {
 static_assert(bounds());
 int wmain(int argc,wchar_t** argv) {
     if(argc!=4) return 90;
+    // CTest supplies paths using CMake separators; argv is writable.
+    for(int i=1;i<argc;++i)
+        for(wchar_t* p=argv[i];*p;++p) if(*p==L'/') *p=L'\\';
     if(!G::raw_known()||!G::streaming()||!G::rejects()) return 91;
     constexpr char hello[]="ce013625030ba8dba906f756967f9e9ca394464a";
     if(!G::verify(G::hello,6,hello,40)) return 92;
