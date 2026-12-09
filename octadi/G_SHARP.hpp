@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
 
-// G/SHARP LADDERDI pass 04/09: independent per-bit complement verification.
+// G/SHARP LADDERDI pass 05/09: independent per-bit complement verification.
 // No authentication, encryption, runtime or external dependencies.
 // Initial flags are hypotheses, not native qualification receipts.
 namespace SWE::OCTADI::G_SHARP {
@@ -97,5 +97,14 @@ template<unsigned N> constexpr bool LADDERDI(const WIDE<N>& a,unsigned bits,WIDE
     WIDE<N> b{};
     for(unsigned i=0;i<N;++i)if(!TRANSFORM(a.limb[i],i+1==N?bits-64*i:64,b.limb[i]))return false;
     if(!WIDE_CHECK(a,b,bits))return false;out=b;return true;
+}
+// TOPAZ: reversible limb-order orientation, canonical value unchanged.
+template<unsigned N> struct TOPAZ {WIDE<N> physical{};bool reversed{};};
+template<unsigned N> constexpr TOPAZ<N> ORIENT(const WIDE<N>& a,bool reverse) noexcept{
+    TOPAZ<N> t{};t.reversed=reverse;
+    for(unsigned i=0;i<N;++i)t.physical.limb[i]=a.limb[reverse?N-1-i:i];return t;
+}
+template<unsigned N> constexpr WIDE<N> UNORIENT(const TOPAZ<N>& t) noexcept{
+    return ORIENT(t.physical,t.reversed).physical;
 }
 }
