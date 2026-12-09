@@ -439,3 +439,20 @@ add_custom_target(SCHEDULE_INTEGRITY_TASKMASTER
     --output-on-failure --no-tests=error -V -R "^schedule_integrity_taskmaster$"
   WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
   DEPENDS schedule_integrity_taskmaster_test USES_TERMINAL VERBATIM)
+
+# PHYSIOLOGY/RECYCLER/1 (abstract capacity, TASKMASTER integration).
+add_executable(gutbiome_colon_recycler_homeostasis_test
+  "${CMAKE_CURRENT_LIST_DIR}/../tests/GUTBIOME_COLON_RECYCLER_HOMEOSTASIS_test.cpp")
+set_target_properties(gutbiome_colon_recycler_homeostasis_test PROPERTIES
+  CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO
+  INTERPROCEDURAL_OPTIMIZATION OFF)
+target_compile_options(gutbiome_colon_recycler_homeostasis_test PRIVATE /O2 /W4 /permissive-)
+add_dependencies(gutbiome_colon_recycler_homeostasis_test WATCHGUARD)
+add_test(NAME gutbiome_colon_recycler_homeostasis COMMAND gutbiome_colon_recycler_homeostasis_test)
+set_tests_properties(gutbiome_colon_recycler_homeostasis PROPERTIES
+  LABELS "ENGINE;PHYSIOLOGY;RECYCLER;TASKMASTER;native" TIMEOUT 120)
+add_custom_target(GUTBIOME_COLON_RECYCLER_HOMEOSTASIS
+  COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>"
+    --output-on-failure --no-tests=error -V -R "^gutbiome_colon_recycler_homeostasis$"
+  WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+  DEPENDS gutbiome_colon_recycler_homeostasis_test USES_TERMINAL VERBATIM)
