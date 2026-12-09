@@ -34,11 +34,11 @@ file(WRITE "${_fresh_root}/hello.bin" "hello\n")
 if(EXISTS "${_fresh_root}/must_not_exist.bin")
   message(FATAL_ERROR "FRESH|HOLD|missing_fixture_is_present")
 endif()
-string(REPLACE "/" "\\\\" _fresh_native_root "${_fresh_root}")
+# CMake paths use forward slash; the test harness converts them.
 add_test(NAME fresh_gitblob_native
   COMMAND fresh_gitblob_native_test
-    "${_fresh_native_root}\\empty.bin" "${_fresh_native_root}\\hello.bin"
-    "${_fresh_native_root}\\must_not_exist.bin")
+    "${_fresh_root}/empty.bin" "${_fresh_root}/hello.bin"
+    "${_fresh_root}/must_not_exist.bin")
 set_tests_properties(fresh_gitblob_native PROPERTIES
   LABELS "FRESH;GATE02;native" TIMEOUT 60)
 add_custom_target(FRESH_QUALIFICATION
