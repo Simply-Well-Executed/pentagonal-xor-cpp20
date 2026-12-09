@@ -456,3 +456,20 @@ add_custom_target(GUTBIOME_COLON_RECYCLER_HOMEOSTASIS
     --output-on-failure --no-tests=error -V -R "^gutbiome_colon_recycler_homeostasis$"
   WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
   DEPENDS gutbiome_colon_recycler_homeostasis_test USES_TERMINAL VERBATIM)
+
+# WHOLE_BODY/1 (twelve service classes, one global scheduler).
+add_executable(physiology_whole_body_taskmaster_test
+  "${CMAKE_CURRENT_LIST_DIR}/../tests/PHYSIOLOGY_WHOLE_BODY_TASKMASTER_test.cpp")
+set_target_properties(physiology_whole_body_taskmaster_test PROPERTIES
+  CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO
+  INTERPROCEDURAL_OPTIMIZATION OFF)
+target_compile_options(physiology_whole_body_taskmaster_test PRIVATE /O2 /W4 /permissive-)
+add_dependencies(physiology_whole_body_taskmaster_test WATCHGUARD)
+add_test(NAME physiology_whole_body_taskmaster COMMAND physiology_whole_body_taskmaster_test)
+set_tests_properties(physiology_whole_body_taskmaster PROPERTIES
+  LABELS "ENGINE;PHYSIOLOGY;WHOLE_BODY;TASKMASTER;native" TIMEOUT 120)
+add_custom_target(PHYSIOLOGY_WHOLE_BODY_TASKMASTER
+  COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>"
+    --output-on-failure --no-tests=error -V -R "^physiology_whole_body_taskmaster$"
+  WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+  DEPENDS physiology_whole_body_taskmaster_test USES_TERMINAL VERBATIM)
