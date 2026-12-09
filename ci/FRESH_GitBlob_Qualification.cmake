@@ -41,10 +41,23 @@ add_test(NAME fresh_gitblob_native
     "${_fresh_root}/must_not_exist.bin")
 set_tests_properties(fresh_gitblob_native PROPERTIES
   LABELS "FRESH;GATE02;native" TIMEOUT 60)
+add_executable(fresh_gitblob_historical_test
+  "${CMAKE_CURRENT_LIST_DIR}/../tests/FRESH_GitBlob_historical_main.cpp")
+set_target_properties(fresh_gitblob_historical_test PROPERTIES
+  CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO
+  INTERPROCEDURAL_OPTIMIZATION OFF)
+target_compile_options(fresh_gitblob_historical_test PRIVATE /O2 /W4 /permissive-)
+target_link_libraries(fresh_gitblob_historical_test PRIVATE kernel32)
+add_dependencies(fresh_gitblob_historical_test WATCHGUARD)
+add_test(NAME fresh_gitblob_historical
+  COMMAND fresh_gitblob_historical_test "${CMAKE_SOURCE_DIR}")
+set_tests_properties(fresh_gitblob_historical PROPERTIES
+  LABELS "FRESH;GATE02;historical" TIMEOUT 120)
 add_custom_target(FRESH_QUALIFICATION
   COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>"
-    --output-on-failure --no-tests=error -R "^fresh_gitblob_native$"
+    --output-on-failure --no-tests=error -V -R "^fresh_gitblob_(native|historical)$"
   WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
-  DEPENDS fresh_gitblob_native_test USES_TERMINAL VERBATIM)
+  DEPENDS fresh_gitblob_native_test fresh_gitblob_historical_test USES_TERMINAL VERBATIM)
 # The executable uses normal MSVC startup, not a certified CRT-free PE.
-# Historical 24-pair native receipts and adversarial fixtures are separate.
+# Historical test verifies 24 archived copies, not both historical Git trees.
+# Adversarial filesystem fixtures and CRT-free import qualification remain separate.
