@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: 0BSD
+# Opt-in qualification, not release approval.
+if(NOT CMAKE_VERSION VERSION_EQUAL "3.30.0")
+  message(FATAL_ERROR "FRESH|HOLD|requires_exact_CMake_3.30.0")
+endif()
+if(NOT CMAKE_HOST_WIN32 OR NOT WIN32 OR CMAKE_CROSSCOMPILING OR
+   NOT CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+  message(FATAL_ERROR "FRESH|HOLD|native_MSVC_only")
+endif()
+if(NOT BUILD_TESTING)
+  message(FATAL_ERROR "FRESH|HOLD|BUILD_TESTING_required")
+endif()
+if(SWE_STD_FREE_CORE_ONLY)
+  message(FATAL_ERROR "FRESH|HOLD|archive_only_mode_incompatible")
+endif()
+add_executable(fresh_gitblob_native_test
+  "${CMAKE_CURRENT_LIST_DIR}/../tests/FRESH_GitBlob_native_main.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../tests/FRESH_GitBlob_Windows_tests.cpp")
+set_target_properties(fresh_gitblob_native_test PROPERTIES
+  CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO
+  INTERPROCEDURAL_OPTIMIZATION OFF)
+target_compile_options(fresh_gitblob_native_test PRIVATE /O2 /W4 /permissive-)
+target_link_libraries(fresh_gitblob_native_test PRIVATE kernel32)
+add_dependencies(fresh_gitblob_native_test WATCHGUARD)
+# Configuration writes only build-tree fixtures. Refuse in-source configuration.
+if(CMAKE_BINARY_DIR STREQUAL CMAKE_SOURCE_DIR)
+  message(FATAL_ERROR "FRESH|HOLD|out_of_source_build_required")
+endif()
+set(_fresh_root "${CMAKE_CURRENT_BINARY_DIR}/FRESH_gitblob_fixtures")
+file(MAKE_DIRECTORY "${_fresh_root}")
+file(WRITE "${_fresh_root}/empty.bin" "")
+file(WRITE "${_fresh_root}/hello.bin" "hello\n")
+# Never delete a file to manufacture a missing-file result.
+if(EXISTS "${_fresh_root}/must_not_exist.bin")
+  message(FATAL_ERROR "FRESH|HOLD|missing_fixture_is_present")
+endif()
+string(REPLACE "/" "\\\\" _fresh_native_root "${_fresh_root}")
+add_test(NAME fresh_gitblob_native
+  COMMAND fresh_gitblob_native_test
+    "${_fresh_native_root}\\empty.bin" "${_fresh_native_root}\\hello.bin"
+    "${_fresh_native_root}\\must_not_exist.bin")
+set_tests_properties(fresh_gitblob_native PROPERTIES
+  LABELS "FRESH;GATE02;native" TIMEOUT 60)
+add_custom_target(FRESH_QUALIFICATION
+  COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>"
+    --output-on-failure --no-tests=error -R "^fresh_gitblob_native$"
+  WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+  DEPENDS fresh_gitblob_native_test USES_TERMINAL VERBATIM)
+# The executable uses normal MSVC startup, not a certified CRT-free PE.
+# Historical 24-pair native receipts and adversarial fixtures are separate.
