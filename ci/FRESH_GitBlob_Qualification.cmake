@@ -252,3 +252,20 @@ add_custom_target(BOOLEANSTAR_AFFINE
     --output-on-failure --no-tests=error -V -R "^booleanstar_affine_alias$"
   WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
   DEPENDS booleanstar_affine_test USES_TERMINAL VERBATIM)
+
+# Symbolic interval fixtures; no linked instruction evidence implied.
+add_executable(booleanstar_symbolic_index_test
+  "${CMAKE_CURRENT_LIST_DIR}/../tests/BOOLEANSTAR_X64_SymbolicIndex_test.cpp")
+set_target_properties(booleanstar_symbolic_index_test PROPERTIES
+  CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO
+  INTERPROCEDURAL_OPTIMIZATION OFF)
+target_compile_options(booleanstar_symbolic_index_test PRIVATE /O2 /W4 /permissive-)
+add_dependencies(booleanstar_symbolic_index_test WATCHGUARD)
+add_test(NAME booleanstar_symbolic_index COMMAND booleanstar_symbolic_index_test)
+set_tests_properties(booleanstar_symbolic_index PROPERTIES
+  LABELS "BOOLEANSTAR;affine;symbolic;native" TIMEOUT 120)
+add_custom_target(BOOLEANSTAR_SYMBOLIC_INDEX
+  COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>"
+    --output-on-failure --no-tests=error -V -R "^booleanstar_symbolic_index$"
+  WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+  DEPENDS booleanstar_symbolic_index_test USES_TERMINAL VERBATIM)
