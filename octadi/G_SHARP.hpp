@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
 
-// G/SHARP LADDERDI pass 08/09: independent per-bit complement verification.
+// G/SHARP LADDERDI pass 09/09: independent per-bit complement verification.
 // No authentication, encryption, runtime or external dependencies.
 // Initial flags are hypotheses, not native qualification receipts.
 namespace SWE::OCTADI::G_SHARP {
@@ -148,4 +148,18 @@ constexpr unsigned CAPACITY(BUDGET b) noexcept{
     return static_cast<unsigned>(n);
 }
 static_assert(CAPACITY({100,20,2,4,120,100,128})==5);
+// G_SHARP/9: integrated transaction; output published only on exact qualification.
+inline constexpr unsigned LADDERDI_DEPTH=9;
+template<unsigned N> constexpr STATE EXECUTE(KEY k,const WIDE<N>& source,unsigned bits,
+    const TOPAZ<N>& observed,BUDGET budget,WIDE<N>& output) noexcept{
+    if(!VALID(k)||!CAPACITY(budget))return STATE::INVALID;
+    SNAPSHOT<N> snapshot{};
+    if(!snapshot.bind(k,source,bits))return STATE::INVALID;
+    auto canonical=UNORIENT(observed);
+    if(!snapshot.verify(k,canonical))return STATE::CONTRADICTED;
+    WIDE<N> expected{};
+    if(!LADDERDI(source,bits,expected))return STATE::CONTRADICTED;
+    for(unsigned i=0;i<N;++i)if(expected.limb[i]!=canonical.limb[i])return STATE::CONTRADICTED;
+    output=canonical;return STATE::EXACT;
+}
 }
