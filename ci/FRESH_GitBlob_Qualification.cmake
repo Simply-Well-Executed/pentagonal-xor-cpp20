@@ -569,3 +569,11 @@ add_custom_target(OCTADI_G_SHARP
   COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>"
     --output-on-failure --no-tests=error -V -R "^octadi_g_sharp$"
   WORKING_DIRECTORY "${CMAKE_BINARY_DIR}" DEPENDS octadi_g_sharp_test USES_TERMINAL VERBATIM)
+
+add_executable(aerodyne_throwing_239_test "${CMAKE_CURRENT_LIST_DIR}/../tests/AERODYNE_THROWING_239_test.cpp")
+set_target_properties(aerodyne_throwing_239_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO INTERPROCEDURAL_OPTIMIZATION OFF)
+target_compile_options(aerodyne_throwing_239_test PRIVATE /O2 /W4 /permissive-)
+add_dependencies(aerodyne_throwing_239_test WATCHGUARD)
+add_test(NAME aerodyne_throwing_239 COMMAND aerodyne_throwing_239_test)
+set_tests_properties(aerodyne_throwing_239 PROPERTIES LABELS "PHYSICS;AERODYNE;native" TIMEOUT 120)
+add_custom_target(AERODYNE_THROWING_239 COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>" --output-on-failure --no-tests=error -V -R "^aerodyne_throwing_239$" WORKING_DIRECTORY "${CMAKE_BINARY_DIR}" DEPENDS aerodyne_throwing_239_test USES_TERMINAL VERBATIM)
