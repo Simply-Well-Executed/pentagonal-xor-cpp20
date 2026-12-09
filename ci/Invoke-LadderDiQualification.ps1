@@ -56,7 +56,7 @@ $definitions=[ordered]@{
  DoDecaDi='dodecadi/DoDecaDi.pl'
  TriDecaDi='tridecadi/TriDecaDi.ml'
  NonaDi='nonadi/Invoke-NonaDiSelfExclude.ps1'
- OctaDi='octadi/G.py'
+ OctaDi='octadi/G_SHARP.hpp'
 }
 if($Lane -ceq 'All' -or $Lane -ceq 'HeptaDi'){
  $beforeCount=$items.Count
@@ -241,11 +241,8 @@ else{
 if($Lane -ceq 'All' -or $Lane -ceq 'OctaDi'){
  $beforeCount=$items.Count
  try {
-# OCTADI remains separately tested: two runtimes must be locally available.
-$oct=Join-Path $root 'octadi/Invoke-OctaDiGTable.ps1'
-$octResult=Run 'octadi-subgate' (Get-Command pwsh).Source @('-NoLogo','-NoProfile','-NonInteractive','-File',$oct,
- '-RepositoryRoot',$root,'-EvidenceDirectory',(Join-Path $out 'octadi-evidence'))
-Record 'OctaDi' $(if($octResult.Exit -eq 0){'PASS'}else{'HOLD'}) 'PY2_2.7.18_PLUS_PY3' (Hash $oct) 'NOT_BUNDLED' ('exit='+$octResult.Exit)
+# Native CTest receipts must be obtained separately; do not promote retirement.
+Record 'OctaDi' 'HOLD' 'NATIVE_CPP20' (Hash (Join-Path $root 'octadi/G_SHARP.hpp')) 'NOT_BUNDLED' 'native_CTest_evidence_required'
  }catch{
   Write-Host 'LADDERDI|OctaDi|HOLD|lane_exception'
   if($items.Count -eq $beforeCount){Record 'OctaDi' 'HOLD' 'LANE_EXCEPTION' 'NONE' 'NONE' 'see_native_diagnostics'}else{throw}
