@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
 
-// G/SHARP LADDERDI pass 05/09: independent per-bit complement verification.
+// G/SHARP LADDERDI pass 06/09: independent per-bit complement verification.
 // No authentication, encryption, runtime or external dependencies.
 // Initial flags are hypotheses, not native qualification receipts.
 namespace SWE::OCTADI::G_SHARP {
@@ -107,4 +107,20 @@ template<unsigned N> constexpr TOPAZ<N> ORIENT(const WIDE<N>& a,bool reverse) no
 template<unsigned N> constexpr WIDE<N> UNORIENT(const TOPAZ<N>& t) noexcept{
     return ORIENT(t.physical,t.reversed).physical;
 }
+// HYDROSPHERE: reciprocal representation, not arithmetic substitution.
+struct RATIO {U64 north{},south{};bool folded{},valid{};};
+constexpr RATIO FOLD(U64 n,U64 d) noexcept{
+    if(!d)return {};
+    return n&&d/n>=3?RATIO{d,n,true,true}:RATIO{n,d,false,true};
+}
+constexpr RATIO UNFOLD(RATIO r) noexcept{
+    if(!r.valid||!r.south)return {};
+    if(r.folded){
+        if(!r.north||r.north/r.south<3)return {};
+        return {r.south,r.north,false,true};
+    }
+    if(r.north&&r.south/r.north>=3)return {};
+    return r;
+}
+static_assert(UNFOLD(FOLD(1,3)).south==3&&!FOLD(1,0).valid);
 }
