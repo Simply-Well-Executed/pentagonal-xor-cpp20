@@ -105,7 +105,7 @@ jobs:
           . (Join-Path $root 'ci/Excite-Coreao.ps1')
           $receipt=Join-Path $env:RUNNER_TEMP 'ladderdi-qualification/ladderdi-qualification.tsv'
           $map=@{
-            HeptaDi='heptadi/HeptaDiLua3L.lua'; OctaDi='octadi/G.py'
+            HeptaDi='heptadi/HeptaDiLua3L.lua'; OctaDi='octadi/G_SHARP.hpp'
             NonaDi='nonadi/Invoke-NonaDiSelfExclude.ps1'; EnneaDi='enneadi/EnneaDi.rs'
             DecaDi='decadi/DecaDi.go'; UnDecaDi='undecadi/UnDecaDi.asm'
             HenDecaDi='hendecadi/HenDecaDi.R'; DoDecaDi='dodecadi/DoDecaDi.pl'
@@ -243,7 +243,7 @@ jobs:
         shell: pwsh
         run: |
           Write-Host 'LADDERDI|LUA3L=LOCAL_ONLY|RUNTIME_HOLD_IF_MISSING'
-          Write-Host 'LADDERDI|OCTADI=PY2_AND_PY3|EIGHT_G_LAYOUTS'
+          Write-Host 'LADDERDI|OCTADI=NATIVE_CPP20|EIGHT_G_LAYOUTS|EVIDENCE_REQUIRED'
           Write-Host 'LADDERDI|NONADI=NODE_NPM_SELF_EXCLUDE'
           Write-Host 'LADDERDI|ENNEADI=RUST_NATIVE|DECADI=GOOGLE_GO_OFFLINE'
           Write-Host 'LADDERDI|UNDECADI=MASM_DIRECT|HENDECADI=RSTAR|DODECADI=PERL'
