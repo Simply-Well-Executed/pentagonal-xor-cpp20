@@ -337,3 +337,20 @@ add_custom_target(BOOLEANSTAR_CALCI_P3_SYMBOLIC
     --output-on-failure --no-tests=error -V -R "^booleanstar_calci_p3_symbolic$"
   WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
   DEPENDS booleanstar_calci_p3_symbolic_test USES_TERMINAL VERBATIM)
+
+# SUPERMATHALONGA/1 (exploratory, fifteen scalar residual layers).
+add_executable(supermathalonga_test
+  "${CMAKE_CURRENT_LIST_DIR}/../tests/SUPERMATHALONGA_test.cpp")
+set_target_properties(supermathalonga_test PROPERTIES
+  CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO
+  INTERPROCEDURAL_OPTIMIZATION OFF)
+target_compile_options(supermathalonga_test PRIVATE /O2 /W4 /permissive-)
+add_dependencies(supermathalonga_test WATCHGUARD)
+add_test(NAME supermathalonga COMMAND supermathalonga_test)
+set_tests_properties(supermathalonga PROPERTIES
+  LABELS "BOOLEANSTAR;CALCI;P3;SUPERMATHALONGA;native" TIMEOUT 120)
+add_custom_target(SUPERMATHALONGA
+  COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>"
+    --output-on-failure --no-tests=error -V -R "^supermathalonga$"
+  WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+  DEPENDS supermathalonga_test USES_TERMINAL VERBATIM)
