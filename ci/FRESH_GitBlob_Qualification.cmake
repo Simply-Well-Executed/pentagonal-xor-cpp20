@@ -320,3 +320,20 @@ add_custom_target(BOOLEANSTAR_CALCI_P3_EXPERIMENT
     --output-on-failure --no-tests=error -V -R "^booleanstar_calci_p3_experiment$"
   WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
   DEPENDS booleanstar_calci_p3_experiment_test USES_TERMINAL VERBATIM)
+
+# CALCI/P3/SYMBOLIC/1 (exploratory formal generators).
+add_executable(booleanstar_calci_p3_symbolic_test
+  "${CMAKE_CURRENT_LIST_DIR}/../tests/BOOLEANSTAR_CALCI_P3_SYMBOLIC_test.cpp")
+set_target_properties(booleanstar_calci_p3_symbolic_test PROPERTIES
+  CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO
+  INTERPROCEDURAL_OPTIMIZATION OFF)
+target_compile_options(booleanstar_calci_p3_symbolic_test PRIVATE /O2 /W4 /permissive-)
+add_dependencies(booleanstar_calci_p3_symbolic_test WATCHGUARD)
+add_test(NAME booleanstar_calci_p3_symbolic COMMAND booleanstar_calci_p3_symbolic_test)
+set_tests_properties(booleanstar_calci_p3_symbolic PROPERTIES
+  LABELS "BOOLEANSTAR;CALCI;P3;symbolic;native" TIMEOUT 120)
+add_custom_target(BOOLEANSTAR_CALCI_P3_SYMBOLIC
+  COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>"
+    --output-on-failure --no-tests=error -V -R "^booleanstar_calci_p3_symbolic$"
+  WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+  DEPENDS booleanstar_calci_p3_symbolic_test USES_TERMINAL VERBATIM)
