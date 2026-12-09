@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: 0BSD
-#include "../octadi/G.hpp"
+#include "../octadi/G_SHARP.hpp"
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
-namespace G=SWE::OCTADI;
+namespace G=SWE::OCTADI::G_SHARP;
 int wmain(int argc,wchar_t** argv){
     if(argc!=2)return 1;
     HANDLE file=CreateFileW(argv[1],GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
