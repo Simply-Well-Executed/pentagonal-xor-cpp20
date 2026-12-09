@@ -74,11 +74,32 @@ add_dependencies(jstar_native_windows_test WATCHGUARD)
 add_test(NAME jstar_native_provenance COMMAND jstar_native_windows_test)
 set_tests_properties(jstar_native_provenance PROPERTIES
   LABELS "JSTAR;FRESH;native" TIMEOUT 120)
+add_executable(jstar_sha256_kat
+  "${CMAKE_CURRENT_LIST_DIR}/../tests/JSTAR_SHA256_KAT.cpp")
+set_target_properties(jstar_sha256_kat PROPERTIES
+  CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO
+  INTERPROCEDURAL_OPTIMIZATION OFF)
+target_compile_options(jstar_sha256_kat PRIVATE /O2 /W4 /permissive-)
+target_link_libraries(jstar_sha256_kat PRIVATE kernel32 bcrypt)
+add_dependencies(jstar_sha256_kat WATCHGUARD)
+set(_kat_root "${_fresh_root}/jstar_sha256")
+file(MAKE_DIRECTORY "${_kat_root}")
+file(WRITE "${_kat_root}/empty.bin" "")
+file(WRITE "${_kat_root}/abc.bin" "abc")
+file(WRITE "${_kat_root}/two_block.bin" "abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq")
+string(REPEAT "a" 1000000 _kat_million)
+file(WRITE "${_kat_root}/million_a.bin" "${_kat_million}")
+unset(_kat_million)
+add_test(NAME jstar_sha256_known_answers COMMAND jstar_sha256_kat
+  "${_kat_root}/empty.bin" "${_kat_root}/abc.bin"
+  "${_kat_root}/two_block.bin" "${_kat_root}/million_a.bin")
+set_tests_properties(jstar_sha256_known_answers PROPERTIES
+  LABELS "JSTAR;FRESH;SHA256;native" TIMEOUT 120)
 add_custom_target(FRESH_QUALIFICATION
   COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>"
-    --output-on-failure --no-tests=error -V -R "^(fresh_(gitblob_(native|historical)|gammagamma_replay)|jstar_native_provenance)$"
+    --output-on-failure --no-tests=error -V -R "^(fresh_(gitblob_(native|historical)|gammagamma_replay)|jstar_native_provenance|jstar_sha256_known_answers)$"
   WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
-  DEPENDS fresh_gitblob_native_test fresh_gitblob_historical_test fresh_gammagamma_test jstar_native_windows_test USES_TERMINAL VERBATIM)
+  DEPENDS fresh_gitblob_native_test fresh_gitblob_historical_test fresh_gammagamma_test jstar_native_windows_test jstar_sha256_kat USES_TERMINAL VERBATIM)
 # The executable uses normal MSVC startup, not a certified CRT-free PE.
 # Historical test verifies 24 archived copies, not both historical Git trees.
 # Adversarial filesystem fixtures and CRT-free import qualification remain separate.
