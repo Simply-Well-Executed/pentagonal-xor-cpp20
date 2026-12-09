@@ -371,3 +371,20 @@ add_custom_target(BOOLEANSTAR_CALCI_RAMEN_BUNTING
     --output-on-failure --no-tests=error -V -R "^booleanstar_calci_ramen_bunting$"
   WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
   DEPENDS booleanstar_calci_ramen_bunting_test USES_TERMINAL VERBATIM)
+
+# BREBAKING/LADDERDI/1 (full-width unsigned limbs).
+add_executable(booleanstar_calci_brebaking_ladderdi_test
+  "${CMAKE_CURRENT_LIST_DIR}/../tests/BOOLEANSTAR_CALCI_BREBAKING_LADDERDI_test.cpp")
+set_target_properties(booleanstar_calci_brebaking_ladderdi_test PROPERTIES
+  CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO
+  INTERPROCEDURAL_OPTIMIZATION OFF)
+target_compile_options(booleanstar_calci_brebaking_ladderdi_test PRIVATE /O2 /W4 /permissive-)
+add_dependencies(booleanstar_calci_brebaking_ladderdi_test WATCHGUARD)
+add_test(NAME booleanstar_calci_brebaking_ladderdi COMMAND booleanstar_calci_brebaking_ladderdi_test)
+set_tests_properties(booleanstar_calci_brebaking_ladderdi PROPERTIES
+  LABELS "BOOLEANSTAR;CALCI;BREBAKING;LADDERDI;native" TIMEOUT 120)
+add_custom_target(BOOLEANSTAR_CALCI_BREBAKING_LADDERDI
+  COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>"
+    --output-on-failure --no-tests=error -V -R "^booleanstar_calci_brebaking_ladderdi$"
+  WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+  DEPENDS booleanstar_calci_brebaking_ladderdi_test USES_TERMINAL VERBATIM)
