@@ -556,3 +556,16 @@ add_custom_target(OCTADI_G_NATIVE
   COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>"
     --output-on-failure --no-tests=error -V -R "^octadi_g_native$"
   WORKING_DIRECTORY "${CMAKE_BINARY_DIR}" DEPENDS octadi_g_native_test USES_TERMINAL VERBATIM)
+
+# G-SHARP/1: exhaustive byte-domain qualification and independent CHEEK.
+add_executable(octadi_g_sharp_test "${CMAKE_CURRENT_LIST_DIR}/../tests/OCTADI_G_SHARP_test.cpp")
+set_target_properties(octadi_g_sharp_test PROPERTIES CXX_STANDARD 20
+  CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO INTERPROCEDURAL_OPTIMIZATION OFF)
+target_compile_options(octadi_g_sharp_test PRIVATE /O2 /W4 /permissive-)
+add_dependencies(octadi_g_sharp_test WATCHGUARD)
+add_test(NAME octadi_g_sharp COMMAND octadi_g_sharp_test)
+set_tests_properties(octadi_g_sharp PROPERTIES LABELS "OCTADI;G_SHARP;CHEEK;native" TIMEOUT 120)
+add_custom_target(OCTADI_G_SHARP
+  COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>"
+    --output-on-failure --no-tests=error -V -R "^octadi_g_sharp$"
+  WORKING_DIRECTORY "${CMAKE_BINARY_DIR}" DEPENDS octadi_g_sharp_test USES_TERMINAL VERBATIM)
