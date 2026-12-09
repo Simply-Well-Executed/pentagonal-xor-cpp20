@@ -40,9 +40,10 @@ class TASKMASTER {
         }
     }
     // A reference can be retired only when no outstanding work needs it.
-    constexpr bool pinned(REF r) const noexcept {
+    constexpr bool pinned(REF r,unsigned except=0) const noexcept {
         if(!r.generation)return false;
         for(unsigned i=1;i<=LAYER_MAX;++i){
+            if(i==except)continue;
             const auto& l=layers_[i];
             if(l.dirty&&(SAME(l.spec.left,r)||SAME(l.spec.right,r)))return true;
         }
@@ -69,6 +70,10 @@ public:
     }
     // A pending generation is immutable until completion or explicit cancel.
     // Dependencies must already exist; submission does not require readiness.
+    // Only one committed generation per layer is retained by this metadata
+    // kernel. Two references to one layer cannot be used by a B-frame.
+    // Pin-related HOLD may require explicit cancellation of downstream work;
+    // this is not a general deadlock-free scheduler or a payload store.
     [[nodiscard]] constexpr STATE submit(unsigned id,SPEC spec,REF& out) noexcept {
         if(!VALID_LAYER(id)||!spec.deadline||spec.deadline<=now_)return STATE::INVALID;
         auto& l=layers_[id];
@@ -81,7 +86,7 @@ public:
             if(!known(spec.left)||!EMPTY(spec.right))return STATE::INVALID;
             break;
         case FRAME::B_FRAME:
-            if(!known(spec.left)||!known(spec.right)||SAME(spec.left,spec.right))return STATE::INVALID;
+            if(!known(spec.left)||!known(spec.right)||spec.left.layer==spec.right.layer)return STATE::INVALID;
             break;
         default:return STATE::INVALID;
         }
@@ -93,7 +98,7 @@ public:
         auto& l=layers_[ref.layer];
         if(l.generation!=ref.generation||!l.dirty)return STATE::STALE;
         if(l.admitted||!ready(l.spec)||now_>=l.spec.deadline||
-           lease_==~0ULL||pinned({ref.layer,l.committed}))return STATE::HOLD;
+           lease_==~0ULL||pinned({ref.layer,l.committed},ref.layer))return STATE::HOLD;
         if(alive_>=ALIVE_MAX)return STATE::FULL;
         for(unsigned i=0;i<ALIVE_MAX;++i)if(!slots_[i].occupied){
             slots_[i]={ref,++lease_,true};l.admitted=true;++alive_;
@@ -107,7 +112,7 @@ public:
         if(!matches(t))return STATE::STALE;
         auto& l=layers_[t.ref.layer];
         if(!payload_verified||now_>=l.spec.deadline||!ready(l.spec)||
-           pinned({t.ref.layer,l.committed})){
+           pinned({t.ref.layer,l.committed},t.ref.layer)){
             release(t.slot);return STATE::HOLD;
         }
         l.committed=l.generation;l.dirty=false;release(t.slot);
