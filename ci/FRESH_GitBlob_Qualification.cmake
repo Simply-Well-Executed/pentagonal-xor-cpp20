@@ -137,11 +137,21 @@ add_dependencies(booleanstar_sha512_test WATCHGUARD)
 add_test(NAME booleanstar_sha512_equivalence COMMAND booleanstar_sha512_test)
 set_tests_properties(booleanstar_sha512_equivalence PROPERTIES
   LABELS "BOOLEANSTAR;SHA512;FRESH;native" TIMEOUT 120)
+add_executable(booleanstar_sha_topology_test
+  "${CMAKE_CURRENT_LIST_DIR}/../tests/BOOLEANSTAR_SHA_Topology_test.cpp")
+set_target_properties(booleanstar_sha_topology_test PROPERTIES
+  CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO
+  INTERPROCEDURAL_OPTIMIZATION OFF)
+target_compile_options(booleanstar_sha_topology_test PRIVATE /O2 /W4 /permissive-)
+add_dependencies(booleanstar_sha_topology_test WATCHGUARD)
+add_test(NAME booleanstar_sha_topology_equivalence COMMAND booleanstar_sha_topology_test)
+set_tests_properties(booleanstar_sha_topology_equivalence PROPERTIES
+  LABELS "BOOLEANSTAR;SHA256;SHA512;native" TIMEOUT 120)
 add_custom_target(FRESH_QUALIFICATION
   COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>"
-    --output-on-failure --no-tests=error -V -R "^(fresh_(gitblob_(native|historical)|gammagamma_replay)|jstar_native_provenance|jstar_sha256_known_answers|booleanstar_sha256_equivalence|booleanstar_sha512_equivalence)$"
+    --output-on-failure --no-tests=error -V -R "^(fresh_(gitblob_(native|historical)|gammagamma_replay)|jstar_native_provenance|jstar_sha256_known_answers|booleanstar_sha256_equivalence|booleanstar_sha512_equivalence|booleanstar_sha_topology_equivalence)$"
   WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
-  DEPENDS fresh_gitblob_native_test fresh_gitblob_historical_test fresh_gammagamma_test jstar_native_windows_test jstar_sha256_kat booleanstar_sha256_test booleanstar_sha512_test USES_TERMINAL VERBATIM)
+  DEPENDS fresh_gitblob_native_test fresh_gitblob_historical_test fresh_gammagamma_test jstar_native_windows_test jstar_sha256_kat booleanstar_sha256_test booleanstar_sha512_test booleanstar_sha_topology_test USES_TERMINAL VERBATIM)
 # The executable uses normal MSVC startup, not a certified CRT-free PE.
 # Historical test verifies 24 archived copies, not both historical Git trees.
 # Adversarial filesystem fixtures and CRT-free import qualification remain separate.
