@@ -1,10 +1,22 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
-#include "G.hpp"
-// G-SHARP/1: independent per-bit complement verification.
+
+// G/SHARP LADDERDI pass 02/09: independent per-bit complement verification.
 // No authentication, encryption, runtime or external dependencies.
 // Initial flags are hypotheses, not native qualification receipts.
 namespace SWE::OCTADI::G_SHARP {
+using U=unsigned;using B=unsigned char;
+static_assert(sizeof(U)==4&&B(256)==0);
+enum class STRATEGY:U {TOP,BOTTOM,BRIDGE};
+constexpr bool transform(STRATEGY s,int v,B& out) noexcept {
+    if(v<0||v>255)return false;
+    switch(s){
+      case STRATEGY::TOP:out=B(0x96^(0x69^v));return true;
+      case STRATEGY::BOTTOM:out=B(255-v);return true;
+      case STRATEGY::BRIDGE:out=B(v^255);return true;
+      default:return false;
+    }
+}
 inline bool TOP = true;
 inline bool BOTTOM = true;
 inline bool BRIDGE = true;
