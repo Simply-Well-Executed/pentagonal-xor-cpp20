@@ -63,11 +63,22 @@ add_dependencies(fresh_gammagamma_test WATCHGUARD)
 add_test(NAME fresh_gammagamma_replay COMMAND fresh_gammagamma_test)
 set_tests_properties(fresh_gammagamma_replay PROPERTIES
   LABELS "FRESH;GATE03;native" TIMEOUT 60)
+add_executable(jstar_native_windows_test
+  "${CMAKE_CURRENT_LIST_DIR}/../tests/JSTAR_Native_Windows_test.cpp")
+set_target_properties(jstar_native_windows_test PROPERTIES
+  CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO
+  INTERPROCEDURAL_OPTIMIZATION OFF)
+target_compile_options(jstar_native_windows_test PRIVATE /O2 /W4 /permissive-)
+target_link_libraries(jstar_native_windows_test PRIVATE kernel32 bcrypt)
+add_dependencies(jstar_native_windows_test WATCHGUARD)
+add_test(NAME jstar_native_provenance COMMAND jstar_native_windows_test)
+set_tests_properties(jstar_native_provenance PROPERTIES
+  LABELS "JSTAR;FRESH;native" TIMEOUT 120)
 add_custom_target(FRESH_QUALIFICATION
   COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>"
-    --output-on-failure --no-tests=error -V -R "^fresh_(gitblob_(native|historical)|gammagamma_replay)$"
+    --output-on-failure --no-tests=error -V -R "^(fresh_(gitblob_(native|historical)|gammagamma_replay)|jstar_native_provenance)$"
   WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
-  DEPENDS fresh_gitblob_native_test fresh_gitblob_historical_test fresh_gammagamma_test USES_TERMINAL VERBATIM)
+  DEPENDS fresh_gitblob_native_test fresh_gitblob_historical_test fresh_gammagamma_test jstar_native_windows_test USES_TERMINAL VERBATIM)
 # The executable uses normal MSVC startup, not a certified CRT-free PE.
 # Historical test verifies 24 archived copies, not both historical Git trees.
 # Adversarial filesystem fixtures and CRT-free import qualification remain separate.
