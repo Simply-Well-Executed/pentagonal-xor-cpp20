@@ -235,3 +235,20 @@ add_custom_target(BOOLEANSTAR_STACKSLOTS
     --output-on-failure --no-tests=error -V -R "^booleanstar_stackslots_ownership$"
   WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
   DEPENDS booleanstar_stackslots_test USES_TERMINAL VERBATIM)
+
+# Abstract affine address qualification; native decode remains separate.
+add_executable(booleanstar_affine_test
+  "${CMAKE_CURRENT_LIST_DIR}/../tests/BOOLEANSTAR_X64_Affine_test.cpp")
+set_target_properties(booleanstar_affine_test PROPERTIES
+  CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO
+  INTERPROCEDURAL_OPTIMIZATION OFF)
+target_compile_options(booleanstar_affine_test PRIVATE /O2 /W4 /permissive-)
+add_dependencies(booleanstar_affine_test WATCHGUARD)
+add_test(NAME booleanstar_affine_alias COMMAND booleanstar_affine_test)
+set_tests_properties(booleanstar_affine_alias PROPERTIES
+  LABELS "BOOLEANSTAR;affine;native" TIMEOUT 120)
+add_custom_target(BOOLEANSTAR_AFFINE
+  COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>"
+    --output-on-failure --no-tests=error -V -R "^booleanstar_affine_alias$"
+  WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+  DEPENDS booleanstar_affine_test USES_TERMINAL VERBATIM)
