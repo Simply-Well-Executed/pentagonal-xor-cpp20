@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
 
-// G/SHARP LADDERDI pass 02/09: independent per-bit complement verification.
+// G/SHARP LADDERDI pass 03/09: independent per-bit complement verification.
 // No authentication, encryption, runtime or external dependencies.
 // Initial flags are hypotheses, not native qualification receipts.
 namespace SWE::OCTADI::G_SHARP {
@@ -70,4 +70,19 @@ static_assert(QUALIFY(93,162));
 static_assert(QUALIFY(219,36)&&!QUALIFY(219,32));
 static_assert(QUALIFY(0,255)&&QUALIFY(255,0));
 static_assert(!QUALIFY(-1,0)&&!QUALIFY(0,256));
+using U64=unsigned long long;
+static_assert(sizeof(U64)==8&&B(256)==0);
+constexpr bool WIDTH(unsigned n) noexcept{return n>=1&&n<=64;}
+constexpr U64 MASK(unsigned n) noexcept{return !WIDTH(n)?0:n==64?~0ULL:(1ULL<<n)-1;}
+constexpr bool WORD(U64 x,U64 y,unsigned n) noexcept{
+    if(!WIDTH(n)||x>MASK(n)||y>MASK(n))return false;
+    for(unsigned i=0;i<n;++i){if(x%2+y%2!=1)return false;x/=2;y/=2;}
+    return true;
+}
+constexpr bool TRANSFORM(U64 x,unsigned n,U64& out) noexcept{
+    if(!WIDTH(n)||x>MASK(n))return false;
+    U64 y=MASK(n)^x;
+    if(!WORD(x,y,n))return false;out=y;return true;
+}
+static_assert(WORD(0x1234,0xedcb,16)&&WORD(0,~0ULL,64));
 }
