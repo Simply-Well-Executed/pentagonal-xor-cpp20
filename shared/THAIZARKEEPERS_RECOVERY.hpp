@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+
 #pragma once
 #include "OPTIMAL_NATIVE_SAVE.hpp"
 namespace DAVINCI::OPTIMAL::RECOVERY {
