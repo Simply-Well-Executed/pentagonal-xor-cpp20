@@ -286,3 +286,302 @@ add_custom_target(BOOLEANSTAR_CONGRUENCE
     --output-on-failure --no-tests=error -V -R "^booleanstar_congruence$"
   WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
   DEPENDS booleanstar_congruence_test USES_TERMINAL VERBATIM)
+
+# THEORYMID/GOLD/P3/1; frozen GOLD/ROUTE/1 source unchanged.
+add_executable(booleanstar_theorymid_gold_test
+  "${CMAKE_CURRENT_LIST_DIR}/../tests/BOOLEANSTAR_CALCI_THEORYMID_GOLD_test.cpp")
+set_target_properties(booleanstar_theorymid_gold_test PROPERTIES
+  CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO
+  INTERPROCEDURAL_OPTIMIZATION OFF)
+target_compile_options(booleanstar_theorymid_gold_test PRIVATE /O2 /W4 /permissive-)
+add_dependencies(booleanstar_theorymid_gold_test WATCHGUARD)
+add_test(NAME booleanstar_theorymid_gold COMMAND booleanstar_theorymid_gold_test)
+set_tests_properties(booleanstar_theorymid_gold PROPERTIES
+  LABELS "BOOLEANSTAR;THEORYMID;P3;native" TIMEOUT 120)
+add_custom_target(BOOLEANSTAR_THEORYMID_GOLD
+  COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>"
+    --output-on-failure --no-tests=error -V -R "^booleanstar_theorymid_gold$"
+  WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+  DEPENDS booleanstar_theorymid_gold_test USES_TERMINAL VERBATIM)
+
+# CALCI/P3/GEOMETRIC_FRACTION/1 (exploratory).
+add_executable(booleanstar_calci_p3_experiment_test
+  "${CMAKE_CURRENT_LIST_DIR}/../tests/BOOLEANSTAR_CALCI_P3_EXPERIMENT_test.cpp")
+set_target_properties(booleanstar_calci_p3_experiment_test PROPERTIES
+  CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO
+  INTERPROCEDURAL_OPTIMIZATION OFF)
+target_compile_options(booleanstar_calci_p3_experiment_test PRIVATE /O2 /W4 /permissive-)
+add_dependencies(booleanstar_calci_p3_experiment_test WATCHGUARD)
+add_test(NAME booleanstar_calci_p3_experiment COMMAND booleanstar_calci_p3_experiment_test)
+set_tests_properties(booleanstar_calci_p3_experiment PROPERTIES
+  LABELS "BOOLEANSTAR;CALCI;P3;native" TIMEOUT 120)
+add_custom_target(BOOLEANSTAR_CALCI_P3_EXPERIMENT
+  COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>"
+    --output-on-failure --no-tests=error -V -R "^booleanstar_calci_p3_experiment$"
+  WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+  DEPENDS booleanstar_calci_p3_experiment_test USES_TERMINAL VERBATIM)
+
+# CALCI/P3/SYMBOLIC/1 (exploratory formal generators).
+add_executable(booleanstar_calci_p3_symbolic_test
+  "${CMAKE_CURRENT_LIST_DIR}/../tests/BOOLEANSTAR_CALCI_P3_SYMBOLIC_test.cpp")
+set_target_properties(booleanstar_calci_p3_symbolic_test PROPERTIES
+  CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO
+  INTERPROCEDURAL_OPTIMIZATION OFF)
+target_compile_options(booleanstar_calci_p3_symbolic_test PRIVATE /O2 /W4 /permissive-)
+add_dependencies(booleanstar_calci_p3_symbolic_test WATCHGUARD)
+add_test(NAME booleanstar_calci_p3_symbolic COMMAND booleanstar_calci_p3_symbolic_test)
+set_tests_properties(booleanstar_calci_p3_symbolic PROPERTIES
+  LABELS "BOOLEANSTAR;CALCI;P3;symbolic;native" TIMEOUT 120)
+add_custom_target(BOOLEANSTAR_CALCI_P3_SYMBOLIC
+  COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>"
+    --output-on-failure --no-tests=error -V -R "^booleanstar_calci_p3_symbolic$"
+  WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+  DEPENDS booleanstar_calci_p3_symbolic_test USES_TERMINAL VERBATIM)
+
+# SUPERMATHALONGA/1 (exploratory, fifteen scalar residual layers).
+add_executable(supermathalonga_test
+  "${CMAKE_CURRENT_LIST_DIR}/../tests/SUPERMATHALONGA_test.cpp")
+set_target_properties(supermathalonga_test PROPERTIES
+  CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO
+  INTERPROCEDURAL_OPTIMIZATION OFF)
+target_compile_options(supermathalonga_test PRIVATE /O2 /W4 /permissive-)
+add_dependencies(supermathalonga_test WATCHGUARD)
+add_test(NAME supermathalonga COMMAND supermathalonga_test)
+set_tests_properties(supermathalonga PROPERTIES
+  LABELS "BOOLEANSTAR;CALCI;P3;SUPERMATHALONGA;native" TIMEOUT 120)
+add_custom_target(SUPERMATHALONGA
+  COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>"
+    --output-on-failure --no-tests=error -V -R "^supermathalonga$"
+  WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+  DEPENDS supermathalonga_test USES_TERMINAL VERBATIM)
+
+# RAMEN/BUNTING/1 (exploratory numerator projection).
+add_executable(booleanstar_calci_ramen_bunting_test
+  "${CMAKE_CURRENT_LIST_DIR}/../tests/BOOLEANSTAR_CALCI_RAMEN_BUNTING_test.cpp")
+set_target_properties(booleanstar_calci_ramen_bunting_test PROPERTIES
+  CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO
+  INTERPROCEDURAL_OPTIMIZATION OFF)
+target_compile_options(booleanstar_calci_ramen_bunting_test PRIVATE /O2 /W4 /permissive-)
+add_dependencies(booleanstar_calci_ramen_bunting_test WATCHGUARD)
+add_test(NAME booleanstar_calci_ramen_bunting COMMAND booleanstar_calci_ramen_bunting_test)
+set_tests_properties(booleanstar_calci_ramen_bunting PROPERTIES
+  LABELS "BOOLEANSTAR;CALCI;RAMEN;BUNTING;native" TIMEOUT 120)
+add_custom_target(BOOLEANSTAR_CALCI_RAMEN_BUNTING
+  COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>"
+    --output-on-failure --no-tests=error -V -R "^booleanstar_calci_ramen_bunting$"
+  WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+  DEPENDS booleanstar_calci_ramen_bunting_test USES_TERMINAL VERBATIM)
+
+# BREBAKING/LADDERDI/1 (full-width unsigned limbs).
+add_executable(booleanstar_calci_brebaking_ladderdi_test
+  "${CMAKE_CURRENT_LIST_DIR}/../tests/BOOLEANSTAR_CALCI_BREBAKING_LADDERDI_test.cpp")
+set_target_properties(booleanstar_calci_brebaking_ladderdi_test PROPERTIES
+  CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO
+  INTERPROCEDURAL_OPTIMIZATION OFF)
+target_compile_options(booleanstar_calci_brebaking_ladderdi_test PRIVATE /O2 /W4 /permissive-)
+add_dependencies(booleanstar_calci_brebaking_ladderdi_test WATCHGUARD)
+add_test(NAME booleanstar_calci_brebaking_ladderdi COMMAND booleanstar_calci_brebaking_ladderdi_test)
+set_tests_properties(booleanstar_calci_brebaking_ladderdi PROPERTIES
+  LABELS "BOOLEANSTAR;CALCI;BREBAKING;LADDERDI;native" TIMEOUT 120)
+add_custom_target(BOOLEANSTAR_CALCI_BREBAKING_LADDERDI
+  COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>"
+    --output-on-failure --no-tests=error -V -R "^booleanstar_calci_brebaking_ladderdi$"
+  WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+  DEPENDS booleanstar_calci_brebaking_ladderdi_test USES_TERMINAL VERBATIM)
+
+# RAMEN/LADDERDI/DIVISION/1 (full-width unsigned operands).
+add_executable(booleanstar_calci_ladderdi_ramen_division_test
+  "${CMAKE_CURRENT_LIST_DIR}/../tests/BOOLEANSTAR_CALCI_LADDERDI_RAMEN_DIVISION_test.cpp")
+set_target_properties(booleanstar_calci_ladderdi_ramen_division_test PROPERTIES
+  CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO
+  INTERPROCEDURAL_OPTIMIZATION OFF)
+target_compile_options(booleanstar_calci_ladderdi_ramen_division_test PRIVATE /O2 /W4 /permissive-)
+add_dependencies(booleanstar_calci_ladderdi_ramen_division_test WATCHGUARD)
+add_test(NAME booleanstar_calci_ladderdi_ramen_division COMMAND booleanstar_calci_ladderdi_ramen_division_test)
+set_tests_properties(booleanstar_calci_ladderdi_ramen_division PROPERTIES
+  LABELS "BOOLEANSTAR;CALCI;RAMEN;LADDERDI;native" TIMEOUT 120)
+add_custom_target(BOOLEANSTAR_CALCI_LADDERDI_RAMEN_DIVISION
+  COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>"
+    --output-on-failure --no-tests=error -V -R "^booleanstar_calci_ladderdi_ramen_division$"
+  WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+  DEPENDS booleanstar_calci_ladderdi_ramen_division_test USES_TERMINAL VERBATIM)
+
+# LADDERDI/MULTIPLY/1 (full widening unsigned products).
+add_executable(booleanstar_calci_ladderdi_multiplication_test
+  "${CMAKE_CURRENT_LIST_DIR}/../tests/BOOLEANSTAR_CALCI_LADDERDI_MULTIPLICATION_test.cpp")
+set_target_properties(booleanstar_calci_ladderdi_multiplication_test PROPERTIES
+  CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO
+  INTERPROCEDURAL_OPTIMIZATION OFF)
+target_compile_options(booleanstar_calci_ladderdi_multiplication_test PRIVATE /O2 /W4 /permissive-)
+add_dependencies(booleanstar_calci_ladderdi_multiplication_test WATCHGUARD)
+add_test(NAME booleanstar_calci_ladderdi_multiplication COMMAND booleanstar_calci_ladderdi_multiplication_test)
+set_tests_properties(booleanstar_calci_ladderdi_multiplication PROPERTIES
+  LABELS "BOOLEANSTAR;CALCI;BREBAKING;LADDERDI;native" TIMEOUT 120)
+add_custom_target(BOOLEANSTAR_CALCI_LADDERDI_MULTIPLICATION
+  COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>"
+    --output-on-failure --no-tests=error -V -R "^booleanstar_calci_ladderdi_multiplication$"
+  WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+  DEPENDS booleanstar_calci_ladderdi_multiplication_test USES_TERMINAL VERBATIM)
+
+# TASKMASTER/1 (single-owner ALIVE128, 4094 layers).
+add_executable(schedule_integrity_taskmaster_test
+  "${CMAKE_CURRENT_LIST_DIR}/../tests/SCHEDULE_INTEGRITY_TASKMASTER_test.cpp")
+set_target_properties(schedule_integrity_taskmaster_test PROPERTIES
+  CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO
+  INTERPROCEDURAL_OPTIMIZATION OFF)
+target_compile_options(schedule_integrity_taskmaster_test PRIVATE /O2 /W4 /permissive-)
+add_dependencies(schedule_integrity_taskmaster_test WATCHGUARD)
+add_test(NAME schedule_integrity_taskmaster COMMAND schedule_integrity_taskmaster_test)
+set_tests_properties(schedule_integrity_taskmaster PROPERTIES
+  LABELS "ENGINE;TASKMASTER;ALIVE128;native" TIMEOUT 120)
+add_custom_target(SCHEDULE_INTEGRITY_TASKMASTER
+  COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>"
+    --output-on-failure --no-tests=error -V -R "^schedule_integrity_taskmaster$"
+  WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+  DEPENDS schedule_integrity_taskmaster_test USES_TERMINAL VERBATIM)
+
+# PHYSIOLOGY/RECYCLER/1 (abstract capacity, TASKMASTER integration).
+add_executable(gutbiome_colon_recycler_homeostasis_test
+  "${CMAKE_CURRENT_LIST_DIR}/../tests/GUTBIOME_COLON_RECYCLER_HOMEOSTASIS_test.cpp")
+set_target_properties(gutbiome_colon_recycler_homeostasis_test PROPERTIES
+  CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO
+  INTERPROCEDURAL_OPTIMIZATION OFF)
+target_compile_options(gutbiome_colon_recycler_homeostasis_test PRIVATE /O2 /W4 /permissive-)
+add_dependencies(gutbiome_colon_recycler_homeostasis_test WATCHGUARD)
+add_test(NAME gutbiome_colon_recycler_homeostasis COMMAND gutbiome_colon_recycler_homeostasis_test)
+set_tests_properties(gutbiome_colon_recycler_homeostasis PROPERTIES
+  LABELS "ENGINE;PHYSIOLOGY;RECYCLER;TASKMASTER;native" TIMEOUT 120)
+add_custom_target(GUTBIOME_COLON_RECYCLER_HOMEOSTASIS
+  COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>"
+    --output-on-failure --no-tests=error -V -R "^gutbiome_colon_recycler_homeostasis$"
+  WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+  DEPENDS gutbiome_colon_recycler_homeostasis_test USES_TERMINAL VERBATIM)
+
+# WHOLE_BODY/1 (twelve service classes, one global scheduler).
+add_executable(physiology_whole_body_taskmaster_test
+  "${CMAKE_CURRENT_LIST_DIR}/../tests/PHYSIOLOGY_WHOLE_BODY_TASKMASTER_test.cpp")
+set_target_properties(physiology_whole_body_taskmaster_test PROPERTIES
+  CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO
+  INTERPROCEDURAL_OPTIMIZATION OFF)
+target_compile_options(physiology_whole_body_taskmaster_test PRIVATE /O2 /W4 /permissive-)
+add_dependencies(physiology_whole_body_taskmaster_test WATCHGUARD)
+add_test(NAME physiology_whole_body_taskmaster COMMAND physiology_whole_body_taskmaster_test)
+set_tests_properties(physiology_whole_body_taskmaster PROPERTIES
+  LABELS "ENGINE;PHYSIOLOGY;WHOLE_BODY;TASKMASTER;native" TIMEOUT 120)
+add_custom_target(PHYSIOLOGY_WHOLE_BODY_TASKMASTER
+  COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>"
+    --output-on-failure --no-tests=error -V -R "^physiology_whole_body_taskmaster$"
+  WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+  DEPENDS physiology_whole_body_taskmaster_test USES_TERMINAL VERBATIM)
+
+# CELL_METABOLISM/1 (execution credits and generation-bound recycling).
+add_executable(physiology_mitochondria_lysosome_test
+  "${CMAKE_CURRENT_LIST_DIR}/../tests/PHYSIOLOGY_MITOCHONDRIA_LYSOSOME_test.cpp")
+set_target_properties(physiology_mitochondria_lysosome_test PROPERTIES
+  CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO
+  INTERPROCEDURAL_OPTIMIZATION OFF)
+target_compile_options(physiology_mitochondria_lysosome_test PRIVATE /O2 /W4 /permissive-)
+add_dependencies(physiology_mitochondria_lysosome_test WATCHGUARD)
+add_test(NAME physiology_mitochondria_lysosome COMMAND physiology_mitochondria_lysosome_test)
+set_tests_properties(physiology_mitochondria_lysosome PROPERTIES
+  LABELS "ENGINE;PHYSIOLOGY;CELL_METABOLISM;native" TIMEOUT 120)
+add_custom_target(PHYSIOLOGY_MITOCHONDRIA_LYSOSOME
+  COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>"
+    --output-on-failure --no-tests=error -V -R "^physiology_mitochondria_lysosome$"
+  WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+  DEPENDS physiology_mitochondria_lysosome_test USES_TERMINAL VERBATIM)
+
+# CELLULAR_INTEGRITY/1 (existing evidence observers and metabolic custody).
+add_executable(physiology_cellular_integrity_test
+  "${CMAKE_CURRENT_LIST_DIR}/../tests/PHYSIOLOGY_CELLULAR_INTEGRITY_test.cpp")
+set_target_properties(physiology_cellular_integrity_test PROPERTIES
+  CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO
+  INTERPROCEDURAL_OPTIMIZATION OFF)
+target_compile_options(physiology_cellular_integrity_test PRIVATE /O2 /W4 /permissive-)
+add_dependencies(physiology_cellular_integrity_test WATCHGUARD)
+add_test(NAME physiology_cellular_integrity COMMAND physiology_cellular_integrity_test)
+set_tests_properties(physiology_cellular_integrity PROPERTIES
+  LABELS "ENGINE;PHYSIOLOGY;CELLULAR_INTEGRITY;COREAO;native" TIMEOUT 120)
+add_custom_target(PHYSIOLOGY_CELLULAR_INTEGRITY
+  COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>"
+    --output-on-failure --no-tests=error -V -R "^physiology_cellular_integrity$"
+  WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+  DEPENDS physiology_cellular_integrity_test USES_TERMINAL VERBATIM)
+
+# CELLULAR_INTEGRITY/2 (independent byte oracle and positive secretory route).
+add_executable(physiology_cellular_payload_test
+  "${CMAKE_CURRENT_LIST_DIR}/../tests/PHYSIOLOGY_CELLULAR_PAYLOAD_test.cpp")
+set_target_properties(physiology_cellular_payload_test PROPERTIES
+  CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO
+  INTERPROCEDURAL_OPTIMIZATION OFF)
+target_compile_options(physiology_cellular_payload_test PRIVATE /O2 /W4 /permissive-)
+add_dependencies(physiology_cellular_payload_test WATCHGUARD)
+add_test(NAME physiology_cellular_payload COMMAND physiology_cellular_payload_test)
+set_tests_properties(physiology_cellular_payload PROPERTIES
+  LABELS "ENGINE;PHYSIOLOGY;CELLULAR_INTEGRITY;GOLGEYE;native" TIMEOUT 120)
+add_custom_target(PHYSIOLOGY_CELLULAR_PAYLOAD
+  COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>"
+    --output-on-failure --no-tests=error -V -R "^physiology_cellular_payload$"
+  WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+  DEPENDS physiology_cellular_payload_test USES_TERMINAL VERBATIM)
+
+# THYROID/1 (advisory controller, synthetic closed-loop qualification).
+add_executable(physiology_thyroid_regulation_test
+  "${CMAKE_CURRENT_LIST_DIR}/../tests/PHYSIOLOGY_THYROID_REGULATION_test.cpp")
+set_target_properties(physiology_thyroid_regulation_test PROPERTIES
+  CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO
+  INTERPROCEDURAL_OPTIMIZATION OFF)
+target_compile_options(physiology_thyroid_regulation_test PRIVATE /O2 /W4 /permissive-)
+add_dependencies(physiology_thyroid_regulation_test WATCHGUARD)
+add_test(NAME physiology_thyroid_regulation COMMAND physiology_thyroid_regulation_test)
+set_tests_properties(physiology_thyroid_regulation PROPERTIES
+  LABELS "ENGINE;PHYSIOLOGY;THYROID;native" TIMEOUT 120)
+add_custom_target(PHYSIOLOGY_THYROID_REGULATION
+  COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>"
+    --output-on-failure --no-tests=error -V -R "^physiology_thyroid_regulation$"
+  WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+  DEPENDS physiology_thyroid_regulation_test USES_TERMINAL VERBATIM)
+
+# OCTADI-G-NATIVE-002: local canonical input, independent known answers.
+add_executable(octadi_g_native_test "${CMAKE_CURRENT_LIST_DIR}/../tests/OCTADI_G_NATIVE_test.cpp")
+set_target_properties(octadi_g_native_test PROPERTIES CXX_STANDARD 20
+  CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO INTERPROCEDURAL_OPTIMIZATION OFF)
+target_compile_options(octadi_g_native_test PRIVATE /O2 /W4 /permissive-)
+target_link_libraries(octadi_g_native_test PRIVATE kernel32)
+add_dependencies(octadi_g_native_test WATCHGUARD)
+add_test(NAME octadi_g_native COMMAND octadi_g_native_test
+  "${CMAKE_CURRENT_LIST_DIR}/../pentadi/PentaDiC11BranchRecords.reference.tsv")
+set_tests_properties(octadi_g_native PROPERTIES LABELS "OCTADI;IRON;native" TIMEOUT 120)
+add_custom_target(OCTADI_G_NATIVE
+  COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>"
+    --output-on-failure --no-tests=error -V -R "^octadi_g_native$"
+  WORKING_DIRECTORY "${CMAKE_BINARY_DIR}" DEPENDS octadi_g_native_test USES_TERMINAL VERBATIM)
+
+# G-SHARP/1: exhaustive byte-domain qualification and independent CHEEK.
+add_executable(octadi_g_sharp_test "${CMAKE_CURRENT_LIST_DIR}/../tests/OCTADI_G_SHARP_test.cpp")
+set_target_properties(octadi_g_sharp_test PROPERTIES CXX_STANDARD 20
+  CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO INTERPROCEDURAL_OPTIMIZATION OFF)
+target_compile_options(octadi_g_sharp_test PRIVATE /O2 /W4 /permissive-)
+add_dependencies(octadi_g_sharp_test WATCHGUARD)
+add_test(NAME octadi_g_sharp COMMAND octadi_g_sharp_test)
+set_tests_properties(octadi_g_sharp PROPERTIES LABELS "OCTADI;G_SHARP;CHEEK;native" TIMEOUT 120)
+add_custom_target(OCTADI_G_SHARP
+  COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>"
+    --output-on-failure --no-tests=error -V -R "^octadi_g_sharp$"
+  WORKING_DIRECTORY "${CMAKE_BINARY_DIR}" DEPENDS octadi_g_sharp_test USES_TERMINAL VERBATIM)
+
+add_executable(aerodyne_throwing_239_test "${CMAKE_CURRENT_LIST_DIR}/../tests/AERODYNE_THROWING_239_test.cpp")
+set_target_properties(aerodyne_throwing_239_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO INTERPROCEDURAL_OPTIMIZATION OFF)
+target_compile_options(aerodyne_throwing_239_test PRIVATE /O2 /W4 /permissive-)
+add_dependencies(aerodyne_throwing_239_test WATCHGUARD)
+add_test(NAME aerodyne_throwing_239 COMMAND aerodyne_throwing_239_test)
+set_tests_properties(aerodyne_throwing_239 PROPERTIES LABELS "PHYSICS;AERODYNE;native" TIMEOUT 120)
+add_custom_target(AERODYNE_THROWING_239 COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>" --output-on-failure --no-tests=error -V -R "^aerodyne_throwing_239$" WORKING_DIRECTORY "${CMAKE_BINARY_DIR}" DEPENDS aerodyne_throwing_239_test USES_TERMINAL VERBATIM)
+
+add_executable(aerodyne_convergence_239_test "${CMAKE_CURRENT_LIST_DIR}/../tests/AERODYNE_CONVERGENCE_239_test.cpp")
+set_target_properties(aerodyne_convergence_239_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO INTERPROCEDURAL_OPTIMIZATION OFF)
+target_compile_options(aerodyne_convergence_239_test PRIVATE /O2 /W4 /permissive-)
+add_dependencies(aerodyne_convergence_239_test WATCHGUARD)
+add_test(NAME aerodyne_convergence_239 COMMAND aerodyne_convergence_239_test)
+set_tests_properties(aerodyne_convergence_239 PROPERTIES LABELS "PHYSICS;AERODYNE;native" TIMEOUT 120)
+add_custom_target(AERODYNE_CONVERGENCE_239 COMMAND "${CMAKE_CTEST_COMMAND}" --build-config "$<CONFIG>" --output-on-failure --no-tests=error -V -R "^aerodyne_convergence_239$" WORKING_DIRECTORY "${CMAKE_BINARY_DIR}" DEPENDS aerodyne_convergence_239_test USES_TERMINAL VERBATIM)

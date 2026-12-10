@@ -87,7 +87,7 @@ for([int]$n=1;$n -le 255;$n++){
 # Cross-language entries are HOLD unless separately qualified by LadderDi.
 $lanes=@(
   'HeptaDi|Lua 3.2.2|heptadi/HeptaDiLua3L.lua|HOLD_UNTESTED',
-  'OctaDi|Python 2.7.18 and independent Python 3|octadi/G.py|HOLD_UNTESTED',
+  'OctaDi|Native C++20|octadi/G_SHARP.hpp|HOLD_UNTESTED',
   'NonaDi|Node/npm|nonadi/Invoke-NonaDiSelfExclude.ps1|SELF_EXCLUDE',
   'EnneaDi|native rustc O2|enneadi/EnneaDi.rs|HOLD_UNTESTED',
   'DecaDi|Go direct from Google only|decadi/DecaDi.go|HOLD_UNTESTED',
