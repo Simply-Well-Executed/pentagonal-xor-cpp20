@@ -6,13 +6,13 @@ Permission to use, copy, modify, and/or distribute this software for any purpose
 THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 */
 // SPDX-License-Identifier: 0BSD
-#include "../shared/GLONASS_COOKING11_OZZUS_GEOMETRY.hpp"
-namespace O=GLONASS::COOKING11::OZZUS;
-namespace G=O::GEOMETRY;
+#include "../shared/GLONASS_COOKING11_T_GEOMETRY.hpp"
+namespace T=GLONASS::COOKING11::T;
+namespace G=T::GEOMETRY;
 constexpr bool CHECK() noexcept {
- constexpr O::K::BINDING b{23,1,7,9};
- O::J::RECORD r{};r.custody={23,1,7};
- O::STATE s{};if(!O::BEGIN(s,b,r,{2,80,true})||!O::SEEK(s,r,b,56))return false;
+ constexpr T::K::BINDING b{23,1,7,9};
+ T::J::RECORD r{};r.custody={23,1,7};
+ T::STATE s{};if(!T::BEGIN(s,b,r,{2,80,true})||!T::SEEK(s,r,b,56))return false;
  auto v=G::PROJECT({G::vertices[4],s.clock,s.seam});
  if(!G::BIND(v,s,r,b))return false;
  auto bad=v;bad.time.tock++;if(G::BIND(bad,s,r,b))return false;
