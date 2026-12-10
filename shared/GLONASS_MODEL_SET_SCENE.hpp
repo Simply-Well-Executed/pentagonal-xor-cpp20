@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "NEVERSTARGON.hpp"
+#include "GLONASS_DRAVENSONGRIDGE.hpp"
 // Experimental assistive spatial calculator. Not qualified for device actuation.
 namespace GLONASS::MODEL_SET_SCENE {
 using I = long long;
@@ -181,6 +182,118 @@ constexpr bool MESH_FIXTURES() noexcept {
 }
 static_assert(MESH_FIXTURES(),"NEVERSTARGON immutable mesh custody failure");
 
+// Independent symbolic and coordinate channels. Neither determines the other.
+// The backwards GOLDFOLD direction is a proposal for the four-station adapter;
+// it is not a geometric interpretation of the RATIJEWLA rational descriptor.
+namespace SYMBOLIC = ::GLONASS::DRAVENSONGRIDGE;
+constexpr bool SAME(SYMBOLIC::RATIJEWLA a,SYMBOLIC::RATIJEWLA b) noexcept {
+ return a.base==b.base&&a.stage==b.stage&&a.exponent==b.exponent&&a.inverse==b.inverse;
+}
+inline constexpr unsigned COUPLED_STATIONS=4;
+enum class SYMBOLIC_DIRECTION { UNFOLD, GOLDFOLD };
+constexpr bool VALID(SYMBOLIC_DIRECTION d) noexcept {
+ return d==SYMBOLIC_DIRECTION::UNFOLD||d==SYMBOLIC_DIRECTION::GOLDFOLD;
+}
+struct COUPLED_STATE {
+ CUSTODY custody{};
+ COORDINATES coordinates{};
+ SYMBOLIC::RATIJEWLA symbolic{};
+};
+constexpr bool VALID(const COUPLED_STATE& s) noexcept {
+ return VALID(s.custody)&&VALID(s.coordinates)&&SYMBOLIC::VALID(s.symbolic);
+}
+constexpr bool SAME(const COUPLED_STATE& a,const COUPLED_STATE& b) noexcept {
+ return SAME(a.custody,b.custody)&&SAME(a.coordinates,b.coordinates)&&SAME(a.symbolic,b.symbolic);
+}
+struct COUPLED_WITNESS {
+ COUPLED_STATE before{},after{};
+ SYMBOLIC_DIRECTION direction{SYMBOLIC_DIRECTION::UNFOLD};
+ STATUS status{STATUS::INVALID};
+};
+constexpr STATUS COUPLED_STEP(COUPLED_STATE& s,unsigned station,SYMBOLIC_DIRECTION d,bool undo) noexcept {
+ if(!VALID(s)||!VALID(d)||station>=COUPLED_STATIONS)return STATUS::INVALID;
+ COUPLED_STATE q=s;
+ FOLD f=SCHEDULE[station];
+ if(undo)f.direction=-f.direction;
+ const auto coordinate_status=APPLY(q.coordinates,f);
+ if(coordinate_status!=STATUS::PASS)return coordinate_status;
+ const bool backwards=(d==SYMBOLIC_DIRECTION::UNFOLD)!=undo;
+ const bool ok=backwards?SYMBOLIC::UNFOLD(q.symbolic):SYMBOLIC::GOLDFOLD(q.symbolic);
+ if(!ok)return STATUS::CAPACITY;
+ s=q;return STATUS::PASS;
+}
+constexpr COUPLED_WITNESS COUPLED_FORWARD(const COUPLED_STATE& source,SYMBOLIC_DIRECTION d) noexcept {
+ if(!VALID(source)||!VALID(d))return {};
+ COUPLED_STATE candidate=source;
+ for(unsigned i=0;i<COUPLED_STATIONS;++i){
+  const auto status=COUPLED_STEP(candidate,i,d,false);
+  if(status!=STATUS::PASS){COUPLED_WITNESS failed{};failed.status=status;return failed;}
+ }
+ return {source,candidate,d,STATUS::PASS};
+}
+constexpr STATUS VERIFY_COUPLED(const COUPLED_WITNESS& w,const COUPLED_STATE& expected) noexcept {
+ if(w.status!=STATUS::PASS||!VALID(expected)||!VALID(w.before)||!VALID(w.after)||!VALID(w.direction))return STATUS::INVALID;
+ if(!SAME(w.before,expected))return STATUS::CUSTODY_MISMATCH;
+ const auto check=COUPLED_FORWARD(expected,w.direction);
+ if(check.status!=STATUS::PASS)return check.status;
+ return SAME(check.after,w.after)?STATUS::PASS:STATUS::CUSTODY_MISMATCH;
+}
+// Current must match the witness endpoint and the externally supplied source.
+// Failed verification or reversal cannot mutate current.
+constexpr STATUS COUPLED_REVERSE(COUPLED_STATE& current,const COUPLED_WITNESS& w,const COUPLED_STATE& expected) noexcept {
+ const auto verified=VERIFY_COUPLED(w,expected);
+ if(verified!=STATUS::PASS)return verified;
+ if(!SAME(current,w.after))return STATUS::CUSTODY_MISMATCH;
+ COUPLED_STATE candidate=current;
+ for(unsigned i=COUPLED_STATIONS;i>0;--i){
+  const auto status=COUPLED_STEP(candidate,i-1,w.direction,true);
+  if(status!=STATUS::PASS)return status;
+ }
+ if(!SAME(candidate,expected))return STATUS::CUSTODY_MISMATCH;
+ current=candidate;return STATUS::PASS;
+}
+constexpr bool COUPLED_FIXTURES() noexcept {
+ bool integrity=true;
+ constexpr CUSTODY id{23,5,1,1};
+ constexpr COORDINATES xyzst{{1,2,3,4,5}};
+ constexpr COORDINATES folded{{11,2,13,5,10}};
+ for(unsigned stage=1;stage<=SYMBOLIC::CROSS_NORTH_STAGES;++stage){
+  SYMBOLIC::RATIJEWLA descriptor{};
+  if(!SYMBOLIC::GOLDSEALING(stage,descriptor))return false;
+  const COUPLED_STATE source{id,xyzst,descriptor};
+  for(unsigned direction=0;direction<2;++direction){
+   const auto d=direction==0?SYMBOLIC_DIRECTION::UNFOLD:SYMBOLIC_DIRECTION::GOLDFOLD;
+   const bool fits=direction==0?stage>COUPLED_STATIONS:stage+COUPLED_STATIONS<=SYMBOLIC::CROSS_NORTH_STAGES;
+   const auto w=COUPLED_FORWARD(source,d);
+   if(!fits){integrity=integrity&&w.status==STATUS::CAPACITY;continue;}
+   SYMBOLIC::RATIJEWLA direct{};
+   const unsigned target=direction==0?stage-COUPLED_STATIONS:stage+COUPLED_STATIONS;
+   if(!SYMBOLIC::GOLDSEALING(target,direct))return false;
+   integrity=integrity&&w.status==STATUS::PASS&&SAME(w.after.coordinates,folded)
+    &&SAME(w.after.symbolic,direct)&&SAME(w.after.custody,id)
+    &&VERIFY_COUPLED(w,source)==STATUS::PASS;
+   auto restored=w.after;
+   integrity=integrity&&COUPLED_REVERSE(restored,w,source)==STATUS::PASS&&SAME(restored,source);
+   auto altered=w;altered.after.coordinates.axis[0]+=1;
+   auto current=w.after;
+   integrity=integrity&&COUPLED_REVERSE(current,altered,source)==STATUS::CUSTODY_MISMATCH&&SAME(current,w.after);
+   altered=w;altered.after.symbolic.exponent+=1;
+   integrity=integrity&&COUPLED_REVERSE(current,altered,source)==STATUS::INVALID&&SAME(current,w.after);
+   altered=w;altered.after.custody.revision+=1;
+   integrity=integrity&&COUPLED_REVERSE(current,altered,source)==STATUS::CUSTODY_MISMATCH&&SAME(current,w.after);
+  }
+ }
+ // Coordinate failure and symbolic failure both suppress state publication.
+ SYMBOLIC::RATIJEWLA descriptor{};if(!SYMBOLIC::GOLDSEALING(5,descriptor))return false;
+ COUPLED_STATE edge{id,{{1,0,0,0,LIMIT}},descriptor};const auto edge_before=edge;
+ const auto rejected=COUPLED_FORWARD(edge,SYMBOLIC_DIRECTION::UNFOLD);
+ integrity=integrity&&rejected.status==STATUS::CAPACITY&&SAME(edge,edge_before);
+ COUPLED_STATE boundary{id,xyzst,{}},boundary_before=boundary;
+ integrity=integrity&&COUPLED_STEP(boundary,0,SYMBOLIC_DIRECTION::UNFOLD,false)==STATUS::CAPACITY&&SAME(boundary,boundary_before);
+ return integrity;
+}
+static_assert(COUPLED_FIXTURES(),"Independent symbolic and coordinate custody failure");
+
 // Identifier matching is not cryptographic authentication.
 constexpr bool FIXTURES() noexcept {
  bool integrity=true;
@@ -208,7 +321,7 @@ constexpr bool FIXTURES() noexcept {
  integrity=integrity&&recovered.status==STATUS::PASS;
  for(unsigned i=0;i<AXES;++i)integrity=integrity&&recovered.jewel[i]==a[i]&&recovered.longa[i]==b[i];
  integrity=integrity&&RECOVER_ORB(orb,{1,1,1,1},l).status==STATUS::CUSTODY_MISMATCH;
- return integrity&&!BIND_ORB(j,j,a,b).valid&&MESH_FIXTURES();
+ return integrity&&!BIND_ORB(j,j,a,b).valid&&MESH_FIXTURES()&&COUPLED_FIXTURES();
 }
 static_assert(FIXTURES(),"MODEL_SET_SCENE integrity failure");
 } // namespace GLONASS::MODEL_SET_SCENE
