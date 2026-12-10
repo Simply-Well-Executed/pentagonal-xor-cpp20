@@ -17,3 +17,6 @@ General-purpose monetary-policy simulator proposal RETIRED, not erased; no such 
 
 ## ECONOMY COREAO — exploratory sidecar
 See [ECONOMY_COREAO.md](ECONOMY_COREAO.md) and [ECONOMY_COREAO.hpp](ECONOMY_COREAO.hpp) for HOUSEHOLD, FRAUD, RENTTOLOAN, COURTS, COMMON_LAW_PROPERTY and signed residual witnesses. AMERICAN_DREAM remains the target. Native and empirical qualification HOLD; existing active scope and historical contracts unchanged.
+
+## BITCOIN_SCALAR — exploratory independent laptop
+See [BITCOIN_SCALAR.hpp](BITCOIN_SCALAR.hpp). Exact production-cost allocation per newly issued BTC: total same-window cent-denominated costs times 100000000 divided by issued satoshis. Five cost lanes: energy, hardware, operations, transport, other. Synthetic 477666 cents / 2 BTC = 238833 cents/BTC deliberately reproduces the earlier BETABEE number as a regression, not independent valuation evidence. No market price, collateral, intrinsic value or asset weighting inferred. Missing evidence HOLD; contradiction, duplicate source, zero verified issuance or arithmetic capacity failure REJECTED. Source IDs and common window/currency are caller contracts, not authentication. No live imports. Native MSVC/CTest, cost allocation and empirical qualification pending; release HOLD. Existing active scope unchanged.
