@@ -1680,6 +1680,8 @@ if(BUILD_TESTING)
   add_test(NAME glonass_fearmyid_r02_known_defect_characterization COMMAND glonass_fearmyid_r02_test)
   set_tests_properties(glonass_fearmyid_r02_known_defect_characterization
     PROPERTIES LABELS "baseline;known_defects;not_release_qualification")
+endif()
+
 # GLONASS LOT16-18: explicit full-build native fixture registration.
 # Inherit the root MSVC-only C++20 /O2 policy; archive-only returns earlier.
 # Register before PRECISION enumerates its executable dependencies.
@@ -1695,6 +1697,92 @@ if(BUILD_TESTING)
       COMMAND glonass_lot${lot}_test)
   endforeach()
 endif()
+
+# GLONASS PR435: two explicit runtime passes per native fixture.
+# Same binary per pass; independent build reproducibility remains separate.
+if(MSVC AND WIN32 AND BUILD_TESTING)
+  foreach(literacy_target IN ITEMS GLONASS_LITERACY_test GLONASS_LITERACY_TEXTILE_test GLONASS_DOWELL_TEMPORAL_RECOVERY_test GLONASS_SALTY_CRYSTALIS_test GLONASS_STORMING_RECOVERY_test GLONASS_BESAFELIVELONGA_test GLONASS_BESAFELIVELONGA_TT_NATIVE_test GLONASS_WIN64_OVERLAPPED_test GLONASS_FEARYRAGON_test GLONASS_DRAVENSONGRIDGE_test GLONASS_VERTEX23D_YAGI_test GLONASS_VERTEX23D_FREE_AXIS_test GLONASS_RASTER23D_CPU_SHADER_test GLONASS_VERTEX23D_SPLENDID_test GLONASS_VERTEX23D_REMSTAR_test GLONASS_VERTEX23D_BONVOYAGE_test GLONASS_VERTEX23D_COMPIBAKING_test)
+    add_executable(${literacy_target} tests/${literacy_target}.cpp)
+    target_compile_features(${literacy_target} PRIVATE cxx_std_20)
+    set_target_properties(${literacy_target} PROPERTIES
+      CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+    add_dependencies(${literacy_target} WATCHGUARD)
+    foreach(literacy_pass IN ITEMS 01 02)
+      add_test(NAME ${literacy_target}_pass${literacy_pass} COMMAND ${literacy_target})
+      set_tests_properties(${literacy_target}_pass${literacy_pass}
+        PROPERTIES LABELS "PR435;LITERACY;repeatability")
+    endforeach()
+  endforeach()
+endif()
+
+# GLONASS PR442: experimental spatial calculator; two runtime passes, not release qualification.
+# Register before PRECISION discovers ordinary executable dependencies.
+if(MSVC AND WIN32 AND BUILD_TESTING)
+  add_executable(GLONASS_MODEL_SET_SCENE_test tests/GLONASS_MODEL_SET_SCENE_test.cpp)
+  target_compile_features(GLONASS_MODEL_SET_SCENE_test PRIVATE cxx_std_20)
+  set_target_properties(GLONASS_MODEL_SET_SCENE_test PROPERTIES
+    CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(GLONASS_MODEL_SET_SCENE_test PRIVATE /W4 /permissive-)
+  add_dependencies(GLONASS_MODEL_SET_SCENE_test WATCHGUARD)
+  foreach(model_set_scene_pass IN ITEMS 01 02)
+    add_test(NAME GLONASS_MODEL_SET_SCENE_test_pass${model_set_scene_pass}
+      COMMAND GLONASS_MODEL_SET_SCENE_test)
+    set_tests_properties(GLONASS_MODEL_SET_SCENE_test_pass${model_set_scene_pass}
+      PROPERTIES LABELS "PR442;MODEL_SET_SCENE;repeatability;not_release_qualification")
+  endforeach()
+endif()
+
+
+# GLONASS RIFLING: experimental spatial arithmetic.
+# Native repeatability, not release qualification.
+
+if(MSVC AND WIN32 AND BUILD_TESTING)
+
+  add_executable(
+    GLONASS_RIFLING_test
+    tests/GLONASS_RIFLING_test.cpp
+  )
+
+  target_compile_features(
+    GLONASS_RIFLING_test
+    PRIVATE cxx_std_20
+  )
+
+  set_target_properties(
+    GLONASS_RIFLING_test
+    PROPERTIES
+      CXX_STANDARD 20
+      CXX_STANDARD_REQUIRED YES
+      CXX_EXTENSIONS NO
+  )
+
+  target_compile_options(
+    GLONASS_RIFLING_test
+    PRIVATE /W4 /permissive-
+  )
+
+  add_dependencies(
+    GLONASS_RIFLING_test
+    WATCHGUARD
+  )
+
+  foreach(rifling_pass IN ITEMS 01 02)
+
+    add_test(
+      NAME GLONASS_RIFLING_test_pass${rifling_pass}
+      COMMAND GLONASS_RIFLING_test
+    )
+
+    set_tests_properties(
+      GLONASS_RIFLING_test_pass${rifling_pass}
+      PROPERTIES LABELS
+      "PR442;RIFLING;repeatability;not_release_qualification"
+    )
+
+  endforeach()
+
+endif()
+
 
 # PRECISION: single aggregate validation entry point. Existing checks remain.
 # Build all ordinary registered targets before running the configured tests.
