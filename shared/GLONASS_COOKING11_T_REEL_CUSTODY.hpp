@@ -88,10 +88,10 @@ constexpr bool SAME_CONTEXT(CONTEXT a,CONTEXT b) noexcept {
  return T::K::SAME(a.binding,b.binding)&&a.journal==b.journal&&a.transaction==b.transaction;
 }
 class WATERMARK {
- CONTEXT context_{};U last_{},base_{};bool present_{};
+ CONTEXT context_{};U last_{};bool present_{};
  H::CLOCK time_{};U receipt_{};
 public:
- constexpr explicit WATERMARK(CONTEXT c,U base=0) noexcept:context_(c),last_(base),base_(base){}
+ constexpr explicit WATERMARK(CONTEXT c,U base=0) noexcept:context_(c),last_(base){}
  constexpr U CLAIMED_LSN()const noexcept{return last_;}
  constexpr bool PRESENT()const noexcept{return present_;}
  constexpr J::STATUS ADMIT(const ACK& a,RECORD expected,const J::EVIDENCE& evidence) noexcept {
@@ -105,10 +105,10 @@ public:
    return J::STATUS::REJECTED;
   RECORD out{};const auto v=VERIFY(a.bytes,context_,expected,evidence,out);
   if(v==J::STATUS::REJECTED)return v;
+  if(present_&&a.receipt&&a.receipt<=receipt_)return J::STATUS::REJECTED;
   if(v!=J::STATUS::PASS||a.status!=H::SAVE_STATUS::NATIVE_ACKNOWLEDGED||
    a.flush!=J::WITNESS::VERIFIED||a.readback!=J::WITNESS::VERIFIED||!a.receipt)
    return J::STATUS::HOLD;
-  if(present_&&a.receipt<=receipt_)return J::STATUS::REJECTED;
   last_=a.lsn;present_=true;time_=a.observed;receipt_=a.receipt;
   return J::STATUS::PASS; // structural claim admission only
  }
