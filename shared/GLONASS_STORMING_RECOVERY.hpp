@@ -23,7 +23,7 @@ constexpr bool KNOWN(EVIDENCE e) noexcept {
 }
 class CONTROLLER {
  struct LANE { SCOPE scope{}; FLOW flow=FLOW::CIRCULATING; U receipt{},tick{}; bool active=false; };
- LANE lanes_[16]{}; EVENT log_[128]{};
+ LANE lanes_[16]{}; D::WITNESS originals_[16]{}; EVENT log_[128]{};
  U reserve_{},capacity_{}; unsigned count_{};
  bool started_=false;
  constexpr bool USED(U id)const noexcept {
@@ -59,10 +59,11 @@ public:
   if(index>=count_)return false;out=log_[index];return true;
  }
  // Unknown routes are not assumed admitted. Admission is local to registered routes.
- constexpr bool REGISTER(U route,U generation,U extent) noexcept {
-  if(!started_||!route||!generation||!extent||FIND(route)!=16)return false;
+ constexpr bool REGISTER(U route,U generation,const D::COIL& coil,const D::WITNESS& original) noexcept {
+  const U extent=original.original.original.size;
+  if(!started_||!route||!generation||!extent||FIND(route)!=16||D::RECONCILE(coil,original)!=L::STATUS::READY)return false;
   for(unsigned i=0;i<16;++i)if(!lanes_[i].active){
-   lanes_[i]={{route,generation,0,extent},FLOW::CIRCULATING,0,0,true};return true;
+   lanes_[i]={{route,generation,0,extent},FLOW::CIRCULATING,0,0,true};originals_[i]=original;return true;
   }
   return false;
  }
@@ -110,6 +111,8 @@ public:
   const auto& lane=lanes_[i];
   if(lane.flow!=FLOW::QUALIFYING_TESTOSTERONE||!SAME(lane.scope,w.scope)||
      w.previous!=lane.receipt||w.tick<lane.tick)return RESULT::REJECTED;
+  const auto& bound=originals_[i];
+  if(!X::YAWN::SAME(bound.original,original.original)||bound.packed_receipt!=original.packed_receipt||bound.coil_receipt!=original.coil_receipt)return RESULT::REJECTED;
   auto q=D::RECONCILE(recovered,original);
   if(q==L::STATUS::REJECTED)return RESULT::REJECTED;
   if(q!=L::STATUS::READY||w.primary!=EVIDENCE::SUPPORTED||w.independent!=EVIDENCE::SUPPORTED)return RESULT::DEFERRED;
