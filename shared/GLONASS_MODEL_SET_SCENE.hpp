@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
+#include "NEVERSTARGON.hpp"
 // Experimental assistive spatial calculator. Not qualified for device actuation.
 namespace GLONASS::MODEL_SET_SCENE {
 using I = long long;
@@ -110,6 +111,76 @@ constexpr ORB_RECOVERY RECOVER_ORB(const ORB& o,CUSTODY j,CUSTODY l) noexcept {
  for(unsigned i=0;i<AXES;++i){const auto h=UNFOLD(o.channel[i]);if(!h.valid)return {};r.jewel[i]=h.left;r.longa[i]=h.right;}
  r.status=STATUS::PASS;return r;
 }
+// Canonical source is referenced, not duplicated or modified.
+using GEOMETRY = SWE::PHYSICS_LAB::GEOMTRY::NEVERSTARGON;
+inline constexpr unsigned VERTEX_COUNT=5, FACE_COUNT=5, TRIANGLE_COUNT=6;
+constexpr MODEL CANONICAL_VERTEX(unsigned i) noexcept {
+ // Only called with validated index by mesh operations.
+ return i<VERTEX_COUNT ? MODEL{GEOMETRY::VERTICES[i].x,GEOMETRY::VERTICES[i].y,GEOMETRY::VERTICES[i].z} : MODEL{};
+}
+constexpr bool SAME(MODEL a,MODEL b) noexcept {
+ return a.x==b.x&&a.y==b.y&&a.z==b.z;
+}
+struct MESH_WITNESS {
+ CUSTODY custody{};
+ JIGGER jigger{};
+ RIGGER rigger{};
+ MODEL world[VERTEX_COUNT]{};
+ STATUS status{STATUS::INVALID};
+};
+// Immutable custody binding: no mutable source vertices or topology stored.
+class MESH_BINDING final {
+ const CUSTODY source;
+public:
+ constexpr explicit MESH_BINDING(CUSTODY c) noexcept:source(c){}
+ constexpr const CUSTODY& provenance() const noexcept {return source;}
+ constexpr MESH_WITNESS PROJECT_MESH(JIGGER j,RIGGER r) const noexcept {
+  if(!VALID(source)||!VALID(r)||!GEOMETRY::VALID())return {};
+  MESH_WITNESS out{};
+  out.custody=source;out.jigger=j;out.rigger=r;
+  for(unsigned i=0;i<VERTEX_COUNT;++i){
+   const auto p=PROJECT(CANONICAL_VERTEX(i),j,r);
+   if(p.status!=STATUS::PASS){MESH_WITNESS failed{};failed.status=p.status;return failed;}
+   out.world[i]=p.point;
+  }
+  out.status=STATUS::PASS;return out;
+ }
+ constexpr STATUS VERIFY_MESH(const MESH_WITNESS& w) const noexcept {
+  if(!VALID(source)||w.status!=STATUS::PASS||!VALID(w.rigger))return STATUS::INVALID;
+  if(!SAME(source,w.custody))return STATUS::CUSTODY_MISMATCH;
+  for(unsigned i=0;i<VERTEX_COUNT;++i){
+   const auto p=RECOVER(w.world[i],w.jigger,w.rigger);
+   if(p.status!=STATUS::PASS)return p.status;
+   if(!SAME(p.point,CANONICAL_VERTEX(i)))return STATUS::CUSTODY_MISMATCH;
+  }
+  return STATUS::PASS;
+ }
+};
+constexpr bool MESH_FIXTURES() noexcept {
+ bool integrity=true;
+ constexpr CUSTODY id{23,5,1,1};
+ constexpr MESH_BINDING mesh{id};
+ integrity=integrity&&GEOMETRY::VALID()&&GEOMETRY::SIX_VOLUME()==8;
+ integrity=integrity&&GEOMETRY::FACES[0].count==4;
+ for(unsigned i=1;i<FACE_COUNT;++i)integrity=integrity&&GEOMETRY::FACES[i].count==3;
+ for(unsigned turn=0;turn<4;++turn){
+  const auto w=mesh.PROJECT_MESH({turn},{100,200,300});
+  integrity=integrity&&w.status==STATUS::PASS&&mesh.VERIFY_MESH(w)==STATUS::PASS;
+  integrity=integrity&&SAME(w.world[4],MODEL{100,200,301});
+  auto tampered=w;tampered.world[0].x+=1;
+  integrity=integrity&&mesh.VERIFY_MESH(tampered)==STATUS::CUSTODY_MISMATCH;
+  tampered=w;tampered.custody.revision+=1;
+  integrity=integrity&&mesh.VERIFY_MESH(tampered)==STATUS::CUSTODY_MISMATCH;
+ }
+ const auto identity=mesh.PROJECT_MESH({0},{0,0,0});
+ for(unsigned i=0;i<VERTEX_COUNT;++i)integrity=integrity&&SAME(identity.world[i],CANONICAL_VERTEX(i));
+ const auto overflow=mesh.PROJECT_MESH({0},{LIMIT,0,0});
+ integrity=integrity&&overflow.status==STATUS::CAPACITY;
+ for(unsigned i=0;i<VERTEX_COUNT;++i)integrity=integrity&&SAME(overflow.world[i],MODEL{});
+ return integrity&&MESH_BINDING{{0,5,1,1}}.PROJECT_MESH({0},{0,0,0}).status==STATUS::INVALID;
+}
+static_assert(MESH_FIXTURES(),"NEVERSTARGON immutable mesh custody failure");
+
 // Identifier matching is not cryptographic authentication.
 constexpr bool FIXTURES() noexcept {
  bool integrity=true;
@@ -137,7 +208,7 @@ constexpr bool FIXTURES() noexcept {
  integrity=integrity&&recovered.status==STATUS::PASS;
  for(unsigned i=0;i<AXES;++i)integrity=integrity&&recovered.jewel[i]==a[i]&&recovered.longa[i]==b[i];
  integrity=integrity&&RECOVER_ORB(orb,{1,1,1,1},l).status==STATUS::CUSTODY_MISMATCH;
- return integrity&&!BIND_ORB(j,j,a,b).valid;
+ return integrity&&!BIND_ORB(j,j,a,b).valid&&MESH_FIXTURES();
 }
 static_assert(FIXTURES(),"MODEL_SET_SCENE integrity failure");
 } // namespace GLONASS::MODEL_SET_SCENE
