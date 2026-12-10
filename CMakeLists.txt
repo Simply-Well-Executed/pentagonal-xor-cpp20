@@ -1715,6 +1715,23 @@ if(MSVC AND WIN32 AND BUILD_TESTING)
   endforeach()
 endif()
 
+# GLONASS PR442: experimental spatial calculator; two runtime passes, not release qualification.
+# Register before PRECISION discovers ordinary executable dependencies.
+if(MSVC AND WIN32 AND BUILD_TESTING)
+  add_executable(GLONASS_MODEL_SET_SCENE_test tests/GLONASS_MODEL_SET_SCENE_test.cpp)
+  target_compile_features(GLONASS_MODEL_SET_SCENE_test PRIVATE cxx_std_20)
+  set_target_properties(GLONASS_MODEL_SET_SCENE_test PROPERTIES
+    CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(GLONASS_MODEL_SET_SCENE_test PRIVATE /W4 /permissive-)
+  add_dependencies(GLONASS_MODEL_SET_SCENE_test WATCHGUARD)
+  foreach(model_set_scene_pass IN ITEMS 01 02)
+    add_test(NAME GLONASS_MODEL_SET_SCENE_test_pass${model_set_scene_pass}
+      COMMAND GLONASS_MODEL_SET_SCENE_test)
+    set_tests_properties(GLONASS_MODEL_SET_SCENE_test_pass${model_set_scene_pass}
+      PROPERTIES LABELS "PR442;MODEL_SET_SCENE;repeatability;not_release_qualification")
+  endforeach()
+endif()
+
 # PRECISION: single aggregate validation entry point. Existing checks remain.
 # Build all ordinary registered targets before running the configured tests.
 # This is build/test evidence, not independent release or standards certification.
