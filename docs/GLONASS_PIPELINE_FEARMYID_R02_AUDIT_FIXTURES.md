@@ -1,0 +1,9 @@
+<!-- SPDX-License-Identifier: 0BSD -->
+# FEARMYID R02 audit fixtures
+Baseline source R01 HEAD fc69dcf23bb81908cf062b246d4470d712039d06, FEARMYID blob 7202c9f4b1b902a4fbf6f6e4d3441db5f86fb697, THAILONGA blob 33a37c889bcd62922814d35c6bc758020ead0fff. Fixture commit dc846c4a2f1c8064dfb415fe3e52c0c585b754f4. Additive test-only revision; no changes to admission or historical LOT14.
+- All 28 x 27 ordered distinct cell pairs x 2 missing/pending modes = 1512 compound explicit contradiction cases, expected REJECTED.
+- Two inherited precedence characterizations: early pending layer or pending route review masks later subject contradiction, expected current HOLD, desired future REJECTED.
+- Direct admission bypass at cell 14: wrapper HOLD with zero entries; historical direct PIPE.THROW accepts same otherwise qualified descriptor. Expected current defect, not approval.
+- CATCH/RECLAIM custody: two distinct 28-cell receipt chains produce the same exposed admission descriptor and parent receipt identities; both complete using identical ACK without full chain. Premature reclaim HOLD and wrong receipt REJECTED. This is a loss-of-distinction witness, not durable/authenticated custody.
+- Independent signed determinant oracle: canonical -16, swapped vertices +16, X reflection +16, repeated vertex 0; absolute six-volume 16. Source still lacks signed orientation API.
+Known-gap assertions deliberately characterize R01, not desired future policy. Preserve these fixtures at this revision; a remediation candidate needs a separate successor oracle with corrected expectations. Full 1512-case sweep runtime-only to avoid constexpr budget assumptions. Other assertions authored, not compiled. No native MSVC/CTest evidence, registration, independent external reviewer or source identity recovery. No workflow manually dispatched or merge performed. Existing automatic triggers possible. Release HOLD.
