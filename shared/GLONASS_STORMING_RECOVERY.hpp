@@ -71,6 +71,12 @@ public:
   unsigned i=FIND(route);
   return i<16&&(lanes_[i].flow==FLOW::CIRCULATING||lanes_[i].flow==FLOW::RESTORED);
  }
+ // Generation-bound read-only admission query; unknown identity never defaults to admitted.
+ constexpr bool ROUTE_STATE(U route,U generation,FLOW& out)const noexcept {
+  unsigned i=FIND(route);
+  if(i==16||!generation||lanes_[i].scope.generation!=generation)return false;
+  out=lanes_[i].flow;return true;
+ }
  constexpr RESULT DETECT(const WITNESS& w) noexcept {
   unsigned i=FIND(w.scope.route);
   if(i==16||USED(w.receipt)||w.stage!=FLOW::STORMING||!KNOWN(w.primary)||!KNOWN(w.independent))return RESULT::REJECTED;
