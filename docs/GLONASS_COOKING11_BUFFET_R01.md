@@ -1,0 +1,14 @@
+<!--
+Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+-->
+<!-- SPDX-License-Identifier: 0BSD -->
+# COOKING11 BUFFET R01
+Base: 982035720c3a8b9fceb68cc2a098264354c1e22e. Prior branch head: 43589b33ca915fb917f7ae8dd85d4fe5ab173790. User explicitly deferred native MSVC qualification. No manual workflow dispatch, build or test. Automatic workflows may run. No release approval.
+
+Courses: PLATING calls JEWELAJEWLA INDEX/POINT_AT (ff0130680e048ea1c63e4e5293438f6a0dc76fa4); FUSION_ROUTE calls BIGBANG valid_route (6a5a0c780c72b514f9b15c2213bc07b4e7b148fa) and LIKEGETSLIKE composition (04d14856a1d10b6098c0a283ae1637c4707107a8); FACTORIO calls LINE_FOR/PLAN (7be4f1fbc48683a6f72bd381f765ab85f2e53173), assignment remains HOLD; MEMORY uses SPARSE (17ea63390c97c06950b12ebc8971534f518ec035) to encode a bounded summary, not complete recipe; GREATFATHER uses THREAD_TOPOLOGY (6b97f72d0d090ea1abf0043e2e81d309fe1cd229), DEKTANA (8892612e76e5df085b9af02d22ec5c652746e4dc) and THAIZARKEEPERS (4fae37031510a8dc9baecb616d7e71bb1ec809b9) reference. Logical TICK major, TOCK minor 0..99; no physical time conversion, no durable completion, no actual asynchronous dispatch. LONGAS bounded cross-cancelled rational transfer is local; existing toolong_ratio (50d122462456431e328b94aa157dbcd658801351) uses STL, so canonical integration HOLD. LASAGNA sidecar seven OSI legs is not the legal LASAGNA (98602abb278a5d3172ffb2c976f5c12448956160), whose semantics remain untouched.
+
+Invariants: distinct slots, exact roundtrip, ordered symbolic ancestry, no assigned-as-complete, lossless bounded summary, checked rollover, no ACK-as-durability, no rounding in rational transfer, ordered layer receipts. Counterpoint: structural IDs are not authentication; adapters are separate, not an end-to-end engine; dependencies may import STL or other unqualified surfaces; no physical chemistry, market forecast or production authorization. Regression assertions authored, NOT_TESTED. Buffet test entry point not registered with root CMake. PENCE and dependency audit pending. Accessibility: plain text statuses, individual receipts. Root notice copied. Main and historical frozen heads unchanged. RELEASE HOLD.
