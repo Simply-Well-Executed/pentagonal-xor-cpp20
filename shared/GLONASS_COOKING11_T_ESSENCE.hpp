@@ -36,9 +36,11 @@ inline constexpr U VERSION=1;
 inline constexpr unsigned SIZE=269;
 struct WRAPPER {J::U8 bytes[SIZE]{};};
 constexpr void PUT(WRAPPER& w,unsigned& p,U v,unsigned n) noexcept {
+ if(n>8||p>SIZE||n>SIZE-p)return;
  for(unsigned i=0;i<n;++i){w.bytes[p++]=static_cast<J::U8>(v&255);v>>=8;}
 }
 constexpr U GET(const WRAPPER& w,unsigned& p,unsigned n) noexcept {
+ if(n>8||p>SIZE||n>SIZE-p)return 0;
  U v=0;for(unsigned i=0;i<n;++i)v|=U(w.bytes[p++])<<(8*i);return v;
 }
 constexpr void CLOCK_PUT(WRAPPER& w,unsigned& p,G::CLOCK c) noexcept {
