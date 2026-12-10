@@ -1680,6 +1680,8 @@ if(BUILD_TESTING)
   add_test(NAME glonass_fearmyid_r02_known_defect_characterization COMMAND glonass_fearmyid_r02_test)
   set_tests_properties(glonass_fearmyid_r02_known_defect_characterization
     PROPERTIES LABELS "baseline;known_defects;not_release_qualification")
+endif()
+
 # GLONASS LOT16-18: explicit full-build native fixture registration.
 # Inherit the root MSVC-only C++20 /O2 policy; archive-only returns earlier.
 # Register before PRECISION enumerates its executable dependencies.
@@ -1693,6 +1695,23 @@ if(BUILD_TESTING)
     add_dependencies(glonass_lot${lot}_test WATCHGUARD)
     add_test(NAME glonass_lot${lot}_qualification
       COMMAND glonass_lot${lot}_test)
+  endforeach()
+endif()
+
+# GLONASS PR435: two explicit runtime passes per native fixture.
+# Same binary per pass; independent build reproducibility remains separate.
+if(MSVC AND WIN32 AND BUILD_TESTING)
+  foreach(literacy_target IN ITEMS GLONASS_LITERACY_test GLONASS_LITERACY_TEXTILE_test GLONASS_DOWELL_TEMPORAL_RECOVERY_test)
+    add_executable(${literacy_target} tests/${literacy_target}.cpp)
+    target_compile_features(${literacy_target} PRIVATE cxx_std_20)
+    set_target_properties(${literacy_target} PROPERTIES
+      CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+    add_dependencies(${literacy_target} WATCHGUARD)
+    foreach(literacy_pass IN ITEMS 01 02)
+      add_test(NAME ${literacy_target}_pass${literacy_pass} COMMAND ${literacy_target})
+      set_tests_properties(${literacy_target}_pass${literacy_pass}
+        PROPERTIES LABELS "PR435;LITERACY;repeatability")
+    endforeach()
   endforeach()
 endif()
 
