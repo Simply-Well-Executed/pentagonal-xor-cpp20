@@ -58,3 +58,44 @@ Author-side 27 displacement combinations, 27 reversal checks, 27 forged and 27 s
 PR430 registration commit 2043e10ff05353253a01f8f3b0f612fe55a58900; root CMake old blob 6c199502a36e2c82d217c981f48d01ed46416db6, new efe10dc14680f7e547345833dbb308c5074aecf8. Post-commit text retrieval verified removing 16 inserted lines restores original content exactly. Explicit glonass_lot16_test, glonass_lot17_test, glonass_lot18_test and corresponding glonass_lot16_qualification, glonass_lot17_qualification, glonass_lot18_qualification CTest registrations before PRECISION enumeration; WATCHGUARD dependencies; full-build BUILD_TESTING path only, archive-only unchanged. Source registration established; configure/build/runtime discovery not established. No workflow evidence retrieved for latest registration commit in six-job investigation. No inherited pass substitution.
 ### Remaining release gates
 HOLD: root license reconciliation; JSTAR trusted descendant executable provenance without allow-by-name bypass; underlying REELNATIVE build exit diagnosis; exact source/tree and dependency closure; native MSVC compiler/version/flags, CMake configure and CTest inventory, three per-test results and binary hashes; COREAO/TRIFORCE/SILVERHAND/THAIZARKEEPERS candidate-bound receipts; independent oracle and reviewer. Preserve all failed records. No manual workflow dispatch, rerun, merge or edits to main, frozen PR410, PR426, PR430 or SILVERTHREAD queue authorized by this supplement. Automatic repository workflow dispatch remains possible.
+
+## R03 additive native workflow evidence: PR430 registration candidate
+R01 and R02 remain unchanged historical snapshots. Scope: workflows associated with PR430 registration commit 2043e10ff05353253a01f8f3b0f612fe55a58900, CMake blob efe10dc14680f7e547345833dbb308c5074aecf8. Observations retrieved after R02; no new workflow dispatched. Release HOLD.
+### Workflow snapshot (11 records)
+| Event | Run | Workflow | Retrieved conclusion/status |
+|---|---|---|---|
+| push | 48481968507 | HEXADI | failure |
+| push | 48481968613 | BRITISHISH FAIR | success |
+| push | 48481968542 | NULL OPTIMIZER | success |
+| push | 48481968497 | LADDERDI | failure |
+| push | 48481968540 | COREAO STANDARDIZER | success |
+| push | 48481968496 | PR-PARITY | in_progress |
+| pull_request | 48481974690 | DIAERY XHTML | success |
+| pull_request | 48481974723 | Checks | in_progress |
+| pull_request | 48481974682 | PR-PARITY | in_progress |
+| pull_request | 48481974776 | QUADDI NI | failure |
+| pull_request | 48481974939 | EXCITE | failure |
+Initial snapshot 4 success, 4 failure, 3 unfinished; combined commit status returned empty. Later REELNATIVE log establishes terminal job failure, not a refreshed aggregate workflow conclusion. No inference of CTest pass rates.
+### Job evidence and exact diagnostics
+| Run | Job | Observation |
+|---|---|---|
+| 48481974723 | 148931518022 | inception_scan success |
+| 48481974723 | 148931651929 | INCEPTION-GATE success |
+| 48481974723 | 148931702144 | static Python exclusion success |
+| 48481974723 | 148931702183 | LICENSES failure: LOCAL_LICENSE/HOLD/root_license_differs_from_standard_0BSD; exit 1 |
+| 48481974723 | 148931702536 | TRIFORCE failure; native and TOOLONG child exits 0, custody HOLD for TOOLONG |
+| 48481974723 | 148931702544 | portable Windows C++20 core success |
+| 48481974723 | 148931702660 | REELNATIVE initially in progress; later terminal log exit 1 |
+| 48481974723 | 148931704698 | DASH-REPOSE job skipped |
+| 48481968496 | 148932588180 | PR-PARITY in progress |
+| 48481974682 | 148932190081 | PR-PARITY in progress |
+| 48481968540 | 148931498378 | COREAO 255 job success; exact PR_HEAD_SHA environment matches requested commit |
+Five job logs inspected: LICENSES 134 lines, TRIFORCE 1105, portable core 268, REELNATIVE 6574, COREAO 398 (split line counts include trailing entries; total 8479). MSVC 19.52.37029.0 observed in TRIFORCE, portable core and REELNATIVE logs. Event merge snapshot versus literal PR-head source binding remains unverified for Checks jobs. COREAO exact-head binding observed; individual 255 receipts and ledger digest not independently reconciled. Successful COREAO does not establish LOT-specific native compilation or release qualification.
+| JSTAR operation | Samples | Child exit | Integrity | Reported SHA256 |
+|---|---:|---:|---|---|
+| build_native | 12 | 0 | SAMPLED_PASS | ec5880da03af9f18ec5c9bbf9db684339c07f3bd63e8c0881c9770524327607d |
+| build_toolong | 51 | 0 | HOLD | cbcfd6f3ed2d922987a9afa8a8c2c49469067b586e39eef7abac605a0fc77ba3 |
+| cmake_root_full_build | 624 | 1 | HOLD | 3b305e92a1ec4dc4fcbf9d0d03ba313d6a2566054623659c6f82ef9aa714e48f |
+TRIFORCE TOOLONG 2 distinct unresolved executable/PID pairs (cmake.exe); REELNATIVE 51 pairs across Tracker.exe, conhost.exe, link.exe, cmake.exe, cvtres.exe, cl.exe, cmd.exe, rc.exe. Not globally unique processes, rates or controlled comparisons with R02. Hashes reported by logs, not independently recomputed. TRIFORCE HEAD/TAIL source stability observed for configure-root, configure-precision, build-toolong and other stages; REELNATIVE root configure and full-build HEAD/TAIL observed. Configuration-stage evidence is not CTest discovery evidence. REELNATIVE terminal AUTOSTART|HOLD|native_CTest_or_program_start_failed; underlying child exit 1 unresolved independently of JSTAR. No explicit LOT16/17/18 target or source filename matches in inspected five logs; absence is not proof of nonexecution.
+### LOT-specific qualification disposition
+LOT16, LOT17, LOT18: source and explicit CMake registration established; MSVC environment observed at workflow level; individual target compilation, CTest inventory/discovery, execution, exit codes and binary hashes NOT ESTABLISHED. Keep all historical failures. No inherited witness substitution. Remaining: exact event tree/source reconciliation, root LICENSE mismatch, JSTAR trusted executable identity, REELNATIVE underlying build diagnostics, independent receipt reconciliation and reviewer, transitive STD-free and rights closure, SILVERHAND/THAIZARKEEPERS candidate-bound evidence. Release HOLD. This supplement authorizes no source, workflow, main, frozen PR410, PR426, PR430 or SILVERTHREAD changes. Automatic workflow dispatch remains possible.
