@@ -1663,6 +1663,23 @@ if(SWE_FRESH_GITBLOB_QUALIFICATION)
   include("${CMAKE_CURRENT_SOURCE_DIR}/ci/FRESH_GitBlob_Qualification.cmake")
 endif()
 
+# GLONASS LOT15 FEARMYID: historical baseline and adversarial characterization.
+# Full-build only; the archive-only route returns earlier. R02 is not release approval.
+if(BUILD_TESTING)
+  add_executable(glonass_fearmyid_r01_test
+    tests/GLONASS_PIPELINE_FEARMYID_test.cpp)
+  add_executable(glonass_fearmyid_r02_test
+    tests/GLONASS_PIPELINE_FEARMYID_R02_audit_test.cpp)
+  foreach(fearmyid_target IN ITEMS glonass_fearmyid_r01_test glonass_fearmyid_r02_test)
+    target_compile_features(${fearmyid_target} PRIVATE cxx_std_20)
+    set_target_properties(${fearmyid_target} PROPERTIES
+      CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+    add_dependencies(${fearmyid_target} WATCHGUARD)
+  endforeach()
+  add_test(NAME glonass_fearmyid_r01_baseline COMMAND glonass_fearmyid_r01_test)
+  add_test(NAME glonass_fearmyid_r02_known_defect_characterization COMMAND glonass_fearmyid_r02_test)
+  set_tests_properties(glonass_fearmyid_r02_known_defect_characterization
+    PROPERTIES LABELS "baseline;known_defects;not_release_qualification")
 # GLONASS LOT16-18: explicit full-build native fixture registration.
 # Inherit the root MSVC-only C++20 /O2 policy; archive-only returns earlier.
 # Register before PRECISION enumerates its executable dependencies.
