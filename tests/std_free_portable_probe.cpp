@@ -56,7 +56,7 @@ static_assert(std_path.valid);
 static_assert(ai::fold_b_into_c(ai::start_fold(std_path)).valid);
 static_assert(ai::right_square_pyramid(
     3ULL*ai::unit/4ULL,ai::unit/2ULL,
-    5ULL*ai::unit/8ULL).right_square_geometry_verified);
+    5ULL*(ai::unit/8ULL)).right_square_geometry_verified);
 
 // Independently verified four-face right triangular pyramid (tetrahedron).
 constexpr auto right_tri_core = ai::right_triangle_pyramid(
@@ -93,7 +93,7 @@ constexpr auto sigma_e_probe =
 static_assert(sigma_e_probe.valid &&
               sigma_e_probe.all_terms_equivalent);
 static_assert(sigma_e_probe.sigma_q62 ==
-              21ULL*ai::unit/256ULL);
+              21ULL*(ai::unit/256ULL));
 static_assert(!sigma_e_probe.geometric_tip_verified);
 
 // Separate SigmaF carbon-copy, alongside (not over) SigmaE.
@@ -303,3 +303,13 @@ static_assert(SWE::stars::VALID_MAP());
 static_assert(SWE::stars::REFLECT({}).status==SWE::psychoanalysis::STATUS::HOLD);
 
 static_assert(SWE::idea::REVIEW({})==SWE::idea::STATUS::HOLD);
+
+// PORTABLE-Q62-002: independent exact integer witnesses and negative geometry.
+// Division first is exact here because the denominators divide 2^62.
+static_assert(ai::unit % 8ULL == 0ULL && ai::unit % 256ULL == 0ULL);
+static_assert(5ULL*(ai::unit/8ULL)==2882303761517117440ULL);
+static_assert(21ULL*(ai::unit/256ULL)==378302368699121664ULL);
+static_assert(sigma_e_probe.sigma_q62==378302368699121664ULL);
+static_assert(!ai::right_square_pyramid(
+    3ULL*(ai::unit/4ULL),ai::unit/2ULL,
+    ai::unit/8ULL).right_square_geometry_verified);

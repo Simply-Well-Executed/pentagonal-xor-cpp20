@@ -1680,6 +1680,20 @@ if(BUILD_TESTING)
   add_test(NAME glonass_fearmyid_r02_known_defect_characterization COMMAND glonass_fearmyid_r02_test)
   set_tests_properties(glonass_fearmyid_r02_known_defect_characterization
     PROPERTIES LABELS "baseline;known_defects;not_release_qualification")
+# GLONASS LOT16-18: explicit full-build native fixture registration.
+# Inherit the root MSVC-only C++20 /O2 policy; archive-only returns earlier.
+# Register before PRECISION enumerates its executable dependencies.
+if(BUILD_TESTING)
+  foreach(lot IN ITEMS 16 17 18)
+    add_executable(glonass_lot${lot}_test
+      tests/GLONASS_PIPELINE_LOT${lot}_test.cpp)
+    target_compile_features(glonass_lot${lot}_test PRIVATE cxx_std_20)
+    set_target_properties(glonass_lot${lot}_test PROPERTIES
+      CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+    add_dependencies(glonass_lot${lot}_test WATCHGUARD)
+    add_test(NAME glonass_lot${lot}_qualification
+      COMMAND glonass_lot${lot}_test)
+  endforeach()
 endif()
 
 # PRECISION: single aggregate validation entry point. Existing checks remain.

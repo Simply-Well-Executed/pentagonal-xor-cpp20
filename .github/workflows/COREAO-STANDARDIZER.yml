@@ -43,15 +43,7 @@ jobs:
           $branch=$env:GITHUB_REF.Substring('refs/heads/'.Length)
           $open=@(Invoke-RestMethod -Uri ('https://api.github.com/repos/'+$repo+'/pulls?state=open&per_page=100') -Headers $headers)
           if($open.Count -ge 100){throw 'STANDARDIZER|HOLD|PR_LIST_PAGINATION_REQUIRED'}
-          $candidates=@($open | Where-Object {
-            $_.head.sha -ceq $env:PR_HEAD_SHA -and
-            $_.head.ref -ceq $branch -and
-            $_.head.repo.full_name -ceq $repo -and
-            $_.base.repo.full_name -ceq $repo -and
-            $_.state -ceq 'open'
-          })
-          if($candidates.Count -ne 1){throw 'STANDARDIZER|HOLD|PR_BRANCH_NOT_UNIQUE'}
-          $env:PR_NUMBER=[string]$candidates[0].number
+          # Resolve scalar binding with exact-source helper after extraction.
           # PR list binds the unique open PR number, branch, repository and HEAD.
           # Independently verify the live Git branch ref, not a possibly cached
           # single-PR projection during rapid synchronize events.
@@ -70,7 +62,15 @@ jobs:
             throw 'STANDARDIZER|HOLD|SOURCE_INCOMPLETE'
           }
           [IO.File]::WriteAllText((Join-Path $env:RUNNER_TEMP 'coreao-root.txt'),$dirs[0].FullName)
-          [IO.File]::WriteAllText((Join-Path $env:RUNNER_TEMP 'coreao-pr-number.txt'),$env:PR_NUMBER)
+          . (Join-Path $dirs[0].FullName 'ci/Coreao-Provenance-R02.ps1')
+          $env:PR_NUMBER=Get-CoreaoCandidateBinding $open $repo $branch $env:PR_HEAD_SHA
+          $pr=Invoke-RestMethod -Uri ('https://api.github.com/repos/'+$repo+'/pulls/'+$env:PR_NUMBER) -Headers $headers
+          $verified=Get-CoreaoCandidateBinding @($pr) $repo $branch $env:PR_HEAD_SHA
+          Assert-CoreaoBindingReadback $verified $env:PR_NUMBER
+          $binding=Get-CoreaoBindingText $env:PR_NUMBER $repo $env:GITHUB_REF $env:PR_HEAD_SHA $env:GITHUB_RUN_ID $env:GITHUB_JOB $env:GITHUB_RUN_ATTEMPT
+          $utf8=[Text.UTF8Encoding]::new($false,$true)
+          [IO.File]::WriteAllText((Join-Path $env:RUNNER_TEMP 'coreao-pr-number.txt'),$env:PR_NUMBER,$utf8)
+          [IO.File]::WriteAllText((Join-Path $env:RUNNER_TEMP 'coreao-binding-r02.txt'),$binding,$utf8)
           Write-Host ('STANDARDIZER|PR='+$env:PR_NUMBER+'|EXACT_HEAD='+$env:PR_HEAD_SHA)
       - name: 255 fresh processes, independent SHA-256 witnesses, TAIL
         shell: pwsh
@@ -83,6 +83,15 @@ jobs:
           $utf8=[Text.UTF8Encoding]::new($false,$true)
           $root=[IO.File]::ReadAllText((Join-Path $env:RUNNER_TEMP 'coreao-root.txt'))
           $prNumber=[IO.File]::ReadAllText((Join-Path $env:RUNNER_TEMP 'coreao-pr-number.txt'))
+          $helper=Join-Path $root 'ci/Coreao-Provenance-R02.ps1'
+          . $helper
+          Assert-CoreaoDecimal $prNumber 'PR_NUMBER'
+          $binding=Get-CoreaoBindingText $prNumber $env:GITHUB_REPOSITORY $env:GITHUB_REF $env:PR_HEAD_SHA $env:GITHUB_RUN_ID $env:GITHUB_JOB $env:GITHUB_RUN_ATTEMPT
+          $bindingPath=Join-Path $env:RUNNER_TEMP 'coreao-binding-r02.txt'
+          Assert-CoreaoBindingReadback ([IO.File]::ReadAllText($bindingPath,$utf8)) $binding
+          $workflow=Join-Path $root '.github/workflows/COREAO-STANDARDIZER.yml'
+          $helperHash=(Get-FileHash -LiteralPath $helper -Algorithm SHA256).Hash
+          $workflowHash=(Get-FileHash -LiteralPath $workflow -Algorithm SHA256).Hash
           $script=Join-Path $root 'ci/Invoke-CoreaoStandardizer.ps1'
           $cmake=Join-Path $root 'CMakeLists.txt'
           $scriptHash=(Get-FileHash -LiteralPath $script -Algorithm SHA256).Hash
@@ -120,6 +129,20 @@ jobs:
           $ledger=Join-Path $out 'COREAO_255.tsv'
           [IO.File]::WriteAllText($ledger,([string]::Join([string][char]10,$rows)+[char]10),$utf8)
           $digest=(Get-FileHash -LiteralPath $ledger -Algorithm SHA256).Hash.ToLowerInvariant()
+          Assert-CoreaoBindingReadback ([IO.File]::ReadAllText((Join-Path $env:RUNNER_TEMP 'coreao-pr-number.txt'),$utf8)) $prNumber
+          Assert-CoreaoBindingReadback ([IO.File]::ReadAllText($bindingPath,$utf8)) $binding
+          if((Get-FileHash -LiteralPath $helper -Algorithm SHA256).Hash -cne $helperHash -or
+             (Get-FileHash -LiteralPath $workflow -Algorithm SHA256).Hash -cne $workflowHash){
+            throw 'STANDARDIZER|HOLD|PROVENANCE_SOURCE_MUTATION'
+          }
+          $prov=Get-CoreaoProvenance $binding $digest $scriptHash.ToLowerInvariant() $cmakeHash.ToLowerInvariant() $workflowHash.ToLowerInvariant() $helperHash.ToLowerInvariant()
+          $provPath=Join-Path $out 'COREAO_PROVENANCE_R02.tsv'
+          [IO.File]::WriteAllText($provPath,$prov.Payload,$utf8)
+          Assert-CoreaoBindingReadback ([IO.File]::ReadAllText($provPath,$utf8)) $prov.Payload
+          if((Get-FileHash -LiteralPath $provPath -Algorithm SHA256).Hash.ToLowerInvariant() -cne $prov.Digest){
+            throw 'STANDARDIZER|HOLD|PROVENANCE_HASH_MISMATCH'
+          }
+          Write-Host ('STANDARDIZER|PROVENANCE=2|PR='+$prNumber+'|HEAD='+$env:PR_HEAD_SHA+'|RUN='+$env:GITHUB_RUN_ID+'|JOB='+$env:GITHUB_JOB+'|ATTEMPT='+$env:GITHUB_RUN_ATTEMPT+'|ARITHMETIC_SHA256='+$digest+'|PROVENANCE_SHA256='+$prov.Digest+'|RELEASE=HOLD')
           Write-Host ('STANDARDIZER|PASS|PR='+$prNumber+'|HEAD='+$env:PR_HEAD_SHA+'|INDEPENDENT_EXECUTIONS=255|SHA256='+$digest+'|RELEASE=HOLD')
       - name: Preserve native-build and release separation
         if: always()
