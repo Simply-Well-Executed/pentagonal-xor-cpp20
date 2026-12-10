@@ -11,7 +11,7 @@
 #include <windows.h>
 namespace GLONASS::QUARTZE::BESAFELIVELONGA::TT_NATIVE {
 namespace S=::GLONASS::STORMING::RECOVERY;
-inline constexpr unsigned LIMIT=4096, RECORDS=32, HEADER=80;
+inline constexpr unsigned LIMIT=4096, RECORDS=64, HEADER=80;
 struct REQUEST { U route{},generation{},identity{}; unsigned size{}; unsigned char bytes[LIMIT]{}; };
 struct FRAME { unsigned size{}; unsigned char bytes[HEADER+LIMIT]{}; };
 struct RECEIPT { U revision{},identity{},route{},generation{},admitted{},deferred{}; };
@@ -99,11 +99,14 @@ public:
  }
  U CURRENT()const noexcept{return current_;} unsigned COUNT()const noexcept{return count_;}
  bool READ_RECORD(unsigned i,FRAME& out)const noexcept {if(i>=count_)return false;out=history_[i];return true;}
- STATUS SUBMIT(const S::CONTROLLER& storm,const REQUEST& r,CHOICE choice,RECEIPT& out) noexcept {
-  if(!started_||count_>=RECORDS||r.identity<=last_)return STATUS::REJECTED;
-  S::FLOW flow{};if(!storm.ROUTE_STATE(r.route,r.generation,flow))return STATUS::REJECTED;
+ bool PREVIEW(const S::CONTROLLER& storm,const REQUEST& r,FRAME& out)const noexcept {
+  if(!started_||count_>=RECORDS||r.identity<=last_)return false;
+  S::FLOW flow{};if(!storm.ROUTE_STATE(r.route,r.generation,flow))return false;
   const auto f=ENCODE(lineage_,count_+1,current_,r,flow==S::FLOW::CIRCULATING||flow==S::FLOW::RESTORED);
-  if(!f.size)return STATUS::REJECTED;
+  if(!f.size)return false;out=f;return true;
+ }
+ STATUS SUBMIT(const S::CONTROLLER& storm,const REQUEST& r,const FRAME& expected,CHOICE choice,RECEIPT& out) noexcept {
+  FRAME f{};if(!PREVIEW(storm,r,f)||!EQUAL(f,expected)||!VALID(f,lineage_,count_+1,current_,last_))return STATUS::REJECTED;
   if(choice==CHOICE::UNDECIDED)return STATUS::PENDING;
   if(choice==CHOICE::DECLINE)return STATUS::DECLINED;
   if(choice!=CHOICE::ADMIT_AND_DEFER)return STATUS::REJECTED;
@@ -116,7 +119,14 @@ public:
     // Existing exact transaction is historical replay, never a fresh admission.
     if(EQUAL(disk,f))status=FLUSH_READBACK(final,f)?STATUS::REPLAYED:STATUS::IO_FAILED;
    }else if(err==ERROR_FILE_NOT_FOUND){
-    HANDLE h=CreateFileW(pending.text,GENERIC_WRITE,0,nullptr,CREATE_NEW,FILE_ATTRIBUTE_NORMAL|FILE_FLAG_WRITE_THROUGH,nullptr);
+    // A missing generation must not be silently filled beneath later records.
+    bool gap=false;
+    for(unsigned i=count_+2;i<=RECORDS;++i){
+     PATH later{};if(!NAME(later,dir_,lineage_,i,L".state")){gap=true;break;}
+     DWORD a=GetFileAttributesW(later.text);
+     if(a!=INVALID_FILE_ATTRIBUTES||GetLastError()!=ERROR_FILE_NOT_FOUND){gap=true;break;}
+    }
+    HANDLE h=gap?INVALID_HANDLE_VALUE:CreateFileW(pending.text,GENERIC_WRITE,0,nullptr,CREATE_NEW,FILE_ATTRIBUTE_NORMAL|FILE_FLAG_WRITE_THROUGH,nullptr);
     status=STATUS::IO_FAILED;
     if(h!=INVALID_HANDLE_VALUE){
      DWORD wrote{};bool ok=WriteFile(h,f.bytes,f.size,&wrote,nullptr)&&wrote==f.size;
