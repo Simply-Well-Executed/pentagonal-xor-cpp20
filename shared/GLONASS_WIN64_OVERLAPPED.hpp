@@ -7,6 +7,7 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
+#include <winioctl.h>
 namespace GLONASS::WIN64 {
 using U=unsigned long long;
 static_assert(sizeof(U)==8&&sizeof(void*)==8&&sizeof(HANDLE)==8&&sizeof(SIZE_T)==8&&sizeof(DWORD)==4);
@@ -75,6 +76,22 @@ public:
   if(file_==INVALID_HANDLE_VALUE){error=ERROR_INVALID_HANDLE;return false;}
   if(!CloseHandle(file_)){error=GetLastError();return false;}
   file_=INVALID_HANDLE_VALUE;writable_=false;error=0;return true;
+ }
+ // Sparse provisioning is explicit; unsupported volumes fail closed before large-offset writes.
+ bool MARK_SPARSE(DWORD& error) noexcept {
+  if(file_==INVALID_HANDLE_VALUE||!writable_){error=ERROR_INVALID_HANDLE;return false;}
+  OVERLAPPED op{};op.hEvent=CreateEventW(nullptr,TRUE,FALSE,nullptr);
+  if(!op.hEvent){error=GetLastError();return false;}
+  DWORD got{};
+  BOOL submitted=DeviceIoControl(file_,FSCTL_SET_SPARSE,nullptr,0,nullptr,0,nullptr,&op);
+  error=submitted?ERROR_SUCCESS:GetLastError();
+  bool ok=false;
+  if(submitted||error==ERROR_IO_PENDING){
+   ok=GetOverlappedResult(file_,&op,&got,TRUE)!=0;
+   error=ok?ERROR_SUCCESS:GetLastError();
+  }
+  if(!CloseHandle(op.hEvent)){error=GetLastError();ok=false;}
+  return ok;
  }
  RECEIPT WRITE(const unsigned char* data,U offset,U bytes) noexcept{return TRANSFER(true,nullptr,data,offset,bytes);}
  RECEIPT READ(unsigned char* data,U offset,U bytes) noexcept{return TRANSFER(false,data,nullptr,offset,bytes);}
