@@ -1645,6 +1645,19 @@ if(MSVC AND WIN32 AND BUILD_TESTING)
   add_test(NAME topaz_custody_native COMMAND topaz_custody_native_test)
 endif()
 
+# GIS/STATION/001: native PRE/POST qualification; excluded from archive-only mode.
+if(MSVC AND WIN32 AND BUILD_TESTING)
+  foreach(gis_target IN ITEMS GLONASS_GIS_STATION_test GLONASS_GIS_ROUTE_test)
+    add_executable(${gis_target} tests/${gis_target}.cpp)
+    target_compile_features(${gis_target} PRIVATE cxx_std_20)
+    set_target_properties(${gis_target} PROPERTIES
+      CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+    target_compile_options(${gis_target} PRIVATE /W4 /permissive-)
+    add_dependencies(${gis_target} WATCHGUARD)
+    add_test(NAME ${gis_target} COMMAND ${gis_target})
+  endforeach()
+endif()
+
 # GLONASS FRESH: opt-in native Git blob qualification, before PRECISION discovery.
 if(SWE_FRESH_GITBLOB_QUALIFICATION)
   include("${CMAKE_CURRENT_SOURCE_DIR}/ci/FRESH_GitBlob_Qualification.cmake")
