@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "PHASINGSTAR.hpp"
+#include "GLONASS_OCTOBER11.hpp"
 #include "GLONASS_SYMBOL_DISPLAY_R02.hpp"
 #include "SUPERPLEX.hpp"
 namespace swe::geometry::phasingstar::precision12 {
+namespace OCTOBER11 = ::GLONASS::OCTOBER11;
 namespace X=::GLONASS::SYMBOL_SEQUENCE;
 namespace S=X::S;
 namespace F=X::F;
@@ -12,6 +14,8 @@ namespace N=::GLONASS::SYMBOL_DISPLAY;
 namespace P=::SWE::PHYSICS_LAB::GEOMTRY::SUPERPLEX;
 using U=X::U;using XS=X::STATUS;
 inline constexpr unsigned GROUPS=4,POSITIONS=X::POSITIONS;
+static_assert(X::SLOTS[OCTOBER11::FIRST_SLOT-1].region==X::REGION::OCTOBER11_II);
+static_assert(X::SLOTS[OCTOBER11::LAST_SLOT-1].region==X::REGION::OCTOBER11_II);
 inline constexpr bool RELEASE_HOLD=true;
 enum class RESULT { HOLD,EXACT,INVALID,CONTRADICTED };
 struct ROUTE {
