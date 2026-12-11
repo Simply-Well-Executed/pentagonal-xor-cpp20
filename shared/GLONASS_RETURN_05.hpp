@@ -90,7 +90,7 @@ constexpr bool fixtures() noexcept {
  if(!R::same(s.RIGHT().view().local,r.seed))return false;
  SINTOSATO duplicate(l,l);
  if(duplicate.valid()||duplicate.STEP_LEFT()!=STATUS::INVALID)return false;
- constexpr SOURCE big{3,3,{0,0,1,true},{R::LIMIT,0,1,true},{97,50,100}};
+ constexpr SOURCE big{3,3,{0,0,1,true},{R::LIMIT,1,1,true},{97,50,100}};
  SINTOSATO failure(l,big);
  if(failure.STEP_RIGHT()!=STATUS::CAPACITY||failure.RIGHT().view().lap!=0)return false;
  return failure.STEP_LEFT()==STATUS::PASS&&
