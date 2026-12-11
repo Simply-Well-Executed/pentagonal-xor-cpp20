@@ -67,6 +67,9 @@ foreach($n in @('cmake.exe','msbuild.exe','cl.exe','link.exe','Tracker.exe')){
 }
 $seen=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
 $observed=[Collections.Generic.List[object]]::new()
+$recordsByKey=@{}
+# Evidence can be enriched only by a subsequent observation of the same process.
+# A PID alone or a familiar filename never establishes executable custody.
 $errors=[Collections.Generic.List[string]]::new()
 $rootPid=-1
 $rootBirthUtc=[DateTimeOffset]::MinValue
@@ -133,16 +136,23 @@ try {
             if(-not $watch.Contains([string]$p.Name) -and
                -not $active.Contains($observedPid)){continue}
             $birth=if($null -ne $p.CreationDate){
-                ([DateTimeOffset]$p.CreationDate).ToString('o')
+                ([DateTimeOffset]$p.CreationDate).ToUniversalTime().ToString('o')
             }else{'UNAVAILABLE'}
             $key=([string]$observedPid)+'|'+$birth+'|'+[string]$p.Name
-            if(-not $seen.Add($key)){continue}
+            $isNew=$seen.Add($key)
             if($seen.Count -gt 4096){throw 'JSTAR|HOLD|process_audit_record_limit'}
             $scope=if($observedPid -eq $rootPid -and $active.Contains($observedPid)){
                 'build_root'
             }elseif($active.Contains($observedPid)){
                 'build_descendant'
             }else{'host_sample'}
+            $prior=$null
+            if(-not $isNew){
+                $prior=$recordsByKey[$key]
+                # Never downgrade established build ancestry to host scope.
+                if($prior.scope -cne 'host_sample'){$scope=$prior.scope}
+                if($birth -ceq 'UNAVAILABLE'){continue}
+            }
             # CIM can omit the image path of a short-lived descendant.
             # Try an independent LIVE process API, but accept it only after
             # confirming the same PID, creation time and executable filename.
@@ -159,7 +169,7 @@ try {
                     $liveBirth=([DateTimeOffset]$live.StartTime).ToUniversalTime()
                     $cimBirth=([DateTimeOffset]$p.CreationDate).ToUniversalTime()
                     $candidate=[string]$live.Path
-                    if([Math]::Abs(($liveBirth-$cimBirth).TotalMilliseconds) -le 1000 -and
+                    if([Math]::Abs(($liveBirth-$cimBirth).TotalMilliseconds) -le 1 -and
                        [IO.Path]::IsPathFullyQualified($candidate) -and
                        [IO.File]::Exists($candidate) -and
                        [string]::Equals([IO.Path]::GetFileName($candidate),[string]$p.Name,
@@ -176,7 +186,32 @@ try {
                 $observedPath=$exe
                 $pathSource='OWNED_PROCESS_START_INFO'
             }
-            $observed.Add([pscustomobject]@{
+            if($pathSource -cne 'UNVERIFIED' -and
+               (-not [IO.Path]::IsPathFullyQualified($observedPath) -or
+                -not [string]::Equals([IO.Path]::GetFileName($observedPath),[string]$p.Name,
+                    [StringComparison]::OrdinalIgnoreCase))){
+                $errors.Add(('contradictory_executable_path|'+$key))
+                $observedPath=''
+                $pathSource='UNVERIFIED'
+            }
+            if($null -ne $prior){
+                if($prior.parent_pid -ne [int]$p.ParentProcessId){
+                    $errors.Add(('contradictory_process_parent|'+$key))
+                    continue
+                }
+                if($pathSource -cne 'UNVERIFIED'){
+                    if($prior.executable_path_source -ceq 'UNVERIFIED'){
+                        $prior.executable_path=$observedPath
+                        $prior.executable_path_source=$pathSource
+                    }elseif(-not [string]::Equals($prior.executable_path,$observedPath,[StringComparison]::OrdinalIgnoreCase)){
+                        $errors.Add(('contradictory_process_image|'+$key))
+                    }
+                }
+                $prior.scope=$scope
+                $prior.observation_count++
+                continue
+            }
+            $record=[pscustomobject]@{
                 pid=$observedPid
                 parent_pid=[int]$p.ParentProcessId
                 name=[string]$p.Name
@@ -185,9 +220,12 @@ try {
                 executable_path_source=$pathSource
                 command_line=[string]$p.CommandLine
                 scope=$scope
-            })
+                observation_count=1
+            }
+            $recordsByKey[$key]=$record
+            $observed.Add($record)
         }
-    }while(-not $proc.WaitForExit(250))
+    }while(-not $proc.WaitForExit(50))
     $proc.WaitForExit()
     $stdoutTask.GetAwaiter().GetResult()
     $stderrTask.GetAwaiter().GetResult()
@@ -304,7 +342,7 @@ if(@($observed | Where-Object {
     $_.scope -ceq 'build_root' -and $_.pid -eq $rootPid
   }).Count -eq 0){$errors.Add('build_root_process_not_observed')}
 $report=[ordered]@{
-    schema='SWE-JSTAR-PROCESS-PROVENANCE-v1'
+    schema='SWE-JSTAR-PROCESS-PROVENANCE-v2'
     operation=$Operation
     source_commit=[string]$env:GITHUB_SHA
     root_cmake_pid=$rootPid
@@ -314,7 +352,7 @@ $report=[ordered]@{
     command_arguments=@($argv.ToArray())
     msbuild_node_reuse='disabled_env_and_/nr:false'
     msbuild_max_workers=1
-    sample_interval_ms=250
+    sample_interval_ms=50
     scope='same_snapshot_parent_child_birth_checked_descendants_and_named_host_tools; not a complete kernel event trace'
     process_count=$observed.Count
     observed_processes=@($observed.ToArray())
