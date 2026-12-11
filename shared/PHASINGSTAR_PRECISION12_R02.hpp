@@ -2,10 +2,12 @@
 #pragma once
 #include "PHASINGSTAR.hpp"
 #include "GLONASS_OCTOBER11.hpp"
+#include "GLONASS_V_DAY_D_DAY.hpp"
 #include "GLONASS_SYMBOL_DISPLAY_R02.hpp"
 #include "SUPERPLEX.hpp"
 namespace swe::geometry::phasingstar::precision12 {
 namespace OCTOBER11 = ::GLONASS::OCTOBER11;
+namespace V_DAY_D_DAY = ::GLONASS::V_DAY_D_DAY;
 namespace X=::GLONASS::SYMBOL_SEQUENCE;
 namespace S=X::S;
 namespace F=X::F;
