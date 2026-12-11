@@ -2,11 +2,13 @@
 #pragma once
 #include "SEPTOGONAL_XOR.hpp"
 #include "GLONASS_OCTOBER11.hpp"
+#include "GLONASS_V_DAY_D_DAY.hpp"
 #include "GLONASS_OCTOBER11_LADDERDI_R02.hpp"
 #include "GLONASS_OCTOBER11_LADDERDI_R03.hpp"
 namespace SWE::NETWORK_PRIME {
 namespace OCTOBER11_LADDERDI = ::GLONASS::OCTOBER11_LADDERDI;
 namespace OCTOBER11 = ::GLONASS::OCTOBER11;
+namespace V_DAY_D_DAY = ::GLONASS::V_DAY_D_DAY;
 using U=unsigned long long;
 using I=long long;
 using B=unsigned char;
