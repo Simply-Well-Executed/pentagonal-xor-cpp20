@@ -109,6 +109,10 @@ public:
  constexpr explicit AUTOMATION(PLAN p) noexcept:plan_(p),state_(valid(p)?STATE::ACQUIRE:STATE::HOLD){}
  AUTOMATION(const AUTOMATION&)=delete;
  AUTOMATION& operator=(const AUTOMATION&)=delete;
+ constexpr bool matches_plan(const PLAN& p) const noexcept {
+  return T::SAME(plan_.football,p.football)&&B::same(plan_.route,p.route)&&
+   plan_.torque.quarter_turns==p.torque.quarter_turns&&plan_.torque.reverse==p.torque.reverse;
+ }
  constexpr STATE state() const noexcept{return state_;}
  constexpr unsigned step() const noexcept{return step_;}
  constexpr G::POINT point() const noexcept{return position(step_,plan_.torque);}
