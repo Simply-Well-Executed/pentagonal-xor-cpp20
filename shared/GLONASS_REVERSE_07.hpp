@@ -34,7 +34,7 @@ constexpr FRAME_PLAN COMPOSE(U id,const S::WORLD& world,CAMERA camera,
  f.frame_id=id;f.camera=camera;f.source=world;f.visibility=v;
  f.sky=S::FRAME(world.sky,camera.center);
  f.preflight.point[0]=R::CHECK(f.sky.valid);
- f.preflight.point[1]=R::CHECK(VALID_LOCAL(world.local)&&
+ f.preflight.point[1]=R::CHECK(S::VALID_LOCAL(world.local)&&
  AEREATH::VALID(world.local.environment));
  // No native MOLD geometry yet: structural scene descriptor only.
  f.preflight.point[2]=R::CHECK(DAVINCI::VALID(world.local.scene.metadata));
