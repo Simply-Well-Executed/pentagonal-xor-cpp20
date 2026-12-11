@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "PHASINGSTAR.hpp"
+#include "GLONASS_QUASER_LADDER_5D.hpp"
 #include "GLONASS_V_DAY_D_DAY.hpp"
 namespace GLONASS::ORCHARD_PHASERS {
 namespace P=::swe::geometry::phasingstar;
@@ -9,6 +10,7 @@ using U=unsigned long long;
 using STAR=P::PHASINGSTAR<>;
 struct POINT {int x,y,z;};
 struct SKY {
+ ::GLONASS::QUASER_LADDER::HEXA memorial{};
  U tick{};STAR::VIEW star[2]{};POINT position[2]{};
  L::WITNESS linking{};unsigned uv_bonus{};bool valid=false;
 };
@@ -17,11 +19,11 @@ struct SKY {
 inline constexpr POINT PATH[8]={{0,0,12},{-3,2,12},{-6,0,12},{-3,-2,12},
  {0,0,12},{3,2,12},{6,0,12},{3,-2,12}};
 constexpr SKY sample(U tick) noexcept {
- SKY s{};s.tick=tick;unsigned q=unsigned(tick%8);
+ SKY s{};s.tick=tick;s.memorial=::GLONASS::QUASER_LADDER::unpack_byte(::GLONASS::V_DAY_D_DAY::BOOKMARK,1);unsigned q=unsigned(tick%8);
  s.star[0]=STAR::PROJECT({true,true},q%4);
  s.star[1]=STAR::PROJECT({false,true},q%4);
  s.position[0]=PATH[q];s.position[1]=PATH[(q+4)%8];
- s.valid=s.star[0].valid&&s.star[1].valid&&
+ s.valid=::GLONASS::QUASER_LADDER::pack(s.memorial)==::GLONASS::V_DAY_D_DAY::BOOKMARK&&s.star[0].valid&&s.star[1].valid&&
  L::build({1,2},{1,1,0,q,true},s.linking)==L::STATUS::EXACT;
  s.uv_bonus=s.valid&&tick?1u:0u;return s;
 }
