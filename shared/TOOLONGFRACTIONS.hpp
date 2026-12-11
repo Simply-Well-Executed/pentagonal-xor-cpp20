@@ -14,7 +14,7 @@ using U64=unsigned long long;
 using NUMBER=swe::toolong_ratio;
 inline constexpr unsigned LIMIT=12;
 struct CATALOG { unsigned keys[LIMIT]{}; unsigned size{}; };
-constexpr CATALOG SOURCE() noexcept {
+constexpr CATALOG BUILD_SOURCE() noexcept {
     CATALOG c{};
     const auto s=YEAGERFWA::OPM::SCAN(false);
     for(unsigned k=0;k<256;++k)
@@ -23,6 +23,8 @@ constexpr CATALOG SOURCE() noexcept {
         }
     return c;
 }
+inline constexpr CATALOG SOURCE_CATALOG=BUILD_SOURCE();
+constexpr CATALOG SOURCE() noexcept {return SOURCE_CATALOG;}
 constexpr U64 ORDERS(unsigned n) noexcept {
     if(!n||n>LIMIT)return 0;
     U64 count=1;
