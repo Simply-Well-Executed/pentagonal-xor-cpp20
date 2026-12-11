@@ -3,6 +3,7 @@
 #include "shared/DONBASS.hpp"
 #include "shared/GLONASS_LINKING_TWIST.hpp"
 #include "shared/GLONASS_OCTOBER11.hpp"
+#include "shared/GLONASS_V_DAY_D_DAY.hpp"
 #include "shared/GLONASS_OCTOBER11_LADDERDI_R02.hpp"
 #include "shared/GLONASS_OCTOBER11_LADDERDI_R03.hpp"
 
@@ -21,6 +22,7 @@
 namespace NETWORK_PRIME::INTEGRITY_ROLLUP {
 namespace OCTOBER11_LADDERDI = ::GLONASS::OCTOBER11_LADDERDI;
 namespace OCTOBER11 = ::GLONASS::OCTOBER11;
+namespace V_DAY_D_DAY = ::GLONASS::V_DAY_D_DAY;
     namespace LINKING_TWIST = ::GLONASS::LINKING_TWIST;
 
     // ========================================================
