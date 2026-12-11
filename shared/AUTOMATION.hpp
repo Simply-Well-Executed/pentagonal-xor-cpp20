@@ -104,7 +104,7 @@ public:
  }
  constexpr bool READ(T::ENTRY& out) const noexcept{return pipe_.READ(0,out);}
 };
-static_assert(COREAEO_NAME[6]==U'\u0142');
+static_assert(COREAEO_NAME[6]==U'I'&&COREAEO_NAME[7]==U'\u0142'&&COREAEO_NAME[8]==U'I');
 static_assert(LOOPBACK0(0,{})&&LOOPBACK0(4,{1,true})&&LOOPBACK0(8,{3,false}));
 inline constexpr bool RELEASE_AUTHORIZED=false;
 }
