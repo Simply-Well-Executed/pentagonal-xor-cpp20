@@ -50,7 +50,9 @@ struct REPORT {
  // Never infer independent scientific validity from matching references.
  SCIENCE scientific_validity{SCIENCE::UNASSESSED};
 };
+constexpr bool known(STATE s) noexcept {return s==STATE::MATCH||s==STATE::MISSING||s==STATE::CONFLICT;}
 constexpr STATE combine(STATE a,STATE b) noexcept {
+ if(!known(a)||!known(b))return STATE::CONFLICT;
  return a==STATE::CONFLICT||b==STATE::CONFLICT?STATE::CONFLICT:
  a==STATE::MISSING||b==STATE::MISSING?STATE::MISSING:STATE::MATCH;
 }
@@ -74,7 +76,10 @@ constexpr REPORT audit(const E::RECORD& record,const R::NODE& node,const E::POLI
  r.source_integrity=r.integrity=base;
  for(unsigned i=0;i<E::CELLS;++i){
   const auto& c=record.cell[i];auto& w=r.cell[i];
-  if(c.state==E::STATE::MISSING){r.integrity=combine(r.integrity,STATE::MISSING);continue;}
+  if(c.state==E::STATE::MISSING){
+   if(!policy.applicable[i])w.integrity=combine(STATE::MISSING,check(policy.rationale[i],ROLE::REASON));
+   r.integrity=combine(r.integrity,w.integrity);continue;
+  }
   STATE s=check(c.review,ROLE::REVIEW);
   if(!E::empty(c.evidence))s=combine(s,check(c.evidence,ROLE::EVIDENCE));
   if(!E::empty(c.reason))s=combine(s,check(c.reason,ROLE::REASON));
