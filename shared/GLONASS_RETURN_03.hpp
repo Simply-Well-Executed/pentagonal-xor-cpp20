@@ -35,11 +35,12 @@ constexpr POINT STEP(POINT p,COEFFICIENT c) noexcept {
  return canonical(c.a*(c.d*p.x-c.b*p.y),
  c.a*(c.b*p.x+c.d*p.y),p.d*c.d*c.d);
 }
-// Reverse uses the inverse matrix, not a change of handedness.
+// Reverse uses d^2/[a*(d^2+b^2)] times the adjugate matrix.
+// Admissible products are bounded by 2e18, within signed long long.
 constexpr POINT REVERSE(POINT p,COEFFICIENT c) noexcept {
  if(!admissible(p)||!admissible(c))return {};
- return canonical(c.d*(c.d*p.x+c.b*p.y),
- c.d*(c.d*p.y-c.b*p.x),p.d*c.a*(c.d*c.d+c.b*c.b));
+ return canonical(c.d*c.d*(c.d*p.x+c.b*p.y),
+ c.d*c.d*(c.d*p.y-c.b*p.x),p.d*c.a*(c.d*c.d+c.b*c.b));
 }
 constexpr bool same(POINT p,POINT q) noexcept {
  return admissible(p)&&admissible(q)&&p.x*q.d==q.x*p.d&&p.y*q.d==q.y*p.d;
@@ -65,6 +66,16 @@ constexpr bool fixtures() noexcept {
  constexpr COEFFICIENT c{92,23,100};
  auto q=STEP(p,c);
  if(!same(q,{2300,529,2500,true})||!same(REVERSE(q,c),p))return false;
+ if(!same(STEP(q,c),{5010159,2433400,6250000,true}))return false;
+ constexpr POINT signed_seed{-3,7,11,true};
+ auto signed_next=STEP(signed_seed,c);
+ if(!same(signed_next,{-10603,14513,27500,true})||
+ !same(REVERSE(signed_next,c),signed_seed))return false;
+ constexpr COEFFICIENT right{97,-23,100};
+ if(!same(STEP(p,right),{9700,-2231,10000,true})||
+ !same(REVERSE(STEP(p,right),right),p))return false;
+ if(!same(STEP(REVERSE(p,c),c),p))return false;
+ if(!same(STEP({LIMIT,0,1,true},{97,50,100}),{970000000,485000000,1,true}))return false;
  if(REGIME(c)!=RADIAL::CONTRACT||REGIME({97,23,100})!=RADIAL::CONTRACT||
  REGIME({97,50,100})!=RADIAL::EXPAND||REGIME({100,0,100})!=RADIAL::CONSTANT)return false;
  auto v=LINE({1,0,1,true},{1,1,1,true});
