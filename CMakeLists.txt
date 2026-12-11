@@ -1949,6 +1949,19 @@ if(MSVC AND WIN32 AND BUILD_TESTING)
   endforeach()
 endif()
 
+# GLONASS TIMECULTURA YINYANG offline model.
+if(MSVC AND WIN32 AND BUILD_TESTING)
+  add_executable(yinyang_test tests/yinyang_test.cpp)
+  target_compile_features(yinyang_test PRIVATE cxx_std_20)
+  set_target_properties(yinyang_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(yinyang_test PRIVATE /W4 /permissive-)
+  add_dependencies(yinyang_test WATCHGUARD)
+  foreach(yinyang_lap IN ITEMS 01 02)
+    add_test(NAME yinyang_test_pass${yinyang_lap} COMMAND yinyang_test)
+    set_tests_properties(yinyang_test_pass${yinyang_lap} PROPERTIES LABELS "TIMECULTURA;YINYANG;RUSHHOUR;model;not_release_qualification")
+  endforeach()
+endif()
+
 # PRECISION: single aggregate validation entry point. Existing checks remain.
 # Build all ordinary registered targets before running the configured tests.
 # This is build/test evidence, not independent release or standards certification.
