@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/PLATINIUM_MANIFEST_R01.hpp"
+#include "../shared/EPISOLGAMMABETA.hpp"
 #if !defined(_WIN32) || !defined(_MSC_VER)
 #error Native Windows MSVC required
 #endif
@@ -58,5 +58,14 @@ int main(){
  if(reconcile(lanes,d)||reconcile_index(lanes,leaves)||TREE_HASH::verify_tree_ids(u.view(),workspace))return 13;
  u.rows[k].oid[0]=saved;
  if(!reconcile(lanes,d)||!reconcile_index(lanes,leaves))return 14;
+ // Modelgenic capacity is independent of repository leaf units.
+ namespace E=GLONASS::EPISOLGAMMABETA;
+ E::INPUT<4> physical{};physical.container=1;physical.revision=1;physical.protocol=1;physical.occupied_bp=54;
+ for(unsigned i=0;i<5;++i){auto& l=physical.limits[i];l.axis=static_cast<E::AXIS>(i);l.unit=E::unit(l.axis);l.known=true;l.source=i+1;l.protocol=1;
+ if(E::R::make(false,109,1,l.available)!=E::R::STATE::EXACT||E::R::make(false,2,1,l.per_pair)!=E::R::STATE::EXACT)return 15;}
+ if(E::admit(physical,lanes).status!=E::STATUS::ADMITTED)return 16;
+ physical.occupied_bp=55;if(E::admit(physical,lanes).status!=E::STATUS::EXCEEDS)return 17;
+ physical.limits[0].known=false;if(E::admit(physical,lanes).status!=E::STATUS::HOLD)return 18;
+
  return 0;
 }
