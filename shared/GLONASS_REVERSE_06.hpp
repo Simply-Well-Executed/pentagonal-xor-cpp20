@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "GLONASS_REVERSE_07.hpp"
+#include "LIGAR.HPP"
 namespace DAVINCI::DATUMODELNOFUN {
 namespace R=GLONASS::RETURN_06;
 namespace G=GLONASS::RETURN_08;
@@ -68,11 +69,13 @@ constexpr bool ADVANCE(BACKPLANE& b,U next_step,U minutes,G::JIGGER input) noexc
  if(!VALID(next))return false;
  b=next;return true;
 }
+namespace BOTANICAL=::SWE::PHYSICS_LAB::GEOMTRY::LIGAR;
 struct PRESENTATION {
  U step{},game_minutes{};
  S::FRAME_PLAN visual{};
  ACOUSTIC_PLAN acoustic{};
  bool valid=false;
+ BOTANICAL::GROVE grove{};
 };
 constexpr PRESENTATION PRESENT(const BACKPLANE& b,U frame_id,S::CAMERA camera,
  S::VISIBILITY visible={}) noexcept {
@@ -81,7 +84,9 @@ constexpr PRESENTATION PRESENT(const BACKPLANE& b,U frame_id,S::CAMERA camera,
  p.step=b.step;p.game_minutes=b.game_minutes;
  p.visual=S::COMPOSE(frame_id,b.world,camera,visible);
  p.acoustic=BUNTUNTING(b.acoustic,b.velocity);
- p.valid=p.visual.ready&&p.acoustic.valid;return p;
+ p.valid=p.visual.ready&&p.acoustic.valid;
+ if(p.valid)p.grove=BOTANICAL::DEFAULT_GROVE(0,0);
+ return p;
 }
 constexpr bool fixtures() noexcept {
  auto a=BUNTUNTING(SELECTED_FIXTURE,343);
