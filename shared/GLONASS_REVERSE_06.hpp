@@ -2,6 +2,7 @@
 #pragma once
 #include "GLONASS_REVERSE_07.hpp"
 #include "LIGAR.HPP"
+#include "PLANTEDBIGPANGBANG.hpp"
 namespace DAVINCI::DATUMODELNOFUN {
 namespace R=GLONASS::RETURN_06;
 namespace G=GLONASS::RETURN_08;
@@ -76,6 +77,7 @@ struct PRESENTATION {
  ACOUSTIC_PLAN acoustic{};
  bool valid=false;
  BOTANICAL::GROVE grove{};
+ BOTANICAL::PLANTEDBIGPANGBANG::FAMILY planted{};
 };
 constexpr PRESENTATION PRESENT(const BACKPLANE& b,U frame_id,S::CAMERA camera,
  S::VISIBILITY visible={}) noexcept {
@@ -85,7 +87,7 @@ constexpr PRESENTATION PRESENT(const BACKPLANE& b,U frame_id,S::CAMERA camera,
  p.visual=S::COMPOSE(frame_id,b.world,camera,visible);
  p.acoustic=BUNTUNTING(b.acoustic,b.velocity);
  p.valid=p.visual.ready&&p.acoustic.valid;
- if(p.valid)p.grove=BOTANICAL::DEFAULT_GROVE(0,0);
+ if(p.valid){p.grove=BOTANICAL::DEFAULT_GROVE(0,0);p.planted=BOTANICAL::PLANTEDBIGPANGBANG::SAMPLE(0,0);p.valid=p.grove.valid&&p.planted.valid;}
  return p;
 }
 constexpr bool fixtures() noexcept {
