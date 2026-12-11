@@ -2,12 +2,14 @@
 #pragma once
 #include "GLONASS_LOOK_OVER_THERE_R02.hpp"
 #include "GLONASS_OCTOBER11.hpp"
+#include "GLONASS_V_DAY_D_DAY.hpp"
 #include "GLONASS_OCTOBER11_LADDERDI_R02.hpp"
 #include "GLONASS_OCTOBER11_LADDERDI_R03.hpp"
 // Compile-time API surface, not a security boundary or linker directive.
 namespace GLONASS::LOOK_OVER_THERE_OSI {
 namespace OCTOBER11_LADDERDI = ::GLONASS::OCTOBER11_LADDERDI;
 namespace OCTOBER11 = ::GLONASS::OCTOBER11;
+namespace V_DAY_D_DAY = ::GLONASS::V_DAY_D_DAY;
 enum class MODE:unsigned { OSI_NONE, OSI_SELECTIVE, OSI_ALL };
 enum class FEATURE:unsigned { ADMIT, REQUEST, REPORT, LINKING_ADMIT, LINKING_BINDING, LINKING_REPORT };
 inline constexpr unsigned CATALOG_REVISION=1, FEATURE_COUNT=6;
