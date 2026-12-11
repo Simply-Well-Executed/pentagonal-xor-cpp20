@@ -4,11 +4,11 @@
 namespace DAVINCI::OPTIMAL::ALONZ {
 using U=unsigned long long;using I=long long;
 inline constexpr U GOLD_NUM=1618034,GOLD_DEN=1000000;
-enum class REASON { NONE, DOMAIN, OVERFLOW, DEFICIT, INCOMPLETE };
+enum class REASON { NONE, DOMAIN_INVALID, ARITHMETIC_OVERFLOW, DEFICIT, INCOMPLETE };
 struct BOOK { U opening{},incoming{},outgoing{},closing{},primary{},secondary{}; REASON reason=REASON::INCOMPLETE; bool conjunction=true; };
 constexpr BOOK BALANCE(U opening,U incoming,U outgoing) noexcept {
  BOOK b{opening,incoming,outgoing};
- if(incoming>~U(0)-opening){b.reason=REASON::OVERFLOW;b.conjunction=false;return b;}
+ if(incoming>~U(0)-opening){b.reason=REASON::ARITHMETIC_OVERFLOW;b.conjunction=false;return b;}
  U total=opening+incoming;
  if(outgoing>total){b.reason=REASON::DEFICIT;b.conjunction=false;return b;}
  b.closing=total-outgoing;
@@ -39,7 +39,7 @@ constexpr bool VALID(CONFIG c) noexcept {
 constexpr GRID MAP(CONFIG c,I x,I y) noexcept {
  GRID g{};g.source=c;g.camera_x=x;g.camera_y=y;
  if(!VALID(c)||x<-1000000||x>1000000||y<-1000000||y>1000000){
-  g.reason=REASON::DOMAIN;g.conjunction=false;return g;
+  g.reason=REASON::DOMAIN_INVALID;g.conjunction=false;return g;
  }
  g.total=c.width*c.height;
  for(unsigned j=0;j<c.height;++j)for(unsigned i=0;i<c.width;++i){
@@ -58,12 +58,12 @@ constexpr GRID MAP(CONFIG c,I x,I y) noexcept {
   if(s==CELL::VISIBLE)++g.visible;else if(s==CELL::RESERVE)++g.reserve;else ++g.dormant;
  }
  g.complete=true;g.conjunction=g.visible+g.reserve+g.dormant==g.total;
- g.reason=g.conjunction?REASON::NONE:REASON::DOMAIN;return g;
+ g.reason=g.conjunction?REASON::NONE:REASON::DOMAIN_INVALID;return g;
 }
 constexpr bool fixtures() noexcept {
  auto b=BALANCE(445,167,36);
  if(b.reason!=REASON::NONE||b.closing!=576||b.primary!=356||b.secondary!=220)return false;
- if(BALANCE(~U(0),1,0).reason!=REASON::OVERFLOW||BALANCE(1,0,2).reason!=REASON::DEFICIT)return false;
+ if(BALANCE(~U(0),1,0).reason!=REASON::ARITHMETIC_OVERFLOW||BALANCE(1,0,2).reason!=REASON::DEFICIT)return false;
  auto g=MAP({},12,8);
  if(!g.complete||!g.conjunction||g.total!=425||g.cell[8*25+12]!=CELL::VISIBLE||
  g.cell[0]!=CELL::DORMANT)return false;
