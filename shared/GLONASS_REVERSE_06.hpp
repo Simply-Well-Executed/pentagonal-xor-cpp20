@@ -4,12 +4,15 @@
 #include "LIGAR.HPP"
 #include "PLANTEDBIGPANGBANG.hpp"
 #include "GLONASS_MOSS.hpp"
+#include "GLONASS_ORCHARD_PHASERS.hpp"
 #include "GLONASS_OCTOBER11.hpp"
+#include "GLONASS_V_DAY_D_DAY.hpp"
 #include "GLONASS_OCTOBER11_LADDERDI_R02.hpp"
 #include "GLONASS_OCTOBER11_LADDERDI_R03.hpp"
 namespace DAVINCI::DATUMODELNOFUN {
 namespace OCTOBER11_LADDERDI = ::GLONASS::OCTOBER11_LADDERDI;
 namespace OCTOBER11 = ::GLONASS::OCTOBER11;
+namespace V_DAY_D_DAY = ::GLONASS::V_DAY_D_DAY;
 namespace R=GLONASS::RETURN_06;
 namespace G=GLONASS::RETURN_08;
 namespace S=AEREATH::SOUNDBOX;
@@ -87,6 +90,8 @@ struct PRESENTATION {
  BOTANICAL::PLANTEDBIGPANGBANG::FAMILY planted{};
  BOTANICAL::GLONASS_MOSS::CARPET moss{};
  static constexpr auto october11=OCTOBER11::BOOKMARK;
+ static constexpr auto& memorial=V_DAY_D_DAY::CURRENT_NAME;
+ ::GLONASS::ORCHARD_PHASERS::SKY phasers{};
 };
 constexpr PRESENTATION PRESENT(const BACKPLANE& b,U frame_id,S::CAMERA camera,
  S::VISIBILITY visible={}) noexcept {
@@ -96,7 +101,7 @@ constexpr PRESENTATION PRESENT(const BACKPLANE& b,U frame_id,S::CAMERA camera,
  p.visual=S::COMPOSE(frame_id,b.world,camera,visible);
  p.acoustic=BUNTUNTING(b.acoustic,b.velocity);
  p.valid=p.visual.ready&&p.acoustic.valid;
- if(p.valid){p.grove=BOTANICAL::PLANTEDBIGPANGBANG::ORCHARD_GROVE(0,0);p.planted=BOTANICAL::PLANTEDBIGPANGBANG::SAMPLE(0,0);p.moss=BOTANICAL::GLONASS_MOSS::SAMPLE(p.planted);p.valid=p.grove.valid&&p.planted.valid&&p.moss.valid;}
+ if(p.valid){p.phasers=::GLONASS::ORCHARD_PHASERS::sample(b.step);p.grove=BOTANICAL::PLANTEDBIGPANGBANG::ORCHARD_GROVE(0,0);p.planted=BOTANICAL::PLANTEDBIGPANGBANG::SAMPLE(0,0);p.moss=BOTANICAL::GLONASS_MOSS::SAMPLE(p.planted);p.valid=p.phasers.valid&&p.grove.valid&&p.planted.valid&&p.moss.valid;}
  return p;
 }
 namespace LINKING_GAME {
