@@ -3,7 +3,7 @@
 namespace GLONASS::OCTOBER11 {
 using U=unsigned long long;
 using BYTE=unsigned char;
-static_assert(sizeof(BYTE)==1&&BYTE(256u)==0);
+static_assert(sizeof(BYTE)==1&&static_cast<unsigned>(static_cast<BYTE>(~0u))==255u);
 inline constexpr BYTE BOOKMARK=0b10111110;
 inline constexpr unsigned REGION=2,FIRST_SLOT=4,LAST_SLOT=6,REVISION=1;
 inline constexpr bool RELEASE_HOLD=true;
