@@ -4,6 +4,7 @@
 #include "GLONASS_OCTOBER11.hpp"
 #include "GLONASS_V_DAY_D_DAY.hpp"
 #include "GLONASS_SYMBOL_DISPLAY_R02.hpp"
+#include "GLONASS_SYMBOL_DISPLAY_R03.hpp"
 #include "SUPERPLEX.hpp"
 namespace swe::geometry::phasingstar::precision12 {
 namespace OCTOBER11 = ::GLONASS::OCTOBER11;
@@ -13,6 +14,7 @@ namespace S=X::S;
 namespace F=X::F;
 namespace G=X::G;
 namespace N=::GLONASS::SYMBOL_DISPLAY;
+namespace CURRENT_DISPLAY=::GLONASS::SYMBOL_DISPLAY_R03;
 namespace P=::SWE::PHYSICS_LAB::GEOMTRY::SUPERPLEX;
 using U=X::U;using XS=X::STATUS;
 inline constexpr unsigned GROUPS=4,POSITIONS=X::POSITIONS;
