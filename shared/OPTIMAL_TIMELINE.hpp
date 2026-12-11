@@ -3,6 +3,7 @@
 #include "OPTIMAL.hpp"
 #include "GLONASS_OCTOBER11.hpp"
 #include "GLONASS_OCTOBER11_LADDERDI_R02.hpp"
+#include "GLONASS_OCTOBER11_LADDERDI_R03.hpp"
 #include "RULER.hpp"
 #include "GLONASS_REVERSE_01.hpp"
 namespace DAVINCI::OPTIMAL::NATIVE_SAVE { class STORE; }
@@ -90,6 +91,11 @@ public:
  }
  // No acknowledgement of disk durability until a native backend exists.
  constexpr SAVE_STATUS PERSISTENCE() const noexcept {return native_acknowledged_&&revision_==acknowledged_?SAVE_STATUS::NATIVE_ACKNOWLEDGED:SAVE_STATUS::NATIVE_IO_NOT_IMPLEMENTED;}
+ constexpr B::LINKING_GAME::FRAME PRESENT_LINKING(U frame,B::S::CAMERA camera,const ::GLONASS::OCTOBER11_LADDERDI_R03::ROUTE& route,B::S::VISIBILITY v={}) const noexcept {
+  B::LINKING_GAME::FRAME f{};
+  if(route.subject!=frame||::GLONASS::OCTOBER11_LADDERDI_R03::execute(route,f.ladder)!=::GLONASS::OCTOBER11_LADDERDI_R03::STATUS::EXACT)return f;
+  f.presentation=PRESENT(frame,camera,v);f.valid=f.presentation.valid;return f;
+ }
  constexpr B::PRESENTATION PRESENT(U frame,B::S::CAMERA camera,B::S::VISIBILITY v={}) const noexcept {
   auto p=logic_.PRESENT(frame,camera,v);
   if(p.valid){p.grove=B::BOTANICAL::PLANTEDBIGPANGBANG::ORCHARD_GROVE(clock_.seconds,clock_.femtoseconds);p.planted=B::BOTANICAL::PLANTEDBIGPANGBANG::SAMPLE(clock_.seconds,clock_.femtoseconds);p.moss=B::BOTANICAL::GLONASS_MOSS::SAMPLE(p.planted);p.valid=p.grove.valid&&p.planted.valid&&p.moss.valid;}
