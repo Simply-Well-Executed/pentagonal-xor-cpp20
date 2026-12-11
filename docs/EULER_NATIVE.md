@@ -1,8 +1,12 @@
 # Native Euler number: Q64 conversion
 
-Status: EXPLORATORY / HOLD. Current protocol EULER-Q64-v4. SPDX-License-Identifier: 0BSD.
+Status: EXPLORATORY / HOLD. Current protocol EULER-Q64-v5. The following v4 section is historical, retained for provenance. SPDX-License-Identifier: 0BSD.
 
-## Authority and correction
+## Current v5: LOT 05 MSVC compatibility
+
+Exact cancellation of 2^19 gives multiplier 762939453125 and denominator 2^45 = 35184372088832. The seed remains 12535862302449814170. The bounded binary-prefix quotient/remainder recurrence checks quotient capacity before doubling or adding and restricts denominators to 2^62, so the temporary 2*r + a%d fits in 64 bits. It neither constructs a wide product nor decomposes operands into limbs. The original denominator is recovered conceptually by restoring the cancellation factor; original remainder = reduced remainder * 524288. Quotient 271828182845904523, reduced remainder 18335729194114, original remainder 9613202787723640832, rounded result 271828182845904524. Historical v4 ties-to-even is retained explicitly; no broader rounding policy change is authorized here. The old wide-product variables have no discovered external source consumers; the scalar rounding API and e_scaled18 remain. Existing TRIFORCE Q62 truncated witnesses are separate and unchanged. No new compiler, intrinsic, runtime library or standard header. Mathematical recurrence independently checked against exact integer arithmetic over 32768 small cases with zero mismatches; native MSVC and CTest remain pending. Source commit d76c573b6cd575dc2043da6391bf586f440dcd52; regression commit 9a4252bcd6a5e765b134c3a806c226370a459f15. Release HOLD.
+
+## Historical v4 authority and correction
 
 Authoritative Pi comment (original, unchanged): https://github.com/Simply-Well-Executed/pentagonal-xor-cpp20/pull/3#issuecomment-6902016891
 
