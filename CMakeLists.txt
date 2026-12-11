@@ -1910,6 +1910,19 @@ if(MSVC AND WIN32 AND BUILD_TESTING)
   endforeach()
 endif()
 
+# GLONASS CONCERTO independent temporal coordinate model.
+if(MSVC AND WIN32 AND BUILD_TESTING)
+  add_executable(concerto_test tests/concerto_test.cpp)
+  target_compile_features(concerto_test PRIVATE cxx_std_20)
+  set_target_properties(concerto_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(concerto_test PRIVATE /W4 /permissive-)
+  add_dependencies(concerto_test WATCHGUARD)
+  foreach(concerto_lap IN ITEMS 01 02)
+    add_test(NAME concerto_test_pass${concerto_lap} COMMAND concerto_test)
+    set_tests_properties(concerto_test_pass${concerto_lap} PROPERTIES LABELS "CONCERTO;MIDSUMMERSTAR;model;not_release_qualification")
+  endforeach()
+endif()
+
 # PRECISION: single aggregate validation entry point. Existing checks remain.
 # Build all ordinary registered targets before running the configured tests.
 # This is build/test evidence, not independent release or standards certification.
