@@ -91,7 +91,7 @@ constexpr A::T::RESULT THROW(A::AUTOMATION& automation,const A::PLAN& plan,const
  const RECEIPT& w,const D::REGISTRY& registry,const ROUTE& expected,const O::OMNI& n,const O::BOOLEANSTAR& gate) noexcept {
  ROUTE restored{};auto s=recover(w,registry,expected,n,gate,restored);
  if(s==STATUS::HOLD)return A::T::RESULT::HOLD;
- if(s!=STATUS::EXACT||!A::valid(plan)||!A::T::SAME(plan.football,q.descriptor)||
+ if(s!=STATUS::EXACT||!A::valid(plan)||!automation.matches_plan(plan)||!A::T::SAME(plan.football,q.descriptor)||
  plan.football.transfer!=expected.transfer||plan.football.subject.protocol!=expected.protocol||
  plan.football.subject.identity!=expected.node.record||plan.football.subject.revision!=expected.node.revision||
  plan.torque.quarter_turns!=expected.torque.quarter_turns||plan.torque.reverse!=expected.torque.reverse)return A::T::RESULT::REJECTED;
