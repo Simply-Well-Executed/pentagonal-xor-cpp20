@@ -1,0 +1,19 @@
+# LOOK_OVER_THERE linker qualification R01
+SPDX-License-Identifier: 0BSD
+AUTHOR_ONLY; NOT_TESTED; RELEASE HOLD. Parent aedfeee850e2278a4a95bcaab8ce89403c48655e. No root build registration or execution.
+## Frozen comparison
+Native Microsoft cl.exe/link.exe x64 only, ISO C++20, /O2 /MD /DNDEBUG /permissive- /W4 /Gy /GL- /Zi. Same compiler version, SDK, architecture, machine and environment for all variants; record exact versions and SHA-256 of source/object/image/map/PDB/disassembly. Link /DEBUG:FULL /INCREMENTAL:NO /OPT:NOICF, compare /OPT:REF versus /OPT:NOREF separately. No LTCG. Use separate output directory per variant; compile kernel.cpp and forward.cpp as separate objects and explicitly link both in every positive variant; compile driver.cpp with LOT_MODE=0 direct, 1 selective, 2 forwarding, 3 optional-used positive control. Link kernel32.lib for Windows QPC. No STL source dependencies; Windows SDK required for timing. These are authored instructions, not executed commands. No alternate compiler or shell tooling. Do not change root CMake.
+## Nine checks
+1. actual_identity.cpp compile-only with shared and include paths: actual LOOK_OVER_THERE facade and historical entry point function identity, no link claim.
+2. fixture.hpp static assertions: selective using and namespace alias resolve same canonical function.
+3. negative.cpp compile-only must fail specifically on SELECTIVE::OPTIONAL lookup; unrelated error is invalid evidence. Canonical qualified access remains possible; no security isolation claim.
+4. modes 0 and 1: same output and canonical call target, no forwarding function required.
+5. mode 2: same result, inspect actual wrapper call or tail jump, no assumption of stack frame or cycle cost.
+6. /OPT:REF versus /OPT:NOREF: inspect map, /VERBOSE:REF output and disassembly for unused OPTIONAL and FORWARD symbols; ensure /Gy COMDAT eligibility. Map alone is insufficient; mode 3 keeps OPTIONAL referenced as positive control.
+7. Record .text size and total image size separately, not PDB size; no prediction that selective import reduces binary size relative to direct call.
+8. QPC timing: 1,000,000 dependent calls per run, fixed seed 17, verify modulo-2^64 expected value; capture elapsed_ticks/result_sink and QPC frequency (debugger outside timed region, record frequency separately). Timing fixture includes Windows QPC overhead equally. Warm-up runs excluded; nine balanced blocks of modes 0,1,2 in rotating order, three runs per mode per block (27 measured runs each); report raw ticks, median, spread and paired differences, machine load and clock conditions. Mode 3 is different workload, excluded from overhead comparison. No claim of causal optimization from timing alone.
+9. Preserve contradictory/missing evidence, actual native status NOT_TESTED until authorized execution and review. No automatic merge or release.
+## Symbolic grammar
+User notation <ADMIT, REQUEST, REPORT^%&> retained as exploratory text only, not valid native namespace-template syntax; modifier unassigned. Selective using is a name exposure mechanism, not enforceable firewall or linker directive. No runtime forwarding introduced by using declarations. Explicit noinline wrapper is deliberately a separate comparison; tail-call optimization may remove additional call/return overhead even with noinline. Synthetic kernel is not a WAL performance benchmark.
+## Evidence gaps
+No compilation, link, timing, disassembly or negative test performed; no actual measurements or optimization claim. Root CMake and frozen source unchanged. Native MSVC qualification HOLD. Automatic CI not assessed. Fixture matrix uses /OPT:NOICF to avoid identity conflation and explicit REF/NOREF to isolate dead-code elimination; these are proposed lab choices independent of production build. Timing capture requires an external authorized native operator; QPC frequency is not yet exported as a sink. Failure never becomes policy. Chosen, never assumed.
