@@ -2,10 +2,12 @@
 #pragma once
 #include "OPTIMAL.hpp"
 #include "GLONASS_OCTOBER11.hpp"
+#include "GLONASS_OCTOBER11_LADDERDI_R02.hpp"
 #include "RULER.hpp"
 #include "GLONASS_REVERSE_01.hpp"
 namespace DAVINCI::OPTIMAL::NATIVE_SAVE { class STORE; }
 namespace DAVINCI::OPTIMAL::TIMELINE {
+namespace OCTOBER11_LADDERDI = ::GLONASS::OCTOBER11_LADDERDI;
 namespace OCTOBER11 = ::GLONASS::OCTOBER11;
 namespace R=SWE::physical_sciences::RULER;
 namespace S=DAVINCI::REACTOR::STATE_SAVE;
