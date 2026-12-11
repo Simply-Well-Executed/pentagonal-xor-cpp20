@@ -12,7 +12,7 @@ constexpr LASAGNA fixture() noexcept {
     using namespace SWE::idea;
     l.justice.nuance=ABEXTRACTIZING({1,2,5,FINDING::SUPPORTS},{4,2,5,FINDING::LIMITS},{5,6,7,8},9,10);
     l.policework={{J::SPECIALITY::BUSINESS,3,4},
-        FORENSICS_CIA_NINE::STACK(FORENSIC_SCIENCES::DOMAIN::DIGITAL_FORENSICS,
+        FORENSICS_CIA_NINE::STACK(FORENSIC_SCIENCES::FORENSIC_DOMAIN::DIGITAL_FORENSICS,
                                  FORENSICS_CIA_NINE::SUIT::ANALYSIS),
         {true,true,true,true,true},2,5,7,8,9};
     l.route=CARRY(9,I::BUILD(),{{1,2,3,4,5,6}},{{1,2,3,4,5,7}});
