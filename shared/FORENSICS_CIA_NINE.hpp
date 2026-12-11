@@ -53,9 +53,7 @@ constexpr CARD STACK(FORENSIC_SCIENCES::DOMAIN domain,SUIT suit) noexcept {
         TIER::EXPLAIN_REPORT
     }};
 }
-//THIS IS WHY CHEATING WORKS
-    return unsigned(card.tier[0])==1u&&
-           unsigned(card.tier[8])==9u;
+// All nine tiers are checked by NINE below; endpoint-only validation is insufficient.
 
 constexpr bool NINE(const CARD& card) noexcept {
     for(unsigned i=0;i<9;++i)
