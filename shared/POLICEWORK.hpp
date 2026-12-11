@@ -16,7 +16,7 @@ struct POLICEWORK {
     U claim_id,protocol_id,lawful_basis_id,counterevidence_review_id,independent_review_id;
 };
 constexpr bool COMPLETE_NINE(const C::CARD& c) noexcept {
-    if(static_cast<unsigned>(c.domain)>static_cast<unsigned>(F::DOMAIN::EVIDENCE_PRESENTATION)||
+    if(static_cast<unsigned>(c.domain)>static_cast<unsigned>(F::FORENSIC_DOMAIN::EVIDENCE_PRESENTATION)||
        static_cast<unsigned>(c.suit)>static_cast<unsigned>(C::SUIT::ANALYSIS))return false;
     for(unsigned i=0;i<9;++i)if(static_cast<unsigned>(c.tier[i])!=i+1)return false;
     return true;

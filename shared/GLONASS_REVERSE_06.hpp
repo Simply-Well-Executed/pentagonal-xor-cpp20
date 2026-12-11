@@ -1,7 +1,19 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "GLONASS_REVERSE_07.hpp"
+#include "PENTAGONAL_BRIDGE.hpp"
+#include "LIGAR.HPP"
+#include "PLANTEDBIGPANGBANG.hpp"
+#include "GLONASS_MOSS.hpp"
+#include "GLONASS_ORCHARD_PHASERS.hpp"
+#include "GLONASS_OCTOBER11.hpp"
+#include "GLONASS_V_DAY_D_DAY.hpp"
+#include "GLONASS_OCTOBER11_LADDERDI_R02.hpp"
+#include "GLONASS_OCTOBER11_LADDERDI_R03.hpp"
 namespace DAVINCI::DATUMODELNOFUN {
+namespace OCTOBER11_LADDERDI = ::GLONASS::OCTOBER11_LADDERDI;
+namespace OCTOBER11 = ::GLONASS::OCTOBER11;
+namespace V_DAY_D_DAY = ::GLONASS::V_DAY_D_DAY;
 namespace R=GLONASS::RETURN_06;
 namespace G=GLONASS::RETURN_08;
 namespace S=AEREATH::SOUNDBOX;
@@ -68,11 +80,19 @@ constexpr bool ADVANCE(BACKPLANE& b,U next_step,U minutes,G::JIGGER input) noexc
  if(!VALID(next))return false;
  b=next;return true;
 }
+namespace BOTANICAL=::SWE::PHYSICS_LAB::GEOMTRY::LIGAR;
+inline constexpr const char* DEFAULT_START_LOCAL_NAME="ORCHARD";
 struct PRESENTATION {
  U step{},game_minutes{};
  S::FRAME_PLAN visual{};
  ACOUSTIC_PLAN acoustic{};
  bool valid=false;
+ BOTANICAL::GROVE grove{};
+ BOTANICAL::PLANTEDBIGPANGBANG::FAMILY planted{};
+ BOTANICAL::GLONASS_MOSS::CARPET moss{};
+ static constexpr auto october11=OCTOBER11::BOOKMARK;
+ static constexpr auto& memorial=V_DAY_D_DAY::CURRENT_NAME;
+ ::GLONASS::ORCHARD_PHASERS::SKY phasers{};
 };
 constexpr PRESENTATION PRESENT(const BACKPLANE& b,U frame_id,S::CAMERA camera,
  S::VISIBILITY visible={}) noexcept {
@@ -81,8 +101,28 @@ constexpr PRESENTATION PRESENT(const BACKPLANE& b,U frame_id,S::CAMERA camera,
  p.step=b.step;p.game_minutes=b.game_minutes;
  p.visual=S::COMPOSE(frame_id,b.world,camera,visible);
  p.acoustic=BUNTUNTING(b.acoustic,b.velocity);
- p.valid=p.visual.ready&&p.acoustic.valid;return p;
+ p.valid=p.visual.ready&&p.acoustic.valid;
+ if(p.valid){p.phasers=::GLONASS::ORCHARD_PHASERS::sample(b.step);p.grove=BOTANICAL::PLANTEDBIGPANGBANG::ORCHARD_GROVE(0,0);p.planted=BOTANICAL::PLANTEDBIGPANGBANG::SAMPLE(0,0);p.moss=BOTANICAL::GLONASS_MOSS::SAMPLE(p.planted);p.valid=p.phasers.valid&&p.grove.valid&&p.planted.valid&&p.moss.valid;}
+ return p;
 }
+namespace LINKING_GAME {
+namespace L=::GLONASS::OCTOBER11_LADDERDI_R03;
+struct FRAME { PRESENTATION presentation{};L::TRACE ladder{};bool valid=false; };
+constexpr FRAME PRESENT(const BACKPLANE& b,U frame_id,S::CAMERA camera,const L::ROUTE& route,S::VISIBILITY v={}) noexcept {
+ FRAME f{};if(route.subject!=frame_id||L::execute(route,f.ladder)!=L::STATUS::EXACT)return f;
+ f.presentation=DATUMODELNOFUN::PRESENT(b,frame_id,camera,v);f.valid=f.presentation.valid;return f;
+}
+}
+
+namespace BRIDGED_GAME {
+namespace B=::GLONASS::PENTAGONAL_BRIDGE;
+struct FRAME {PRESENTATION presentation{};B::RECEIPT bridge{};bool valid=false;};
+constexpr FRAME PRESENT(const BACKPLANE& b,U frame_id,S::CAMERA camera,const B::ROUTE& route,S::VISIBILITY v={}) noexcept {
+ FRAME f{};if(route.domain!=B::DOMAIN_KIND::GAME||route.subject!=frame_id||B::build(route,f.bridge)!=B::STATUS::EXACT)return f;
+ f.presentation=DATUMODELNOFUN::PRESENT(b,frame_id,camera,v);f.valid=f.presentation.valid;return f;
+}
+}
+
 constexpr bool fixtures() noexcept {
  auto a=BUNTUNTING(SELECTED_FIXTURE,343);
  if(!a.valid||a.frequency.numerator!=690||a.frequency.denominator!=1||

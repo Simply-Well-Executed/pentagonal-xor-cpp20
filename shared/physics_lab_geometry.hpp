@@ -8,6 +8,13 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "NEVERSTARGON.hpp"
+#include "LIGAR.HPP"
+#include "PLANTEDBIGPANGBANG.hpp"
+#include "GLONASS_MOSS.hpp"
+#include "SUPERPLEX.hpp"
+#include "PHASINGSTAR.hpp"
+#include "PHASINGSTAR_PRECISION12_R02.hpp"
+#include "GLONASS_QUASER_LADDER_5D.hpp"
 // PHYSICS-LAB/GEOMTRY-1. Bounded numerical experiments, not physical hardware.
 namespace SWE::PHYSICS_LAB {
 struct HexaDi final {
@@ -274,6 +281,7 @@ struct RELTERING final {
 using RELT=RELTERING;
 struct FONTANE final {
     using CORE=RELT;
+    using Y=CORE::Y;
     static constexpr unsigned TURNS=CORE::TURNS,CREST=CORE::CREST;
     class POSTURE final {
         unsigned turn_=0,position_=0;

@@ -8,7 +8,7 @@ using U=REDUX::U;
 namespace A=GLONASS::RETURN_04;
 namespace V=DAVINCI::REACTOR::LAB_V2;
 enum class REASON { NONE, INVALID_COUNT, MISSING_ID, DUPLICATE_ID,
- EQUIVALENCE_NOT_ESTABLISHED, SOURCE_MISMATCH, OVERFLOW, DEPENDENCY_INVALID,
+ EQUIVALENCE_NOT_ESTABLISHED, SOURCE_MISMATCH, ARITHMETIC_OVERFLOW, DEPENDENCY_INVALID,
  NATIVE_TEST_NOT_RUN };
 struct CONSUMER { U id{},formula_id{},input_id{},protocol_id{},unique{}; };
 struct INPUT {
@@ -44,11 +44,11 @@ constexpr PLAN ORGANIZE(INPUT in) noexcept {
      c.input_id!=in.consumer[0].input_id||c.protocol_id!=in.consumer[0].protocol_id)){
    p.reason=REASON::EQUIVALENCE_NOT_ESTABLISHED;return p;
   }
-  if(c.unique>REDUX::limit-unique){p.reason=REASON::OVERFLOW;return p;}
+  if(c.unique>REDUX::limit-unique){p.reason=REASON::ARITHMETIC_OVERFLOW;return p;}
   unique+=c.unique;
  }
  p.work=REDUX::factorize(in.count,in.common,unique);
- if(p.work.status!=REDUX::Status::ok){p.reason=REASON::OVERFLOW;return p;}
+ if(p.work.status!=REDUX::Status::ok){p.reason=REASON::ARITHMETIC_OVERFLOW;return p;}
  if(in.organize&&in.common){
   p.task[0]={in.common,0};p.tasks=in.count+1;
   for(unsigned i=0;i<in.count;++i)p.task[i+1]={in.consumer[i].unique,1};

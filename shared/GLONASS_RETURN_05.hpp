@@ -81,18 +81,23 @@ constexpr bool fixtures() noexcept {
  constexpr SOURCE r{2,3,{2,0,1,true},{1,0,1,true},{97,-23,100}};
  SINTOSATO s(l,r);
  if(!s.valid()||s.STEP_LEFT()!=STATUS::PASS)return false;
- if(s.RIGHT().view().lap!=0||s.LEFT().view().lap!=1)return false;
+ if(s.RIGHT().view().lap!=0||s.LEFT().view().lap!=1||
+ !R::same(s.LEFT().view().local,{2300,529,2500,true}))return false;
  if(!R::same(s.RIGHT().view().local,r.seed))return false;
  if(s.STEP_RIGHT()!=STATUS::PASS||s.REVERSE_LEFT()!=STATUS::PASS)return false;
- if(s.RIGHT().view().lap!=1||!R::same(s.LEFT().view().local,l.seed))return false;
+ if(s.RIGHT().view().lap!=1||s.LEFT().view().lap!=0||
+ !R::same(s.RIGHT().view().local,{9700,-2231,10000,true})||!R::same(s.LEFT().view().local,l.seed))return false;
  if(!R::same(WORLD(l,l.seed),{-1,0,1,true}))return false;
  if(s.REVERSE_RIGHT()!=STATUS::PASS||s.REVERSE_RIGHT()!=STATUS::INVALID)return false;
- if(!R::same(s.RIGHT().view().local,r.seed))return false;
+ if(s.RIGHT().view().lap!=0||!R::same(s.RIGHT().view().local,r.seed))return false;
  SINTOSATO duplicate(l,l);
  if(duplicate.valid()||duplicate.STEP_LEFT()!=STATUS::INVALID)return false;
- constexpr SOURCE big{3,3,{0,0,1,true},{R::LIMIT,0,1,true},{97,50,100}};
+ constexpr SOURCE big{3,3,{0,0,1,true},{R::LIMIT,1,1,true},{97,50,100}};
  SINTOSATO failure(l,big);
- if(failure.STEP_RIGHT()!=STATUS::CAPACITY||failure.RIGHT().view().lap!=0)return false;
+ auto before=failure.RIGHT().view();
+ if(failure.STEP_RIGHT()!=STATUS::CAPACITY||failure.RIGHT().view().lap!=before.lap||
+ failure.RIGHT().view().id!=before.id||failure.RIGHT().view().arms!=before.arms||
+ failure.RIGHT().view().status!=before.status||!R::same(failure.RIGHT().view().local,before.local))return false;
  return failure.STEP_LEFT()==STATUS::PASS&&
  R::same(failure.RIGHT().view().local,big.seed);
 }

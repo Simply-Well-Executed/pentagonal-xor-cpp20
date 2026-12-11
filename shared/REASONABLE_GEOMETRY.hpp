@@ -6,7 +6,7 @@ namespace REASONABLE {
 namespace APERTURE {
 inline constexpr unsigned MINIMUM=0,MAXIMUM=30,RESTING=30,FORECAST_LIMIT=12,IMPERFECTION=50;
 }
-enum class CONFIDENCE : unsigned char {NULL0,FALSE,TRUE};
+enum class CONFIDENCE : unsigned char {NULL0,DENIED,AFFIRMED};
 enum class EXPECTATION_ROUTE : unsigned char {HOLD,SUPPORTED,CONTRADICTED,DEADHOLE};
 struct EXPECTATION {
     TIMELINE::TIME recorded{},target{};
@@ -18,8 +18,8 @@ constexpr EXPECTATION_ROUTE FORECAST(EXPECTATION e,TIMELINE::TIME present,unsign
     if(!e.clock_qualified||!e.provenance)return EXPECTATION_ROUTE::HOLD;
     if(e.recorded>present||e.target<e.recorded)return EXPECTATION_ROUTE::DEADHOLE;
     if(e.target<=present)return EXPECTATION_ROUTE::HOLD; // require actual observation
-    if(e.confidence==CONFIDENCE::FALSE)return EXPECTATION_ROUTE::CONTRADICTED;
-    return e.confidence==CONFIDENCE::TRUE?EXPECTATION_ROUTE::SUPPORTED:EXPECTATION_ROUTE::HOLD;
+    if(e.confidence==CONFIDENCE::DENIED)return EXPECTATION_ROUTE::CONTRADICTED;
+    return e.confidence==CONFIDENCE::AFFIRMED?EXPECTATION_ROUTE::SUPPORTED:EXPECTATION_ROUTE::HOLD;
 }
 struct PRESENT_VIEW {TIMELINE::TIME present{};unsigned aperture=APERTURE::RESTING;int axis{};bool online{};};
 using X_JUNCH=SWE::psychology::roof::POINT;

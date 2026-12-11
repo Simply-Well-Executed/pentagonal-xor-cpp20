@@ -1,0 +1,101 @@
+{
+  "schema": "PLATINIUM_EVIDENCE_CUSTODY_R01",
+  "release": "HOLD",
+  "source_pr": 445,
+  "candidate_pr": 447,
+  "observation_count": 9072,
+  "leaf_observations": 8708,
+  "directory_observations": 364,
+  "distinct_leaf_ids": 2199,
+  "tree_hash_target": 368,
+  "lanes": [
+    {
+      "schema": "PLATINIUM_TREE_OBSERVATIONS_R01",
+      "lane": "Z",
+      "commit": "30ca4af1f0fb9ec80c41d7bd3f929280392b1058",
+      "root": "e16d40701d09f1f0f52c3f42af4b9d2421d474c1",
+      "parents": [
+        "aab2ac7fc67ec5301392e1ae5d887e92171b5d2b",
+        "c3bc7b457353b89b409779e9f95aecc8d032da80"
+      ],
+      "count": 2241,
+      "leaf_count": 2150,
+      "directory_count": 91,
+      "source": "https://api.github.com/repos/Simply-Well-Executed/pentagonal-xor-cpp20/git/trees/e16d40701d09f1f0f52c3f42af4b9d2421d474c1?recursive=1",
+      "truncated": false
+    },
+    {
+      "schema": "PLATINIUM_TREE_OBSERVATIONS_R01",
+      "lane": "H",
+      "commit": "cb0eafd29b846de38fad28383a9c71adcc3eed31",
+      "root": "8956498bf244c316d82bec498e8224a922c2c000",
+      "parents": [
+        "e7b7968d7d03c26e2566085ef9cdf2326dc391c8"
+      ],
+      "count": 2293,
+      "leaf_count": 2202,
+      "directory_count": 91,
+      "source": "https://api.github.com/repos/Simply-Well-Executed/pentagonal-xor-cpp20/git/trees/8956498bf244c316d82bec498e8224a922c2c000?recursive=1",
+      "truncated": false
+    },
+    {
+      "schema": "PLATINIUM_TREE_OBSERVATIONS_R01",
+      "lane": "B",
+      "commit": "0c4e6df2d3df4d660ea49e14ee4c81a6c7f42534",
+      "root": "0947ddac9bc65ad5e520a0b74a66fa441c625ec8",
+      "parents": [
+        "30ca4af1f0fb9ec80c41d7bd3f929280392b1058",
+        "8a9984f757f8d27c8302a8ae9ba568750b019960"
+      ],
+      "count": 2243,
+      "leaf_count": 2152,
+      "directory_count": 91,
+      "source": "https://api.github.com/repos/Simply-Well-Executed/pentagonal-xor-cpp20/git/trees/0947ddac9bc65ad5e520a0b74a66fa441c625ec8?recursive=1",
+      "truncated": false
+    },
+    {
+      "schema": "PLATINIUM_TREE_OBSERVATIONS_R01",
+      "lane": "U",
+      "commit": "91b5295aa7c3a80b1b98f5ea4c9c94021b958976",
+      "root": "9de253c3ae0ff0f313537174834fd52abc3e4c79",
+      "parents": [
+        "0c4e6df2d3df4d660ea49e14ee4c81a6c7f42534",
+        "cb0eafd29b846de38fad28383a9c71adcc3eed31"
+      ],
+      "count": 2295,
+      "leaf_count": 2204,
+      "directory_count": 91,
+      "source": "https://api.github.com/repos/Simply-Well-Executed/pentagonal-xor-cpp20/git/trees/9de253c3ae0ff0f313537174834fd52abc3e4c79?recursive=1",
+      "truncated": false
+    }
+  ],
+  "manifests": [
+    {
+      "path": "docs/evidence/PLATINIUM_PR445_R01/Z.jsonl",
+      "blob": "af6a216b987256bf40fd5fcffc5f9ef1e48844b8"
+    },
+    {
+      "path": "docs/evidence/PLATINIUM_PR445_R01/H.jsonl",
+      "blob": "39e2509c298b0532bf5bc91c2bfc4025ad0cfdee"
+    },
+    {
+      "path": "docs/evidence/PLATINIUM_PR445_R01/B.jsonl",
+      "blob": "1ce289cbba4383788df1f34e7e3de238f614d4cc"
+    },
+    {
+      "path": "docs/evidence/PLATINIUM_PR445_R01/U.jsonl",
+      "blob": "76ecc0150a57e8a00b1db82b9b55f9370664e9bd"
+    },
+    {
+      "path": "docs/evidence/PLATINIUM_PR445_R01/LEAF_INDEX.jsonl",
+      "blob": "c272e4dab388e5b8e7aa41b5dce242a1a9f8faa4"
+    }
+  ],
+  "qualification": {
+    "metadata_retrieved": true,
+    "raw_leaf_payloads_authenticated": false,
+    "native_tree_hashes_verified": false,
+    "durable_acknowledged": false
+  },
+  "ordering": "API recursive response ordinal preserved; leaf index sorted by oid; each lane remains independent"
+}

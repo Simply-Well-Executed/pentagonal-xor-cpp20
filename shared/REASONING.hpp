@@ -28,10 +28,10 @@ constexpr RECEIPT REVIEW(INPUT in) noexcept {
  return r;
 }
 constexpr INPUT FIXTURE() noexcept {
- INPUT in{};in.reason={1,1,1,1,VERDICT::TRUE};in.count=2;
+ INPUT in{};in.reason={1,1,1,1,VERDICT::AFFIRMED};in.count=2;
  for(unsigned i=0;i<2;++i){
   auto& p=in.pass[i];p.claim=1;p.revision=1;p.protocol=1;p.evidence=i+2;p.reviewer=i+1;
-  p.current=true;p.independent=true;p.verdict=VERDICT::TRUE;
+  p.current=true;p.independent=true;p.verdict=VERDICT::AFFIRMED;
   for(unsigned j=0;j<9;++j)p.answers[j]=LEGAL::COPYRIGHT::MCQ9::KEY[j];
  }
  return in;

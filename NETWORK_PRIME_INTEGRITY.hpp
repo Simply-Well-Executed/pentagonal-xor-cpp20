@@ -1,6 +1,13 @@
 //Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824
 #pragma once
 #include "shared/DONBASS.hpp"
+#include "shared/PENTAGONAL_BRIDGE.hpp"
+#include "shared/GLONASS_LINKING_TWIST.hpp"
+#include "shared/GLONASS_OCTOBER11.hpp"
+#include "shared/GLONASS_V_DAY_D_DAY.hpp"
+#include "shared/GLONASS_QUASER_LADDER_5D.hpp"
+#include "shared/GLONASS_OCTOBER11_LADDERDI_R02.hpp"
+#include "shared/GLONASS_OCTOBER11_LADDERDI_R03.hpp"
 
 // NETWORK_PRIME_INTEGRITY.hpp
 //
@@ -15,6 +22,10 @@
 // Canonical repository reconciliation required.
 
 namespace NETWORK_PRIME::INTEGRITY_ROLLUP {
+namespace OCTOBER11_LADDERDI = ::GLONASS::OCTOBER11_LADDERDI;
+namespace OCTOBER11 = ::GLONASS::OCTOBER11;
+namespace V_DAY_D_DAY = ::GLONASS::V_DAY_D_DAY;
+    namespace LINKING_TWIST = ::GLONASS::LINKING_TWIST;
 
     // ========================================================
     // 00. FOUNDATIONAL TYPES
@@ -56,6 +67,44 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP {
         REJECTED,
         BREACHED
     };
+
+    constexpr EVIDENCE OCTOBER11_WITNESS(
+        OCTOBER11::OBSERVATION observed,U64 subject,U64 revision,U64 route
+    ) noexcept {
+        const auto s=OCTOBER11::verify(observed,subject,revision,route);
+        return s==OCTOBER11::STATUS::EXACT?EVIDENCE::VERIFIED:
+               s==OCTOBER11::STATUS::HOLD?EVIDENCE::UNKNOWN:EVIDENCE::REJECTED;
+    }
+
+    constexpr EVIDENCE OCTOBER11_LADDERDI_WITNESS(
+        const OCTOBER11_LADDERDI::TRACE& trace,
+        const OCTOBER11_LADDERDI::ROUTE& expected
+    ) noexcept {
+        unsigned recovered=0;
+        const auto s=OCTOBER11_LADDERDI::recover(trace,expected,recovered);
+        return s==OCTOBER11::STATUS::EXACT?EVIDENCE::VERIFIED:
+               s==OCTOBER11::STATUS::HOLD?EVIDENCE::UNKNOWN:EVIDENCE::REJECTED;
+    }
+
+    constexpr EVIDENCE OCTOBER11_LINKING_WITNESS(
+        const ::GLONASS::OCTOBER11_LADDERDI_R03::TRACE& trace,
+        const ::GLONASS::OCTOBER11_LADDERDI_R03::ROUTE& route
+    ) noexcept {
+        unsigned word=0;
+        const auto s=::GLONASS::OCTOBER11_LADDERDI_R03::recover(trace,route,word);
+        return s==OCTOBER11::STATUS::EXACT?EVIDENCE::VERIFIED:
+               s==OCTOBER11::STATUS::HOLD?EVIDENCE::UNKNOWN:EVIDENCE::REJECTED;
+    }
+
+    constexpr EVIDENCE QUASER_BYTE_WITNESS(const ::GLONASS::QUASER_LADDER::HEXA& h,unsigned expected) noexcept {
+        return expected<256&&::GLONASS::QUASER_LADDER::pack(h)==expected?EVIDENCE::VERIFIED:EVIDENCE::REJECTED;
+    }
+
+    namespace PENTAGONAL_BRIDGE = ::GLONASS::PENTAGONAL_BRIDGE;
+    constexpr EVIDENCE BRIDGE_WITNESS(const PENTAGONAL_BRIDGE::RECEIPT& receipt,const PENTAGONAL_BRIDGE::ROUTE& expected,U64 subject,U64 revision) noexcept {
+        auto s=PENTAGONAL_BRIDGE::verify(receipt,expected,PENTAGONAL_BRIDGE::DOMAIN_KIND::NETWORK,subject,revision);
+        return s==PENTAGONAL_BRIDGE::STATUS::EXACT?EVIDENCE::VERIFIED:s==PENTAGONAL_BRIDGE::STATUS::HOLD?EVIDENCE::UNKNOWN:EVIDENCE::REJECTED;
+    }
 
     enum class SIGNAL : U8 {
         NULL_SIGNAL,
@@ -2644,7 +2693,52 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP {
         static_assert(FIXTURE<64>());
         static_assert(FIXTURE<128>());
         static_assert(FIXTURE<132>());
-        static_assert(FIXTURE<396>()); // 99 logical recyclers.
+        // Each independent constexpr initializer continues the exact prior
+        // register state. No lane isolation or invalid-input predicate omitted.
+        template<U32 N> struct FIXTURE_STATE {REGISTER<N> reg{};bool valid=true;};
+        template<U32 N> constexpr FIXTURE_STATE<N> FIXTURE_RANGE(
+            FIXTURE_STATE<N> s,U32 begin,U32 end) noexcept {
+            if(!s.valid||begin>end||end>N/4){s.valid=false;return s;}
+            auto& r=s.reg;
+            for(U32 i=begin;i<end;++i){
+                for(U8 e=0;e<16;++e){
+                    if(!r.put(i,e)||r.get(i)!=e||PACK(UNPACK(e))!=e){s.valid=false;return s;}
+                    U8 expected=0;
+                    for(U8 bit=1;bit<=8;bit=U8(bit*2))if(!(e&bit)){expected=bit;break;}
+                    if(NEXT(e)!=expected){s.valid=false;return s;}
+                    for(U32 j=0;j<N/4;++j)if(j!=i&&r.get(j)!=(j<i?15:0)){s.valid=false;return s;}
+                }
+            }
+            return s;
+        }
+        inline constexpr FIXTURE_STATE<396> FIXTURE_396_START{};
+        inline constexpr auto FIXTURE_396_1=FIXTURE_RANGE(FIXTURE_396_START,0,9);
+        static_assert(FIXTURE_396_1.valid);
+        inline constexpr auto FIXTURE_396_2=FIXTURE_RANGE(FIXTURE_396_1,9,18);
+        static_assert(FIXTURE_396_2.valid);
+        inline constexpr auto FIXTURE_396_3=FIXTURE_RANGE(FIXTURE_396_2,18,27);
+        static_assert(FIXTURE_396_3.valid);
+        inline constexpr auto FIXTURE_396_4=FIXTURE_RANGE(FIXTURE_396_3,27,36);
+        static_assert(FIXTURE_396_4.valid);
+        inline constexpr auto FIXTURE_396_5=FIXTURE_RANGE(FIXTURE_396_4,36,45);
+        static_assert(FIXTURE_396_5.valid);
+        inline constexpr auto FIXTURE_396_6=FIXTURE_RANGE(FIXTURE_396_5,45,54);
+        static_assert(FIXTURE_396_6.valid);
+        inline constexpr auto FIXTURE_396_7=FIXTURE_RANGE(FIXTURE_396_6,54,63);
+        static_assert(FIXTURE_396_7.valid);
+        inline constexpr auto FIXTURE_396_8=FIXTURE_RANGE(FIXTURE_396_7,63,72);
+        static_assert(FIXTURE_396_8.valid);
+        inline constexpr auto FIXTURE_396_9=FIXTURE_RANGE(FIXTURE_396_8,72,81);
+        static_assert(FIXTURE_396_9.valid);
+        inline constexpr auto FIXTURE_396_10=FIXTURE_RANGE(FIXTURE_396_9,81,90);
+        static_assert(FIXTURE_396_10.valid);
+        inline constexpr auto FIXTURE_396_11=FIXTURE_RANGE(FIXTURE_396_10,90,99);
+        static_assert(FIXTURE_396_11.valid);
+        constexpr bool FIXTURE_396_END() noexcept {
+            auto r=FIXTURE_396_11.reg;
+            return FIXTURE_396_11.valid&&r.closed()&&!r.put(99,15)&&!r.put(0,16)&&r.get(99)==0xFF;
+        }
+        static_assert(FIXTURE_396_END()); // All 99 logical recyclers.
         static_assert(NEXT(16)==0xFF);
         // Evidence is caller supplied; no energy or authentication claim.
     }

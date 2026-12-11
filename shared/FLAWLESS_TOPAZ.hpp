@@ -71,7 +71,7 @@ inline U64 register_parchment_paper_pointer(PARCHMENT_PAPER& paper,const void* p
     const auto bw=cascade_roller_bit_width(supported_mask);
     if(!bw)throw EXCEPTION_HANDLING::FAULT{REASON::UNSUPPORTED,0};
     const auto g=gcd_scalar_triangular(bw,variable_id);
-    if(!g.VALID)throw EXCEPTION_HANDLING::FAULT{REASON::OVERFLOW,0};
+    if(!g.VALID)throw EXCEPTION_HANDLING::FAULT{REASON::ARITHMETIC_OVERFLOW,0};
     paper.entries[slot]={variable_id,bw,g.VALUE,true};return slot;
 }
 }

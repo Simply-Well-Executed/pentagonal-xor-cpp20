@@ -155,7 +155,7 @@ static bool vectoring_regression(){
     if(div.status!=V::STATUS::PASS||div.output.lane[V::Q].str()!="1/3")return false;
     b.lane[V::R]=V::NUMERAL{};
     const auto bad=V::APPLY(a,b,V::OPERATION::DIVIDE);
-    if(bad.status!=V::STATUS::ERROR||bad.failed_lane!=V::R||!(bad.output.lane[V::Q]==a.lane[V::Q]))return false;
+    if(bad.status!=V::STATUS::INVALID_OPERATION||bad.failed_lane!=V::R||!(bad.output.lane[V::Q]==a.lane[V::Q]))return false;
     const auto shift=V::APPLY(a,b,V::OPERATION::REPHASE,0,-1);
     if(!(shift.output.lane[V::R]==a.lane[V::Q]))return false;
     const auto erased=V::APPLY(a,b,V::OPERATION::ERASE,1u<<V::Q);

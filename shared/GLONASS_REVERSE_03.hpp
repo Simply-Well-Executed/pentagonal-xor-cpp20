@@ -8,7 +8,7 @@ using U=unsigned long long;
 struct PREVIEW { R::COEFFICIENT coefficient; unsigned steps; int rotation; bool reverse,wire; };
 inline constexpr PREVIEW SELECTED{ {797,448,1000},9,33,false,true };
 enum class STATE { NOT_EVALUATED, PASS, FAIL, INCOMPLETE };
-enum class REASON { INPUT_MISSING, NONE, DOMAIN, DUPLICATE_ID, CAPACITY,
+enum class REASON { INPUT_MISSING, NONE, DOMAIN_INVALID, DUPLICATE_ID, CAPACITY,
  ROUNDTRIP_UNAVAILABLE, ROUNDTRIP_MISMATCH, NATIVE_TEST_NOT_RUN };
 struct LANE { U id{}; R::POINT point{}; };
 struct FABRIC { LANE lane[9]{}; };
@@ -24,10 +24,10 @@ struct RECEIPT {
 constexpr RECEIPT TRANSFORM(const FABRIC& f,R::COEFFICIENT c,bool reverse=false) noexcept {
  RECEIPT w{};w.source=f;w.output=f;w.coefficient=c;w.reverse=reverse;
  A::ABBY abby(c);
- if(!abby.valid()){w.state=STATE::FAIL;w.reason=REASON::DOMAIN;w.conjunction=false;return w;}
+ if(!abby.valid()){w.state=STATE::FAIL;w.reason=REASON::DOMAIN_INVALID;w.conjunction=false;return w;}
  for(unsigned i=0;i<9;++i){
   if(!f.lane[i].id||!R::admissible(f.lane[i].point)){
-   w.state=STATE::FAIL;w.reason=REASON::DOMAIN;w.conjunction=false;return w;
+   w.state=STATE::FAIL;w.reason=REASON::DOMAIN_INVALID;w.conjunction=false;return w;
   }
   for(unsigned j=0;j<i;++j)if(f.lane[i].id==f.lane[j].id){
    w.state=STATE::FAIL;w.reason=REASON::DUPLICATE_ID;w.conjunction=false;return w;
@@ -56,7 +56,7 @@ struct HISTORY {
 };
 constexpr HISTORY TRAVERSE(FABRIC f,R::COEFFICIENT c,unsigned steps) noexcept {
  HISTORY h{};h.source=f;h.current=f;h.coefficient=c;h.requested=steps;
- if(!steps||steps>23){h.state=STATE::FAIL;h.reason=REASON::DOMAIN;h.conjunction=false;return h;}
+ if(!steps||steps>23){h.state=STATE::FAIL;h.reason=REASON::DOMAIN_INVALID;h.conjunction=false;return h;}
  for(unsigned i=0;i<steps;++i){
   auto w=TRANSFORM(h.current,c);
   h.conjunction=h.conjunction&&w.conjunction;

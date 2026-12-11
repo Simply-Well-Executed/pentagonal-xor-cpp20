@@ -1,10 +1,18 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
+#include "PENTAGONAL_BRIDGE.hpp"
 #include "OPTIMAL.hpp"
+#include "GLONASS_OCTOBER11.hpp"
+#include "GLONASS_V_DAY_D_DAY.hpp"
+#include "GLONASS_OCTOBER11_LADDERDI_R02.hpp"
+#include "GLONASS_OCTOBER11_LADDERDI_R03.hpp"
 #include "RULER.hpp"
 #include "GLONASS_REVERSE_01.hpp"
 namespace DAVINCI::OPTIMAL::NATIVE_SAVE { class STORE; }
 namespace DAVINCI::OPTIMAL::TIMELINE {
+namespace OCTOBER11_LADDERDI = ::GLONASS::OCTOBER11_LADDERDI;
+namespace OCTOBER11 = ::GLONASS::OCTOBER11;
+namespace V_DAY_D_DAY = ::GLONASS::V_DAY_D_DAY;
 namespace R=SWE::physical_sciences::RULER;
 namespace S=DAVINCI::REACTOR::STATE_SAVE;
 using U=R::U;
@@ -39,6 +47,8 @@ struct XY { B::I x{},y{}; };
 enum class EVENT { PAUSED, ADVANCED, REJECTED, CLOCK_INVALID };
 enum class SAVE_STATUS { DISABLED, CLEAN, REQUESTED, NATIVE_IO_NOT_IMPLEMENTED, NATIVE_ACKNOWLEDGED };
 struct SNAPSHOT {
+ static constexpr auto october11=OCTOBER11::BOOKMARK;
+ static constexpr auto& memorial=V_DAY_D_DAY::CURRENT_NAME;
  B::BACKPLANE world{};
  CLOCK clock{};
  XY player{};
@@ -85,8 +95,24 @@ public:
  }
  // No acknowledgement of disk durability until a native backend exists.
  constexpr SAVE_STATUS PERSISTENCE() const noexcept {return native_acknowledged_&&revision_==acknowledged_?SAVE_STATUS::NATIVE_ACKNOWLEDGED:SAVE_STATUS::NATIVE_IO_NOT_IMPLEMENTED;}
+ constexpr B::LINKING_GAME::FRAME PRESENT_LINKING(U frame,B::S::CAMERA camera,const ::GLONASS::OCTOBER11_LADDERDI_R03::ROUTE& route,B::S::VISIBILITY v={}) const noexcept {
+  B::LINKING_GAME::FRAME f{};
+  if(route.subject!=frame||::GLONASS::OCTOBER11_LADDERDI_R03::execute(route,f.ladder)!=::GLONASS::OCTOBER11_LADDERDI_R03::STATUS::EXACT)return f;
+  f.presentation=PRESENT(frame,camera,v);f.valid=f.presentation.valid;return f;
+ }
+ constexpr B::BRIDGED_GAME::FRAME PRESENT_BRIDGED(U frame,B::S::CAMERA camera,const ::GLONASS::PENTAGONAL_BRIDGE::ROUTE& route,B::S::VISIBILITY v={}) const noexcept {
+  namespace P=::GLONASS::PENTAGONAL_BRIDGE;
+  B::BRIDGED_GAME::FRAME f{};
+  if(route.domain!=P::DOMAIN_KIND::GAME||route.subject!=frame||P::build(route,f.bridge)!=P::STATUS::EXACT)return f;
+  f.presentation=PRESENT(frame,camera,v);f.valid=f.presentation.valid;return f;
+ }
  constexpr B::PRESENTATION PRESENT(U frame,B::S::CAMERA camera,B::S::VISIBILITY v={}) const noexcept {
-  return logic_.PRESENT(frame,camera,v);
+  auto p=logic_.PRESENT(frame,camera,v);
+  if(p.valid){U plant_age=0;
+   if(!::GLONASS::ORCHARD_PHASERS::growth_seconds(clock_.seconds,p.step,plant_age)){p.valid=false;return p;}
+   p.phasers=::GLONASS::ORCHARD_PHASERS::sample(p.step);
+   p.grove=B::BOTANICAL::PLANTEDBIGPANGBANG::ORCHARD_GROVE(plant_age,clock_.femtoseconds);p.planted=B::BOTANICAL::PLANTEDBIGPANGBANG::SAMPLE(plant_age,clock_.femtoseconds);p.moss=B::BOTANICAL::GLONASS_MOSS::SAMPLE(p.planted);p.valid=p.phasers.valid&&p.grove.valid&&p.planted.valid&&p.moss.valid;}
+  return p;
  }
 };
 // Bind the existing partial codec to a logical snapshot step. The codec still

@@ -35,12 +35,12 @@ enum class TIER : unsigned char {
 };
 
 struct CARD {
-    FORENSIC_SCIENCES::DOMAIN domain;
+    FORENSIC_SCIENCES::FORENSIC_DOMAIN domain;
     SUIT suit;
     TIER tier[9];
 };
 
-constexpr CARD STACK(FORENSIC_SCIENCES::DOMAIN domain,SUIT suit) noexcept {
+constexpr CARD STACK(FORENSIC_SCIENCES::FORENSIC_DOMAIN domain,SUIT suit) noexcept {
     return {domain,suit,{
         TIER::CLASSIFY,
         TIER::COLLECT,
@@ -53,9 +53,7 @@ constexpr CARD STACK(FORENSIC_SCIENCES::DOMAIN domain,SUIT suit) noexcept {
         TIER::EXPLAIN_REPORT
     }};
 }
-//THIS IS WHY CHEATING WORKS
-    return unsigned(card.tier[0])==1u&&
-           unsigned(card.tier[8])==9u;
+// All nine tiers are checked by NINE below; endpoint-only validation is insufficient.
 
 constexpr bool NINE(const CARD& card) noexcept {
     for(unsigned i=0;i<9;++i)
@@ -73,7 +71,7 @@ struct DIGITAL_CARD {
 };
 
 constexpr DIGITAL_CARD DIGITAL(SUIT suit) noexcept {
-    return {STACK(FORENSIC_SCIENCES::DOMAIN::DIGITAL_FORENSICS,suit),
+    return {STACK(FORENSIC_SCIENCES::FORENSIC_DOMAIN::DIGITAL_FORENSICS,suit),
             true,true,true};
 }
 
@@ -89,12 +87,12 @@ constexpr bool REGRESSION() noexcept {
     return NINE(c.card)&&NINE(i.card)&&NINE(a.card)&&
            c.fingerprints_preserved&&
            i.reverse_etching_candidate_only&&
-           a.card.domain==FORENSIC_SCIENCES::DOMAIN::DIGITAL_FORENSICS;
+           a.card.domain==FORENSIC_SCIENCES::FORENSIC_DOMAIN::DIGITAL_FORENSICS;
 }
 static_assert(REGRESSION());
 constexpr bool REJECT_ALL_TIER_MUTATIONS() noexcept {
     for(unsigned i=0;i<9;++i){
-        auto c=STACK(FORENSIC_SCIENCES::DOMAIN::CORE_SCIENCE,SUIT::ANALYSIS);
+        auto c=STACK(FORENSIC_SCIENCES::FORENSIC_DOMAIN::CORE_SCIENCE,SUIT::ANALYSIS);
         c.tier[i]=static_cast<TIER>(0);
         if(NINE(c))return false;
     }

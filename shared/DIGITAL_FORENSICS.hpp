@@ -94,7 +94,7 @@ constexpr bool REGRESSION() noexcept {
 }
 static_assert(REGRESSION());
 
-inline constexpr auto UMBRELLA=FORENSIC_SCIENCES::DOMAIN::DIGITAL_FORENSICS;
+inline constexpr auto UMBRELLA=FORENSIC_SCIENCES::FORENSIC_DOMAIN::DIGITAL_FORENSICS;
 inline constexpr bool TWITCHING_IS_COPY_SHARE_OBSERVE_MODEL=true;
 inline constexpr bool FINGERPRINT_IS_CRYPTOGRAPHIC_HASH=false;
 inline constexpr bool MATCH_PROVES_HUMAN_IDENTITY=false;

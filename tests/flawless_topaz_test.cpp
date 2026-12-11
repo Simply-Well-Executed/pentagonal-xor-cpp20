@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 #include "../shared/STRING_CUSTODY.hpp"
+#include "../shared/RECYCLING.hpp"
 namespace T=flawless_topaz::monolithic;
 namespace N=NEVERNEVERNEVER;
 static_assert(T::gcd_scalar_triangular(6,12).VALUE==21);
