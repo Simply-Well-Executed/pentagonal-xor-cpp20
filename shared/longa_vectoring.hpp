@@ -17,7 +17,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 #include "slipslidingtoolong.hpp"
 namespace SWE::VECTORING {
 enum LANE : unsigned {X1,Y1,X2,Y3,Q,R,COUNT};
-enum class STATUS : unsigned {PASS,ERROR,HOLD};
+enum class STATUS : unsigned {PASS,INVALID_OPERATION,HOLD};
 enum class OPERATION : unsigned {ADD=1,SUBTRACT,COMPAND,MULTIPLY,DIVIDE,ERASE,REPHASE,DISTORT};
 // Exact numbers reuse existing TOOLONG rational arithmetic. No scalar template.
 using NUMERAL=swe::toolong_ratio;
@@ -34,10 +34,10 @@ inline RECEIPT APPLY(const VECTOR& a,const VECTOR& b,OPERATION op,
                      unsigned mask=0,int shift=0) {
     RECEIPT r{a,b,a,op,STATUS::HOLD,COUNT,mask,shift};
     if(op==OPERATION::COMPAND||op==OPERATION::DISTORT)return r;
-    if(op==OPERATION::ERASE&&mask>=64u){r.status=STATUS::ERROR;return r;}
+    if(op==OPERATION::ERASE&&mask>=64u){r.status=STATUS::INVALID_OPERATION;return r;}
     if(op==OPERATION::DIVIDE)
         for(unsigned i=0;i<COUNT;++i)if(b.lane[i].numerator().is_zero()){
-            r.status=STATUS::ERROR;r.failed_lane=i;return r;
+            r.status=STATUS::INVALID_OPERATION;r.failed_lane=i;return r;
         }
     const int offset=shift%static_cast<int>(COUNT);
     for(unsigned i=0;i<COUNT;++i){
@@ -48,7 +48,7 @@ inline RECEIPT APPLY(const VECTOR& a,const VECTOR& b,OPERATION op,
         case OPERATION::DIVIDE:r.output.lane[i]=a.lane[i]/b.lane[i];break;
         case OPERATION::ERASE:if(mask&(1u<<i))r.output.lane[i]=NUMERAL{};break;
         case OPERATION::REPHASE:r.output.lane[i]=a.lane[(static_cast<int>(i)+offset+6)%6];break;
-        default:r.status=STATUS::ERROR;return r;
+        default:r.status=STATUS::INVALID_OPERATION;return r;
         }
     }
     r.status=STATUS::PASS;return r;
