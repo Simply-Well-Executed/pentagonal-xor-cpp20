@@ -1923,6 +1923,19 @@ if(MSVC AND WIN32 AND BUILD_TESTING)
   endforeach()
 endif()
 
+# GLONASS SLACKLINE contractual temporal model.
+if(MSVC AND WIN32 AND BUILD_TESTING)
+  add_executable(slackline_test tests/slackline_test.cpp)
+  target_compile_features(slackline_test PRIVATE cxx_std_20)
+  set_target_properties(slackline_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(slackline_test PRIVATE /W4 /permissive-)
+  add_dependencies(slackline_test WATCHGUARD)
+  foreach(slackline_lap IN ITEMS 01 02)
+    add_test(NAME slackline_test_pass${slackline_lap} COMMAND slackline_test)
+    set_tests_properties(slackline_test_pass${slackline_lap} PROPERTIES LABELS "CONCERTO;SLACKLINE;model;not_release_qualification")
+  endforeach()
+endif()
+
 # PRECISION: single aggregate validation entry point. Existing checks remain.
 # Build all ordinary registered targets before running the configured tests.
 # This is build/test evidence, not independent release or standards certification.
