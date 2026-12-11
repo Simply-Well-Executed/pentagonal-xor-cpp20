@@ -7,7 +7,7 @@ namespace GLONASS::AUTOMATION::OMNI_PYRAMID {
 namespace A=::GLONASS::AUTOMATION;
 namespace S=::swe::geometry::booleanstar;
 namespace Q=::GLONASS::QUASER_LADDER;
-enum class FACE:unsigned { DEG0,DEG90,DEG180,DEG270,OMNI };
+enum class FACE:unsigned { DEG0,DEG90,DEG180,DEG270,OMNI,INVALID };
 struct POINT {int x,y,z;};
 inline constexpr POINT V[5]={{-1,-1,0},{1,-1,0},{1,1,0},{-1,1,0},{0,0,1}};
 struct FACET {unsigned count;unsigned vertex[4];};
@@ -22,7 +22,7 @@ constexpr bool topology() noexcept {
  if(incidence[a][b]){if(incidence[a][b]!=2||balance[a][b])return false;++edges;}
  return edges==8;
 }
-constexpr FACE face(A::TORQUE t) noexcept {return t.quarter_turns<4?static_cast<FACE>(t.quarter_turns):FACE::OMNI;}
+constexpr FACE face(A::TORQUE t) noexcept {return t.quarter_turns<4?static_cast<FACE>(t.quarter_turns):FACE::INVALID;}
 struct WITNESS {FACE facet{};A::TORQUE torque{};A::MINZA::VIEW station[9]{};bool present=false;};
 constexpr WITNESS build(A::TORQUE t) noexcept {
  WITNESS w{};if(t.quarter_turns>=4)return w;w.facet=face(t);w.torque=t;
@@ -55,7 +55,7 @@ constexpr MESH geometry(unsigned dim) noexcept {return Q::geometry(dim);}
 constexpr Q::STATUS build(unsigned dim,A::U source,A::U protocol,RECORD& out) noexcept {return Q::build(dim,source,protocol,out);}
 }
 constexpr bool fixtures() noexcept {
- if(!topology())return false;
+ if(!topology()||face({4,false})!=FACE::INVALID)return false;
  for(unsigned r=0;r<2;++r){OMNI o{};for(unsigned i=0;i<4;++i)o.side[i]=build({i,r!=0});
  if(!omni(o,r!=0)||omni(o,r==0))return false;
  BOOLEANSTAR g{};for(auto& s:g.operand)s={S::OP::AND,true,true};
