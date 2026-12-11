@@ -12,6 +12,7 @@ param(
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'JstarObservationContract.ps1')
 if(-not $IsWindows){throw 'JSTAR|HOLD|Windows_MSVC_required'}
 $root=[IO.Path]::GetFullPath($RepositoryRoot)
 $build=[IO.Path]::GetFullPath($BuildDirectory)
@@ -111,7 +112,7 @@ try {
         if($current.ContainsKey($rootPid) -and
            $null -ne $current[$rootPid].CreationDate){
             $rootObserved=([DateTimeOffset]$current[$rootPid].CreationDate).ToUniversalTime()
-            if([Math]::Abs(($rootObserved-$rootBirthUtc).TotalSeconds) -le 5){
+            if([Math]::Abs(($rootObserved-$rootBirthUtc).TotalSeconds) -le 0.001){
                 [void]$active.Add($rootPid)
             }
         }
@@ -138,7 +139,7 @@ try {
             $birth=if($null -ne $p.CreationDate){
                 ([DateTimeOffset]$p.CreationDate).ToUniversalTime().ToString('o')
             }else{'UNAVAILABLE'}
-            $key=([string]$observedPid)+'|'+$birth+'|'+[string]$p.Name
+            $key=Get-JstarObservationKey ([pscustomobject]@{pid=$observedPid;created_utc=$birth;name=[string]$p.Name})
             $isNew=$seen.Add($key)
             if($seen.Count -gt 4096){throw 'JSTAR|HOLD|process_audit_record_limit'}
             $scope=if($observedPid -eq $rootPid -and $active.Contains($observedPid)){
@@ -151,7 +152,7 @@ try {
                 $prior=$recordsByKey[$key]
                 # Never downgrade established build ancestry to host scope.
                 if($prior.scope -cne 'host_sample'){$scope=$prior.scope}
-                if($birth -ceq 'UNAVAILABLE'){continue}
+
             }
             # CIM can omit the image path of a short-lived descendant.
             # Try an independent LIVE process API, but accept it only after
@@ -194,23 +195,6 @@ try {
                 $observedPath=''
                 $pathSource='UNVERIFIED'
             }
-            if($null -ne $prior){
-                if($prior.parent_pid -ne [int]$p.ParentProcessId){
-                    $errors.Add(('contradictory_process_parent|'+$key))
-                    continue
-                }
-                if($pathSource -cne 'UNVERIFIED'){
-                    if($prior.executable_path_source -ceq 'UNVERIFIED'){
-                        $prior.executable_path=$observedPath
-                        $prior.executable_path_source=$pathSource
-                    }elseif(-not [string]::Equals($prior.executable_path,$observedPath,[StringComparison]::OrdinalIgnoreCase)){
-                        $errors.Add(('contradictory_process_image|'+$key))
-                    }
-                }
-                $prior.scope=$scope
-                $prior.observation_count++
-                continue
-            }
             $record=[pscustomobject]@{
                 pid=$observedPid
                 parent_pid=[int]$p.ParentProcessId
@@ -221,6 +205,10 @@ try {
                 command_line=[string]$p.CommandLine
                 scope=$scope
                 observation_count=1
+            }
+            if($null -ne $prior){
+                Merge-JstarObservation $prior $record $errors
+                continue
             }
             $recordsByKey[$key]=$record
             $observed.Add($record)
@@ -265,11 +253,10 @@ $buildPaths=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal
 [void]$buildPaths.Add($exe)
 foreach($p in $observed){
     $inBuild=($p.scope -ceq 'build_root' -or $p.scope -ceq 'build_descendant')
+    Assert-JstarObservationCustody $p $errors
     if(-not [string]::IsNullOrWhiteSpace($p.executable_path)){
         [void]$paths.Add($p.executable_path)
         if($inBuild){[void]$buildPaths.Add($p.executable_path)}
-    }elseif($inBuild){
-        $errors.Add(('unverifiable_build_descendant_executable_path|'+$p.name+'|'+$p.pid))
     }
 }
 # Critical identities require both a trusted Authenticode signature
