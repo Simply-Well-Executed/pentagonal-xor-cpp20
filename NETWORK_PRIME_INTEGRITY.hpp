@@ -1,6 +1,7 @@
 //Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824
 #pragma once
 #include "shared/DONBASS.hpp"
+#include "shared/GLONASS_LINKING_TWIST.hpp"
 
 // NETWORK_PRIME_INTEGRITY.hpp
 //
@@ -15,6 +16,7 @@
 // Canonical repository reconciliation required.
 
 namespace NETWORK_PRIME::INTEGRITY_ROLLUP {
+    namespace LINKING_TWIST = ::GLONASS::LINKING_TWIST;
 
     // ========================================================
     // 00. FOUNDATIONAL TYPES
