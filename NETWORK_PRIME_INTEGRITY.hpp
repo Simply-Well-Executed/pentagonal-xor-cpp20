@@ -4,6 +4,7 @@
 #include "shared/GLONASS_LINKING_TWIST.hpp"
 #include "shared/GLONASS_OCTOBER11.hpp"
 #include "shared/GLONASS_OCTOBER11_LADDERDI_R02.hpp"
+#include "shared/GLONASS_OCTOBER11_LADDERDI_R03.hpp"
 
 // NETWORK_PRIME_INTEGRITY.hpp
 //
@@ -77,6 +78,16 @@ namespace OCTOBER11 = ::GLONASS::OCTOBER11;
     ) noexcept {
         unsigned recovered=0;
         const auto s=OCTOBER11_LADDERDI::recover(trace,expected,recovered);
+        return s==OCTOBER11::STATUS::EXACT?EVIDENCE::VERIFIED:
+               s==OCTOBER11::STATUS::HOLD?EVIDENCE::UNKNOWN:EVIDENCE::REJECTED;
+    }
+
+    constexpr EVIDENCE OCTOBER11_LINKING_WITNESS(
+        const ::GLONASS::OCTOBER11_LADDERDI_R03::TRACE& trace,
+        const ::GLONASS::OCTOBER11_LADDERDI_R03::ROUTE& route
+    ) noexcept {
+        unsigned word=0;
+        const auto s=::GLONASS::OCTOBER11_LADDERDI_R03::recover(trace,route,word);
         return s==OCTOBER11::STATUS::EXACT?EVIDENCE::VERIFIED:
                s==OCTOBER11::STATUS::HOLD?EVIDENCE::UNKNOWN:EVIDENCE::REJECTED;
     }
