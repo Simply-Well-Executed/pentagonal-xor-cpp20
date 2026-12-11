@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "SEPTOGONAL_XOR.hpp"
+#include "GLONASS_OCTOBER11.hpp"
 namespace SWE::NETWORK_PRIME {
+namespace OCTOBER11 = ::GLONASS::OCTOBER11;
 using U=unsigned long long;
 using I=long long;
 using B=unsigned char;
