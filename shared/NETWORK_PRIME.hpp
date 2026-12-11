@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "SEPTOGONAL_XOR.hpp"
+#include "PENTAGONAL_BRIDGE.hpp"
 #include "GLONASS_OCTOBER11.hpp"
 #include "GLONASS_V_DAY_D_DAY.hpp"
 #include "GLONASS_OCTOBER11_LADDERDI_R02.hpp"
@@ -124,6 +125,20 @@ constexpr RECEIPT TX(unsigned source,unsigned light,U epoch,const L::ROUTE& rout
 }
 constexpr unsigned RX(const RECEIPT& r,U epoch,const L::ROUTE& route) noexcept {
  unsigned word=0;if(!r.valid||route.subject!=epoch||L::recover(r.ladder,route,word)!=L::STATUS::EXACT)return 256;
+ return MPEG_LAB::RX(r.data,epoch);
+}
+}
+
+namespace PENTAGONAL_BRIDGE = ::GLONASS::PENTAGONAL_BRIDGE;
+namespace BRIDGED_NETWORK {
+namespace B=::GLONASS::PENTAGONAL_BRIDGE;
+struct RECEIPT {MPEG_LAB::RECEIPT data{}; B::RECEIPT bridge{};};
+constexpr RECEIPT TX(unsigned source,unsigned light,U epoch,const B::ROUTE& route) noexcept {
+ RECEIPT r{};if(route.domain!=B::DOMAIN_KIND::NETWORK||route.subject!=epoch||B::build(route,r.bridge)!=B::STATUS::EXACT)return {};
+ r.data=MPEG_LAB::TX(source,light,epoch);return r.data.valid?r:RECEIPT{};
+}
+constexpr unsigned RX(const RECEIPT& r,U epoch,U revision,const B::ROUTE& expected) noexcept {
+ if(B::verify(r.bridge,expected,B::DOMAIN_KIND::NETWORK,epoch,revision)!=B::STATUS::EXACT)return 256;
  return MPEG_LAB::RX(r.data,epoch);
 }
 }
