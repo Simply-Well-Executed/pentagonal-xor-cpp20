@@ -1,6 +1,7 @@
 //Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824
 #pragma once
 #include "shared/DONBASS.hpp"
+#include "shared/PENTAGONAL_BRIDGE.hpp"
 #include "shared/GLONASS_LINKING_TWIST.hpp"
 #include "shared/GLONASS_OCTOBER11.hpp"
 #include "shared/GLONASS_V_DAY_D_DAY.hpp"
@@ -97,6 +98,12 @@ namespace V_DAY_D_DAY = ::GLONASS::V_DAY_D_DAY;
 
     constexpr EVIDENCE QUASER_BYTE_WITNESS(const ::GLONASS::QUASER_LADDER::HEXA& h,unsigned expected) noexcept {
         return expected<256&&::GLONASS::QUASER_LADDER::pack(h)==expected?EVIDENCE::VERIFIED:EVIDENCE::REJECTED;
+    }
+
+    namespace PENTAGONAL_BRIDGE = ::GLONASS::PENTAGONAL_BRIDGE;
+    constexpr EVIDENCE BRIDGE_WITNESS(const PENTAGONAL_BRIDGE::RECEIPT& receipt,const PENTAGONAL_BRIDGE::ROUTE& expected,U64 subject,U64 revision) noexcept {
+        auto s=PENTAGONAL_BRIDGE::verify(receipt,expected,PENTAGONAL_BRIDGE::DOMAIN_KIND::NETWORK,subject,revision);
+        return s==PENTAGONAL_BRIDGE::STATUS::EXACT?EVIDENCE::VERIFIED:s==PENTAGONAL_BRIDGE::STATUS::HOLD?EVIDENCE::UNKNOWN:EVIDENCE::REJECTED;
     }
 
     enum class SIGNAL : U8 {
