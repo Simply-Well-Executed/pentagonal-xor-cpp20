@@ -11,6 +11,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 #include "LIGAR.HPP"
 #include "PLANTEDBIGPANGBANG.hpp"
 #include "GLONASS_MOSS.hpp"
+#include "SUPERPLEX.hpp"
 // PHYSICS-LAB/GEOMTRY-1. Bounded numerical experiments, not physical hardware.
 namespace SWE::PHYSICS_LAB {
 struct HexaDi final {
