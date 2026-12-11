@@ -3,6 +3,7 @@
 #include "shared/DONBASS.hpp"
 #include "shared/GLONASS_LINKING_TWIST.hpp"
 #include "shared/GLONASS_OCTOBER11.hpp"
+#include "shared/GLONASS_OCTOBER11_LADDERDI_R02.hpp"
 
 // NETWORK_PRIME_INTEGRITY.hpp
 //
@@ -17,6 +18,7 @@
 // Canonical repository reconciliation required.
 
 namespace NETWORK_PRIME::INTEGRITY_ROLLUP {
+namespace OCTOBER11_LADDERDI = ::GLONASS::OCTOBER11_LADDERDI;
 namespace OCTOBER11 = ::GLONASS::OCTOBER11;
     namespace LINKING_TWIST = ::GLONASS::LINKING_TWIST;
 
@@ -65,6 +67,16 @@ namespace OCTOBER11 = ::GLONASS::OCTOBER11;
         OCTOBER11::OBSERVATION observed,U64 subject,U64 revision,U64 route
     ) noexcept {
         const auto s=OCTOBER11::verify(observed,subject,revision,route);
+        return s==OCTOBER11::STATUS::EXACT?EVIDENCE::VERIFIED:
+               s==OCTOBER11::STATUS::HOLD?EVIDENCE::UNKNOWN:EVIDENCE::REJECTED;
+    }
+
+    constexpr EVIDENCE OCTOBER11_LADDERDI_WITNESS(
+        const OCTOBER11_LADDERDI::TRACE& trace,
+        const OCTOBER11_LADDERDI::ROUTE& expected
+    ) noexcept {
+        unsigned recovered=0;
+        const auto s=OCTOBER11_LADDERDI::recover(trace,expected,recovered);
         return s==OCTOBER11::STATUS::EXACT?EVIDENCE::VERIFIED:
                s==OCTOBER11::STATUS::HOLD?EVIDENCE::UNKNOWN:EVIDENCE::REJECTED;
     }
