@@ -6,6 +6,7 @@
 #include "GLONASS_MOSS.hpp"
 #include "GLONASS_OCTOBER11.hpp"
 #include "GLONASS_OCTOBER11_LADDERDI_R02.hpp"
+#include "GLONASS_OCTOBER11_LADDERDI_R03.hpp"
 namespace DAVINCI::DATUMODELNOFUN {
 namespace OCTOBER11_LADDERDI = ::GLONASS::OCTOBER11_LADDERDI;
 namespace OCTOBER11 = ::GLONASS::OCTOBER11;
@@ -98,6 +99,15 @@ constexpr PRESENTATION PRESENT(const BACKPLANE& b,U frame_id,S::CAMERA camera,
  if(p.valid){p.grove=BOTANICAL::PLANTEDBIGPANGBANG::ORCHARD_GROVE(0,0);p.planted=BOTANICAL::PLANTEDBIGPANGBANG::SAMPLE(0,0);p.moss=BOTANICAL::GLONASS_MOSS::SAMPLE(p.planted);p.valid=p.grove.valid&&p.planted.valid&&p.moss.valid;}
  return p;
 }
+namespace LINKING_GAME {
+namespace L=::GLONASS::OCTOBER11_LADDERDI_R03;
+struct FRAME { PRESENTATION presentation{};L::TRACE ladder{};bool valid=false; };
+constexpr FRAME PRESENT(const BACKPLANE& b,U frame_id,S::CAMERA camera,const L::ROUTE& route,S::VISIBILITY v={}) noexcept {
+ FRAME f{};if(route.subject!=frame_id||L::execute(route,f.ladder)!=L::STATUS::EXACT)return f;
+ f.presentation=DATUMODELNOFUN::PRESENT(b,frame_id,camera,v);f.valid=f.presentation.valid;return f;
+}
+}
+
 constexpr bool fixtures() noexcept {
  auto a=BUNTUNTING(SELECTED_FIXTURE,343);
  if(!a.valid||a.frequency.numerator!=690||a.frequency.denominator!=1||
