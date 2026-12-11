@@ -2,6 +2,7 @@
 #pragma once
 #include "shared/DONBASS.hpp"
 #include "shared/GLONASS_LINKING_TWIST.hpp"
+#include "shared/GLONASS_OCTOBER11.hpp"
 
 // NETWORK_PRIME_INTEGRITY.hpp
 //
@@ -16,6 +17,7 @@
 // Canonical repository reconciliation required.
 
 namespace NETWORK_PRIME::INTEGRITY_ROLLUP {
+namespace OCTOBER11 = ::GLONASS::OCTOBER11;
     namespace LINKING_TWIST = ::GLONASS::LINKING_TWIST;
 
     // ========================================================
@@ -58,6 +60,14 @@ namespace NETWORK_PRIME::INTEGRITY_ROLLUP {
         REJECTED,
         BREACHED
     };
+
+    constexpr EVIDENCE OCTOBER11_WITNESS(
+        OCTOBER11::OBSERVATION observed,U64 subject,U64 revision,U64 route
+    ) noexcept {
+        const auto s=OCTOBER11::verify(observed,subject,revision,route);
+        return s==OCTOBER11::STATUS::EXACT?EVIDENCE::VERIFIED:
+               s==OCTOBER11::STATUS::HOLD?EVIDENCE::UNKNOWN:EVIDENCE::REJECTED;
+    }
 
     enum class SIGNAL : U8 {
         NULL_SIGNAL,
