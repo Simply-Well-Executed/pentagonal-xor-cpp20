@@ -29,9 +29,13 @@ struct ROOF final {
     LAWS laws;
     REPUBLIC republic;
     SELFLESS selfless;
+    // Optional presentation angle; four-field aggregate callers retain zero.
+    signed int axis=0;
     static constexpr signed int WEIGHT=1;
     static constexpr signed int TOTAL_WEIGHT=4;
 };
+static_assert(ROOF<int,int,int,int>{1,2,3,4}.axis==0);
+static_assert(ROOF<int,int,int,int>{1,2,3,4,45}.axis==45);
 constexpr signed int ROTATE(signed int axis,signed int delta) noexcept {
     return ((axis%360+delta%360)%360+360)%360;
 }
