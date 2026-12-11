@@ -18,7 +18,12 @@ constexpr GENOTYPE PUNNETT(GENOTYPE a,GENOTYPE b,unsigned cell) noexcept {
  if(cell>=4)return {};
  return {cell/2?a.b:a.a,cell%2?b.b:b.a};
 }
-enum class PHASE { UNBORN,FALLING,ACORN,GROWING,ADULT };
+// STACK contains FERN in its actual template; MERIDIAN does not.
+constexpr bool HAS_FERN(MODE m) noexcept {return m==MODE::FERN||m==MODE::STACK;}
+constexpr bool HAS_FERN(GENOTYPE g) noexcept {return HAS_FERN(g.a)||HAS_FERN(g.b);}
+constexpr bool PURE_FERN(GENOTYPE g) noexcept {return g.a==MODE::FERN&&g.b==MODE::FERN;}
+enum class PHASE { UNBORN,FALLING,ACORN,GROWING,ADULT,EMPTY };
+enum class EMPTY_REASON { NONE,FERN_GEOMETRY,PARENT_NOT_READY };
 struct NODE {
  U id{},parent{},stack_parent{};
  unsigned generation{},cell{};
@@ -28,8 +33,9 @@ struct NODE {
  PHASE phase=PHASE::UNBORN;
  GROWTH growth{};
  BREW brew{};
+ EMPTY_REASON empty_reason=EMPTY_REASON::NONE;
 };
-struct FAMILY { NODE nodes[CAPACITY]{};unsigned present{};bool valid=false; };
+struct FAMILY { NODE nodes[CAPACITY]{};unsigned present{};bool valid=false;unsigned empty{}; };
 constexpr I HEIGHT(MODE m) noexcept {
  return m==MODE::STACK?25:m==MODE::TREE?13:m==MODE::SPRUCE||m==MODE::MERIDIAN?11:6;
 }
@@ -53,7 +59,10 @@ constexpr FAMILY SAMPLE(U seconds,U fs) noexcept {
  }
  for(auto& n:f.nodes){
   if(seconds<n.release)continue;
-  if(n.generation&&!f.nodes[n.parent-1].brew.ready)continue;
+  if(HAS_FERN(n.genes)){n.phase=PHASE::EMPTY;n.empty_reason=EMPTY_REASON::FERN_GEOMETRY;++f.empty;continue;}
+  if(n.generation&&(!f.nodes[n.parent-1].brew.ready||!f.nodes[n.stack_parent-1].brew.ready)){
+   n.phase=PHASE::EMPTY;n.empty_reason=EMPTY_REASON::PARENT_NOT_READY;++f.empty;continue;
+  }
   ++f.present;
   if(seconds<n.land){
    n.phase=PHASE::FALLING;
@@ -85,26 +94,33 @@ constexpr FORM ALLELE(MODE m,GROWTH t) noexcept {
 // Separate meshes avoid exceeding existing 128-part capacity; source identity retained.
 struct OFFSPRING_MESH { FORM first{},second{};bool paired=false,valid=false; };
 constexpr OFFSPRING_MESH GEOMETRY(const NODE& n) noexcept {
- if(n.phase==PHASE::UNBORN)return {};
+ if(n.phase==PHASE::UNBORN||n.phase==PHASE::EMPTY||HAS_FERN(n.genes))return {};
  auto t=n.phase==PHASE::FALLING?TIME(0,0):n.growth;
  OFFSPRING_MESH o{};o.first=ALLELE(n.genes.a,t);
  o.paired=n.genes.a!=n.genes.b&&t.numerator!=0;
  if(o.paired)o.second=ALLELE(n.genes.b,t);
  o.valid=o.first.valid&&(!o.paired||o.second.valid);return o;
 }
+constexpr GROVE ORCHARD_GROVE(U seconds,U fs) noexcept {
+ auto g=DEFAULT_GROVE(seconds,fs);
+ if(!g.valid)return g;
+ for(auto& p:g.plants)if(HAS_FERN(p.mode))p.mesh=FORM{};
+ return g;
+}
 constexpr bool FIXTURES() noexcept {
- auto a=SAMPLE(0,0),b=SAMPLE(60,0),c=SAMPLE(62,0),d=SAMPLE(122,0),e=SAMPLE(154,0);
- if(!a.valid||a.present!=6||b.present!=26||c.present!=26||d.present!=106||e.present!=106)return false;
- if(b.nodes[6].phase!=PHASE::FALLING||c.nodes[6].phase!=PHASE::ACORN||
- d.nodes[26].phase!=PHASE::FALLING||e.nodes[105].phase!=PHASE::ADULT)return false;
- if(SAMPLE(59,SECOND-1).present!=6||SAMPLE(0,SECOND).valid)return false;
- for(unsigned i=6;i<CAPACITY;++i)if(e.nodes[i].parent>=e.nodes[i].id||e.nodes[i].stack_parent!=6)return false;
- auto full=SAMPLE(216,0),fall=SAMPLE(184,0);
- if(full.present!=CAPACITY||fall.present!=CAPACITY||fall.nodes[106].phase!=PHASE::FALLING||full.nodes[425].phase!=PHASE::ADULT)return false;
- unsigned hetero[4]{};for(const auto& n:full.nodes)if(n.genes.a!=n.genes.b)++hetero[n.generation];
- if(hetero[1]!=20||hetero[2]!=40||hetero[3]!=80||BREW_BARK(29).ready||!BREW_BARK(30).ready||BREW_BARK(30,false).ready)return false;
- return e.nodes[6].genes.a==MODE::TREE&&e.nodes[6].genes.b==MODE::STACK&&
- e.nodes[26].genes.a==MODE::TREE&&e.nodes[28].genes.a==MODE::STACK;
+ constexpr GENOTYPE hybrid{MODE::TREE,MODE::FERN};
+ unsigned pure=0;
+ for(unsigned i=0;i<4;++i)if(PURE_FERN(PUNNETT(hybrid,hybrid,i)))++pure;
+ if(pure!=1||!HAS_FERN(MODE::STACK)||HAS_FERN(MODE::MERIDIAN))return false;
+ auto a=SAMPLE(0,0),b=SAMPLE(60,0),c=SAMPLE(122,0),d=SAMPLE(216,0);
+ if(!a.valid||a.present!=4||a.empty!=2||b.present!=4||b.empty!=22||
+ c.present!=4||c.empty!=102||d.present!=4||d.empty!=422)return false;
+ if(d.nodes[1].phase!=PHASE::EMPTY||d.nodes[5].phase!=PHASE::EMPTY||
+ d.nodes[6].empty_reason!=EMPTY_REASON::FERN_GEOMETRY||d.nodes[425].phase!=PHASE::EMPTY)return false;
+ for(const auto& n:d.nodes)if(n.phase==PHASE::EMPTY&&(n.brew.ready||GEOMETRY(n).valid))return false;
+ auto g=ORCHARD_GROVE(30,0);
+ return g.valid&&g.plants[1].mesh.count==0&&g.plants[5].mesh.count==0&&g.plants[0].mesh.count>0&&
+ !SAMPLE(0,SECOND).valid&&BREW_BARK(30).ready&&!BREW_BARK(30,false).ready;
 }
 static_assert(FIXTURES());
 }
