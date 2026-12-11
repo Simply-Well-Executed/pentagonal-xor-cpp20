@@ -2,6 +2,7 @@
 #pragma once
 #include "OPTIMAL.hpp"
 #include "GLONASS_OCTOBER11.hpp"
+#include "GLONASS_V_DAY_D_DAY.hpp"
 #include "GLONASS_OCTOBER11_LADDERDI_R02.hpp"
 #include "GLONASS_OCTOBER11_LADDERDI_R03.hpp"
 #include "RULER.hpp"
@@ -10,6 +11,7 @@ namespace DAVINCI::OPTIMAL::NATIVE_SAVE { class STORE; }
 namespace DAVINCI::OPTIMAL::TIMELINE {
 namespace OCTOBER11_LADDERDI = ::GLONASS::OCTOBER11_LADDERDI;
 namespace OCTOBER11 = ::GLONASS::OCTOBER11;
+namespace V_DAY_D_DAY = ::GLONASS::V_DAY_D_DAY;
 namespace R=SWE::physical_sciences::RULER;
 namespace S=DAVINCI::REACTOR::STATE_SAVE;
 using U=R::U;
@@ -45,6 +47,7 @@ enum class EVENT { PAUSED, ADVANCED, REJECTED, CLOCK_INVALID };
 enum class SAVE_STATUS { DISABLED, CLEAN, REQUESTED, NATIVE_IO_NOT_IMPLEMENTED, NATIVE_ACKNOWLEDGED };
 struct SNAPSHOT {
  static constexpr auto october11=OCTOBER11::BOOKMARK;
+ static constexpr auto& memorial=V_DAY_D_DAY::CURRENT_NAME;
  B::BACKPLANE world{};
  CLOCK clock{};
  XY player{};
@@ -98,7 +101,10 @@ public:
  }
  constexpr B::PRESENTATION PRESENT(U frame,B::S::CAMERA camera,B::S::VISIBILITY v={}) const noexcept {
   auto p=logic_.PRESENT(frame,camera,v);
-  if(p.valid){p.grove=B::BOTANICAL::PLANTEDBIGPANGBANG::ORCHARD_GROVE(clock_.seconds,clock_.femtoseconds);p.planted=B::BOTANICAL::PLANTEDBIGPANGBANG::SAMPLE(clock_.seconds,clock_.femtoseconds);p.moss=B::BOTANICAL::GLONASS_MOSS::SAMPLE(p.planted);p.valid=p.grove.valid&&p.planted.valid&&p.moss.valid;}
+  if(p.valid){U plant_age=0;
+   if(!::GLONASS::ORCHARD_PHASERS::growth_seconds(clock_.seconds,p.step,plant_age)){p.valid=false;return p;}
+   p.phasers=::GLONASS::ORCHARD_PHASERS::sample(p.step);
+   p.grove=B::BOTANICAL::PLANTEDBIGPANGBANG::ORCHARD_GROVE(plant_age,clock_.femtoseconds);p.planted=B::BOTANICAL::PLANTEDBIGPANGBANG::SAMPLE(plant_age,clock_.femtoseconds);p.moss=B::BOTANICAL::GLONASS_MOSS::SAMPLE(p.planted);p.valid=p.phasers.valid&&p.grove.valid&&p.planted.valid&&p.moss.valid;}
   return p;
  }
 };
