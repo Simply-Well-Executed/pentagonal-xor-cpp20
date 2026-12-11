@@ -281,6 +281,7 @@ struct RELTERING final {
 using RELT=RELTERING;
 struct FONTANE final {
     using CORE=RELT;
+    using Y=CORE::Y;
     static constexpr unsigned TURNS=CORE::TURNS,CREST=CORE::CREST;
     class POSTURE final {
         unsigned turn_=0,position_=0;
