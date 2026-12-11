@@ -8,8 +8,8 @@ inline constexpr char PROVENANCE[]="shared/STAR_OF_ADVENTURE.hpp|8df567f93021752
 inline constexpr char NAMING_INSPIRATION[]="https://www.ea.com/amp/news/female-character-profiles-tali";
 inline constexpr unsigned COUNT=6, AXES=4, WIDTH=9, TOTAL=216;
 enum class AXIS : unsigned char { STRUCTURE, CONTEXT, INQUIRY, ASSURANCE };
-struct DOMAIN { const char* name; const char* topic[9]; const char* reference[3]; unsigned references; };
-inline constexpr DOMAIN DOMAINS[]{
+struct DOMAIN_RECORD { const char* name; const char* topic[9]; const char* reference[3]; unsigned references; };
+inline constexpr DOMAIN_RECORD DOMAINS[]{
 {"MOBA",{"ROLE","PARTICIPATION","ACCESSIBILITY","COMMUNICATION","FEEDBACK","LEARNING","COOPERATION","INTERFACE","REVIEW"},{"https://www.leagueoflegends.com/en-us/how-to-play/","https://www.dota2.com/heroes"},2},
 {"ONLINE_RPG",{"JOB","PROFESSION","BUILD","PARTY","QUEST","PROGRESSION","INVENTORY","SOCIAL_CONTEXT","CONTINUITY"},{"https://na.finalfantasyxiv.com/game_manual/pp/","https://wiki.guildwars.com/wiki/Profession","https://wiki.guildwars.com/wiki/Skill"},3},
 {"RTS",{"RESOURCE","CAPACITY","QUEUE","PRODUCTION","DEPENDENCY","ALLOCATION","SCHEDULE","ACCOUNTING","REVIEW"},{"https://guide.coreprime.net/en/ta/overview/economy/","https://classic.battle.net/war3/basics/economy.shtml"},2},
