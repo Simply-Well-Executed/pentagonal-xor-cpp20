@@ -72,7 +72,7 @@ constexpr bool fixtures() noexcept {
  auto s=LINE(p,q);
  if(!s.valid||s.L!=-529||s.M!=-200||s.K!=529)return false;
  return !LINE(p,p).valid&&!STEP(p,{0,23,100}).valid&&
- !STEP({LIMIT,0,1,true},{97,50,100}).valid&&
+ !STEP({LIMIT,1,1,true},{97,50,100}).valid&&
  !STEP({0,0,0,true},c).valid;
 }
 static_assert(fixtures());
