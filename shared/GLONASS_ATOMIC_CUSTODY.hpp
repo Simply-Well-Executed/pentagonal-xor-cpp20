@@ -3,6 +3,7 @@
 #include "GLONASS_CENTRAL_AXIOM.hpp"
 #include "GLONASS_OCTOBER11.hpp"
 #include "GLONASS_OCTOBER11_LADDERDI_R02.hpp"
+#include "GLONASS_OCTOBER11_LADDERDI_R03.hpp"
 namespace GLONASS::ATOMIC_CUSTODY {
 namespace OCTOBER11_LADDERDI = ::GLONASS::OCTOBER11_LADDERDI;
 namespace OCTOBER11 = ::GLONASS::OCTOBER11;
@@ -40,6 +41,15 @@ public:
  constexpr bool READ(unsigned index,RECORD& out) const noexcept {
   if(index>=count_)return false;
   out=records_[index];return true;
+ }
+ constexpr RESULT STAGE_LINKING(const RECORD& r,const ::GLONASS::OCTOBER11_LADDERDI_R03::TRACE& trace,const ::GLONASS::OCTOBER11_LADDERDI_R03::ROUTE& route) noexcept {
+  namespace L=::GLONASS::OCTOBER11_LADDERDI_R03;
+  unsigned word=0;
+  if(route.subject!=r.receipt||route.revision!=r.sequence)return RESULT::REJECTED;
+  auto s=L::recover(trace,route,word);
+  if(s==L::STATUS::HOLD)return RESULT::HOLD;
+  if(s!=L::STATUS::EXACT)return RESULT::REJECTED;
+  return STAGE(r);
  }
  constexpr RESULT STAGE(const RECORD& r) noexcept {
   if(!C::VALID(r.subject)||!LAYER_VALID(r.layer)||!r.receipt||
