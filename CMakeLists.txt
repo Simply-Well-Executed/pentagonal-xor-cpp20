@@ -1787,7 +1787,7 @@ endif()
 # GLONASS PR445: native experimental signal and automation fixtures.
 # Two runtime passes per executable; not independent builds or release approval.
 if(MSVC AND WIN32 AND BUILD_TESTING)
-  foreach(glonass445_target IN ITEMS automation_test automation_omni_test totumkhaf_test thailon_ecg_vcg_test heart_primes_test double_cleft_test)
+  foreach(glonass445_target IN ITEMS automation_test automation_omni_test totumkhaf_test thailon_ecg_vcg_test heart_primes_test double_cleft_test modelgenic_fusion_test)
     add_executable(${glonass445_target} tests/${glonass445_target}.cpp)
     target_compile_features(${glonass445_target} PRIVATE cxx_std_20)
     set_target_properties(${glonass445_target} PROPERTIES
