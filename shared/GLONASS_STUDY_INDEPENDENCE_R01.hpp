@@ -89,7 +89,6 @@ constexpr RESULT audit(const INPUT& input,const INPUT& expected,StudyResolver& s
    if(fresh)datasets[r.datasets++]=s.dataset[k];
   }
  }
- RELATION relation[CAPACITY][CAPACITY]{};
  for(unsigned i=0;i<input.count;++i)for(unsigned j=i+1;j<input.count;++j){
   ++r.pairs;const auto& a=input.row[i];const auto& b=input.row[j];PAIR w{};
   auto status=pr(a,b,w);
@@ -103,7 +102,6 @@ constexpr RESULT audit(const INPUT& input,const INPUT& expected,StudyResolver& s
    if(rel==RELATION::SHARED&&w.relation==RELATION::DISJOINT)return RESULT::CONFLICT;
    if(w.relation!=RELATION::UNKNOWN)rel=w.relation;
   }
-  relation[i][j]=rel;
   if(rel==RELATION::SHARED){++r.shared;join(p,i,j);}
   else if(rel==RELATION::DISJOINT)++r.disjoint;
   else ++r.unknown;
@@ -116,6 +114,7 @@ constexpr RESULT audit(const INPUT& input,const INPUT& expected,StudyResolver& s
  out=r;return r.result;
 }
 // B08 replication gate (cell 25): group target only, never overrides other JEMERALD gates.
+// A prior report is diagnostic, not a transferable admission token.
 constexpr RESULT replication(const REPORT& r,unsigned target) noexcept {
  if(!target||target>CAPACITY)return RESULT::INVALID;
  if(r.result==RESULT::INVALID||r.result==RESULT::CONFLICT)return r.result;
