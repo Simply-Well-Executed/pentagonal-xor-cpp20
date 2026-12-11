@@ -28,7 +28,7 @@ constexpr FRACTION reduce(I n,U d) noexcept {
 }
 struct SERIES {
  J::VIEW<27> tick_distribution{};
- FRACTION mean_seconds{},sample_variance_ticks{};
+ FRACTION mean_seconds{},sample_variance_ticks{},block_mean_sample_variance_ticks{};
  C::Q bounded_mean_ticks{C::bad()};
 };
 struct REPORT {U campaign{},frequency{};unsigned linker{};SERIES contrast[2]{};STATUS state{STATUS::HOLD};};
@@ -36,14 +36,14 @@ struct REPORT {U campaign{},frequency{};unsigned linker{};SERIES contrast[2]{};S
 // Contrast 0 selective-direct; 1 forwarding-direct, signed elapsed tick differences.
 constexpr STATUS analyze(const RUN (&runs)[COUNT],U campaign,unsigned linker,REPORT& out) noexcept {
  if(!campaign||linker>1)return STATUS::INVALID;
- U frequency=0;bool missing=false;
+ U frequency=0;bool missing=false;const U expected=expected_result();
  for(unsigned i=0;i<COUNT;++i){
   const auto& q=runs[i];unsigned b=i/9,r=(i/3)%3,p=i%3;
   if(!q.complete){missing=true;continue;}
   if(q.campaign!=campaign||!q.source||!q.frequency||q.frequency>9223372036854775807ULL||
    q.start>q.end||q.end>9223372036854775807ULL||q.block!=b||q.repeat!=r||
    q.position!=p||q.mode!=mode_at(b,r,p)||q.linker!=linker||q.calls!=CALLS||
-   q.result!=expected_result())return STATUS::INVALID;
+   q.result!=expected)return STATUS::INVALID;
   if(frequency&&frequency!=q.frequency)return STATUS::INVALID;
   frequency=q.frequency;
   for(unsigned k=0;k<i;++k)if(runs[k].complete&&runs[k].source==q.source)return STATUS::INVALID;
@@ -68,8 +68,14 @@ constexpr STATUS analyze(const RUN (&runs)[COUNT],U campaign,unsigned linker,REP
   if(frequency>~U(0)/27)return STATUS::HOLD;
   s.mean_seconds=reduce(a.S,27*frequency);
   s.sample_variance_ticks=reduce(a.C,U(a.sample_den));
+  // Nine block means retain repeat clustering; sum then scale variance by 1/9.
+  I sums[9]{};
+  for(unsigned k=0;k<27;++k)sums[k/3]+=rows[k].value;
+  const auto block=::JEWLIESTLONSTAR::DORSEL(sums);
+  if(!block.qualified)return STATUS::HOLD;
+  s.block_mean_sample_variance_ticks=reduce(block.C,U(block.sample_den)*9);
   s.bounded_mean_ticks=C::make(a.S,27);
-  if(!s.mean_seconds.d||!s.sample_variance_ticks.d)return STATUS::HOLD;
+  if(!s.mean_seconds.d||!s.sample_variance_ticks.d||!s.block_mean_sample_variance_ticks.d)return STATUS::HOLD;
  }
  report.state=STATUS::EXACT;out=report;return STATUS::EXACT;
 }
