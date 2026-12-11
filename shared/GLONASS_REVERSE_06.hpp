@@ -72,6 +72,7 @@ constexpr bool ADVANCE(BACKPLANE& b,U next_step,U minutes,G::JIGGER input) noexc
  b=next;return true;
 }
 namespace BOTANICAL=::SWE::PHYSICS_LAB::GEOMTRY::LIGAR;
+inline constexpr const char* DEFAULT_START_LOCAL_NAME="ORCHARD";
 struct PRESENTATION {
  U step{},game_minutes{};
  S::FRAME_PLAN visual{};
