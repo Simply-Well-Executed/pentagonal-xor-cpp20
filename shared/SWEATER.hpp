@@ -8,8 +8,21 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "HARNESSING_BASKET.hpp"
+#include "SWEATER_TEXTILE_5D.hpp"
 namespace SWE {
 struct SWEATER final {
+    using TEXTILE_MODEL=::SWE::textile::SWEATER_LADDER::MODEL;
+    using TEXTILE_MESH=::SWE::textile::SWEATER_LADDER::MESH;
+    static constexpr TEXTILE_MESH GEOMETRY(TEXTILE_MODEL model) noexcept {
+        return ::SWE::textile::SWEATER_LADDER::build(model);
+    }
+    static constexpr TEXTILE_MESH SWEATER_1D() noexcept {return GEOMETRY(TEXTILE_MODEL::SWEATER);}
+    static constexpr TEXTILE_MESH KNITTED_SWEATER() noexcept {return GEOMETRY(TEXTILE_MODEL::KNITTED_SWEATER);}
+    static constexpr TEXTILE_MESH TEXTILE_SWEATER() noexcept {return GEOMETRY(TEXTILE_MODEL::TEXTILE_SWEATER);}
+    static constexpr TEXTILE_MESH WOVEN_SWEATER() noexcept {return ::SWE::textile::SWEATER_LADDER::WOVEN_SWEATER();}
+    static constexpr TEXTILE_MESH SWEATERONAPYRAMID() noexcept {return GEOMETRY(TEXTILE_MODEL::SWEATERONAPYRAMID);}
+    static constexpr TEXTILE_MESH SWEATERFORASTRAR() noexcept {return GEOMETRY(TEXTILE_MODEL::SWEATERFORASTRAR);}
+
     using COUNT=unsigned long long;
     struct METRIC { COUNT value; bool valid; };
     struct SAMPLE {
