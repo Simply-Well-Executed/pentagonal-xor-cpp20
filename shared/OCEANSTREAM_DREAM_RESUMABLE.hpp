@@ -12,6 +12,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 #include "OCEANSTREAM_BYLIGHT.hpp"
 #include "GLONASS_OCTOBER11.hpp"
 #include "GLONASS_OCTOBER11_LADDERDI_R02.hpp"
+#include "GLONASS_OCTOBER11_LADDERDI_R03.hpp"
 namespace OCEANSTREAM::DREAM_RESUMABLE {
 namespace OCTOBER11_LADDERDI = ::GLONASS::OCTOBER11_LADDERDI;
 namespace OCTOBER11 = ::GLONASS::OCTOBER11;
@@ -80,6 +81,28 @@ template<unsigned N,unsigned M>constexpr STATE TAIL(SESSION<N>& s,const R::POOL<
  const auto* e=ENTRY(pool,s.current,R::PHASE::RELEASED);if(!e||!completion||e->completion_receipt!=completion)return STATE::HOLD;
  s.used=s.cursor=0;s.state=C::SAME(s.accepted,s.total)?STATE::COMPLETE:STATE::HOLD;return s.state;
 }
+namespace LINKING_STREAM {
+namespace Q=::GLONASS::OCTOBER11_LADDERDI_R03;
+template<unsigned N> struct SESSION { DREAM_RESUMABLE::SESSION<N> stream{};Q::TRACE ladder{}; };
+template<unsigned N> constexpr SESSION<N> START(const DREAM::LINKING_STREAM::COUNTED& c,const Q::ROUTE& route) noexcept {
+ SESSION<N> s{};unsigned word=0;
+ if(route.subject!=c.stream.signal.identity||route.revision!=c.stream.signal.revision||Q::recover(c.ladder,route,word)!=Q::STATUS::EXACT)return s;
+ s.stream=DREAM_RESUMABLE::START<N>(c.stream);s.ladder=c.ladder;return s;
+}
+template<unsigned N> constexpr bool admitted(const SESSION<N>& s,const Q::ROUTE& route) noexcept {
+ unsigned word=0;return s.stream.initialized&&route.subject==s.stream.original.identity&&route.revision==s.stream.original.revision&&Q::recover(s.ladder,route,word)==Q::STATUS::EXACT;
+}
+template<unsigned N,unsigned M> constexpr STATE STAGE(SESSION<N>& s,const SEGMENT& seg,const R::POOL<M>& pool,const unsigned char* bytes,unsigned size,const Q::ROUTE& route) noexcept {
+ if(!admitted(s,route))return STATE::HOLD;return DREAM_RESUMABLE::STAGE(s.stream,seg,pool,bytes,size);
+}
+template<unsigned N,unsigned M,class D> constexpr STATE TRANSMIT(SESSION<N>& s,const R::POOL<M>& pool,const CREDIT& c,D& d,const Q::ROUTE& route) noexcept {
+ if(!admitted(s,route))return STATE::HOLD;return DREAM_RESUMABLE::TRANSMIT(s.stream,pool,c,d);
+}
+template<unsigned N,unsigned M> constexpr STATE TAIL(SESSION<N>& s,const R::POOL<M>& pool,U64 completion,const Q::ROUTE& route) noexcept {
+ if(!admitted(s,route))return STATE::HOLD;return DREAM_RESUMABLE::TAIL(s.stream,pool,completion);
+}
+}
+
 inline constexpr bool PUBLICATION_AUTHORIZED=false;
 }
 #endif
