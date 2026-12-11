@@ -26,7 +26,7 @@ constexpr ALONZ::GRID MAP(CONFIG c,I x,I y) noexcept {
  // Reuse canonical reserve and domain accounting; replace visibility classification.
  auto base=c.grid;base.heading=ALONZ::HEADING::NORTH;
  auto g=ALONZ::MAP(base,x,y);
- if(!g.complete||!VALID(c.heading)){g.complete=false;g.conjunction=false;g.reason=ALONZ::REASON::DOMAIN;return g;}
+ if(!g.complete||!VALID(c.heading)){g.complete=false;g.conjunction=false;g.reason=ALONZ::REASON::DOMAIN_INVALID;return g;}
  auto v=AXIS(c.heading);U norm=U(v.x*v.x+v.y*v.y);
  g.visible=g.reserve=g.dormant=0;
  for(unsigned j=0;j<base.height;++j)for(unsigned i=0;i<base.width;++i){
