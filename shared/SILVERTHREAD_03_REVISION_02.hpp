@@ -23,7 +23,7 @@ template<unsigned N> constexpr bool EXPORT(const LONGA& a,
 constexpr bool fixtures() noexcept {
  LONGA a{1,2,10,9,{},true};
  for(unsigned i=0;i<9;++i)a.records[i]={1,i+1ULL,1,static_cast<I>(i+1)};
- auto s=MEASURE(a);SILVERTHREAD_07::ROW rows[9]{};
+ auto s=REVISION_02::MEASURE(a);SILVERTHREAD_07::ROW rows[9]{};
  if(!s.valid||s.scale!=10||!EXPORT(a,rows))return false;
  auto d=SILVERTHREAD_07::BUILD(rows);
  if(!d.valid||d.pop_variance.num!=s.ticks.numerator||d.pop_variance.den!=s.ticks.pop_den)return false;
