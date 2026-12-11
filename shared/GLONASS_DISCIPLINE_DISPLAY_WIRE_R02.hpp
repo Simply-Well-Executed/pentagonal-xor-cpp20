@@ -8,7 +8,7 @@ namespace R=V::R; namespace X=V::X; namespace S=V::S; namespace G=V::G;
 namespace D=V::D; namespace C=X::C;
 using U=R::U;using STATUS=R::STATUS;
 inline constexpr bool RELEASE_HOLD=true,NATIVE_QUALIFIED=false;
-inline constexpr unsigned HEADER=304,ROW=160,MAX_BYTES=HEADER+ROW*R::CAPACITY;
+inline constexpr unsigned HEADER=304,ROW=162,MAX_BYTES=HEADER+ROW*R::CAPACITY;
 struct FRAME {unsigned size{};unsigned char byte[MAX_BYTES]{};};
 struct WRITER {
  FRAME& f;unsigned pos{};bool ok{true};
