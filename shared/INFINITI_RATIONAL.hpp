@@ -13,14 +13,14 @@ template<unsigned N> struct NAT {
  static_assert(N>0&&N<=0x07ffffffU);
  W limb[N]{};
 };
-template<unsigned N> constexpr NAT<N> from(U v) noexcept {
- NAT<N> a{};a.limb[0]=static_cast<W>(v);
- if constexpr(N>1)a.limb[1]=static_cast<W>(v>>32);
- return a;
+template<unsigned N> constexpr NAT<N> one() noexcept {
+ NAT<N> a{};a.limb[0]=1;return a;
 }
 template<unsigned N> constexpr bool import(U v,NAT<N>& out) noexcept {
  if constexpr(N==1)if(v>>32)return false;
- out=from<N>(v);return true;
+ NAT<N> a{};a.limb[0]=static_cast<W>(v);
+ if constexpr(N>1)a.limb[1]=static_cast<W>(v>>32);
+ out=a;return true;
 }
 template<unsigned N> constexpr bool zero(const NAT<N>& a) noexcept {
  for(unsigned i=0;i<N;++i)if(a.limb[i])return false;return true;
@@ -84,12 +84,12 @@ template<unsigned N> constexpr NAT<N> gcd(NAT<N> a,NAT<N> b) noexcept {
  while(!zero(b)){NAT<N> q{},r{};if(!divmod(a,b,q,r))return {};a=b;b=r;}return a;
 }
 template<unsigned N> struct RATIONAL {
- KIND kind{KIND::FINITE};bool negative{};NAT<N> numerator{};NAT<N> denominator=from<N>(1);
+ KIND kind{KIND::FINITE};bool negative{};NAT<N> numerator{};NAT<N> denominator=one<N>();
 };
 template<unsigned N> constexpr bool valid(const RATIONAL<N>& x) noexcept {
  if(x.kind==KIND::FINITE)return !zero(x.denominator)&&(!zero(x.numerator)||!x.negative);
  if(x.kind!=KIND::NEGATIVE_INFINITY&&x.kind!=KIND::POSITIVE_INFINITY)return false;
- return !x.negative&&zero(x.numerator)&&cmp(x.denominator,from<N>(1))==0;
+ return !x.negative&&zero(x.numerator)&&cmp(x.denominator,one<N>())==0;
 }
 template<unsigned N> constexpr bool negative(const RATIONAL<N>& x) noexcept {
  return x.kind==KIND::NEGATIVE_INFINITY||(x.kind==KIND::FINITE&&x.negative);
