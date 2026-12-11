@@ -3,6 +3,7 @@
 #include "SEPTOGONAL_XOR.hpp"
 #include "GLONASS_OCTOBER11.hpp"
 #include "GLONASS_OCTOBER11_LADDERDI_R02.hpp"
+#include "GLONASS_OCTOBER11_LADDERDI_R03.hpp"
 namespace SWE::NETWORK_PRIME {
 namespace OCTOBER11_LADDERDI = ::GLONASS::OCTOBER11_LADDERDI;
 namespace OCTOBER11 = ::GLONASS::OCTOBER11;
@@ -112,5 +113,18 @@ static_assert(RX(TX(107,65,1),1)==107);
 static_assert(UNCOMPUTE(TX(107,65,1),1));
 static_assert(RX(TX(107,65,1),2)==256);
 }
+namespace LINKING_NETWORK {
+namespace L=::GLONASS::OCTOBER11_LADDERDI_R03;
+struct RECEIPT { MPEG_LAB::RECEIPT data{}; L::TRACE ladder{}; bool valid=false; };
+constexpr RECEIPT TX(unsigned source,unsigned light,U epoch,const L::ROUTE& route) noexcept {
+ RECEIPT r{};if(route.subject!=epoch||L::execute(route,r.ladder)!=L::STATUS::EXACT)return r;
+ r.data=MPEG_LAB::TX(source,light,epoch);r.valid=r.data.valid;return r;
+}
+constexpr unsigned RX(const RECEIPT& r,U epoch,const L::ROUTE& route) noexcept {
+ unsigned word=0;if(!r.valid||route.subject!=epoch||L::recover(r.ladder,route,word)!=L::STATUS::EXACT)return 256;
+ return MPEG_LAB::RX(r.data,epoch);
+}
+}
+
 inline constexpr bool PHYSICAL_QUBIT=false, SPEEDUP_VERIFIED=false, SOURCE_MUTATION=false;
 }
