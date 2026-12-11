@@ -118,7 +118,7 @@ if($lapLinks -ne 255 -or $actualDetails -ne 16 -or
    -not $rootReadme.Contains('docs/pentapi_hulao_gate.svg',[StringComparison]::Ordinal)){
  throw ('HULAO_VISUAL|FAIL|markdown_or_readme_links|details='+$actualDetails+'|laps='+$lapLinks)
 }
-$notice='Copr.© 2026 by PAUL ALLEN CHEEK mail@pcheek.com C5824'
+$notice='Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824'
 if(-not $licenseText.StartsWith($notice,[StringComparison]::Ordinal) -or
    -not $rootReadme.Contains($notice,[StringComparison]::Ordinal) -or
    $rootReadme.Contains('Copyright © 2026 **Paul Allen Cheek**',[StringComparison]::Ordinal) -or
