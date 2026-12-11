@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "GLONASS_SYMBOL_DISPLAY_R02.hpp"
+#include "GLONASS_OCTOBER11.hpp"
 namespace GLONASS::LINKING_TWIST {
+namespace OCTOBER11 = ::GLONASS::OCTOBER11;
 using U=unsigned long long;
 inline constexpr char32_t SYMBOL=static_cast<char32_t>(SYMBOL_DISPLAY::LINKING_CODE_POINT);
 inline constexpr unsigned OSI_LAYER=1;
