@@ -1845,6 +1845,19 @@ if(MSVC AND WIN32 AND BUILD_TESTING)
   endforeach()
 endif()
 
+# GLONASS PLATINIUM atomic custody: model fault injection, native adapter compile.
+if(MSVC AND WIN32 AND BUILD_TESTING)
+  add_executable(platinium_atomic_custody_test tests/platinium_atomic_custody_test.cpp)
+  target_compile_features(platinium_atomic_custody_test PRIVATE cxx_std_20)
+  set_target_properties(platinium_atomic_custody_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(platinium_atomic_custody_test PRIVATE /W4 /permissive-)
+  add_dependencies(platinium_atomic_custody_test WATCHGUARD)
+  foreach(custody_lap IN ITEMS 01 02)
+    add_test(NAME platinium_atomic_custody_test_pass${custody_lap} COMMAND platinium_atomic_custody_test)
+    set_tests_properties(platinium_atomic_custody_test_pass${custody_lap} PROPERTIES LABELS "PLATINIUM;ATOMIC_CUSTODY;model;not_release_qualification")
+  endforeach()
+endif()
+
 # PRECISION: single aggregate validation entry point. Existing checks remain.
 # Build all ordinary registered targets before running the configured tests.
 # This is build/test evidence, not independent release or standards certification.
