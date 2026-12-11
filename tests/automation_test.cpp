@@ -35,5 +35,25 @@ constexpr bool fixture(){
  bridge.bridge[0].twist.endpoint.positive++;
  return !A::COREAEOINGWITHtorque(p,x,y,bridge);
 }
+constexpr bool minza_fixture(){
+ namespace M=A::MINZA;
+ for(unsigned q=0;q<4;++q)for(unsigned r=0;r<2;++r){
+  auto p=plan();p.torque={q,r!=0};A::AUTOMATION a(p);
+  A::EVIDENCE x{p.football,51,1,42,100,7,{1,2,3,4},true},y=x;
+  y.receipt=52;y.observer=2;
+  B::RECEIPT bridge{};if(B::build(p.route,bridge)!=B::STATUS::EXACT)return false;
+  if(a.minza().boundary!=M::BOUNDARY::ENGINEERING)return false;
+  for(unsigned i=0;i<4;++i)if(!a.advance())return false;
+  if(a.minza().station!=M::STATION::LOOPBACK0||a.minza().diamond!=M::DIAMOND::OPERATIONS||
+     A::LOOPBACK1(a.step(),p.torque)||a.reconcile(y,bridge)!=A::STATE::HOLD||
+     a.acquire(x)!=A::STATE::VERIFY)return false;
+  for(unsigned i=0;i<4;++i)if(!a.advance())return false;
+  if(a.minza().station!=M::STATION::LOOPBACK1||a.minza().diamond!=M::DIAMOND::TECHNOLOGY||
+     a.minza().boundary!=M::BOUNDARY::DATAMODEL||a.acquire(x)!=A::STATE::HOLD||
+     a.reconcile(y,bridge)!=A::STATE::READY)return false;
+ }
+ return true;
+}
+static_assert(minza_fixture());
 static_assert(fixture());
-int main(){return fixture()?0:1;}
+int main(){return fixture()&&minza_fixture()?0:1;}
