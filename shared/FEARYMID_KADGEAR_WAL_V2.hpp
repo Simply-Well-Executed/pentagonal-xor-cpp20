@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "FEARYMID_KADGEAR_COMPACT_V2.hpp"
-#include "FEARYMID_KADGEAR_WAL.hpp"
+#include "FEARYMID_KADGEAR_HISTORY.hpp"
+#include "GLONASS_MEMORYGON_CORE_DDR.hpp"
 namespace JEWLIESTLONSTAR::LOGGIJEWLA::FEARYMID::KADGEAR::WAL_V2 {
 namespace C=CUSTODY;
 namespace M=::GLONASS::MEMORYGON;
@@ -10,9 +11,9 @@ inline constexpr bool RELEASE_HOLD=true,NATIVE_WRITE_ENABLED=false;
 constexpr U PROTOCOL=0x4B4457414C000002ULL;
 constexpr unsigned HEADER=32,LIMIT=HEADER+V2::LIMIT,BLOCKS=(LIMIT+63)/64;
 struct WIRE { unsigned char bytes[LIMIT]{}; unsigned size{}; };
-// V1 admission is reused for history validation, not for wire encoding.
+// Allocation-free historical admission; V1 wire is not constructed.
 constexpr bool prepare(const C::ACK& a,const GENOME& g,WIRE& out) noexcept {
- WAL::INTENT old{};if(!WAL::prepare(a,g,old))return false;
+ if(!HISTORY::extends(a,g))return false;
  V2::WIRE compact{};if(!V2::encode(g,compact))return false;
  WIRE w{};C::put(w.bytes,PROTOCOL);C::put(w.bytes+8,a.epoch);
  C::put(w.bytes+16,a.revision+1);C::put(w.bytes+24,a.cells);
@@ -41,12 +42,18 @@ constexpr C::STATE recover_prefix(const WIRE& actual,const C::ACK& prior,
 constexpr bool shape(const WIRE& w) noexcept {
  if(w.size<HEADER+V2::HEADER+1||w.size>LIMIT||
  C::get(w.bytes)!=PROTOCOL||!C::get(w.bytes+8)||!C::get(w.bytes+16))return false;
- V2::WIRE c{};c.size=w.size-HEADER;
- for(unsigned i=0;i<c.size;++i)c.bytes[i]=w.bytes[HEADER+i];
- GENOME g{};return V2::decode_wire(c,g)&&C::get(w.bytes+24)<g.count;
+ const auto* p=w.bytes+HEADER;
+ if(p[0]!=0x4b||p[1]!=0x47||p[2]!=2||p[3])return false;
+ const unsigned n=p[44]+256u*p[45];
+ if(!n||n>SEGMENT*SEGMENTS||w.size!=HEADER+V2::HEADER+n||
+    C::get(w.bytes+24)>=n||!valid_axis({C::get(p+4),C::get(p+12),
+    C::get(p+20),C::get(p+28)})||C::get(p+36)>~U{0}-n)return false;
+ for(unsigned i=0;i<n;++i)if(p[V2::HEADER+i]>=TOTAL)return false;
+ return true;
 }
 constexpr J::RECORD record(const WIRE& w,unsigned block,bool baseline) noexcept {
- J::RECORD r{};const unsigned start=block*64;
+ J::RECORD r{};if(w.size>LIMIT||block>=BLOCKS||block*64>=w.size)return r;
+ const unsigned start=block*64;
  r.string.length=w.size-start<64?w.size-start:64;
  if(!baseline)for(unsigned i=0;i<r.string.length;++i)r.string.bytes[i]=w.bytes[start+i];
  r.integer.value=block;r.custody={C::get(w.bytes+HEADER+12),
@@ -63,16 +70,34 @@ constexpr bool fold(const WIRE& w,FOLDED& out) noexcept {
  }
  out=f;return true;
 }
-constexpr J::STATUS verify_fold(const WIRE& w,const FOLDED& f,
+// Provider supplies one frame at a time, by canonical block index.
+// 0=missing, 1=present, 2=contradiction. Other values reject.
+// Scan all expected blocks, even after missing evidence. Caller retains
+// immutable expected wire and provider custody throughout the call.
+template<class Provider> constexpr J::STATUS verify_stream(
+ const WIRE& w,unsigned declared_count,Provider& provider,
  const J::EVIDENCE& evidence) noexcept {
- if(!shape(w)||f.count!=(w.size+63)/64)return J::STATUS::REJECTED;
+ if(!shape(w)||declared_count!=(w.size+63)/64)return J::STATUS::REJECTED;
  bool complete=true;
- for(unsigned i=0;i<f.count;++i){
-  auto s=M::VERIFY(record(w,i,true),record(w,i,false),f.frame[i],evidence);
+ for(unsigned i=0;i<declared_count;++i){
+  M::FRAME frame{};
+  const unsigned observed=provider(i,frame);
+  if(observed==0){complete=false;continue;}
+  if(observed!=1)return J::STATUS::REJECTED;
+  const auto s=M::VERIFY(record(w,i,true),record(w,i,false),frame,evidence);
   if(s==J::STATUS::REJECTED)return s;
   complete=complete&&s==J::STATUS::PASS;
  }
- return complete?J::STATUS::PASS:J::STATUS::HOLD;
+ const auto gate=J::PENTAGONAL_XAND(evidence);
+ if(gate==J::STATUS::REJECTED)return gate;
+ return complete&&gate==J::STATUS::PASS?J::STATUS::PASS:J::STATUS::HOLD;
+}
+constexpr J::STATUS verify_fold(const WIRE& w,const FOLDED& f,
+ const J::EVIDENCE& evidence) noexcept {
+ auto provider=[&f](unsigned i,M::FRAME& out) constexpr noexcept ->unsigned {
+  out=f.frame[i];return 1;
+ };
+ return verify_stream(w,f.count,provider,evidence);
 }
 // Separate basename namespace from bare KG2 chromosome objects.
 constexpr bool object_name(V2::KEY k,V2::NAME& out) noexcept {
@@ -125,6 +150,18 @@ constexpr bool fixtures() noexcept {
  if(!prepare(a,g,w)||w.size!=95||!fold(w,f)||f.count!=2)return false;
  J::EVIDENCE e{};for(auto& x:e.lane)x=J::WITNESS::VERIFIED;
  if(verify_fold(w,f,e)!=J::STATUS::PASS)return false;
+ auto missing=[&f](unsigned i,M::FRAME& out) constexpr noexcept ->unsigned {
+  if(!i)return 0;out=f.frame[i];return 1;
+ };
+ if(verify_stream(w,f.count,missing,e)!=J::STATUS::HOLD||
+    verify_stream(w,f.count+1,missing,e)!=J::STATUS::REJECTED)return false;
+ auto later_bad=[&f](unsigned i,M::FRAME& out) constexpr noexcept ->unsigned {
+  if(!i)return 0;out=f.frame[i];out.r_prime.data[0]^=1;return 1;
+ };
+ if(verify_stream(w,f.count,later_bad,e)!=J::STATUS::REJECTED)return false;
+ auto contradicted=e;contradicted.lane[0]=J::WITNESS::CONTRADICTED;
+ auto absent=[](unsigned,M::FRAME&) constexpr noexcept ->unsigned {return 0;};
+ if(verify_stream(w,f.count,absent,contradicted)!=J::STATUS::REJECTED)return false;
  for(unsigned i=0;i<w.size;++i){
   WIRE cut=w;cut.size=i;GENOME r{};
   if(recover_prefix(cut,a,g,r)!=C::STATE::HOLD||r.count!=(i>=94?16:0))return false;
