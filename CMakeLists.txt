@@ -1936,6 +1936,19 @@ if(MSVC AND WIN32 AND BUILD_TESTING)
   endforeach()
 endif()
 
+# GLONASS RUSHHOUR offline traffic model.
+if(MSVC AND WIN32 AND BUILD_TESTING)
+  add_executable(rushhour_test tests/rushhour_test.cpp)
+  target_compile_features(rushhour_test PRIVATE cxx_std_20)
+  set_target_properties(rushhour_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(rushhour_test PRIVATE /W4 /permissive-)
+  add_dependencies(rushhour_test WATCHGUARD)
+  foreach(rushhour_lap IN ITEMS 01 02)
+    add_test(NAME rushhour_test_pass${rushhour_lap} COMMAND rushhour_test)
+    set_tests_properties(rushhour_test_pass${rushhour_lap} PROPERTIES LABELS "TRAFFICSTAR;CONCERTO;model;not_release_qualification")
+  endforeach()
+endif()
+
 # PRECISION: single aggregate validation entry point. Existing checks remain.
 # Build all ordinary registered targets before running the configured tests.
 # This is build/test evidence, not independent release or standards certification.
