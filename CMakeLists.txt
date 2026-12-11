@@ -1897,6 +1897,71 @@ if(MSVC AND WIN32 AND BUILD_TESTING)
   endforeach()
 endif()
 
+# GLONASS MIDSUMMERSTAR qualification contract model tests.
+if(MSVC AND WIN32 AND BUILD_TESTING)
+  add_executable(midsummerstar_test tests/midsummerstar_test.cpp)
+  target_compile_features(midsummerstar_test PRIVATE cxx_std_20)
+  set_target_properties(midsummerstar_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(midsummerstar_test PRIVATE /W4 /permissive-)
+  add_dependencies(midsummerstar_test WATCHGUARD)
+  foreach(sumstar_lap IN ITEMS 01 02)
+    add_test(NAME midsummerstar_test_pass${sumstar_lap} COMMAND midsummerstar_test)
+    set_tests_properties(midsummerstar_test_pass${sumstar_lap} PROPERTIES LABELS "SUMSTAR;MIDSUMMERSTAR;model;not_release_qualification")
+  endforeach()
+endif()
+
+# GLONASS CONCERTO independent temporal coordinate model.
+if(MSVC AND WIN32 AND BUILD_TESTING)
+  add_executable(concerto_test tests/concerto_test.cpp)
+  target_compile_features(concerto_test PRIVATE cxx_std_20)
+  set_target_properties(concerto_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(concerto_test PRIVATE /W4 /permissive-)
+  add_dependencies(concerto_test WATCHGUARD)
+  foreach(concerto_lap IN ITEMS 01 02)
+    add_test(NAME concerto_test_pass${concerto_lap} COMMAND concerto_test)
+    set_tests_properties(concerto_test_pass${concerto_lap} PROPERTIES LABELS "CONCERTO;MIDSUMMERSTAR;model;not_release_qualification")
+  endforeach()
+endif()
+
+# GLONASS SLACKLINE contractual temporal model.
+if(MSVC AND WIN32 AND BUILD_TESTING)
+  add_executable(slackline_test tests/slackline_test.cpp)
+  target_compile_features(slackline_test PRIVATE cxx_std_20)
+  set_target_properties(slackline_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(slackline_test PRIVATE /W4 /permissive-)
+  add_dependencies(slackline_test WATCHGUARD)
+  foreach(slackline_lap IN ITEMS 01 02)
+    add_test(NAME slackline_test_pass${slackline_lap} COMMAND slackline_test)
+    set_tests_properties(slackline_test_pass${slackline_lap} PROPERTIES LABELS "CONCERTO;SLACKLINE;model;not_release_qualification")
+  endforeach()
+endif()
+
+# GLONASS RUSHHOUR offline traffic model.
+if(MSVC AND WIN32 AND BUILD_TESTING)
+  add_executable(rushhour_test tests/rushhour_test.cpp)
+  target_compile_features(rushhour_test PRIVATE cxx_std_20)
+  set_target_properties(rushhour_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(rushhour_test PRIVATE /W4 /permissive-)
+  add_dependencies(rushhour_test WATCHGUARD)
+  foreach(rushhour_lap IN ITEMS 01 02)
+    add_test(NAME rushhour_test_pass${rushhour_lap} COMMAND rushhour_test)
+    set_tests_properties(rushhour_test_pass${rushhour_lap} PROPERTIES LABELS "TRAFFICSTAR;CONCERTO;model;not_release_qualification")
+  endforeach()
+endif()
+
+# GLONASS TIMECULTURA YINYANG offline model.
+if(MSVC AND WIN32 AND BUILD_TESTING)
+  add_executable(yinyang_test tests/yinyang_test.cpp)
+  target_compile_features(yinyang_test PRIVATE cxx_std_20)
+  set_target_properties(yinyang_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(yinyang_test PRIVATE /W4 /permissive-)
+  add_dependencies(yinyang_test WATCHGUARD)
+  foreach(yinyang_lap IN ITEMS 01 02)
+    add_test(NAME yinyang_test_pass${yinyang_lap} COMMAND yinyang_test)
+    set_tests_properties(yinyang_test_pass${yinyang_lap} PROPERTIES LABELS "TIMECULTURA;YINYANG;RUSHHOUR;model;not_release_qualification")
+  endforeach()
+endif()
+
 # PRECISION: single aggregate validation entry point. Existing checks remain.
 # Build all ordinary registered targets before running the configured tests.
 # This is build/test evidence, not independent release or standards certification.
