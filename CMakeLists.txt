@@ -1858,6 +1858,19 @@ if(MSVC AND WIN32 AND BUILD_TESTING)
   endforeach()
 endif()
 
+# GLONASS PLATINIUM raw Git object evidence qualification candidate.
+if(MSVC AND WIN32 AND BUILD_TESTING)
+  add_executable(platinium_object_evidence_test tests/platinium_object_evidence_test.cpp)
+  target_compile_features(platinium_object_evidence_test PRIVATE cxx_std_20)
+  set_target_properties(platinium_object_evidence_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(platinium_object_evidence_test PRIVATE /W4 /permissive-)
+  add_dependencies(platinium_object_evidence_test WATCHGUARD)
+  foreach(object_evidence_lap IN ITEMS 01 02)
+    add_test(NAME platinium_object_evidence_test_pass${object_evidence_lap} COMMAND platinium_object_evidence_test)
+    set_tests_properties(platinium_object_evidence_test_pass${object_evidence_lap} PROPERTIES LABELS "PLATINIUM;OBJECT_EVIDENCE;not_release_qualification")
+  endforeach()
+endif()
+
 # PRECISION: single aggregate validation entry point. Existing checks remain.
 # Build all ordinary registered targets before running the configured tests.
 # This is build/test evidence, not independent release or standards certification.
