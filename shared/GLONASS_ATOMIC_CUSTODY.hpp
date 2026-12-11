@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "GLONASS_CENTRAL_AXIOM.hpp"
+#include "GLONASS_OCTOBER11.hpp"
 namespace GLONASS::ATOMIC_CUSTODY {
+namespace OCTOBER11 = ::GLONASS::OCTOBER11;
 namespace C=CENTRAL_AXIOM;
 using C::U;
 enum class LAYER:unsigned { PHYSICAL=1,DATA_LINK,NETWORK,TRANSPORT,SESSION,PRESENTATION,APPLICATION };
