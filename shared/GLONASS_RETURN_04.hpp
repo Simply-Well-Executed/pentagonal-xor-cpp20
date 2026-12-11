@@ -42,7 +42,7 @@ constexpr bool fixtures() noexcept {
  if(!EQUIVALENT(p,{92,-23,100})||!EQUIVALENT(q,c))return false;
  if(ABBY({0,23,100}).valid()||ABBY({1,0,0}).STEP(p).valid)return false;
  return !plan.STEP({0,0,0,true}).valid&&
- !ABBY({97,50,100}).STEP({R::LIMIT,0,1,true}).valid;
+ !ABBY({97,50,100}).STEP({R::LIMIT,1,1,true}).valid;
 }
 static_assert(fixtures());
 }
