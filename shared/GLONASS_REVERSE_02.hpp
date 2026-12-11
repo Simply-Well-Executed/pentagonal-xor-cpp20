@@ -7,7 +7,7 @@ namespace R=GLONASS::RETURN_CHECKPOINT;
 using I=R::I;
 using U=unsigned long long;
 enum class STATE { NOT_EVALUATED, PASS, FAIL, INCOMPLETE };
-enum class REASON { INPUT_MISSING, NONE, DOMAIN, DUPLICATE_ID, RECONSTRUCTION_MISMATCH, NATIVE_TEST_NOT_RUN };
+enum class REASON { INPUT_MISSING, NONE, DOMAIN_INVALID, DUPLICATE_ID, RECONSTRUCTION_MISMATCH, NATIVE_TEST_NOT_RUN };
 struct CHANNEL { U id{}; I raw{}; R::NORMALIZATION normalization{}; };
 struct SOURCE { CHANNEL channel[9]{}; };
 struct RECEIPT {
@@ -37,7 +37,7 @@ constexpr RECEIPT NORMALIZE(const SOURCE& source) noexcept {
    w.state=STATE::FAIL;w.reason=REASON::DUPLICATE_ID;w.conjunction=false;return w;
   }
   candidate[i]=R::NORMALIZE(c.raw,c.normalization);
-  if(!candidate[i].valid){w.state=STATE::FAIL;w.reason=REASON::DOMAIN;w.conjunction=false;return w;}
+  if(!candidate[i].valid){w.state=STATE::FAIL;w.reason=REASON::DOMAIN_INVALID;w.conjunction=false;return w;}
   I restored{};
   if(!RESTORE(candidate[i],c.normalization,restored)||restored!=c.raw){
    w.state=STATE::FAIL;w.reason=REASON::RECONSTRUCTION_MISMATCH;w.conjunction=false;return w;
@@ -75,7 +75,7 @@ constexpr bool fixtures() noexcept {
  if(VERIFY(bad,s))return false;
  s.channel[8].normalization.scale=0;
  auto reject=NORMALIZE(s);
- if(reject.state!=STATE::FAIL||reject.reason!=REASON::DOMAIN||reject.view[0].valid)return false;
+ if(reject.state!=STATE::FAIL||reject.reason!=REASON::DOMAIN_INVALID||reject.view[0].valid)return false;
  s=FIXTURE();s.channel[8].id=1;
  if(NORMALIZE(s).reason!=REASON::DUPLICATE_ID)return false;
  s=FIXTURE();s.channel[8].id=0;
