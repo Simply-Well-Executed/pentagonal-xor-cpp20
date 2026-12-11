@@ -43,7 +43,8 @@ template<unsigned N>constexpr STATUS forecast(const T::OBSERVATION<N>* data,U co
  R::quotient(f.capacity.mean,n,f.capacity.mean)!=R::STATE::EXACT)return STATUS::HOLD;
  out=f;return STATUS::EXACT;
 }
-// Queue conservation uses actual departures, never estimated demand as flow.
+// Capacity-limited queue projection assumes work-conserving discharge.
+// Departures here are modeled, not observed detector measurements.
 template<unsigned N>struct QUEUE {Q<N> waiting{},departed{};};
 template<unsigned N>constexpr STATUS queue(const Q<N>&prior,const Q<N>&arrivals,const Q<N>&capacity,QUEUE<N>&out)noexcept{
  if(!T::nonnegative(prior)||!T::nonnegative(arrivals)||!T::nonnegative(capacity))return STATUS::REJECTED;
