@@ -1897,6 +1897,19 @@ if(MSVC AND WIN32 AND BUILD_TESTING)
   endforeach()
 endif()
 
+# GLONASS MIDSUMMERSTAR qualification contract model tests.
+if(MSVC AND WIN32 AND BUILD_TESTING)
+  add_executable(midsummerstar_test tests/midsummerstar_test.cpp)
+  target_compile_features(midsummerstar_test PRIVATE cxx_std_20)
+  set_target_properties(midsummerstar_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(midsummerstar_test PRIVATE /W4 /permissive-)
+  add_dependencies(midsummerstar_test WATCHGUARD)
+  foreach(sumstar_lap IN ITEMS 01 02)
+    add_test(NAME midsummerstar_test_pass${sumstar_lap} COMMAND midsummerstar_test)
+    set_tests_properties(midsummerstar_test_pass${sumstar_lap} PROPERTIES LABELS "SUMSTAR;MIDSUMMERSTAR;model;not_release_qualification")
+  endforeach()
+endif()
+
 # PRECISION: single aggregate validation entry point. Existing checks remain.
 # Build all ordinary registered targets before running the configured tests.
 # This is build/test evidence, not independent release or standards certification.
