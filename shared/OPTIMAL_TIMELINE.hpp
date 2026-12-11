@@ -87,7 +87,7 @@ public:
  constexpr SAVE_STATUS PERSISTENCE() const noexcept {return native_acknowledged_&&revision_==acknowledged_?SAVE_STATUS::NATIVE_ACKNOWLEDGED:SAVE_STATUS::NATIVE_IO_NOT_IMPLEMENTED;}
  constexpr B::PRESENTATION PRESENT(U frame,B::S::CAMERA camera,B::S::VISIBILITY v={}) const noexcept {
   auto p=logic_.PRESENT(frame,camera,v);
-  if(p.valid){p.grove=B::BOTANICAL::DEFAULT_GROVE(clock_.seconds,clock_.femtoseconds);p.valid=p.grove.valid;}
+  if(p.valid){p.grove=B::BOTANICAL::DEFAULT_GROVE(clock_.seconds,clock_.femtoseconds);p.planted=B::BOTANICAL::PLANTEDBIGPANGBANG::SAMPLE(clock_.seconds,clock_.femtoseconds);p.valid=p.grove.valid&&p.planted.valid;}
   return p;
  }
 };
