@@ -11,7 +11,7 @@
 // is a protected UK title.
 namespace FORENSIC_SCIENCES {
 
-enum class DOMAIN : unsigned char {
+enum class FORENSIC_DOMAIN : unsigned char {
     CORE_SCIENCE,
     LABORATORY_PROCEDURE,
     INVESTIGATION_SKILLS,
@@ -47,7 +47,7 @@ struct EVIDENCE_BOUNDARY {
     bool ownership_proven;
 };
 
-inline constexpr DOMAIN DIGITAL=DOMAIN::DIGITAL_FORENSICS;
+inline constexpr FORENSIC_DOMAIN DIGITAL=FORENSIC_DOMAIN::DIGITAL_FORENSICS;
 
 inline constexpr bool IS_UMBRELLA_MODEL=true;
 inline constexpr bool DIGITAL_FORENSICS_IS_WHOLE_FIELD=false;
