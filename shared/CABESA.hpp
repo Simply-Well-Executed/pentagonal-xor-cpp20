@@ -12,7 +12,7 @@ inline constexpr const char* TOPOLOGY[5][9]{
 };
 using U=unsigned long long;
 inline constexpr unsigned MAX_PASSES=9, CONCEPTS=45;
-enum class VERDICT : unsigned char { UNKNOWN, TRUE, FALSE };
+enum class VERDICT : unsigned char { UNKNOWN, AFFIRMED, DENIED };
 struct PASS { U claim,revision,protocol,evidence,reviewer; bool current,independent,contradiction; VERDICT verdict; bool answers[9]; };
 struct RECEIPT { PASS history[MAX_PASSES]; unsigned examined; VERDICT verdict; bool conflict,stopped; };
 constexpr RECEIPT REVIEW(const PASS (&p)[MAX_PASSES],unsigned count) noexcept {
@@ -23,7 +23,7 @@ constexpr RECEIPT REVIEW(const PASS (&p)[MAX_PASSES],unsigned count) noexcept {
   const auto& x=p[i];r.history[r.examined++]=x;
   if(x.contradiction){r.conflict=true;return r;}
   if(!x.claim||!x.revision||!x.protocol||!x.evidence||!x.reviewer||!x.current||!x.independent||
-     (x.verdict!=VERDICT::TRUE&&x.verdict!=VERDICT::FALSE)||
+     (x.verdict!=VERDICT::AFFIRMED&&x.verdict!=VERDICT::DENIED)||
      LEGAL::COPYRIGHT::MCQ9::SCORE(x.answers)!=9){stable=0;last=VERDICT::UNKNOWN;continue;}
   if(seen!=VERDICT::UNKNOWN&&seen!=x.verdict){r.conflict=true;return r;}
   seen=x.verdict;
@@ -44,13 +44,13 @@ constexpr bool GAP_CONFLICT() noexcept {
  PASS p[MAX_PASSES]{};
  for(unsigned i=0;i<3;i+=2){
   auto& x=p[i];x.claim=1;x.revision=1;x.protocol=1;x.evidence=i+1;x.reviewer=i+1;
-  x.current=true;x.independent=true;x.verdict=i?VERDICT::FALSE:VERDICT::TRUE;
+  x.current=true;x.independent=true;x.verdict=i?VERDICT::DENIED:VERDICT::AFFIRMED;
   for(unsigned j=0;j<9;++j)x.answers[j]=LEGAL::COPYRIGHT::MCQ9::KEY[j];
  }
  p[1].claim=1;p[1].revision=1;p[1].protocol=1;
  const auto opposed=REVIEW(p,3);
  if(!opposed.conflict||opposed.examined!=3)return false;
- p[2].verdict=VERDICT::TRUE;
+ p[2].verdict=VERDICT::AFFIRMED;
  const auto gap=REVIEW(p,3);
  if(gap.conflict||gap.verdict!=VERDICT::UNKNOWN)return false;
  p[1]={};
