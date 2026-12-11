@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
+#include "shared/PENTAGONAL_BRIDGE.hpp"
 #include "NETWORK_PRIME_INTEGRITY.hpp"
 #include "shared/NETWORK_PRIME.hpp"
 // Reference driver control plane only. No MMIO, DMA, interrupts or hardware access.
@@ -38,6 +39,11 @@ public:
   if(q.sequence<=watermark_[q.lane])return STATE::CONTRADICTED;
   if(!state_.put(q.lane,R::CATCH))return STATE::INVALID;
   slots_[q.lane]={q,{}};watermark_[q.lane]=q.sequence;return STATE::ACCEPTED;
+ }
+ constexpr STATE submit_bridged(REQUEST q,const ::GLONASS::PENTAGONAL_BRIDGE::RECEIPT& receipt,const ::GLONASS::PENTAGONAL_BRIDGE::ROUTE& expected) noexcept {
+  namespace B=::GLONASS::PENTAGONAL_BRIDGE;
+  if(B::verify(receipt,expected,B::DOMAIN_KIND::DEVICE,q.endpoint.identity,q.endpoint.generation)!=B::STATUS::EXACT)return STATE::CONTRADICTED;
+  return submit(q);
  }
  constexpr STATE dispatch(unsigned lane,U sequence) noexcept {
   if(lane>=LANES||!sequence)return STATE::INVALID;
