@@ -9,6 +9,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 #ifndef SWE_OCEANSTREAM_DREAM_HPP
 #define SWE_OCEANSTREAM_DREAM_HPP
 #include "OCEANSTREAM_STREAM_BUFFER.hpp"
+#include "PENTAGONAL_BRIDGE.hpp"
 #include "OCEANSTREAM_STREAM_PHOTON.hpp"
 #include "GLONASS_OCTOBER11.hpp"
 #include "GLONASS_V_DAY_D_DAY.hpp"
@@ -47,6 +48,19 @@ template<class E> constexpr COUNTED COUNT(const E& emit,P::SIGNAL signal,const L
 }
 template<class E,class D,unsigned N> constexpr WITNESS WRITE(const E& emit,const COUNTED& c,const P::SIGNAL& s,const R::POOL<N>& pool,D& dest,char* storage,unsigned capacity,const L::ROUTE& route) noexcept {
  unsigned word=0;if(route.subject!=s.identity||route.revision!=s.revision||L::recover(c.ladder,route,word)!=L::STATUS::EXACT)return {};
+ return DREAM::WRITE(emit,c.stream,s,pool,dest,storage,capacity);
+}
+}
+
+namespace BRIDGED_STREAM {
+namespace B=::GLONASS::PENTAGONAL_BRIDGE;
+struct COUNTED {WITNESS stream{};B::RECEIPT bridge{};};
+template<class E> constexpr COUNTED COUNT(const E& emit,P::SIGNAL signal,const B::ROUTE& route) noexcept {
+ COUNTED c{};if(route.domain!=B::DOMAIN_KIND::DREAM||route.subject!=signal.identity||route.revision!=signal.revision||B::build(route,c.bridge)!=B::STATUS::EXACT)return {};
+ c.stream=DREAM::COUNT(emit,signal);return c.stream.state==STATE::COUNTED?c:COUNTED{};
+}
+template<class E,class D,unsigned N> constexpr WITNESS WRITE(const E& emit,const COUNTED& c,const P::SIGNAL& s,const R::POOL<N>& pool,D& dest,char* storage,unsigned capacity,const B::ROUTE& route) noexcept {
+ if(B::verify(c.bridge,route,B::DOMAIN_KIND::DREAM,s.identity,s.revision)!=B::STATUS::EXACT)return {};
  return DREAM::WRITE(emit,c.stream,s,pool,dest,storage,capacity);
 }
 }
