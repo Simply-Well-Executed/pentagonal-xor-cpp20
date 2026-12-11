@@ -4,6 +4,7 @@
 #include "shared/GLONASS_LINKING_TWIST.hpp"
 #include "shared/GLONASS_OCTOBER11.hpp"
 #include "shared/GLONASS_V_DAY_D_DAY.hpp"
+#include "shared/GLONASS_QUASER_LADDER_5D.hpp"
 #include "shared/GLONASS_OCTOBER11_LADDERDI_R02.hpp"
 #include "shared/GLONASS_OCTOBER11_LADDERDI_R03.hpp"
 
@@ -92,6 +93,10 @@ namespace V_DAY_D_DAY = ::GLONASS::V_DAY_D_DAY;
         const auto s=::GLONASS::OCTOBER11_LADDERDI_R03::recover(trace,route,word);
         return s==OCTOBER11::STATUS::EXACT?EVIDENCE::VERIFIED:
                s==OCTOBER11::STATUS::HOLD?EVIDENCE::UNKNOWN:EVIDENCE::REJECTED;
+    }
+
+    constexpr EVIDENCE QUASER_BYTE_WITNESS(const ::GLONASS::QUASER_LADDER::HEXA& h,unsigned expected) noexcept {
+        return expected<256&&::GLONASS::QUASER_LADDER::pack(h)==expected?EVIDENCE::VERIFIED:EVIDENCE::REJECTED;
     }
 
     enum class SIGNAL : U8 {
