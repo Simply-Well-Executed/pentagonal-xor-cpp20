@@ -12,6 +12,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 #include "OCEANSTREAM_STREAM_PHOTON.hpp"
 #include "GLONASS_OCTOBER11.hpp"
 #include "GLONASS_OCTOBER11_LADDERDI_R02.hpp"
+#include "GLONASS_OCTOBER11_LADDERDI_R03.hpp"
 namespace OCEANSTREAM::DREAM {
 namespace OCTOBER11_LADDERDI = ::GLONASS::OCTOBER11_LADDERDI;
 namespace OCTOBER11 = ::GLONASS::OCTOBER11;
@@ -35,6 +36,19 @@ template<class EMITTER,class DESTINATION,unsigned N>constexpr WITNESS WRITE(cons
  if(!w.valid||!buffer.FINISH()){out.emitted=buffer.emitted;out.state=STATE::IO_FAILURE;return out;}
  out.emitted=buffer.emitted;out.state=C::SAME(s.measured,out.emitted)?STATE::PROVISIONAL:STATE::CONTRADICTION;return out;
 }
+namespace LINKING_STREAM {
+namespace L=::GLONASS::OCTOBER11_LADDERDI_R03;
+struct COUNTED { WITNESS stream{}; L::TRACE ladder{}; };
+template<class E> constexpr COUNTED COUNT(const E& emit,P::SIGNAL signal,const L::ROUTE& route) noexcept {
+ COUNTED c{};if(route.subject!=signal.identity||route.revision!=signal.revision||L::execute(route,c.ladder)!=L::STATUS::EXACT)return c;
+ c.stream=DREAM::COUNT(emit,signal);return c;
+}
+template<class E,class D,unsigned N> constexpr WITNESS WRITE(const E& emit,const COUNTED& c,const P::SIGNAL& s,const R::POOL<N>& pool,D& dest,char* storage,unsigned capacity,const L::ROUTE& route) noexcept {
+ unsigned word=0;if(route.subject!=s.identity||route.revision!=s.revision||L::recover(c.ladder,route,word)!=L::STATUS::EXACT)return {};
+ return DREAM::WRITE(emit,c.stream,s,pool,dest,storage,capacity);
+}
+}
+
 // PROVISIONAL is byte-count agreement only, never digest/schema/publication PASS.
 inline constexpr bool PUBLICATION_AUTHORIZED=false;
 }
