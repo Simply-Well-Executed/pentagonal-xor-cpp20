@@ -8,7 +8,7 @@ namespace R=SWE::physical_sciences::RULER;
 using U=unsigned long long;
 enum class STATE { NOT_EVALUATED, INCOMPLETE, FAIL, GAMEIFIED, PASS };
 enum class REASON { NONE, INPUT_MISSING, INVARIANT_FAILED, UNIT_MISMATCH,
- DOMAIN_ERROR, OVERFLOW, EXPLICIT_GAME_MAPPING, SOURCE_NOT_LOCATED,
+ DOMAIN_ERROR, ARITHMETIC_OVERFLOW, EXPLICIT_GAME_MAPPING, SOURCE_NOT_LOCATED,
  FORMULA_NOT_INTEGRATED, NATIVE_TEST_NOT_RUN, INDEPENDENT_EVIDENCE_MISSING };
 struct WITNESS { STATE state=STATE::NOT_EVALUATED; REASON reason=REASON::INPUT_MISSING; };
 constexpr WITNESS CHECK(bool b) noexcept {
@@ -40,7 +40,7 @@ constexpr GAME_VIEW GAMEIFY(R::VALUE v,GAME_MAP m) noexcept {
  out.relative=R::SCALE::NORMALIZE(v,m.reference).relative;
  if(out.relative.status!=REDUX::Status::ok){
   out.witness={STATE::FAIL,out.relative.status==REDUX::Status::overflow?
-   REASON::OVERFLOW:REASON::DOMAIN_ERROR};return out;
+   REASON::ARITHMETIC_OVERFLOW:REASON::DOMAIN_ERROR};return out;
  }
  out.witness={STATE::GAMEIFIED,REASON::EXPLICIT_GAME_MAPPING};return out;
 }
@@ -60,11 +60,11 @@ constexpr HEAT THERMAL(HEAT_INPUT x) noexcept {
   h.witness={STATE::FAIL,REASON::DOMAIN_ERROR};return h;
  }
  if(x.mass_kg>~U(0)/x.specific_heat_j_per_kg_k){
-  h.witness={STATE::FAIL,REASON::OVERFLOW};return h;
+  h.witness={STATE::FAIL,REASON::ARITHMETIC_OVERFLOW};return h;
  }
  U c=x.mass_kg*x.specific_heat_j_per_kg_k;
  if(x.delta_k&&c>~U(0)/x.delta_k){
-  h.witness={STATE::FAIL,REASON::OVERFLOW};return h;
+  h.witness={STATE::FAIL,REASON::ARITHMETIC_OVERFLOW};return h;
  }
  h.joules=c*x.delta_k;h.witness=CHECK(true);return h;
 }
@@ -109,7 +109,7 @@ constexpr AUDIT VERIFY(const ORB& o,const DATUMODELNOFUN::BACKPLANE& b,
  }
  auto h=THERMAL({2,100,3});
  out.gate[9]=CHECK(h.witness.state==STATE::PASS&&h.joules==600&&
- THERMAL({~U(0),2,1}).witness.reason==REASON::OVERFLOW);
+ THERMAL({~U(0),2,1}).witness.reason==REASON::ARITHMETIC_OVERFLOW);
  out.gate[10]=CHECK(::FLYORFLEE::FLYING::REGRESSION()&&
  ::FLYORFLEE::FLYING::CONFIGURATION_REGRESSION());
  out.gate[11]=COMPARE(a,c);
