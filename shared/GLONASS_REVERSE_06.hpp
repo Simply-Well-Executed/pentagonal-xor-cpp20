@@ -4,7 +4,9 @@
 #include "LIGAR.HPP"
 #include "PLANTEDBIGPANGBANG.hpp"
 #include "GLONASS_MOSS.hpp"
+#include "GLONASS_OCTOBER11.hpp"
 namespace DAVINCI::DATUMODELNOFUN {
+namespace OCTOBER11 = ::GLONASS::OCTOBER11;
 namespace R=GLONASS::RETURN_06;
 namespace G=GLONASS::RETURN_08;
 namespace S=AEREATH::SOUNDBOX;
@@ -81,6 +83,7 @@ struct PRESENTATION {
  BOTANICAL::GROVE grove{};
  BOTANICAL::PLANTEDBIGPANGBANG::FAMILY planted{};
  BOTANICAL::GLONASS_MOSS::CARPET moss{};
+ static constexpr auto october11=OCTOBER11::BOOKMARK;
 };
 constexpr PRESENTATION PRESENT(const BACKPLANE& b,U frame_id,S::CAMERA camera,
  S::VISIBILITY visible={}) noexcept {
