@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "OPTIMAL.hpp"
+#include "GLONASS_OCTOBER11.hpp"
 #include "RULER.hpp"
 #include "GLONASS_REVERSE_01.hpp"
 namespace DAVINCI::OPTIMAL::NATIVE_SAVE { class STORE; }
 namespace DAVINCI::OPTIMAL::TIMELINE {
+namespace OCTOBER11 = ::GLONASS::OCTOBER11;
 namespace R=SWE::physical_sciences::RULER;
 namespace S=DAVINCI::REACTOR::STATE_SAVE;
 using U=R::U;
@@ -39,6 +41,7 @@ struct XY { B::I x{},y{}; };
 enum class EVENT { PAUSED, ADVANCED, REJECTED, CLOCK_INVALID };
 enum class SAVE_STATUS { DISABLED, CLEAN, REQUESTED, NATIVE_IO_NOT_IMPLEMENTED, NATIVE_ACKNOWLEDGED };
 struct SNAPSHOT {
+ static constexpr auto october11=OCTOBER11::BOOKMARK;
  B::BACKPLANE world{};
  CLOCK clock{};
  XY player{};
