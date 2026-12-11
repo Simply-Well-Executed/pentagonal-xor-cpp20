@@ -1884,6 +1884,19 @@ if(MSVC AND WIN32 AND BUILD_TESTING)
   endforeach()
 endif()
 
+# GLONASS EPISOLGAMMABETA modelgenic exact physical capacity.
+if(MSVC AND WIN32 AND BUILD_TESTING)
+  add_executable(episolgammabeta_test tests/episolgammabeta_test.cpp)
+  target_compile_features(episolgammabeta_test PRIVATE cxx_std_20)
+  set_target_properties(episolgammabeta_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(episolgammabeta_test PRIVATE /W4 /permissive-)
+  add_dependencies(episolgammabeta_test WATCHGUARD)
+  foreach(episol_lap IN ITEMS 01 02)
+    add_test(NAME episolgammabeta_test_pass${episol_lap} COMMAND episolgammabeta_test)
+    set_tests_properties(episolgammabeta_test_pass${episol_lap} PROPERTIES LABELS "MODELGENIC;PLATINIUM;EPISOLGAMMABETA;not_release_qualification")
+  endforeach()
+endif()
+
 # PRECISION: single aggregate validation entry point. Existing checks remain.
 # Build all ordinary registered targets before running the configured tests.
 # This is build/test evidence, not independent release or standards certification.
