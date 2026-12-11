@@ -66,7 +66,7 @@ constexpr PREFIX recover_prefix(const WIRE& observed,const GENOME& expected,
 // THAIZARKEEPERS admission contract: external receipts, not OS calls.
 // Receipt IDs and monotonic stage ordering are claims requiring authentication.
 struct RECEIPT { U epoch,revision,write,flush,publish,readback,close; };
-struct ACK { U epoch,revision; AXIS axis; U first; unsigned cells; };
+struct ACK { U epoch,revision; AXIS axis; U first; unsigned cells; GENOME prior; U last_receipt; };
 constexpr STATE acknowledge(ACK& a,const GENOME& expected,
  const WIRE& readback,const RECEIPT& r) noexcept {
  const auto p=verify_prefix(readback,expected);
@@ -74,11 +74,22 @@ constexpr STATE acknowledge(ACK& a,const GENOME& expected,
  if(!a.epoch||r.epoch!=a.epoch||a.revision==~U{0}||
     r.revision!=a.revision+1||!same_axis(a.axis,expected.axis)||
     a.first!=expected.first||a.cells>expected.count)return STATE::REJECTED;
+ if(a.revision){
+  if(!valid(a.prior)||a.prior.count!=a.cells||
+     !same_axis(a.prior.axis,a.axis)||a.prior.first!=a.first)
+   return STATE::REJECTED;
+  for(unsigned i=0;i<a.cells;++i){
+   CELL before{},after{};
+   if(!recover(a.prior,a.axis,a.first+i,before)||
+      !recover(expected,a.axis,a.first+i,after)||before.index!=after.index)
+    return STATE::REJECTED;
+  }
+ }else if(a.cells||a.last_receipt)return STATE::REJECTED;
  if(p.state!=STATE::MATCH||!r.write||!r.flush||!r.publish||
     !r.readback||!r.close)return STATE::HOLD;
- if(!(r.write<r.flush&&r.flush<r.publish&&r.publish<r.readback&&
+ if(!(a.last_receipt<r.write&&r.write<r.flush&&r.flush<r.publish&&r.publish<r.readback&&
       r.readback<r.close))return STATE::REJECTED;
- a.revision=r.revision;a.cells=expected.count;return STATE::MATCH;
+ a.revision=r.revision;a.cells=expected.count;a.prior=expected;a.last_receipt=r.close;return STATE::MATCH;
 }
 constexpr bool fixtures() noexcept {
  GENOME g{{1,2,3,4},10,VERSION,0,{}};
@@ -100,13 +111,20 @@ constexpr bool fixtures() noexcept {
  }
  WIRE extra=w;extra.size=129;
  if(verify_prefix(extra,g).state!=STATE::REJECTED)return false;
- ACK a{8,0,g.axis,g.first,0};RECEIPT r{8,1,1,2,3,4,0};
+ ACK a{8,0,g.axis,g.first,0,{},0};RECEIPT r{8,1,1,2,3,4,0};
  if(acknowledge(a,g,w,r)!=STATE::HOLD||a.revision)return false;
  r.close=5;r.flush=3;
  if(acknowledge(a,g,w,r)!=STATE::REJECTED||a.revision)return false;
  r.flush=2;
  if(acknowledge(a,g,w,r)!=STATE::MATCH||a.revision!=1||a.cells!=17)return false;
- return acknowledge(a,g,w,r)==STATE::REJECTED;
+ if(acknowledge(a,g,w,r)!=STATE::REJECTED)return false;
+ GENOME altered=g;altered.chromosome[0].packed[0]=
+  static_cast<unsigned char>((altered.chromosome[0].packed[0]+1)%243);
+ WIRE changed{};if(!serialize(altered,changed))return false;
+ RECEIPT next{8,2,6,7,8,9,10};
+ if(acknowledge(a,altered,changed,next)!=STATE::REJECTED||a.revision!=1)return false;
+ if(!decode(18,c)||!append(g,g.axis,27,c)||!serialize(g,w))return false;
+ return acknowledge(a,g,w,next)==STATE::MATCH&&a.revision==2&&a.cells==18;
 }
 static_assert(fixtures());
 }
