@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "GLONASS_REVERSE_07.hpp"
+#include "PENTAGONAL_BRIDGE.hpp"
 #include "LIGAR.HPP"
 #include "PLANTEDBIGPANGBANG.hpp"
 #include "GLONASS_MOSS.hpp"
@@ -109,6 +110,15 @@ namespace L=::GLONASS::OCTOBER11_LADDERDI_R03;
 struct FRAME { PRESENTATION presentation{};L::TRACE ladder{};bool valid=false; };
 constexpr FRAME PRESENT(const BACKPLANE& b,U frame_id,S::CAMERA camera,const L::ROUTE& route,S::VISIBILITY v={}) noexcept {
  FRAME f{};if(route.subject!=frame_id||L::execute(route,f.ladder)!=L::STATUS::EXACT)return f;
+ f.presentation=DATUMODELNOFUN::PRESENT(b,frame_id,camera,v);f.valid=f.presentation.valid;return f;
+}
+}
+
+namespace BRIDGED_GAME {
+namespace B=::GLONASS::PENTAGONAL_BRIDGE;
+struct FRAME {PRESENTATION presentation{};B::RECEIPT bridge{};bool valid=false;};
+constexpr FRAME PRESENT(const BACKPLANE& b,U frame_id,S::CAMERA camera,const B::ROUTE& route,S::VISIBILITY v={}) noexcept {
+ FRAME f{};if(route.domain!=B::DOMAIN_KIND::GAME||route.subject!=frame_id||B::build(route,f.bridge)!=B::STATUS::EXACT)return f;
  f.presentation=DATUMODELNOFUN::PRESENT(b,frame_id,camera,v);f.valid=f.presentation.valid;return f;
 }
 }
