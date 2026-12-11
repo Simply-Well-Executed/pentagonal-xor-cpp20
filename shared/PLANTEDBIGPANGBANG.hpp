@@ -2,8 +2,16 @@
 #pragma once
 #include "LIGAR.HPP"
 namespace SWE::PHYSICS_LAB::GEOMTRY::LIGAR::PLANTEDBIGPANGBANG {
-inline constexpr unsigned FOUNDERS=6,F1=20,F2=80,CAPACITY=106;
+inline constexpr unsigned FOUNDERS=6,F1=20,F2=80,F3=320,CAPACITY=426;
 inline constexpr U RELEASE_AGE=30,FALL_SECONDS=2;
+// Fictional COOKING11-inspired brewing: eleven equal readiness stages.
+// Not ethanol concentration, chemistry, or real plant physiology.
+struct BREW { unsigned stage{}; bool ready=false; };
+constexpr BREW BREW_BARK(U adult_seconds,bool moss=true) noexcept {
+ if(!moss)return {};
+ unsigned stage=adult_seconds>=RELEASE_AGE?11:static_cast<unsigned>(adult_seconds*11/RELEASE_AGE);
+ return {stage,stage==11};
+}
 // Artistic single-locus diploid geometry alleles, not biological genetics.
 struct GENOTYPE { MODE a{},b{}; };
 constexpr GENOTYPE PUNNETT(GENOTYPE a,GENOTYPE b,unsigned cell) noexcept {
@@ -19,6 +27,7 @@ struct NODE {
  Y::POINT anchor{},position{};
  PHASE phase=PHASE::UNBORN;
  GROWTH growth{};
+ BREW brew{};
 };
 struct FAMILY { NODE nodes[CAPACITY]{};unsigned present{};bool valid=false; };
 constexpr I HEIGHT(MODE m) noexcept {
@@ -32,17 +41,19 @@ constexpr FAMILY SAMPLE(U seconds,U fs) noexcept {
   f.nodes[i]={i+1,0,0,0,0,{m,m},0,0,p,p};
  }
  for(unsigned i=FOUNDERS;i<CAPACITY;++i){
-  unsigned gen=i<FOUNDERS+F1?1:2;
-  unsigned slot=gen==1?i-FOUNDERS:i-FOUNDERS-F1;
-  unsigned parent=gen==1?slot/4:FOUNDERS+slot/4;
+  unsigned gen=i<FOUNDERS+F1?1:i<FOUNDERS+F1+F2?2:3;
+  unsigned base=gen==1?FOUNDERS:gen==2?FOUNDERS+F1:FOUNDERS+F1+F2;
+  unsigned slot=i-base;
+  unsigned parent=gen==1?slot/4:gen==2?FOUNDERS+slot/4:FOUNDERS+F1+slot/4;
   unsigned cell=slot%4;
   const auto& p=f.nodes[parent];
   U release=p.land+30+RELEASE_AGE;
-  Y::POINT target{(static_cast<I>(slot%10)-5)*32,128+static_cast<I>(gen-1)*320+static_cast<I>(slot/10)*32,0};
+  Y::POINT target{(static_cast<I>(slot%10)-5)*32,128+static_cast<I>(gen-1)*1024+static_cast<I>(slot/10)*32,0};
   f.nodes[i]={i+1,p.id,6,gen,cell,PUNNETT(p.genes,f.nodes[5].genes,cell),release,release+FALL_SECONDS,target,target};
  }
  for(auto& n:f.nodes){
   if(seconds<n.release)continue;
+  if(n.generation&&!f.nodes[n.parent-1].brew.ready)continue;
   ++f.present;
   if(seconds<n.land){
    n.phase=PHASE::FALLING;
@@ -56,6 +67,7 @@ constexpr FAMILY SAMPLE(U seconds,U fs) noexcept {
   }
   n.growth=TIME(seconds-n.land,fs);
   n.phase=n.growth.numerator==0?PHASE::ACORN:n.growth.numerator==DURATION?PHASE::ADULT:PHASE::GROWING;
+  if(n.phase==PHASE::ADULT)n.brew=BREW_BARK(seconds-n.land-30);
  }
  f.valid=true;return f;
 }
@@ -87,6 +99,10 @@ constexpr bool FIXTURES() noexcept {
  d.nodes[26].phase!=PHASE::FALLING||e.nodes[105].phase!=PHASE::ADULT)return false;
  if(SAMPLE(59,SECOND-1).present!=6||SAMPLE(0,SECOND).valid)return false;
  for(unsigned i=6;i<CAPACITY;++i)if(e.nodes[i].parent>=e.nodes[i].id||e.nodes[i].stack_parent!=6)return false;
+ auto full=SAMPLE(216,0),fall=SAMPLE(184,0);
+ if(full.present!=CAPACITY||fall.present!=CAPACITY||fall.nodes[106].phase!=PHASE::FALLING||full.nodes[425].phase!=PHASE::ADULT)return false;
+ unsigned hetero[4]{};for(const auto& n:full.nodes)if(n.genes.a!=n.genes.b)++hetero[n.generation];
+ if(hetero[1]!=20||hetero[2]!=40||hetero[3]!=80||BREW_BARK(29).ready||!BREW_BARK(30).ready||BREW_BARK(30,false).ready)return false;
  return e.nodes[6].genes.a==MODE::TREE&&e.nodes[6].genes.b==MODE::STACK&&
  e.nodes[26].genes.a==MODE::TREE&&e.nodes[28].genes.a==MODE::STACK;
 }
