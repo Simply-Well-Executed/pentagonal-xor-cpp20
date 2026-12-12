@@ -192,3 +192,11 @@ target_compile_options(glonass_gridmapping_test PRIVATE /O2 /W4 /permissive- /co
 add_test(NAME GLONASS_GRIDMAPPING COMMAND glonass_gridmapping_test)
 set_tests_properties(GLONASS_GRIDMAPPING PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
 add_dependencies(QEASER_QUALIFICATION glonass_gridmapping_test)
+
+# TOOTIFRUITIRUBIJEWELA and economic ORB9D.
+add_executable(tootifruiti_orb9d_test ../../tests/TOOTIFRUITI_ORB9D_test.cpp)
+set_target_properties(tootifruiti_orb9d_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(tootifruiti_orb9d_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+add_test(NAME TOOTIFRUITI_ORB9D COMMAND tootifruiti_orb9d_test)
+set_tests_properties(TOOTIFRUITI_ORB9D PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+add_dependencies(QEASER_QUALIFICATION tootifruiti_orb9d_test)
