@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/PRINTEXAS_BIPIDI_PIPI.hpp"
+#include "../shared/PRINTEXAS_SIGMA.hpp"
 #if !defined(_WIN32) || !defined(_MSC_VER) || defined(__clang__)
 #error Native Windows MSVC required
 #endif
@@ -54,6 +54,9 @@ int wmain(int argc,wchar_t** argv) {
     const auto witness=PRINTEXAS::BIPIDI_PIPI::inspect(pdf,r.bytes,back,read);
     if(witness.status!=PRINTEXAS::BIPIDI_PIPI::STATUS::PASS ||
        witness.completed!=3 || witness.bytes!=r.bytes) return 8;
+    const auto sigma=PRINTEXAS::SIGMA::SigmaPiSigmaROLLSigmaDi(pdf,r.bytes,back,read);
+    if(sigma.status!=PRINTEXAS::SIGMA::STATUS::NEEDS_REVIEW || sigma.completed!=3) return 10;
+    // Structural staging completion is not release approval.
     D::COMPLETION observed{endpoint,1,1,r.bytes,0,true},retired{};
     if(pipe.observe(observed)!=D::STATE::ACCEPTED ||
        pipe.retire(0,1,retired)!=D::STATE::COMPLETE ||
