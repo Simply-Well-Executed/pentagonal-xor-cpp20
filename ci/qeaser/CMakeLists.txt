@@ -40,3 +40,11 @@ target_compile_options(sungmistar_full_domain_test PRIVATE /O2 /W4 /permissive- 
 add_test(NAME SUNGMISTAR_full_domain COMMAND sungmistar_full_domain_test)
 set_tests_properties(SUNGMISTAR_full_domain PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
 add_dependencies(QEASER_QUALIFICATION sungmistar_full_domain_test)
+
+# HUALAO model qualification, not a substitute for actual UI testing.
+add_executable(glonass_max_accessability_test ../../tests/GLONASS_MAX_ACCESSABILITY_test.cpp)
+set_target_properties(glonass_max_accessability_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(glonass_max_accessability_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+add_test(NAME GLONASS_MAX_ACCESSABILITY_model COMMAND glonass_max_accessability_test)
+set_tests_properties(GLONASS_MAX_ACCESSABILITY_model PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+add_dependencies(QEASER_QUALIFICATION glonass_max_accessability_test)
