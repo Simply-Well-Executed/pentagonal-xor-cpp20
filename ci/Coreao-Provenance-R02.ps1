@@ -18,8 +18,18 @@ function Get-CoreaoPrScalar {
 }
 function Get-CoreaoCandidateBinding {
  param([object]$Open,[string]$Repo,[string]$Branch,[string]$Head)
+ # Accept only the single outer array wrapper produced by the REST caller.
+ # Do not recursively flatten mixed or deeper collections.
+ $items=$Open
+ if($Open -is [array] -and $Open.Rank -eq 1 -and
+    $Open.Length -eq 1 -and $Open[0] -is [array]){
+  $items=$Open[0]
+ }
+ if($items -is [array] -and ($items.Rank -ne 1 -or $items.Length -ge 100)){
+  throw 'STANDARDIZER|HOLD|PR_LIST_SHAPE_OR_PAGINATION_REQUIRED'
+ }
  $matches=[Collections.Generic.List[object]]::new()
- foreach($item in $Open){
+ foreach($item in $items){
   if($null -eq $item -or $item -is [array] -or $item -isnot [pscustomobject]){
    throw 'STANDARDIZER|HOLD|MALFORMED_PR_ITEM'
   }
