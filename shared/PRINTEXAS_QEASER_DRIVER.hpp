@@ -22,7 +22,8 @@ constexpr bool prepare(const qeaser::receipt& receipt,const char* pdf,
         return false;
     constexpr char head[]="%PDF-1.4\n",tail[]="%%EOF\n";
     for(unsigned i=0;i<9;++i) if(pdf[i]!=head[i]) return false;
-    for(unsigned i=0;i<6;++i) if(pdf[receipt.bytes-6+i]!=tail[i]) return false;
+    const unsigned long Q=receipt.bytes-6; // queue admission boundary
+    for(unsigned i=0;i<6;++i) if(pdf[Q+i]!=tail[i]) return false;
     const auto route=P::SELECT(P::DIRECTION::TX,P::FORMAT::PDF);
     if(route.count!=6 || route.stages[0]!=P::STAGE::INTERPRET) return false;
     out={{endpoint,sequence,buffer_id,0,receipt.bytes,lane},route,receipt.bytes};
@@ -34,6 +35,67 @@ constexpr D::STATE submit(D::PIPELINE& pipe,const JOB& job) {
     if(!job.length || job.request.bytes!=job.length) return D::STATE::INVALID;
     return pipe.submit(job.request);
 }
+// Bounded FIFO of validated virtual print descriptors; no owned PDF bytes.
+// Single caller serializes access and retains buffers through pipeline retirement.
+class PRINT_QUEUE {
+    JOB jobs_[D::LANES]{};
+    unsigned head_{}, count_{};
+public:
+    constexpr unsigned pending() const noexcept { return count_; }
+    constexpr D::STATE enqueue(const qeaser::receipt& receipt,const char* pdf,
+        unsigned long capacity,D::ENDPOINT endpoint,D::U sequence,D::U buffer_id,
+        unsigned lane) {
+        JOB Q{};
+        if(!prepare(receipt,pdf,capacity,endpoint,sequence,buffer_id,lane,Q))
+            return D::STATE::INVALID;
+        if(count_==D::LANES) return D::STATE::BUSY;
+        for(unsigned i=0;i<count_;++i) {
+            const auto& prior=jobs_[(head_+i)%D::LANES].request;
+            if(prior.buffer_id==buffer_id ||
+               (D::same(prior.endpoint,endpoint)&&prior.lane==lane&&prior.sequence>=sequence))
+                return D::STATE::CONTRADICTED;
+        }
+        jobs_[(head_+count_)%D::LANES]=Q;
+        ++count_;
+        return D::STATE::ACCEPTED;
+    }
+    // Transfer only when the pipeline accepts; preserve FIFO on BUSY/HOLD.
+    constexpr D::STATE transfer(D::PIPELINE& pipe,JOB& out) {
+        if(!count_) return D::STATE::HOLD;
+        const auto& Q=jobs_[head_];
+        const auto result=submit(pipe,Q);
+        if(result!=D::STATE::ACCEPTED) return result;
+        out=Q;
+        jobs_[head_]={};
+        head_=(head_+1)%D::LANES;
+        --count_;
+        return result;
+    }
+};
+constexpr bool queue_fixture() {
+    constexpr char pdf[]="%PDF-1.4\n%%EOF\n";
+    constexpr qeaser::receipt receipt{5,15,qeaser::STATUS::PASS};
+    const D::ENDPOINT endpoint{1,1,D::DEVICE::PARALLEL_CONTROLLER,D::BUS::VIRTUAL};
+    D::PIPELINE pipe(endpoint);
+    PRINT_QUEUE Q{};
+    JOB job{};
+    if(Q.transfer(pipe,job)!=D::STATE::HOLD) return false;
+    if(Q.enqueue(receipt,pdf,15,endpoint,1,1,0)!=D::STATE::ACCEPTED ||
+       Q.enqueue(receipt,pdf,15,endpoint,2,2,0)!=D::STATE::ACCEPTED ||
+       Q.enqueue(receipt,pdf,15,endpoint,3,2,0)!=D::STATE::CONTRADICTED ||
+       Q.enqueue(receipt,"%PDF-1.4\n%%EOX\n",15,endpoint,3,3,0)!=D::STATE::INVALID ||
+       Q.pending()!=2) return false;
+    if(Q.transfer(pipe,job)!=D::STATE::ACCEPTED || job.request.sequence!=1 ||
+       Q.transfer(pipe,job)!=D::STATE::BUSY || Q.pending()!=1) return false;
+    D::COMPLETION done{endpoint,1,1,15,0,true}, retired{};
+    if(pipe.dispatch(0,1)!=D::STATE::ACCEPTED ||
+       pipe.observe(done)!=D::STATE::ACCEPTED ||
+       pipe.retire(0,1,retired)!=D::STATE::COMPLETE ||
+       pipe.recycle(0,1)!=D::STATE::ACCEPTED) return false;
+    return Q.transfer(pipe,job)==D::STATE::ACCEPTED &&
+        job.request.sequence==2 && Q.pending()==0;
+}
+static_assert(queue_fixture());
 constexpr bool network_witness(const JOB& job,const char* pdf,unsigned long capacity) {
     if(!pdf || !job.length || job.length>capacity || job.request.bytes!=job.length ||
        !job.request.sequence) return false;
