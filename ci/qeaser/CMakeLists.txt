@@ -176,3 +176,11 @@ target_compile_options(ruliejewelie_test PRIVATE /O2 /W4 /permissive- /constexpr
 add_test(NAME RULIEJEWELIE COMMAND ruliejewelie_test)
 set_tests_properties(RULIEJEWELIE PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
 add_dependencies(QEASER_QUALIFICATION ruliejewelie_test)
+
+# CHRISTINEDLONGA: exact quarter measurement and symbolic fold recovery.
+add_executable(christinedlonga_test ../../tests/CHRISTINEDLONGA_test.cpp)
+set_target_properties(christinedlonga_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(christinedlonga_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+add_test(NAME CHRISTINEDLONGA COMMAND christinedlonga_test)
+set_tests_properties(CHRISTINEDLONGA PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+add_dependencies(QEASER_QUALIFICATION christinedlonga_test)
