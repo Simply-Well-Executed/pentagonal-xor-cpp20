@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "GLONASS_REVERSE_02.hpp"
+#include "JEWLIESTLONSTAR.hpp"
 namespace DAVINCI::REACTOR::STATE_SAVE {
-namespace M=MASKGASGASGAS;
+namespace M=::DAVINCI::REACTOR::MASKGASGASGAS;
 using I=long long;
 using U=unsigned long long;
 enum class REASON { NONE, MISSING_ID, DOMAIN, CAPACITY, FORMAT, INTEGRITY,
@@ -26,7 +27,7 @@ constexpr AUDIT VERIFY(const STATE& s) noexcept {
  if(!M::VERIFY(w,s.channels)){a.reason=REASON::DOMAIN;a.conjunction=false;return a;}
  I x[9]{};
  for(unsigned i=0;i<9;++i)x[i]=s.channels.channel[i].raw;
- auto d=JEWLIESTLONSTAR::DORSEL(x);
+ auto d=::JEWLIESTLONSTAR::DORSEL(x);
  for(unsigned i=0;i<9;++i)for(unsigned j=i+1;j<9;++j){
   I q=x[i]-x[j];q*=q;
   if(j<s.partition)a.left+=q;
