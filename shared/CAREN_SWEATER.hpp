@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
-#include "CAREN_INFINITI_THAILONGA.hpp"
+#include "CAREN_THAILONGA_FOREVER.hpp"
 namespace CAREN::SWEATER {
-namespace T=INFINITI_THAILONGA;
+namespace T=THAILONGA_FOREVER;
 using U=T::U;
 inline constexpr bool RELEASE_HOLD=true;
 enum class TRANSPORT:unsigned { LOCAL=1,RPC=2,RCON=3 };
