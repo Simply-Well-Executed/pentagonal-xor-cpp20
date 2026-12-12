@@ -142,6 +142,12 @@ public:
         if(lane>=D::LANES || !active_[lane].length) return false;
         out=active_[lane]; stage=pipe_.status(lane); return true;
     }
+    constexpr bool watermark_at(unsigned lane,D::U& out) const noexcept {
+        return pipe_.watermark_at(lane,out);
+    }
+    constexpr bool completion_at(unsigned lane,D::COMPLETION& out) const noexcept {
+        return pipe_.completion_at(lane,out);
+    }
     constexpr PIPE_ACCOUNT account() const noexcept {
         return {Q_.account(),succeeded_,failed_,in_flight_};
     }
