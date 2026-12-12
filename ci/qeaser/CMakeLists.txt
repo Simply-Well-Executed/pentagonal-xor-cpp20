@@ -88,3 +88,11 @@ target_compile_options(printtexas_q_payload_store_test PRIVATE /O2 /W4 /permissi
 add_test(NAME PRINTEXAS_Q_PAYLOAD_STORE COMMAND printtexas_q_payload_store_test)
 set_tests_properties(PRINTEXAS_Q_PAYLOAD_STORE PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
 add_dependencies(QEASER_QUALIFICATION printtexas_q_payload_store_test)
+
+# YORKiNG reversible candidate regression; no security or performance claim.
+add_executable(printtexas_pfx_yorking_test ../../tests/PRINTEXAS_PFX_YORKiNG_test.cpp)
+set_target_properties(printtexas_pfx_yorking_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(printtexas_pfx_yorking_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+add_test(NAME PRINTEXAS_PFX_YORKiNG COMMAND printtexas_pfx_yorking_test)
+set_tests_properties(PRINTEXAS_PFX_YORKiNG PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+add_dependencies(QEASER_QUALIFICATION printtexas_pfx_yorking_test)
