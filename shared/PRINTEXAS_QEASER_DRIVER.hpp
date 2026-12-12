@@ -3,15 +3,39 @@
 #include "QEASER.hpp"
 #include "PRINTEXAS_PDF_ROUTING.hpp"
 #include "../DIRVE_PRIME.hpp"
+#include "../include/JSTAR_Independent_SHA256.hpp"
 namespace PRINTEXAS::QEASER_DRIVER {
 namespace D=::DIRVE_PRIME;
 namespace P=PDF_ROUTING;
+namespace H=::JSTAR::IndependentSHA256;
 inline constexpr bool RELEASE_HOLD=true;
 struct JOB {
     D::REQUEST request{};
     P::ROUTE route{};
     unsigned long length{};
+    H::Digest payload_digest{};
+    bool payload_bound=false;
 };
+// Hash exact bytes, including embedded NULs, without pointer reinterpretation.
+constexpr bool payload_hash(const char* pdf,unsigned long length,H::Digest& out) {
+    if(!pdf || !length) return false;
+    H::Stream stream;
+    unsigned long offset=0;
+    while(offset<length){
+        H::Byte block[64]{};
+        const unsigned long remaining=length-offset;
+        const unsigned n=remaining<64?static_cast<unsigned>(remaining):64;
+        for(unsigned i=0;i<n;++i)block[i]=static_cast<H::Byte>(pdf[offset+i]);
+        if(!stream.update(block,n))return false;
+        offset+=n;
+    }
+    return stream.finish(out);
+}
+constexpr bool payload_matches(const JOB& job,const char* pdf,unsigned long capacity) {
+    H::Digest digest{};
+    return job.payload_bound && job.length<=capacity &&
+        payload_hash(pdf,job.length,digest)&&H::equal(digest,job.payload_digest);
+}
 constexpr bool prepare(const qeaser::receipt& receipt,const char* pdf,
     unsigned long capacity,D::ENDPOINT endpoint,D::U sequence,D::U buffer_id,
     unsigned lane,JOB& out) {
@@ -26,13 +50,15 @@ constexpr bool prepare(const qeaser::receipt& receipt,const char* pdf,
     for(unsigned i=0;i<6;++i) if(pdf[Q+i]!=tail[i]) return false;
     const auto route=P::SELECT(P::DIRECTION::TX,P::FORMAT::PDF);
     if(route.count!=6 || route.stages[0]!=P::STAGE::INTERPRET) return false;
-    out={{endpoint,sequence,buffer_id,0,receipt.bytes,lane},route,receipt.bytes};
+    H::Digest digest{};
+    if(!payload_hash(pdf,receipt.bytes,digest))return false;
+    out={{endpoint,sequence,buffer_id,0,receipt.bytes,lane},route,receipt.bytes,digest,true};
     return true;
 }
 // The driver tracks descriptors only; neither submit nor dispatch prints bytes.
 // Caller retains exclusive buffer custody until retirement.
 constexpr D::STATE submit(D::PIPELINE& pipe,const JOB& job) {
-    if(!job.length || job.request.bytes!=job.length) return D::STATE::INVALID;
+    if(!job.payload_bound || !job.length || job.request.bytes!=job.length) return D::STATE::INVALID;
     return pipe.submit(job.request);
 }
 // Bounded FIFO of validated virtual print descriptors; no owned PDF bytes.
@@ -227,7 +253,7 @@ constexpr bool queue_fixture() {
 static_assert(queue_fixture());
 constexpr bool network_witness(const JOB& job,const char* pdf,unsigned long capacity) {
     if(!pdf || !job.length || job.length>capacity || job.request.bytes!=job.length ||
-       !job.request.sequence) return false;
+       !job.request.sequence || !payload_matches(job,pdf,capacity)) return false;
     for(unsigned long i=0;i<job.length;++i)
         if(!D::byte_witness(static_cast<unsigned char>(pdf[i]),65,job.request.sequence)) return false;
     return true;
