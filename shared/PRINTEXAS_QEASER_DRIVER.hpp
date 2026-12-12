@@ -51,6 +51,11 @@ class PRINT_QUEUE {
     D::U admitted_{}, transferred_{}, cancelled_{};
 public:
     constexpr unsigned pending() const noexcept { return count_; }
+    constexpr bool pending_at(unsigned ordinal,JOB& out) const noexcept {
+        if(ordinal>=count_) return false;
+        out=jobs_[(head_+ordinal)%D::LANES];
+        return true;
+    }
     constexpr Q_ACCOUNT account() const noexcept {
         return {admitted_,transferred_,cancelled_,count_};
     }
@@ -129,6 +134,14 @@ public:
         :endpoint_(endpoint),pipe_(endpoint) {}
     PRINT_COORDINATOR(const PRINT_COORDINATOR&)=delete;
     PRINT_COORDINATOR& operator=(const PRINT_COORDINATOR&)=delete;
+    constexpr D::ENDPOINT endpoint() const noexcept { return endpoint_; }
+    constexpr bool pending_at(unsigned ordinal,JOB& out) const noexcept {
+        return Q_.pending_at(ordinal,out);
+    }
+    constexpr bool active_at(unsigned lane,JOB& out,D::BYTE& stage) const noexcept {
+        if(lane>=D::LANES || !active_[lane].length) return false;
+        out=active_[lane]; stage=pipe_.status(lane); return true;
+    }
     constexpr PIPE_ACCOUNT account() const noexcept {
         return {Q_.account(),succeeded_,failed_,in_flight_};
     }
