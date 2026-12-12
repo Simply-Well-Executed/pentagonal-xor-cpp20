@@ -32,3 +32,11 @@ set_target_properties(PRINTEXAS_QEASER_native PROPERTIES
   CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
 target_compile_options(PRINTEXAS_QEASER_native PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
 add_dependencies(QEASER_QUALIFICATION PRINTEXAS_QEASER_native)
+
+# Full-domain runtime regression; preserve the existing five-test inventory.
+add_executable(sungmistar_full_domain_test ../../tests/SUNGMISTAR_full_domain_test.cpp)
+set_target_properties(sungmistar_full_domain_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(sungmistar_full_domain_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+add_test(NAME SUNGMISTAR_full_domain COMMAND sungmistar_full_domain_test)
+set_tests_properties(SUNGMISTAR_full_domain PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+add_dependencies(QEASER_QUALIFICATION sungmistar_full_domain_test)
