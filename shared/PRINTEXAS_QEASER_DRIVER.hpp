@@ -59,6 +59,25 @@ public:
         ++count_;
         return D::STATE::ACCEPTED;
     }
+    // Explicit cancellation of a pending head only. Never cancel a transferred
+    // descriptor or imply that a physical print operation has been stopped.
+    // Caller retains the returned descriptor as the cancellation receipt.
+    constexpr D::STATE cancel_head(D::ENDPOINT endpoint,D::U sequence,
+        D::U buffer_id,unsigned lane,bool authorized,JOB& out) {
+        if(!authorized || !count_) return D::STATE::HOLD;
+        if(!D::valid(endpoint)||!sequence||!buffer_id||lane>=D::LANES)
+            return D::STATE::INVALID;
+        const auto& Q=jobs_[head_];
+        const auto& r=Q.request;
+        if(!D::same(r.endpoint,endpoint)||r.sequence!=sequence||
+           r.buffer_id!=buffer_id||r.lane!=lane)
+            return D::STATE::CONTRADICTED;
+        out=Q;
+        jobs_[head_]={};
+        head_=(head_+1)%D::LANES;
+        --count_;
+        return D::STATE::COMPLETE;
+    }
     // Transfer only when the pipeline accepts; preserve FIFO on BUSY/HOLD.
     constexpr D::STATE transfer(D::PIPELINE& pipe,JOB& out) {
         if(!count_) return D::STATE::HOLD;
