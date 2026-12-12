@@ -72,3 +72,11 @@ target_compile_options(printtexas_q_replay_r02_test PRIVATE /O2 /W4 /permissive-
 add_test(NAME PRINTEXAS_Q_REPLAY_R02 COMMAND printtexas_q_replay_r02_test)
 set_tests_properties(PRINTEXAS_Q_REPLAY_R02 PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
 add_dependencies(QEASER_QUALIFICATION printtexas_q_replay_r02_test)
+
+# R03 payload-bound checkpoint verification, not authenticated recovery.
+add_executable(printtexas_q_replay_r03_test ../../tests/PRINTEXAS_Q_REPLAY_R03_test.cpp)
+set_target_properties(printtexas_q_replay_r03_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(printtexas_q_replay_r03_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+add_test(NAME PRINTEXAS_Q_REPLAY_R03 COMMAND printtexas_q_replay_r03_test)
+set_tests_properties(PRINTEXAS_Q_REPLAY_R03 PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+add_dependencies(QEASER_QUALIFICATION printtexas_q_replay_r03_test)
