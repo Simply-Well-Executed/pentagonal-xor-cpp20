@@ -32,6 +32,13 @@ constexpr bool AEROMINT(unsigned i,unsigned n,unsigned& out) {
     if(!n||n>LIMIT||i>=n) return false;
     out=undiagonal((i+n-1)%n,n); return true;
 }
+// Detect overlap of the n-byte accessed ranges without ordering unrelated pointers.
+// Both ranges must already designate live storage of at least n bytes.
+constexpr bool overlaps(const char* a,const char* b,unsigned n) {
+    for(unsigned i=0;i<n;++i)
+        if(a+i==b || b+i==a) return true;
+    return false;
+}
 struct STAMP { unsigned long long protocol; unsigned count; SIGMA::ROLL roll; };
 struct RECEIPT { unsigned completed; bool exact; STAMP stamp; };
 // Caller-owned distinct buffers, not overlapping. Stamp is metadata only;
@@ -39,8 +46,9 @@ struct RECEIPT { unsigned completed; bool exact; STAMP stamp; };
 constexpr RECEIPT inspect(const char* source,const char* observed,unsigned n,
                           char* folded,char* restored,unsigned capacity) {
     if(!source||!observed||!folded||!restored||!n||n>LIMIT||capacity<n||
-       folded==restored||folded==source||folded==observed||
-       restored==source||restored==observed) return {};
+       overlaps(folded,restored,n)||overlaps(folded,source,n)||
+       overlaps(folded,observed,n)||overlaps(restored,source,n)||
+       overlaps(restored,observed,n)) return {};
     const auto sigma=SIGMA::SigmaPiSigmaROLLSigmaDi(source,n,observed,n);
     if(sigma.status!=SIGMA::STATUS::NEEDS_REVIEW||sigma.completed!=3) return {};
     for(unsigned i=0;i<n;++i) {
@@ -64,6 +72,10 @@ constexpr bool fixture() {
         if(!TAROMINT(i,n,j)||j>=n||!AEROMINT(j,n,k)||i!=k) return false;
     }
     char f[5]{},r[5]{};
+    char overlap[10]={'A','B','C','D','E'};
+    if(inspect(overlap,overlap,5,overlap+1,r,5).exact ||
+       inspect("ABCDE","ABCDE",5,overlap,overlap+1,5).exact ||
+       overlap[0]!='A'||overlap[1]!='B') return false;
     auto w=inspect("ABCDE","ABCDE",5,f,r,5);
     return w.exact&&w.completed==4&&w.stamp.count==5&&
         !inspect("ABCDE","ABCDF",5,f,r,5).exact&&
