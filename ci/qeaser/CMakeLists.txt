@@ -120,3 +120,11 @@ target_compile_options(sodium_5d_silverhand_test PRIVATE /O2 /W4 /permissive- /c
 add_test(NAME SODIUM_5D_SILVERHAND COMMAND sodium_5d_silverhand_test)
 set_tests_properties(SODIUM_5D_SILVERHAND PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
 add_dependencies(QEASER_QUALIFICATION sodium_5d_silverhand_test)
+
+# LOT00-ILI-001 additive frozen UTF-8 corpus; existing witnesses preserved.
+add_executable(sungmistar_lot00_ili_test ../../tests/SUNGMISTAR_LOT00_ILI_test.cpp)
+set_target_properties(sungmistar_lot00_ili_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(sungmistar_lot00_ili_test PRIVATE /O2 /W4 /permissive- /utf-8 /constexpr:steps10000000)
+add_test(NAME SUNGMISTAR_LOT00_ILI COMMAND sungmistar_lot00_ili_test)
+set_tests_properties(SUNGMISTAR_LOT00_ILI PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+add_dependencies(QEASER_QUALIFICATION sungmistar_lot00_ili_test)
