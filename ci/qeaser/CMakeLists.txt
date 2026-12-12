@@ -128,3 +128,11 @@ target_compile_options(sungmistar_lot00_ili_test PRIVATE /O2 /W4 /permissive- /u
 add_test(NAME SUNGMISTAR_LOT00_ILI COMMAND sungmistar_lot00_ili_test)
 set_tests_properties(SUNGMISTAR_LOT00_ILI PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
 add_dependencies(QEASER_QUALIFICATION sungmistar_lot00_ili_test)
+
+# LOT00-IłI-002: case identity discrimination, additive successor.
+add_executable(sungmistar_lot00_ili_identity_test ../../tests/SUNGMISTAR_LOT00_ILI_identity_test.cpp)
+set_target_properties(sungmistar_lot00_ili_identity_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(sungmistar_lot00_ili_identity_test PRIVATE /O2 /W4 /permissive- /utf-8 /constexpr:steps10000000)
+add_test(NAME SUNGMISTAR_LOT00_ILI_identity COMMAND sungmistar_lot00_ili_identity_test)
+set_tests_properties(SUNGMISTAR_LOT00_ILI_identity PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+add_dependencies(QEASER_QUALIFICATION sungmistar_lot00_ili_identity_test)
