@@ -112,3 +112,11 @@ target_compile_options(printtexas_pfx_yorking_wire_test PRIVATE /O2 /W4 /permiss
 add_test(NAME PRINTEXAS_PFX_YORKiNG_WIRE COMMAND printtexas_pfx_yorking_wire_test)
 set_tests_properties(PRINTEXAS_PFX_YORKiNG_WIRE PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
 add_dependencies(QEASER_QUALIFICATION printtexas_pfx_yorking_wire_test)
+
+# SODIUM 5D exact constraint qualification; no release promotion.
+add_executable(sodium_5d_silverhand_test ../../tests/SODIUM_5D_SILVERHAND_test.cpp)
+set_target_properties(sodium_5d_silverhand_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(sodium_5d_silverhand_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+add_test(NAME SODIUM_5D_SILVERHAND COMMAND sodium_5d_silverhand_test)
+set_tests_properties(SODIUM_5D_SILVERHAND PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+add_dependencies(QEASER_QUALIFICATION sodium_5d_silverhand_test)
