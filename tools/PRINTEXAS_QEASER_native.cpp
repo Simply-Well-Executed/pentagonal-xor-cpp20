@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/PRINTEXAS_QEASER_DRIVER.hpp"
+#include "../shared/PRINTEXAS_BIPIDI_PIPI.hpp"
 #if !defined(_WIN32) || !defined(_MSC_VER) || defined(__clang__)
 #error Native Windows MSVC required
 #endif
@@ -51,7 +51,9 @@ int wmain(int argc,wchar_t** argv) {
         && ReadFile(h,back,r.bytes,&read,nullptr)&&read==r.bytes;
     if(!CloseHandle(h)) ok=false;
     if(!ok) return 7;
-    for(unsigned long i=0;i<r.bytes;++i) if(back[i]!=pdf[i]) return 8;
+    const auto witness=PRINTEXAS::BIPIDI_PIPI::inspect(pdf,r.bytes,back,read);
+    if(witness.status!=PRINTEXAS::BIPIDI_PIPI::STATUS::PASS ||
+       witness.completed!=3 || witness.bytes!=r.bytes) return 8;
     D::COMPLETION observed{endpoint,1,1,r.bytes,0,true},retired{};
     if(pipe.observe(observed)!=D::STATE::ACCEPTED ||
        pipe.retire(0,1,retired)!=D::STATE::COMPLETE ||
