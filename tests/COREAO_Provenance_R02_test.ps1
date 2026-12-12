@@ -19,6 +19,27 @@ $head='0e1146a56f5d194e11786f3fa9182a6865eb478f'
 $branch='glonass-lot15-fearmyid-reconstruction'
 $item=[pscustomobject]@{number=431;state='open';head=[pscustomobject]@{sha=$head;ref=$branch;repo=[pscustomobject]@{full_name=$repo}};base=[pscustomobject]@{repo=[pscustomobject]@{full_name=$repo}}}
 if((Get-CoreaoCandidateBinding @($item) $repo $branch $head) -cne '431'){throw 'COREAO_FIXTURE|FAIL|MATCH'}
+# Explicit arrays preserve shape without relying on pipeline enumeration.
+$flat=[object[]]@($item)
+$wrapped=[object[]]::new(1)
+$wrapped[0]=$flat
+if((Get-CoreaoCandidateBinding $wrapped $repo $branch $head) -cne '431'){
+ throw 'COREAO_FIXTURE|FAIL|SINGLE_WRAPPER'
+}
+$deep=[object[]]::new(1)
+$deep[0]=$wrapped
+Must-Reject { Get-CoreaoCandidateBinding $deep $repo $branch $head }
+$mixed=[object[]]::new(2)
+$mixed[0]=$flat
+$mixed[1]=$item
+Must-Reject { Get-CoreaoCandidateBinding $mixed $repo $branch $head }
+$duplicate=[object[]]::new(1)
+$duplicate[0]=[object[]]@($item,$item)
+Must-Reject { Get-CoreaoCandidateBinding $duplicate $repo $branch $head }
+$page=[object[]]::new(1)
+$page[0]=[object[]]::new(100)
+Must-Reject { Get-CoreaoCandidateBinding $page $repo $branch $head }
+Must-Reject { Get-CoreaoCandidateBinding @($item) $repo $branch ('a'*40) }
 Must-Reject { Get-CoreaoCandidateBinding @($item,$item) $repo $branch $head }
 Must-Reject { Get-CoreaoCandidateBinding @() $repo $branch $head }
 $item.number=@(431,430,429)
