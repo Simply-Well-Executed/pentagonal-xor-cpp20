@@ -216,3 +216,11 @@ target_compile_options(stickyslidinglonga_test PRIVATE /O2 /W4 /permissive- /con
 add_test(NAME STICKYSLIDINGLONGA COMMAND stickyslidinglonga_test)
 set_tests_properties(STICKYSLIDINGLONGA PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
 add_dependencies(QEASER_QUALIFICATION stickyslidinglonga_test)
+
+# REMBEICYCLIN / QUACKSTAR / MPEGd independent drawing superspool.
+add_executable(mpegd_test ../../tests/MPEGd_test.cpp)
+set_target_properties(mpegd_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(mpegd_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+add_test(NAME MPEGd COMMAND mpegd_test)
+set_tests_properties(MPEGd PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+add_dependencies(QEASER_QUALIFICATION mpegd_test)
