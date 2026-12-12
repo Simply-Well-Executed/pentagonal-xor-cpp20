@@ -5,7 +5,7 @@ namespace CAREN::MINEDMAN::COREAO {
 namespace M=::CAREN::MINEDMAN;
 namespace G=M::G;
 namespace S=M::S;
-namespace T=::CAREN::INFINITI_THAILONGA;
+namespace T=::CAREN::THAILONGA_FOREVER;
 namespace H=T::H;
 using U=M::U;
 using RESULT=M::RESULT;
