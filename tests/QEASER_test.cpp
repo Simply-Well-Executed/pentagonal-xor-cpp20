@@ -36,7 +36,7 @@ bool pdf_check(const char* b,unsigned long n) {
     if(!at(b,n,p,"trailer\n<< /Size 6 /Root 1 0 R >>\n")) return false;
     p=find(b,n,"/Length "); if(p==n) return false; p+=8;
     unsigned long len=0; if(!decimal(b,n,p,len)||!at(b,n,p," >>\nstream\n")) return false;
-    p+=12; if(p>n||len>n-p||!at(b,n,p+len,"endstream\nendobj\n")) return false;
+    p+=11; if(p>n||len>n-p||!at(b,n,p+len,"endstream\nendobj\n")) return false;
     return true;
 }
 int main() {
