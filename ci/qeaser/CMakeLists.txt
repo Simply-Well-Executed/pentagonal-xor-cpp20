@@ -1,5 +1,9 @@
 # SPDX-License-Identifier: 0BSD
-cmake_minimum_required(VERSION 3.23)
+cmake_minimum_required(VERSION 3.30.0)
+# Exact local qualification pin; no download or tool substitution.
+if(NOT CMAKE_VERSION STREQUAL "3.30.0")
+  message(FATAL_ERROR "QEASER|HOLD|cmake_version_mismatch|expected=3.30.0|actual=${CMAKE_VERSION}")
+endif()
 if(NOT CMAKE_HOST_WIN32)
   message(FATAL_ERROR "QEASER|HOLD|native_Windows_MSVC_only")
 endif()
