@@ -37,17 +37,30 @@ constexpr D::STATE submit(D::PIPELINE& pipe,const JOB& job) {
 }
 // Bounded FIFO of validated virtual print descriptors; no owned PDF bytes.
 // Single caller serializes access and retains buffers through pipeline retirement.
+struct Q_ACCOUNT {
+    D::U admitted{}, transferred{}, cancelled{};
+    unsigned pending{};
+    constexpr bool conserved() const noexcept {
+        return transferred<=admitted && cancelled<=admitted-transferred &&
+            pending==admitted-transferred-cancelled && pending<=D::LANES;
+    }
+};
 class PRINT_QUEUE {
     JOB jobs_[D::LANES]{};
     unsigned head_{}, count_{};
+    D::U admitted_{}, transferred_{}, cancelled_{};
 public:
     constexpr unsigned pending() const noexcept { return count_; }
+    constexpr Q_ACCOUNT account() const noexcept {
+        return {admitted_,transferred_,cancelled_,count_};
+    }
     constexpr D::STATE enqueue(const qeaser::receipt& receipt,const char* pdf,
         unsigned long capacity,D::ENDPOINT endpoint,D::U sequence,D::U buffer_id,
         unsigned lane) {
         JOB Q{};
         if(!prepare(receipt,pdf,capacity,endpoint,sequence,buffer_id,lane,Q))
             return D::STATE::INVALID;
+        if(!account().conserved() || admitted_==~D::U(0)) return D::STATE::HOLD;
         if(count_==D::LANES) return D::STATE::BUSY;
         for(unsigned i=0;i<count_;++i) {
             const auto& prior=jobs_[(head_+i)%D::LANES].request;
@@ -56,7 +69,7 @@ public:
                 return D::STATE::CONTRADICTED;
         }
         jobs_[(head_+count_)%D::LANES]=Q;
-        ++count_;
+        ++count_; ++admitted_;
         return D::STATE::ACCEPTED;
     }
     // Explicit cancellation of a pending head only. Never cancel a transferred
@@ -64,7 +77,7 @@ public:
     // Caller retains the returned descriptor as the cancellation receipt.
     constexpr D::STATE cancel_head(D::ENDPOINT endpoint,D::U sequence,
         D::U buffer_id,unsigned lane,bool authorized,JOB& out) {
-        if(!authorized || !count_) return D::STATE::HOLD;
+        if(!authorized || !count_ || !account().conserved()) return D::STATE::HOLD;
         if(!D::valid(endpoint)||!sequence||!buffer_id||lane>=D::LANES)
             return D::STATE::INVALID;
         const auto& Q=jobs_[head_];
@@ -75,19 +88,19 @@ public:
         out=Q;
         jobs_[head_]={};
         head_=(head_+1)%D::LANES;
-        --count_;
+        --count_; ++cancelled_;
         return D::STATE::COMPLETE;
     }
     // Transfer only when the pipeline accepts; preserve FIFO on BUSY/HOLD.
     constexpr D::STATE transfer(D::PIPELINE& pipe,JOB& out) {
-        if(!count_) return D::STATE::HOLD;
+        if(!count_ || !account().conserved()) return D::STATE::HOLD;
         const auto& Q=jobs_[head_];
         const auto result=submit(pipe,Q);
         if(result!=D::STATE::ACCEPTED) return result;
         out=Q;
         jobs_[head_]={};
         head_=(head_+1)%D::LANES;
-        --count_;
+        --count_; ++transferred_;
         return result;
     }
 };
