@@ -21,3 +21,10 @@ foreach(t IN ITEMS JUCHE_fixture HEMI_fixture QAEASER_fixture qeaser_test memory
   target_compile_options(${t} PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
 endforeach()
 add_custom_target(QEASER_QUALIFICATION DEPENDS JUCHE_fixture HEMI_fixture QAEASER_fixture qeaser_test memorygon_sparse_test)
+
+# Native user-mode executable, no physical printer dispatch.
+add_executable(PRINTEXAS_QEASER_native ../../tools/PRINTEXAS_QEASER_native.cpp)
+set_target_properties(PRINTEXAS_QEASER_native PROPERTIES
+  CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(PRINTEXAS_QEASER_native PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+add_dependencies(QEASER_QUALIFICATION PRINTEXAS_QEASER_native)
