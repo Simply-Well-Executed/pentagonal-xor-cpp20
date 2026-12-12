@@ -9,10 +9,12 @@ int main() {
     D::PIPELINE pipe(endpoint);
     A::PRINT_QUEUE Q{};
     A::JOB job{};
+    if(!Q.account().conserved()||Q.account().admitted!=0) return 19;
     for(unsigned i=0;i<D::LANES;++i)
         if(Q.enqueue(r,pdf,15,endpoint,1,i+1ULL,i)!=D::STATE::ACCEPTED) return 1;
     if(Q.pending()!=D::LANES ||
        Q.enqueue(r,pdf,15,endpoint,2,1000,0)!=D::STATE::BUSY) return 2;
+    if(!Q.account().conserved()||Q.account().admitted!=99||Q.account().transferred!=0) return 20;
     // Drain and refill each slot: queue stays full and wraps its physical index.
     for(unsigned round=1;round<=3;++round) {
         for(unsigned i=0;i<D::LANES;++i) {
@@ -33,6 +35,9 @@ int main() {
                 return 7;
         }
         if(Q.pending()!=(round<3?D::LANES:0)) return 8;
+        const auto a=Q.account();
+        if(!a.conserved()||a.transferred!=round*99ULL||a.cancelled!=0||
+           a.admitted!=(round<3?(round+1)*99ULL:297ULL)) return 21;
     }
     if(Q.transfer(pipe,job)!=D::STATE::HOLD) return 9;
     // Pipeline watermark rejects replay even after retirement and recycle.
@@ -60,6 +65,14 @@ int main() {
        pipe.retire(0,4,out)!=D::STATE::COMPLETE ||
        !out.success||out.buffer_id!=1001||
        pipe.recycle(0,4)!=D::STATE::ACCEPTED) return 18;
+    const auto final=Q.account();
+    if(!final.conserved()||final.admitted!=299||final.transferred!=298||
+       final.cancelled!=1||final.pending!=0) return 22;
+    constexpr D::U max=~D::U(0);
+    if(!A::Q_ACCOUNT{max,max-1,1,0}.conserved()||
+       A::Q_ACCOUNT{max,max,1,0}.conserved()||
+       A::Q_ACCOUNT{0,1,0,0}.conserved()||
+       A::Q_ACCOUNT{100,0,0,100}.conserved()) return 23;
     return A::queue_fixture()?0:12;
 }
 // Synthetic framing fixture, not a valid full PDF or physical printer test.
