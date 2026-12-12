@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: 0BSD
+#include "../shared/PRINTEXAS_QEASER_DRIVER.hpp"
 #include "../shared/PRINTEXAS_SIGMA.hpp"
 #if !defined(_WIN32) || !defined(_MSC_VER) || defined(__clang__)
 #error Native Windows MSVC required
@@ -33,10 +34,10 @@ int wmain(int argc,wchar_t** argv) {
     char scratch[4096]{},pdf[8192]{},back[8192]{};
     const auto r=qeaser::QEASER(m,b,&a,&c,e,{0},scratch,4096,pdf,8192);
     const D::ENDPOINT endpoint{1,1,D::DEVICE::PARALLEL_CONTROLLER,D::BUS::VIRTUAL};
-    D::PIPELINE pipe(endpoint); A::JOB job{};
-    if(!A::prepare(r,pdf,8192,endpoint,1,1,0,job) ||
-       !A::network_witness(job,pdf,8192) ||
-       A::submit(pipe,job)!=D::STATE::ACCEPTED ||
+    D::PIPELINE pipe(endpoint); A::JOB job{}; A::PRINT_QUEUE Q{};
+    if(Q.enqueue(r,pdf,8192,endpoint,1,1,0)!=D::STATE::ACCEPTED ||
+       Q.transfer(pipe,job)!=D::STATE::ACCEPTED ||
+       Q.pending()!=0 || !A::network_witness(job,pdf,8192) ||
        pipe.dispatch(0,1)!=D::STATE::ACCEPTED) return 4;
     HANDLE h=CreateFileW(path,GENERIC_WRITE|GENERIC_READ,0,nullptr,CREATE_NEW,
         FILE_ATTRIBUTE_NORMAL|FILE_FLAG_WRITE_THROUGH,nullptr);
