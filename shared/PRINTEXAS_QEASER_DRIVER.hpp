@@ -104,6 +104,84 @@ public:
         return result;
     }
 };
+// Exclusive in-memory coordinator; callers serialize access.
+// Retirement counts descriptor outcomes, not physical print receipts.
+struct PIPE_ACCOUNT {
+    Q_ACCOUNT queue{};
+    D::U succeeded{}, failed{};
+    unsigned in_flight{};
+    constexpr bool conserved() const noexcept {
+        return queue.conserved() && succeeded<=queue.transferred &&
+            failed<=queue.transferred-succeeded &&
+            in_flight==queue.transferred-succeeded-failed &&
+            in_flight<=D::LANES;
+    }
+};
+class PRINT_COORDINATOR {
+    D::ENDPOINT endpoint_;
+    D::PIPELINE pipe_;
+    PRINT_QUEUE Q_{};
+    JOB active_[D::LANES]{};
+    unsigned in_flight_{};
+    D::U succeeded_{}, failed_{};
+public:
+    constexpr explicit PRINT_COORDINATOR(D::ENDPOINT endpoint)
+        :endpoint_(endpoint),pipe_(endpoint) {}
+    PRINT_COORDINATOR(const PRINT_COORDINATOR&)=delete;
+    PRINT_COORDINATOR& operator=(const PRINT_COORDINATOR&)=delete;
+    constexpr PIPE_ACCOUNT account() const noexcept {
+        return {Q_.account(),succeeded_,failed_,in_flight_};
+    }
+    constexpr D::STATE enqueue(const qeaser::receipt& receipt,const char* pdf,
+        unsigned long capacity,D::U sequence,D::U buffer_id,unsigned lane) {
+        if(!account().conserved()) return D::STATE::HOLD;
+        for(unsigned i=0;i<D::LANES;++i)
+            if(active_[i].length && active_[i].request.buffer_id==buffer_id)
+                return D::STATE::CONTRADICTED;
+        return Q_.enqueue(receipt,pdf,capacity,endpoint_,sequence,buffer_id,lane);
+    }
+    constexpr D::STATE transfer(JOB& out) {
+        if(!account().conserved()) return D::STATE::HOLD;
+        JOB next{};
+        const auto result=Q_.transfer(pipe_,next);
+        if(result!=D::STATE::ACCEPTED) return result;
+        active_[next.request.lane]=next;
+        ++in_flight_; out=next;
+        return result;
+    }
+    constexpr D::STATE cancel_head(D::U sequence,D::U buffer_id,
+        unsigned lane,bool authorized,JOB& out) {
+        if(!account().conserved()) return D::STATE::HOLD;
+        return Q_.cancel_head(endpoint_,sequence,buffer_id,lane,authorized,out);
+    }
+    constexpr D::STATE dispatch(unsigned lane,D::U sequence) {
+        if(!account().conserved()) return D::STATE::HOLD;
+        return pipe_.dispatch(lane,sequence);
+    }
+    constexpr D::STATE observe(D::COMPLETION completion) {
+        if(!account().conserved()) return D::STATE::HOLD;
+        return pipe_.observe(completion);
+    }
+    constexpr D::STATE retire(unsigned lane,D::U sequence,D::COMPLETION& out) {
+        if(!account().conserved()) return D::STATE::HOLD;
+        if(lane>=D::LANES || !sequence) return D::STATE::INVALID;
+        if(!active_[lane].length) return D::STATE::HOLD;
+        D::COMPLETION receipt{};
+        const auto result=pipe_.retire(lane,sequence,receipt);
+        if(result!=D::STATE::COMPLETE) return result;
+        if(receipt.success) ++succeeded_; else ++failed_;
+        --in_flight_;
+        // Retain buffer identity until explicit recycle.
+        out=receipt;
+        return result;
+    }
+    constexpr D::STATE recycle(unsigned lane,D::U sequence) {
+        if(!account().conserved()) return D::STATE::HOLD;
+        const auto result=pipe_.recycle(lane,sequence);
+        if(result==D::STATE::ACCEPTED) active_[lane]={};
+        return result;
+    }
+};
 constexpr bool queue_fixture() {
     constexpr char pdf[]="%PDF-1.4\n%%EOF\n";
     constexpr qeaser::receipt receipt{5,15,qeaser::STATUS::PASS};
