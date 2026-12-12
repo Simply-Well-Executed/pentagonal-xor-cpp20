@@ -104,3 +104,11 @@ target_compile_options(printtexas_pfx_yorking_comparator PRIVATE /O2 /W4 /permis
 add_test(NAME PRINTEXAS_PFX_YORKiNG_comparator COMMAND printtexas_pfx_yorking_comparator)
 set_tests_properties(PRINTEXAS_PFX_YORKiNG_comparator PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
 add_dependencies(QEASER_QUALIFICATION printtexas_pfx_yorking_comparator)
+
+# Canonical wire corruption fixtures; native evidence required.
+add_executable(printtexas_pfx_yorking_wire_test ../../tests/PRINTEXAS_PFX_YORKiNG_WIRE_test.cpp)
+set_target_properties(printtexas_pfx_yorking_wire_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(printtexas_pfx_yorking_wire_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+add_test(NAME PRINTEXAS_PFX_YORKiNG_WIRE COMMAND printtexas_pfx_yorking_wire_test)
+set_tests_properties(PRINTEXAS_PFX_YORKiNG_WIRE PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+add_dependencies(QEASER_QUALIFICATION printtexas_pfx_yorking_wire_test)
