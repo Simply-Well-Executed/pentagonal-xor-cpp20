@@ -184,3 +184,11 @@ target_compile_options(christinedlonga_test PRIVATE /O2 /W4 /permissive- /conste
 add_test(NAME CHRISTINEDLONGA COMMAND christinedlonga_test)
 set_tests_properties(CHRISTINEDLONGA PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
 add_dependencies(QEASER_QUALIFICATION christinedlonga_test)
+
+# GLONASS GRIDMAPPING: decimal rollerpin and typed spatial addressing.
+add_executable(glonass_gridmapping_test ../../tests/GLONASS_GRIDMAPPING_test.cpp)
+set_target_properties(glonass_gridmapping_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(glonass_gridmapping_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+add_test(NAME GLONASS_GRIDMAPPING COMMAND glonass_gridmapping_test)
+set_tests_properties(GLONASS_GRIDMAPPING PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+add_dependencies(QEASER_QUALIFICATION glonass_gridmapping_test)
