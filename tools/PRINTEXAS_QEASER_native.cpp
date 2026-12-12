@@ -34,11 +34,11 @@ int wmain(int argc,wchar_t** argv) {
     char scratch[4096]{},pdf[8192]{},back[8192]{};
     const auto r=qeaser::QEASER(m,b,&a,&c,e,{0},scratch,4096,pdf,8192);
     const D::ENDPOINT endpoint{1,1,D::DEVICE::PARALLEL_CONTROLLER,D::BUS::VIRTUAL};
-    D::PIPELINE pipe(endpoint); A::JOB job{}; A::PRINT_QUEUE Q{};
-    if(Q.enqueue(r,pdf,8192,endpoint,1,1,0)!=D::STATE::ACCEPTED ||
-       Q.transfer(pipe,job)!=D::STATE::ACCEPTED ||
-       Q.pending()!=0 || !A::network_witness(job,pdf,8192) ||
-       pipe.dispatch(0,1)!=D::STATE::ACCEPTED) return 4;
+    A::PRINT_COORDINATOR Q(endpoint); A::JOB job{};
+    if(Q.enqueue(r,pdf,8192,1,1,0)!=D::STATE::ACCEPTED ||
+       Q.transfer(job)!=D::STATE::ACCEPTED ||
+       Q.account().queue.pending!=0 || !Q.account().conserved() || !A::network_witness(job,pdf,8192) ||
+       Q.dispatch(0,1)!=D::STATE::ACCEPTED) return 4;
     HANDLE h=CreateFileW(path,GENERIC_WRITE|GENERIC_READ,0,nullptr,CREATE_NEW,
         FILE_ATTRIBUTE_NORMAL|FILE_FLAG_WRITE_THROUGH,nullptr);
     if(h==INVALID_HANDLE_VALUE) return 5;
@@ -59,9 +59,13 @@ int wmain(int argc,wchar_t** argv) {
     if(sigma.status!=PRINTEXAS::SIGMA::STATUS::NEEDS_REVIEW || sigma.completed!=3) return 10;
     // Structural staging completion is not release approval.
     D::COMPLETION observed{endpoint,1,1,r.bytes,0,true},retired{};
-    if(pipe.observe(observed)!=D::STATE::ACCEPTED ||
-       pipe.retire(0,1,retired)!=D::STATE::COMPLETE ||
+    if(Q.observe(observed)!=D::STATE::ACCEPTED ||
+       Q.retire(0,1,retired)!=D::STATE::COMPLETE ||
        !retired.success || retired.bytes!=r.bytes ||
-       pipe.recycle(0,1)!=D::STATE::ACCEPTED) return 9;
+       Q.recycle(0,1)!=D::STATE::ACCEPTED) return 9;
+    const auto accounting=Q.account();
+    if(!accounting.conserved() || accounting.queue.admitted!=1 ||
+       accounting.succeeded!=1 || accounting.in_flight || accounting.failed ||
+       accounting.queue.cancelled) return 11;
     return 0;
 }
