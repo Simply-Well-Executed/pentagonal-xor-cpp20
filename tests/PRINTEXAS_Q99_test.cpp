@@ -40,6 +40,26 @@ int main() {
        Q.transfer(pipe,job)!=D::STATE::CONTRADICTED||Q.pending()!=1) return 10;
     // A rejected head remains pending; no silent discard or bypass.
     if(Q.transfer(pipe,job)!=D::STATE::CONTRADICTED||Q.pending()!=1) return 11;
+    // Explicit recovery of a rejected head; retain its descriptor receipt.
+    A::JOB cancelled{};
+    if(Q.cancel_head(endpoint,3,1000,0,false,cancelled)!=D::STATE::HOLD ||
+       Q.cancel_head(endpoint,3,1001,0,true,cancelled)!=D::STATE::CONTRADICTED ||
+       Q.pending()!=1||cancelled.length!=0) return 13;
+    if(Q.enqueue(r,pdf,15,endpoint,4,1001,0)!=D::STATE::ACCEPTED) return 14;
+    if(Q.cancel_head(endpoint,3,1000,0,true,cancelled)!=D::STATE::COMPLETE ||
+       cancelled.request.sequence!=3||cancelled.request.buffer_id!=1000||
+       cancelled.length!=15||Q.pending()!=1) return 15;
+    if(Q.transfer(pipe,job)!=D::STATE::ACCEPTED ||
+       job.request.sequence!=4||job.request.buffer_id!=1001||
+       Q.pending()!=0) return 16;
+    if(Q.cancel_head(endpoint,4,1001,0,true,cancelled)!=D::STATE::HOLD ||
+       cancelled.request.buffer_id!=1000) return 17;
+    D::COMPLETION done{endpoint,4,1001,15,0,true},out{};
+    if(pipe.dispatch(0,4)!=D::STATE::ACCEPTED ||
+       pipe.observe(done)!=D::STATE::ACCEPTED ||
+       pipe.retire(0,4,out)!=D::STATE::COMPLETE ||
+       !out.success||out.buffer_id!=1001||
+       pipe.recycle(0,4)!=D::STATE::ACCEPTED) return 18;
     return A::queue_fixture()?0:12;
 }
 // Synthetic framing fixture, not a valid full PDF or physical printer test.
