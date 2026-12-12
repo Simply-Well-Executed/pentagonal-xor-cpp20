@@ -160,3 +160,11 @@ target_compile_options(sungmistar_lot00_ili_custody_test PRIVATE /O2 /W4 /permis
 add_test(NAME SUNGMISTAR_LOT00_ILI_custody COMMAND sungmistar_lot00_ili_custody_test)
 set_tests_properties(SUNGMISTAR_LOT00_ILI_custody PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
 add_dependencies(QEASER_QUALIFICATION sungmistar_lot00_ili_custody_test)
+
+# SILVERTHREAD DYNASTIC ORB9D: custom display routing, not ancestry inference.
+add_executable(glonass_dynastic_orb9d_test ../../tests/GLONASS_DYNASTIC_ORB9D_test.cpp)
+set_target_properties(glonass_dynastic_orb9d_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(glonass_dynastic_orb9d_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+add_test(NAME GLONASS_DYNASTIC_ORB9D COMMAND glonass_dynastic_orb9d_test)
+set_tests_properties(GLONASS_DYNASTIC_ORB9D PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+add_dependencies(QEASER_QUALIFICATION glonass_dynastic_orb9d_test)
