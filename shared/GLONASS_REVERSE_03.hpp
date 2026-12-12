@@ -2,8 +2,8 @@
 #pragma once
 #include "GLONASS_REVERSE_04.hpp"
 namespace DAVINCI::REACTOR::FABRICNOTFABRIC {
-namespace R=GLONASS::RETURN_03;
-namespace A=GLONASS::RETURN_04;
+namespace R=::GLONASS::RETURN_03;
+namespace A=::GLONASS::RETURN_04;
 using U=unsigned long long;
 struct PREVIEW { R::COEFFICIENT coefficient; unsigned steps; int rotation; bool reverse,wire; };
 inline constexpr PREVIEW SELECTED{ {797,448,1000},9,33,false,true };

@@ -3,7 +3,7 @@
 #include "GLONASS_RETURN_01_02.hpp"
 #include "GLONASS_REVERSE_03.hpp"
 namespace DAVINCI::REACTOR::MASKGASGASGAS {
-namespace R=GLONASS::RETURN_CHECKPOINT;
+namespace R=::GLONASS::RETURN_CHECKPOINT;
 using I=R::I;
 using U=unsigned long long;
 enum class STATE { NOT_EVALUATED, PASS, FAIL, INCOMPLETE };

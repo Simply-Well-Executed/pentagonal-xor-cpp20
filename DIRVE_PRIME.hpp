@@ -31,6 +31,16 @@ class PIPELINE {
 public:
  constexpr explicit PIPELINE(ENDPOINT endpoint) noexcept:endpoint_(endpoint){}
  constexpr BYTE status(unsigned lane) const noexcept {return state_.get(lane);}
+ constexpr bool watermark_at(unsigned lane,U& out) const noexcept {
+  if(lane>=LANES)return false;
+  out=watermark_[lane];return true;
+ }
+ constexpr bool completion_at(unsigned lane,COMPLETION& out) const noexcept {
+  if(lane>=LANES)return false;
+  const auto s=state_.get(lane);
+  if(s!=(R::CATCH|R::FOLD|R::RECOVER)&&s!=R::MASK)return false;
+  out=slots_[lane].completion;return true;
+ }
  constexpr const VIDEO_PIPELINING_396& register_view() const noexcept {return state_;}
  constexpr STATE submit(REQUEST q) noexcept {
   if(!valid(endpoint_)||!same(q.endpoint,endpoint_)||q.lane>=LANES||!q.sequence||!q.buffer_id||!q.bytes||
