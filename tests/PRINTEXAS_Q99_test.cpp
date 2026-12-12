@@ -73,6 +73,35 @@ int main() {
        A::Q_ACCOUNT{max,max,1,0}.conserved()||
        A::Q_ACCOUNT{0,1,0,0}.conserved()||
        A::Q_ACCOUNT{100,0,0,100}.conserved()) return 23;
+    A::PRINT_COORDINATOR coordinator(endpoint);
+    A::JOB moved{},removed{};
+    D::COMPLETION completion{};
+    if(coordinator.enqueue(r,pdf,15,1,2000,0)!=D::STATE::ACCEPTED ||
+       coordinator.enqueue(r,pdf,15,1,2001,1)!=D::STATE::ACCEPTED ||
+       coordinator.enqueue(r,pdf,15,1,2002,2)!=D::STATE::ACCEPTED ||
+       coordinator.transfer(moved)!=D::STATE::ACCEPTED ||
+       coordinator.enqueue(r,pdf,15,2,2000,3)!=D::STATE::CONTRADICTED ||
+       coordinator.transfer(moved)!=D::STATE::ACCEPTED) return 24;
+    auto a=coordinator.account();
+    if(!a.conserved()||a.in_flight!=2||a.queue.pending!=1) return 25;
+    if(coordinator.cancel_head(1,2002,2,true,removed)!=D::STATE::COMPLETE ||
+       coordinator.dispatch(0,1)!=D::STATE::ACCEPTED ||
+       coordinator.dispatch(1,1)!=D::STATE::ACCEPTED ||
+       coordinator.observe({endpoint,1,2000,15,0,true})!=D::STATE::ACCEPTED ||
+       coordinator.observe({endpoint,1,2001,7,1,false})!=D::STATE::ACCEPTED ||
+       coordinator.retire(0,1,completion)!=D::STATE::COMPLETE ||
+       !completion.success ||
+       coordinator.retire(0,1,completion)!=D::STATE::HOLD ||
+       coordinator.retire(1,1,completion)!=D::STATE::COMPLETE ||
+       completion.success||completion.bytes!=7) return 26;
+    a=coordinator.account();
+    if(!a.conserved()||a.queue.admitted!=3||a.queue.cancelled!=1||
+       a.succeeded!=1||a.failed!=1||a.in_flight!=0||a.queue.pending!=0) return 27;
+    if(coordinator.enqueue(r,pdf,15,2,2000,3)!=D::STATE::CONTRADICTED ||
+       coordinator.recycle(0,1)!=D::STATE::ACCEPTED ||
+       coordinator.recycle(1,1)!=D::STATE::ACCEPTED ||
+       coordinator.enqueue(r,pdf,15,2,2000,3)!=D::STATE::ACCEPTED ||
+       !coordinator.account().conserved()) return 28;
     return A::queue_fixture()?0:12;
 }
 // Synthetic framing fixture, not a valid full PDF or physical printer test.
