@@ -200,3 +200,11 @@ target_compile_options(tootifruiti_orb9d_test PRIVATE /O2 /W4 /permissive- /cons
 add_test(NAME TOOTIFRUITI_ORB9D COMMAND tootifruiti_orb9d_test)
 set_tests_properties(TOOTIFRUITI_ORB9D PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
 add_dependencies(QEASER_QUALIFICATION tootifruiti_orb9d_test)
+
+# RAINBOWSTAR through RAINBOWCHASESTAR, 1D-5D.
+add_executable(rainbowstar_test ../../tests/RAINBOWSTAR_test.cpp)
+set_target_properties(rainbowstar_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(rainbowstar_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+add_test(NAME RAINBOWSTAR COMMAND rainbowstar_test)
+set_tests_properties(RAINBOWSTAR PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+add_dependencies(QEASER_QUALIFICATION rainbowstar_test)
