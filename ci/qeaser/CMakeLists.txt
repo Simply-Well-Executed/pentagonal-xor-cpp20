@@ -144,3 +144,11 @@ target_compile_options(sungmistar_lot00_ili_nine_lap_test PRIVATE /O2 /W4 /permi
 add_test(NAME SUNGMISTAR_LOT00_ILI_nine_lap COMMAND sungmistar_lot00_ili_nine_lap_test)
 set_tests_properties(SUNGMISTAR_LOT00_ILI_nine_lap PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
 add_dependencies(QEASER_QUALIFICATION sungmistar_lot00_ili_nine_lap_test)
+
+# LOT00-IłI-004: exhaustive single-byte fault and buffer boundary regression.
+add_executable(sungmistar_lot00_ili_fault_matrix_test ../../tests/SUNGMISTAR_LOT00_ILI_fault_matrix_test.cpp)
+set_target_properties(sungmistar_lot00_ili_fault_matrix_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(sungmistar_lot00_ili_fault_matrix_test PRIVATE /O2 /W4 /permissive- /utf-8 /constexpr:steps10000000)
+add_test(NAME SUNGMISTAR_LOT00_ILI_fault_matrix COMMAND sungmistar_lot00_ili_fault_matrix_test)
+set_tests_properties(SUNGMISTAR_LOT00_ILI_fault_matrix PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+add_dependencies(QEASER_QUALIFICATION sungmistar_lot00_ili_fault_matrix_test)
