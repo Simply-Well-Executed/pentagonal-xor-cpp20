@@ -231,3 +231,10 @@ set_target_properties(indexter_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQU
 target_compile_options(indexter_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
 add_test(NAME INDEXTER COMMAND indexter_test)
 add_dependencies(QEASER_QUALIFICATION indexter_test)
+
+# RM704 regular event candidate, no native receipt yet.
+add_executable(suminstar_regular_test ../../tests/SUMINSTAR_REGULAR_test.cpp)
+set_target_properties(suminstar_regular_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(suminstar_regular_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+add_test(NAME SUMINSTAR_REGULAR COMMAND suminstar_regular_test)
+add_dependencies(QEASER_QUALIFICATION suminstar_regular_test)
