@@ -215,4 +215,34 @@ body {font-family:serif;background:#14232e;color:#f5f0e5;margin:2em;} h1,h2 {col
 <li id="W8"><a href="https://doi.org/10.2307/627700">Mary E. White, Some Agiad Dates: Pausanias and His Sons (1964), pp. 140–152</a>: published extract identifies Gorgo as Pleistarchus's mother, Pleistoanax as Pausanias's son, and Nicomedes as Pausanias's younger brother. The extract cites Thucydides 1.107.2; direct independent inspection of that passage remains pending.</li>
 </ul>
 <p>Cumulative register: 35 identities, 37 relationship claim IDs (35 parent claims including E029 disputed and E035 inferred/HOLD, one marriage, one sibling), 18 triple witnesses, 54 allocated display cells. Counts describe records, not proven relationships. No dates or additional succession claims admitted. DTD, rendering, wider corpus and native qualification remain HOLD.</p>
+
+<h2 id="B009">LOT00 batch 009: LOT06 TEMPUS and royal office succession</h2>
+<p>Three office holders already registered; no new person identities. Separate the Agiad kingship (HELLAS:OFF001) from regency (HELLAS:OFF002). Office succession does not imply parentage. Dates are source-specific BCE year labels, not exact instants or birth/death intervals. No conversion into SUMINSTAR validity coordinates until LOT08 establishes an explicit interval policy.</p>
+<table summary="Three royal holders and their chronological witnesses"><thead><tr><th>Chronology claim</th><th>Person</th><th>Office</th><th>Source chronology (BCE)</th><th>Evidence</th></tr></thead><tbody>
+<tr id="C001"><td>HELLAS:C001</td><td><a href="#SP003">Leonidas I</a></td><td>HELLAS:OFF001</td><td>Approximately 490–480</td><td><a href="#O9">O9</a></td></tr>
+<tr id="C002"><td>HELLAS:C002</td><td><a href="#SP028">Pleistarchus</a></td><td>HELLAS:OFF001</td><td>Accession 480; death 459/8 or 458/7</td><td><a href="#W9">W9</a></td></tr>
+<tr id="C003"><td>HELLAS:C003</td><td><a href="#SP034">Pleistoanax</a></td><td>HELLAS:OFF001</td><td>Accession following Pleistarchus; first reign interrupted by deposition; precise endpoints not fixed here</td><td><a href="#W9">W9</a>, <a href="#O10">O10</a></td></tr>
+</tbody></table>
+<h3>LINKING: three succession claims</h3>
+<div class="pair" id="E038"><a href="#SP002">Cleomenes I</a> &#8594; <a href="#SP003">Leonidas I</a> | SUCCESSION | HELLAS:OFF001 | ATTESTED | <a href="#O9">O9</a></div>
+<div class="pair" id="E039"><a href="#SP003">Leonidas I</a> &#8594; <a href="#SP028">Pleistarchus</a> | SUCCESSION | HELLAS:OFF001 | ATTESTED | <a href="#W9">W9</a>, <a href="#P10">P10</a></div>
+<div class="pair" id="E040"><a href="#SP028">Pleistarchus</a> &#8594; <a href="#SP034">Pleistoanax</a> | SUCCESSION | HELLAS:OFF001 | ATTESTED | <a href="#P11">P11</a>, <a href="#W9">W9</a></div>
+<h3>Office custody and chronology uncertainty</h3>
+<p id="OFF001">HELLAS:OFF001: Agiad royal office, Sparta. This key is distinct from every person and from the Eurypontid kingship.</p>
+<p id="OFF002">HELLAS:OFF002: regency for a minor Agiad king. <a href="#SP029">Pausanias the regent</a> served for <a href="#SP028">Pleistarchus</a>; Pausanias 3.4.9 explicitly denies that the regent became king. No royal succession edge through the regent is admitted. <a href="#P10">P10</a>.</p>
+<p>Pleistoanax's son, the later king Pausanias, is a candidate identity for future admission, not an alias of SP029. Oxford's chronology assigns that later king two reigns, 445–426 and 408–395 BCE. A single uninterrupted Pleistoanax interval would obscure his deposition. Preserve this constraint; do not manufacture exact endpoints or assign a missing person ID. <a href="#O10">O10</a>.</p>
+<h3>ROLLERPIN: separate succession projection</h3>
+<table summary="One office succession window and one overlapping window"><thead><tr><th>Addresses</th><th>Layer 0</th><th>Layer 1</th><th>Layer 2</th><th>Claims</th></tr></thead><tbody>
+<tr><td>54–56</td><td><a href="#SP002">Cleomenes I</a></td><td><a href="#SP003">Leonidas I</a></td><td><a href="#SP028">Pleistarchus</a></td><td><a href="#E038">E038</a>, <a href="#E039">E039</a></td></tr>
+<tr><td>57–59</td><td><a href="#SP003">Leonidas I</a></td><td><a href="#SP028">Pleistarchus</a></td><td><a href="#SP034">Pleistoanax</a></td><td><a href="#E039">E039</a>, <a href="#E040">E040</a></td></tr>
+</tbody></table>
+<p>Q=54+3T+L for batch 009 only, T in 0..1 and L in 0..2. Six placements, four identities and three distinct succession claims. Only two length-three windows exist in this four-holder chain; no fabricated third window. Addresses 60 onward remain unallocated. Parent-chain and office-chain semantics remain distinct.</p>
+<h3>Evidence register: inspected 2026-12-12 Pacific</h3><ul>
+<li id="O9"><a href="https://doi.org/10.1093/acrefore/9780199381135.013.3644">Paul Cartledge, Leonidas (1), Oxford Classical Dictionary (2016)</a>: reign approximately 490–480 BCE and succession from Cleomenes.</li>
+<li id="W9"><a href="https://www.cambridge.org/core/journals/journal-of-hellenic-studies/article/abs/some-agiad-dates-pausanias-and-his-sons/42D4CAECAB5E77D1DB7710E3093AB828">Mary E. White, Some Agiad Dates: Pausanias and His Sons, JHS 84 (1964), 140–152</a>: public extract provides alternative death years for Pleistarchus and succession of Pleistoanax. Full article not inspected.</li>
+<li id="P10"><a href="https://pausanias.symmachus.org/translation/3/4/9.html">Pausanias, Description of Greece 3.4.9</a>: regency, not kingship.</li>
+<li id="P11"><a href="https://periegesis.abm.uu.se/en/reports.php?reportid=87">Pausanias, Description of Greece 3.5.1</a>: Pleistarchus followed by Pleistoanax.</li>
+<li id="O10"><a href="https://doi.org/10.1093/acrefore/9780199381135.013.4802">Paul Cartledge, Pausanias (2), Oxford Classical Dictionary (2016)</a>: two reigns of the later king and temporary deposition of his father.</li>
+</ul>
+<p>Cumulative catalog: 35 identities, 40 relationship claim IDs (35 parent, one marriage, one sibling, three succession), three chronology claims, two office keys, 20 triple witnesses and 60 display placements. Regnal dates are not person lifespans. Earlier source claims and unresolved hypotheses preserved; no blanket confidence upgrade. DTD, rendering, broader historical completeness and native qualification HOLD.</p>
 </body></html>
