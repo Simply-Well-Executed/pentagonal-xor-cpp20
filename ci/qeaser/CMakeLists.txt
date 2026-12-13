@@ -253,3 +253,10 @@ target_compile_options(suminstar_inspo_test PRIVATE /O2 /W4 /permissive- /conste
 add_test(NAME SUMINSTAR_INSPO COMMAND suminstar_inspo_test)
 set_tests_properties(SUMINSTAR_INSPO PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
 add_dependencies(QEASER_QUALIFICATION suminstar_inspo_test)
+
+# ZODIARA LOT03: native evidence HOLD.
+add_executable(zodiara_lot03_test ../../tests/ZODIARA_LOT03_test.cpp)
+set_target_properties(zodiara_lot03_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(zodiara_lot03_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+add_test(NAME ZODIARA_LOT03 COMMAND zodiara_lot03_test)
+add_dependencies(QEASER_QUALIFICATION zodiara_lot03_test)
