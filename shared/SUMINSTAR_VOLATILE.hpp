@@ -87,6 +87,15 @@ public:
   }
   return STATUS::READY;
  }
+ // Read-only current event state. No input consumed; no timestamp advanced.
+ // An admitted record with no observations is explicitly HOLD.
+ constexpr STATUS observe(HANDLE h,ROW& row,R::RESULT& result,U& tick,bool& observed) const noexcept {
+  if(!live(h))return STATUS::STALE;
+  const auto& c=cells[h.slot];
+  row=c.row;observed=c.started;tick=c.started?c.last_tick:0;
+  result=c.started?plan.result(c.state):R::RESULT::HOLD;
+  return STATUS::READY;
+ }
  constexpr STATUS release(HANDLE h) noexcept {
   if(!live(h))return STATUS::STALE;
   cells[h.slot].active=false;vectors[h.slot].value.base.expire_glints();
