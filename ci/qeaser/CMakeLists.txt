@@ -274,3 +274,10 @@ set_target_properties(ili_joiner_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_RE
 target_compile_options(ili_joiner_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
 add_test(NAME ILI_JOINER COMMAND ili_joiner_test)
 add_dependencies(QEASER_QUALIFICATION ili_joiner_test)
+
+# ALLISEE FEARYAMID presentation and bounded binary objects; native HOLD.
+add_executable(allisee_test ../../tests/ALLISEE_test.cpp)
+set_target_properties(allisee_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(allisee_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+add_test(NAME ALLISEE COMMAND allisee_test)
+add_dependencies(QEASER_QUALIFICATION allisee_test)
