@@ -134,4 +134,29 @@ body {font-family:serif;background:#14232e;color:#f5f0e5;margin:2em;} h1,h2 {col
 </ul><p>See LOT06_EVIDENCE.md for edition discrepancy and corroboration boundaries. DTD and rendering not qualified.</p>
 
 <p>Custody: transcribed from LOT06.xhtml blob 9fb4047907ab96db58281d590b15f7fe567b22e9; original retained as historical source projection, not a second catalog for ingestion. Prior batches retained verbatim. The passage count in the original LOT06 projection was off by one: 10 existing lineage identities plus 12 new identities equals 22; 21 adjacent links. Source verification is separate from transcription.</p>
+
+<h2 id="B006">LOT00 batch 006: LOT06 Agiad collateral branches</h2>
+<p>Three new identities, three directed parent claims. Gorgo, Pleistarchus and Pausanias the regent are separate individuals; Pausanias the regent is not the later king of the same name or the ancient author. Source claims checked against Herodotus 5.51 and Pausanias 3.4.9; no inferred dates or succession.</p>
+<table summary="Batch 006 identities"><thead><tr><th>Canonical key</th><th>Name</th><th>Source</th></tr></thead><tbody>
+<tr id="SP027"><td>HELLAS:SP027</td><td>Gorgo</td><td><a href="#H6">H6</a></td></tr>
+<tr id="SP028"><td>HELLAS:SP028</td><td>Pleistarchus</td><td><a href="#P6">P6</a></td></tr>
+<tr id="SP029"><td>HELLAS:SP029</td><td>Pausanias, son of Cleombrotus (regent)</td><td><a href="#P6">P6</a>, <a href="#O6">O6</a></td></tr>
+</tbody></table>
+<div class="pair" id="E025"><a href="#SP002">Cleomenes I</a> &#8594; <a href="#SP027">Gorgo</a> | PARENT | ATTESTED | <a href="#H6">H6</a></div>
+<div class="pair" id="E026"><a href="#SP003">Leonidas I</a> &#8594; <a href="#SP028">Pleistarchus</a> | PARENT | ATTESTED | <a href="#P6">P6</a></div>
+<div class="pair" id="E027"><a href="#SP008">Cleombrotus</a> &#8594; <a href="#SP029">Pausanias</a> | PARENT | ATTESTED | <a href="#P6">P6</a>, <a href="#O6">O6</a></div>
+<h3>ROLLERPIN: three collateral windows</h3>
+<table summary="Three independent branch triples"><thead><tr><th>Addresses</th><th>Layer 0</th><th>Layer 1</th><th>Layer 2</th><th>Direct claims</th></tr></thead><tbody>
+<tr><td>27–29</td><td><a href="#SP001">Anaxandridas II</a></td><td><a href="#SP002">Cleomenes I</a></td><td><a href="#SP027">Gorgo</a></td><td><a href="#E001">E001</a>, <a href="#E025">E025</a></td></tr>
+<tr><td>30–32</td><td><a href="#SP001">Anaxandridas II</a></td><td><a href="#SP003">Leonidas I</a></td><td><a href="#SP028">Pleistarchus</a></td><td><a href="#E002">E002</a>, <a href="#E026">E026</a></td></tr>
+<tr><td>33–35</td><td><a href="#SP001">Anaxandridas II</a></td><td><a href="#SP008">Cleombrotus</a></td><td><a href="#SP029">Pausanias</a></td><td><a href="#E006">E006</a>, <a href="#E027">E027</a></td></tr>
+</tbody></table>
+<p>Batch 005 did not allocate display cells. Batch 006 therefore starts at the next unused address 27, with Q=27+3T+L. This is a new explicitly scoped allocation, not a retroactive extension of the batch 002–004 formula. Nine placements represent seven people and six distinct direct claims. Shared ancestor retains one identity.</p>
+<h3>Evidence and deferred claims</h3><ul>
+<li id="H6"><a href="https://adfonteslibrary.org/work-herodotus-histories-3-9">Herodotus 5.51</a>: Gorgo identified as Cleomenes' daughter.</li>
+<li id="P6"><a href="https://www.theoi.com/Text/Pausanias3A.html">Pausanias, Description of Greece 3.4.9</a>: both paternal claims; Pausanias served as guardian rather than king.</li>
+<li id="O6"><a href="https://doi.org/10.1093/acrefore/9780199381135.013.4801">Paul Cartledge, Oxford Classical Dictionary, Pausanias (1), 2016</a>: modern scholarly corroboration of Cleombrotus parentage and regency, not independent ancient testimony.</li>
+<li id="W6"><a href="https://doi.org/10.2307/627700">Mary E. White, Some Agiad Dates: Pausanias and His Sons, JHS 84 (1964), 140–152</a>: Gorgo and Leonidas as parents of Pleistarchus; Pleistoanax as son of Pausanias. These are candidate links for subsequent batches, not additional admitted edges here.</li>
+</ul>
+<p>Checked 2026-12-12 Pacific. Cumulative canonical catalog: 29 identities, 27 directed parent claims, 12 triple witnesses, 36 allocated display cells. Herodotus 7.204 bounded lineage remains 22 identities and 21 links. Wider Greek genealogy, independent corroboration, offline DTD and rendering remain HOLD.</p>
 </body></html>
