@@ -109,5 +109,71 @@ public:
   return recognize(m,data,n,initial);
  }
 };
+
+// INSPO: typed Boolean path closure, inspired by the Kleene state-elimination
+// diagram. This is reachability, not a reconstruction of path languages.
+namespace INSPO {
+enum class STATE_ID:unsigned {};
+enum class SYMBOL:unsigned {};
+struct SET { U bits{}; };
+struct VEC9A {
+ // Nine lanes: independent source states, no floating-point conversion.
+ SET lane[9]{};
+};
+constexpr bool valid(STATE_ID s,unsigned n) noexcept{return unsigned(s)<n&&n<=64;}
+constexpr bool valid(SYMBOL s) noexcept{return unsigned(s)<16;}
+struct PATHS {
+ SET row[64]{}; unsigned n{};
+};
+constexpr bool paths(const MACHINE& m,PATHS& out) noexcept {
+ if(!REGULAR::valid(m))return false;
+ PATHS p{};p.n=m.n;
+ for(unsigned i=0;i<m.n;++i)p.row[i].bits=m.eps[i]|bit(i);
+ // R(k+1)[p,q] = R(k)[p,q] OR (R(k)[p,k] AND R(k)[k,q]).
+ for(unsigned k=0;k<m.n;++k)
+  for(unsigned i=0;i<m.n;++i)
+   if(p.row[i].bits&bit(k))p.row[i].bits|=p.row[k].bits;
+ out=p;return true;
+}
+class PLAN {
+ U table[64][16]{},seed_{},accept_{},allowed_{};
+ unsigned n{};bool ready=false;
+public:
+ constexpr bool configure(const MACHINE& m) noexcept {
+  if(ready)return false;
+  PATHS p{};if(!paths(m,p))return false;
+  n=m.n;allowed_=mask(n);seed_=p.row[m.start].bits;accept_=bit(m.finish);
+  for(unsigned i=0;i<n;++i)for(unsigned c=0;c<16;++c){
+   U v=m.step[i][c];while(v){
+    unsigned j=0;U t=v;while(!(t&1)){++j;t>>=1;}
+    table[i][c]|=p.row[j].bits;v&=v-1;
+   }
+  }
+  ready=true;return true;
+ }
+ constexpr SET seed() const noexcept{return {seed_};}
+ constexpr bool advance(SET in,SYMBOL symbol,SET& out) const noexcept {
+  if(!ready||!valid(symbol)||(in.bits&~allowed_))return false;
+  U v=in.bits,next=0;
+  // Iterate only active bits; no floating point or raw pointer identity.
+  // Binary narrowing finds the low set bit in at most six probes.
+  while(v){
+   U t=v;unsigned j=0;
+   for(unsigned s=32;s;s>>=1){const U low=(1ULL<<s)-1;if(!(t&low)){j+=s;t>>=s;}}
+   next|=table[j][unsigned(symbol)];v&=v-1;
+  }
+  out={next};return true;
+ }
+ constexpr bool advance(const VEC9A& in,SYMBOL symbol,VEC9A& out) const noexcept {
+  VEC9A next{};for(unsigned i=0;i<9;++i)if(!advance(in.lane[i],symbol,next.lane[i]))return false;
+  out=next;return true;
+ }
+ constexpr RESULT result(SET s) const noexcept {
+  if(!ready||(s.bits&~allowed_))return RESULT::HOLD;
+  return s.bits&accept_?RESULT::MATCH:RESULT::NO_MATCH;
+ }
+};
+}
+
 inline constexpr bool RELEASE_HOLD=true;
 }
