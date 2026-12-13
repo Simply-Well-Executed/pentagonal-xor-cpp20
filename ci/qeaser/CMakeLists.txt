@@ -224,3 +224,10 @@ target_compile_options(mpegd_test PRIVATE /O2 /W4 /permissive- /constexpr:steps1
 add_test(NAME MPEGd COMMAND mpegd_test)
 set_tests_properties(MPEGd PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
 add_dependencies(QEASER_QUALIFICATION mpegd_test)
+
+# INDEXTER logical time and typed prefix custody; native evidence HOLD.
+add_executable(indexter_test ../../tests/INDEXTER_test.cpp)
+set_target_properties(indexter_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(indexter_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+add_test(NAME INDEXTER COMMAND indexter_test)
+add_dependencies(QEASER_QUALIFICATION indexter_test)
