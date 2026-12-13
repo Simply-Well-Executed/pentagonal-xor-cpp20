@@ -260,3 +260,10 @@ set_target_properties(zodiara_lot03_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD
 target_compile_options(zodiara_lot03_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
 add_test(NAME ZODIARA_LOT03 COMMAND zodiara_lot03_test)
 add_dependencies(QEASER_QUALIFICATION zodiara_lot03_test)
+
+# ZODIARA LOT04: query execution and answer verification; native HOLD.
+add_executable(zodiara_lot04_test ../../tests/ZODIARA_LOT04_test.cpp)
+set_target_properties(zodiara_lot04_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(zodiara_lot04_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+add_test(NAME ZODIARA_LOT04 COMMAND zodiara_lot04_test)
+add_dependencies(QEASER_QUALIFICATION zodiara_lot04_test)
