@@ -52,4 +52,27 @@ body {font-family:serif;background:#14232e;color:#f5f0e5;margin:2em;} h1,h2 {col
 <li id="S4">Herodotus, Histories 7.204, <a href="https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Herodotus/7d%2A.html">University of Chicago text</a>. Ancient attestation for Leon and Anaxandridas, and the existing Leonidas edge.</li>
 <li id="S5">Herodotus, Histories 5.39–42, <a href="https://classics.mit.edu/Herodotus/history.5.v.html">MIT Internet Classics Archive</a>. Ancient attestation for the family and alternative birth account.</li>
 </ul><p>Batch 002 adds three identities and three direct claims; cumulative eight identities and six direct claims. Three triples share ancestors. Source attestation checked; independent historical corroboration, native execution, DTD validation and visual qualification remain HOLD. Earlier source register retained unchanged.</p>
+<h2 id="B003">LOT00 batch 003: sliding triple matrix</h2>
+<p>Three new ancestral identities, three direct parent claims. The Godley and Rawlinson versions of Herodotus 7.204 preserve the intermediate names Anaxander and Eurycrates; the LacusCurtius English display omits both in its displayed sequence. Record this discrepancy rather than adding a shortcut edge. All new claims are ancient textual attestations, not independently proven biological ancestry. Dates remain unassigned.</p>
+<table summary="Three newly admitted source-attested identities"><thead><tr><th>ID</th><th>Person</th><th>Source</th></tr></thead><tbody><tr id="SP009"><td>HELLAS:SP009</td><td>Eurycratides</td><td><a href="#S6">S6</a>, <a href="#S7">S7</a></td></tr>
+<tr id="SP010"><td>HELLAS:SP010</td><td>Anaxander</td><td><a href="#S6">S6</a>, <a href="#S7">S7</a></td></tr>
+<tr id="SP011"><td>HELLAS:SP011</td><td>Eurycrates</td><td><a href="#S6">S6</a>, <a href="#S7">S7</a></td></tr></tbody></table>
+<div class="pair" id="E007"><a href="#SP009">Eurycratides</a> &#8594; <a href="#SP006">Leon</a> | PARENT | ATTESTED | <a href="#S6">S6</a></div>
+<div class="pair" id="E008"><a href="#SP010">Anaxander</a> &#8594; <a href="#SP009">Eurycratides</a> | PARENT | ATTESTED | <a href="#S6">S6</a></div>
+<div class="pair" id="E009"><a href="#SP011">Eurycrates</a> &#8594; <a href="#SP010">Anaxander</a> | PARENT | ATTESTED | <a href="#S6">S6</a></div>
+<table summary="Three overlapping dependency triples"><thead><tr><th>ROLLERPIN triple</th><th>Flat 0</th><th>Middle 1</th><th>Upper 2</th><th>Direct edges</th></tr></thead><tbody><tr><td>HELLAS:LOT00:003:0</td><td><a href="#SP011">Eurycrates</a></td><td><a href="#SP010">Anaxander</a></td><td><a href="#SP009">Eurycratides</a></td><td><a href="#E009">E009</a>, <a href="#E008">E008</a></td></tr>
+<tr><td>HELLAS:LOT00:003:1</td><td><a href="#SP010">Anaxander</a></td><td><a href="#SP009">Eurycratides</a></td><td><a href="#SP006">Leon</a></td><td><a href="#E008">E008</a>, <a href="#E007">E007</a></td></tr>
+<tr><td>HELLAS:LOT00:003:2</td><td><a href="#SP009">Eurycratides</a></td><td><a href="#SP006">Leon</a></td><td><a href="#SP001">Anaxandridas II</a></td><td><a href="#E007">E007</a>, <a href="#E004">E004</a></td></tr></tbody></table>
+<h3>SUBJUCATION: local versus global layer</h3>
+<p>Local layer is 0,1,2 per triple. For the selected five-person chain, global depth runs 0 to 4 in order Eurycrates, Anaxander, Eurycratides, Leon, Anaxandridas II. Global depth equals triple index plus local layer in batch 003 only. It is not an absolute generation number. ROLLERPIN address Q=9 times (batch number minus 2) + 3 times triple index + layer for batches 002 and 003. Batch 002 occupies 0–8; batch 003 occupies 9–17. Recover batch by integer quotient by 9 plus 2, then triple and layer by quotient and remainder of the residual by 3. No display cell becomes a new person.</p>
+<pre>M =
+0 1 2
+1 2 3
+2 3 4</pre>
+<p>Matrix entries are global depth in this selected chain. Equal entries identify repeated positions within this chain, not equal people in arbitrary graphs. Nine placements represent five people and four distinct direct edges. Shared edges retain their IDs. Cumulative LOT00: eleven identities, nine direct claims, six triple witnesses, eighteen display cells.</p>
+<h3>Source comparison</h3><ul>
+<li id="S6"><a href="https://en.wikisource.org/wiki/Herodotus_The_Persian_Wars_(Godley)/Book_VII">Herodotus 7.204, Godley translation</a>.</li>
+<li id="S7"><a href="https://en.wikisource.org/wiki/The_History_of_Herodotus_(Rawlinson)/Book_7">Herodotus 7.204, Rawlinson translation</a>.</li>
+<li id="S8"><a href="https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Herodotus/7D%2A.html">LacusCurtius English display</a>, discrepant omission. Two translations of one ancient source are not independent historical corroboration.</li>
+</ul><p>Native MSVC, DTD, visual qualification and source-edition reconciliation remain HOLD.</p>
 </body></html>
