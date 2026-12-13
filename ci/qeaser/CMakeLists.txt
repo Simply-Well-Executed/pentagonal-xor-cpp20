@@ -245,3 +245,11 @@ set_target_properties(suminstar_volatile_test PROPERTIES CXX_STANDARD 20 CXX_STA
 target_compile_options(suminstar_volatile_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
 add_test(NAME SUMINSTAR_VOLATILE COMMAND suminstar_volatile_test)
 add_dependencies(QEASER_QUALIFICATION suminstar_volatile_test)
+
+# INSPO reachability and nine-lane rollback regression; native HOLD.
+add_executable(suminstar_inspo_test ../../tests/SUMINSTAR_INSPO_test.cpp)
+set_target_properties(suminstar_inspo_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(suminstar_inspo_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+add_test(NAME SUMINSTAR_INSPO COMMAND suminstar_inspo_test)
+set_tests_properties(SUMINSTAR_INSPO PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+add_dependencies(QEASER_QUALIFICATION suminstar_inspo_test)
