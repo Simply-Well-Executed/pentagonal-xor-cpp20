@@ -14,11 +14,10 @@ template<unsigned N> class MEMORY {
  static_assert(N>0&&N<=36);
  struct CELL {
   ROW row{};U generation{};bool active=false;
-  U state{},last_tick{};bool started=false;unsigned last_symbol{};
+  R::INSPO::SET state{};U last_tick{};bool started=false;unsigned last_symbol{};
  };
  CELL cells[N]{};
- R::MACHINE machine{};
- U closed[64][16]{},seed{};
+ R::INSPO::PLAN plan{};
  bool configured=false;
  // Stable, noncopyable Vec9a witness per slot, independent of row custody.
  D::SLOT vectors[N]{};
@@ -27,10 +26,7 @@ public:
  constexpr MEMORY() noexcept=default;
  MEMORY(const MEMORY&)=delete;MEMORY& operator=(const MEMORY&)=delete;
  constexpr bool configure(const R::MACHINE& m) noexcept {
-  if(configured||!R::valid(m))return false;
-  machine=m;seed=R::closure(m,R::bit(m.start));
-  for(unsigned i=0;i<m.n;++i)for(unsigned j=0;j<16;++j)
-   closed[i][j]=R::closure(m,m.step[i][j]);
+  if(configured||!plan.configure(m))return false;
   configured=true;return true;
  }
  constexpr bool live(HANDLE h) const noexcept {
@@ -46,7 +42,7 @@ public:
    // Explicit release of derived witness only; canonical source stays external.
    v.value={};v.occupied=false;
    if(!D::COSMICIK(&clock,v,nullptr,double(point.z),double(point.x),double(point.y)))return STATUS::HOLD;
-   ++c.generation;c.row=row;c.active=true;c.state=seed;c.last_tick=0;c.started=false;c.last_symbol=0;
+   ++c.generation;c.row=row;c.active=true;c.state=plan.seed();c.last_tick=0;c.started=false;c.last_symbol=0;
    out={i,c.generation};return STATUS::READY;
   }
   return STATUS::FULL;
@@ -67,10 +63,28 @@ public:
   if(!live(h))return STATUS::STALE;
   auto& c=cells[h.slot];
   if(e.symbol>=16||(c.started&&e.tick<=c.last_tick)||e.tick<c.row.core.tick)return STATUS::INVALID;
-  U next=0;
-  for(unsigned i=0;i<machine.n;++i)if(c.state&R::bit(i))next|=closed[i][e.symbol];
+  R::INSPO::SET next{};
+  if(!plan.advance(c.state,R::INSPO::SYMBOL(e.symbol),next))return STATUS::HOLD;
   c.state=next;c.started=true;c.last_tick=e.tick;c.last_symbol=e.symbol;
-  result=(next&R::bit(machine.finish))?R::RESULT::MATCH:R::RESULT::NO_MATCH;
+  result=plan.result(next);
+  return STATUS::READY;
+ }
+
+ // Nine-lane atomic-at-interface batch, single owner only. Reject duplicates
+ // and all invalid inputs before publishing any state or output.
+ constexpr STATUS push9(const HANDLE (&h)[9],const EVENT (&e)[9],R::RESULT (&out)[9]) noexcept {
+  R::INSPO::VEC9A next{};
+  for(unsigned i=0;i<9;++i){
+   if(!live(h[i]))return STATUS::STALE;
+   for(unsigned j=0;j<i;++j)if(h[i].slot==h[j].slot)return STATUS::INVALID;
+   const auto& c=cells[h[i].slot];
+   if(e[i].symbol>=16||(c.started&&e[i].tick<=c.last_tick)||e[i].tick<c.row.core.tick)return STATUS::INVALID;
+   if(!plan.advance(c.state,R::INSPO::SYMBOL(e[i].symbol),next.lane[i]))return STATUS::HOLD;
+  }
+  for(unsigned i=0;i<9;++i){
+   auto& c=cells[h[i].slot];c.state=next.lane[i];c.started=true;c.last_tick=e[i].tick;c.last_symbol=e[i].symbol;
+   out[i]=plan.result(c.state);
+  }
   return STATUS::READY;
  }
  constexpr STATUS release(HANDLE h) noexcept {
