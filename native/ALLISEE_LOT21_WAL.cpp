@@ -5,9 +5,8 @@
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
-#include "../shared/ALLISEE_LOT21_WAL.hpp"
+#include "../shared/ALLISEE_LOT21_COORDINATOR.hpp"
 namespace GLONASS::ALLISEE::ODBD::LOT21::NATIVE {
-enum class STATUS { HOLD,INVALID,CONFLICT,IO_FAILED,COMMITTED };
 struct PATH {wchar_t text[1024]{};unsigned n{};};
 bool append(PATH& p,const wchar_t* s) noexcept {
  if(!s)return false;while(*s){if(p.n>=1023)return false;p.text[p.n++]=*s++;}p.text[p.n]=0;return true;
