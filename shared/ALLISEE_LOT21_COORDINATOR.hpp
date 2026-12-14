@@ -5,6 +5,7 @@ namespace GLONASS::ALLISEE::ODBD::LOT21 {
 namespace NATIVE {
 enum class STATUS { HOLD,INVALID,CONFLICT,IO_FAILED,COMMITTED };
 STATUS publish(const wchar_t* dir,const RECORD& r) noexcept;
+OBSERVED observe(const wchar_t* dir,const RECORD& r,KIND kind) noexcept;
 }
 enum class SUBMISSION { HOLD,INVALID,INTENT_NOT_COMMITTED,RESULT_NOT_COMMITTED,RECORDED };
 struct OUTCOME {SUBMISSION state=SUBMISSION::HOLD;W::RECEIPT receipt{};};
@@ -33,6 +34,10 @@ template<class STORE,class SENDER> OUTCOME execute(STORE& store,SENDER& sender,
  return {SUBMISSION::RECORDED,receipt};
 }
 namespace NATIVE {
+struct MEMBER {U node{};const wchar_t* directory{};};
+// Fixed ordered membership, primary at index zero. Private distinct local stores.
+OUTCOME submit_replicated(const MEMBER* members,unsigned count,const R::TARGET& target,
+ const R::INTENT& intent,W::HANDOFF& handoff,const L::DOCUMENT& document) noexcept;
 // Explicit caller invocation; never a recovery or test entry point.
 OUTCOME submit_once(const wchar_t* dir,const R::TARGET& target,const R::INTENT& intent,
  W::HANDOFF& handoff,const L::DOCUMENT& document) noexcept;
