@@ -295,3 +295,10 @@ set_target_properties(shadedledger_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_
 target_compile_options(shadedledger_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
 add_test(NAME SHADEDLEDGER COMMAND shadedledger_test)
 add_dependencies(QEASER_QUALIFICATION shadedledger_test)
+
+# ONE LOT partition custody, native evidence HOLD.
+add_executable(silverline_one_lot_test ../../tests/SILVERLINE_ONE_LOT_test.cpp)
+set_target_properties(silverline_one_lot_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(silverline_one_lot_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+add_test(NAME SILVERLINE_ONE_LOT COMMAND silverline_one_lot_test)
+add_dependencies(QEASER_QUALIFICATION silverline_one_lot_test)
