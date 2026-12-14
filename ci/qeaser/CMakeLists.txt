@@ -281,3 +281,10 @@ set_target_properties(allisee_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUI
 target_compile_options(allisee_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
 add_test(NAME ALLISEE COMMAND allisee_test)
 add_dependencies(QEASER_QUALIFICATION allisee_test)
+
+# LOT22 diagnostic mirror; no operational voting or native evidence.
+add_executable(allisee_mirror_test ../../tests/ALLISEE_BOOLEANSTAR_MIRROR_test.cpp)
+set_target_properties(allisee_mirror_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(allisee_mirror_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+add_test(NAME ALLISEE_BOOLEANSTAR_MIRROR COMMAND allisee_mirror_test)
+add_dependencies(QEASER_QUALIFICATION allisee_mirror_test)
