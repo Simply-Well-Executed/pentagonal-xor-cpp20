@@ -28,6 +28,16 @@ OBSERVED read(const PATH& p) noexcept {
  bool ok=GetFileSizeEx(h,&size)&&size.QuadPart==SIZE&&ReadFile(h,o.wire.bytes,SIZE,&n,nullptr)&&n==SIZE;
  if(!CloseHandle(h))ok=false;o.state=ok?PRESENCE::PRESENT:PRESENCE::UNREADABLE;return o;
 }
+OBSERVED observe(const wchar_t* dir,const RECORD& r,KIND kind) noexcept {
+ if(!valid_record(r)||(kind!=KIND::INTENT&&kind!=KIND::RESULT))return {PRESENCE::UNREADABLE,{}};
+ PATH p{},pending{};
+ if(!name(p,dir,r,kind==KIND::INTENT?L".intent":L".result")||
+    !name(pending,dir,r,kind==KIND::INTENT?L".intent.pending":L".result.pending"))
+  return {PRESENCE::UNREADABLE,{}};
+ const auto staging=read(pending);
+ if(staging.state!=PRESENCE::MISSING)return {PRESENCE::UNREADABLE,{}};
+ return read(p);
+}
 bool equal_wire(const WIRE& a,const WIRE& b) noexcept {
  for(unsigned i=0;i<SIZE;++i)if(a.bytes[i]!=b.bytes[i])return false;return true;
 }
