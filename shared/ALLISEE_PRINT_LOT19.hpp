@@ -91,7 +91,7 @@ template<unsigned N> class SERVICE {
  bool occupied_[D::LANES]{};
  U session_,epoch_,last_{};
  constexpr STATUS commit(const ODBDa& a,const REPLICA (&replicas)[N+1],
- const MANIFEST& manifest,const DOCUMENT& d,unsigned lane) noexcept {
+ const MANIFEST& manifest,const DOCUMENT& d,const qeaser::receipt& receipt,unsigned lane) noexcept {
   ODBDc c{};const auto status=connect<N>(a,replicas,c);
   if(status!=STATUS::READY)return status;
   const auto r=c.request;
@@ -99,9 +99,9 @@ template<unsigned N> class SERVICE {
    return STATUS::CONTRADICTED;
   if(lane>=D::LANES||!verify_pdf(manifest,d))return STATUS::INVALID;
   if(occupied_[lane])return STATUS::BUSY;
-  // This is structural admission metadata, not an actual QEASER five-prong
-  // receipt. Only generated/independently bound PDF accepted by this wrapper.
-  const qeaser::receipt receipt{5,d.length,qeaser::STATUS::PASS};
+  // Existing driver requires a separately supplied QEASER receipt.
+  // The receipt is not synthesized from a hash or presentation binding.
+  if(receipt.status!=qeaser::STATUS::PASS||receipt.completed!=5||receipt.bytes!=d.length)return STATUS::HOLD;
   const auto s=queue_.enqueue(receipt,d.bytes,CAP,r.sequence,r.object,lane);
   if(s==D::STATE::ACCEPTED){bytes_[lane]=d;requests_[lane]=r;occupied_[lane]=true;last_=r.sequence;return STATUS::READY;}
   if(s==D::STATE::BUSY)return STATUS::BUSY;
@@ -112,17 +112,17 @@ public:
  constexpr SERVICE(D::ENDPOINT ep,U session,U epoch) noexcept:queue_(ep),session_(session),epoch_(epoch){}
  SERVICE(const SERVICE&)=delete;SERVICE& operator=(const SERVICE&)=delete;
  constexpr P::PIPE_ACCOUNT account() const noexcept{return queue_.account();}
- constexpr STATUS submit_pdf(const ODBDa& a,const REPLICA (&r)[N+1],const MANIFEST& m,const DOCUMENT& d,unsigned lane) noexcept {
-  DOCUMENT p{};return pdf(m,d,p)?commit(a,r,m,p,lane):STATUS::INVALID;
+ constexpr STATUS submit_pdf(const ODBDa& a,const REPLICA (&r)[N+1],const MANIFEST& m,const DOCUMENT& d,const qeaser::receipt& receipt,unsigned lane) noexcept {
+  DOCUMENT p{};return pdf(m,d,p)?commit(a,r,m,p,receipt,lane):STATUS::INVALID;
  }
- constexpr STATUS submit_pdfx(const ODBDa& a,const REPLICA (&r)[N+1],const MANIFEST& m,const X::RECORD& input,const X::M::MANIFEST& binding,unsigned lane) noexcept {
-  DOCUMENT p{};return pdfx(m,input,binding,p)?commit(a,r,m,p,lane):STATUS::INVALID;
+ constexpr STATUS submit_pdfx(const ODBDa& a,const REPLICA (&r)[N+1],const MANIFEST& m,const X::RECORD& input,const X::M::MANIFEST& binding,const qeaser::receipt& receipt,unsigned lane) noexcept {
+  DOCUMENT p{};return pdfx(m,input,binding,p)?commit(a,r,m,p,receipt,lane):STATUS::INVALID;
  }
- constexpr STATUS submit_xhtml(const ODBDa& a,const REPLICA (&r)[N+1],const MANIFEST& m,const X::RECORD& input,const X::M::MANIFEST& binding,const char* source,unsigned long length,unsigned lane) noexcept {
-  DOCUMENT p{};return xhtml(m,input,binding,source,length,p)?commit(a,r,m,p,lane):STATUS::INVALID;
+ constexpr STATUS submit_xhtml(const ODBDa& a,const REPLICA (&r)[N+1],const MANIFEST& m,const X::RECORD& input,const X::M::MANIFEST& binding,const char* source,unsigned long length,const qeaser::receipt& receipt,unsigned lane) noexcept {
+  DOCUMENT p{};return xhtml(m,input,binding,source,length,p)?commit(a,r,m,p,receipt,lane):STATUS::INVALID;
  }
- constexpr STATUS submit_mpegd(const ODBDa& a,const REPLICA (&r)[N+1],const MANIFEST& m,const M::FRAME& frame,M::OBJECTID identity,unsigned lane) noexcept {
-  DOCUMENT p{};return mpegd(m,frame,identity,p)?commit(a,r,m,p,lane):STATUS::INVALID;
+ constexpr STATUS submit_mpegd(const ODBDa& a,const REPLICA (&r)[N+1],const MANIFEST& m,const M::FRAME& frame,M::OBJECTID identity,const qeaser::receipt& receipt,unsigned lane) noexcept {
+  DOCUMENT p{};return mpegd(m,frame,identity,p)?commit(a,r,m,p,receipt,lane):STATUS::INVALID;
  }
  constexpr bool pending(unsigned ordinal,REQUEST& r,DOCUMENT& d) const noexcept {
   P::JOB j{};if(!queue_.pending_at(ordinal,j))return false;
