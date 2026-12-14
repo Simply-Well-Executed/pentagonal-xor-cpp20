@@ -302,3 +302,14 @@ set_target_properties(silverline_one_lot_test PROPERTIES CXX_STANDARD 20 CXX_STA
 target_compile_options(silverline_one_lot_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
 add_test(NAME SILVERLINE_ONE_LOT COMMAND silverline_one_lot_test)
 add_dependencies(QEASER_QUALIFICATION silverline_one_lot_test)
+
+# LOT21: mock sender only in CTest; native library has no automatic entry point.
+add_executable(allisee_lot21_test ../../tests/ALLISEE_LOT21_test.cpp)
+add_library(allisee_lot21_native STATIC ../../native/ALLISEE_LOT21_WAL.cpp ../../native/ALLISEE_WIN11_RAW.cpp)
+target_link_libraries(allisee_lot21_native PRIVATE Winspool)
+foreach(t IN ITEMS allisee_lot21_test allisee_lot21_native)
+  set_target_properties(${t} PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(${t} PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+endforeach()
+add_test(NAME ALLISEE_LOT21 COMMAND allisee_lot21_test)
+add_dependencies(QEASER_QUALIFICATION allisee_lot21_test allisee_lot21_native)
