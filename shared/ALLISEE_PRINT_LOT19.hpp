@@ -140,6 +140,50 @@ public:
   if(queue_.cancel_head(j.request.sequence,j.request.buffer_id,lane,true,receipt)!=D::STATE::COMPLETE)return STATUS::HOLD;
   occupied_[lane]=false;return STATUS::READY;
  }
+ // LOT20 serialized virtual handoff. Retain owned bytes until retirement
+ // and recycle; no physical printer completion is implied.
+ constexpr STATUS transfer_head(const ODBDa& a,const REPLICA (&r)[N+1],P::JOB& out) noexcept {
+  ODBDc c{};auto s=connect<N>(a,r,c);if(s!=STATUS::READY)return s;
+  P::JOB j{};if(!queue_.pending_at(0,j))return STATUS::HOLD;
+  unsigned lane=j.request.lane;
+  if(lane>=D::LANES||!occupied_[lane]||!same(requests_[lane],c.request)||
+     !P::payload_matches(j,bytes_[lane].bytes,CAP))return STATUS::CONTRADICTED;
+  return translate(queue_.transfer(out));
+ }
+ static constexpr STATUS translate(D::STATE s) noexcept {
+  switch(s){case D::STATE::ACCEPTED:case D::STATE::COMPLETE:return STATUS::READY;
+  case D::STATE::INVALID:return STATUS::INVALID;case D::STATE::BUSY:return STATUS::BUSY;
+  case D::STATE::CONTRADICTED:return STATUS::CONTRADICTED;default:return STATUS::HOLD;}
+ }
+ constexpr STATUS active(const ODBDa& a,const REPLICA (&r)[N+1],unsigned lane,P::JOB& j) const noexcept {
+  ODBDc c{};auto s=connect<N>(a,r,c);if(s!=STATUS::READY)return s;
+  if(lane>=D::LANES)return STATUS::INVALID;
+  if(!occupied_[lane]||!same(requests_[lane],c.request))return STATUS::CONTRADICTED;
+  P::JOB t{};D::BYTE stage{};
+  if(!queue_.active_at(lane,t,stage))return STATUS::HOLD;
+  if(!P::payload_matches(t,bytes_[lane].bytes,CAP))return STATUS::CONTRADICTED;
+  j=t;return STATUS::READY;
+ }
+ constexpr STATUS dispatch(const ODBDa& a,const REPLICA (&r)[N+1],unsigned lane,DOCUMENT& out) noexcept {
+  P::JOB j{};auto s=active(a,r,lane,j);if(s!=STATUS::READY)return s;
+  s=translate(queue_.dispatch(lane,j.request.sequence));
+  if(s==STATUS::READY)out=bytes_[lane];return s;
+ }
+ constexpr STATUS observe(const ODBDa& a,const REPLICA (&r)[N+1],D::COMPLETION receipt) noexcept {
+  P::JOB j{};auto s=active(a,r,receipt.lane,j);if(s!=STATUS::READY)return s;
+  return translate(queue_.observe(receipt));
+ }
+ constexpr STATUS retire(const ODBDa& a,const REPLICA (&r)[N+1],unsigned lane,D::COMPLETION& out) noexcept {
+  P::JOB j{};auto s=active(a,r,lane,j);if(s!=STATUS::READY)return s;
+  return translate(queue_.retire(lane,j.request.sequence,out));
+ }
+ constexpr STATUS recycle(const ODBDa& a,const REPLICA (&r)[N+1],unsigned lane) noexcept {
+  P::JOB j{};auto s=active(a,r,lane,j);if(s!=STATUS::READY)return s;
+  s=translate(queue_.recycle(lane,j.request.sequence));
+  if(s==STATUS::READY){occupied_[lane]=false;bytes_[lane]={};requests_[lane]={};}
+  return s;
+ }
+
 };
 inline constexpr bool RELEASE_HOLD=true;
 }
