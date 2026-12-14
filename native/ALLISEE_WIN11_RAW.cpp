@@ -6,12 +6,12 @@
 #define NOMINMAX
 #include <windows.h>
 #include <winspool.h>
-#include "../shared/ALLISEE_LOT20_RAW.hpp"
+#include "../shared/ALLISEE_LOT21_COORDINATOR.hpp"
 namespace GLONASS::ALLISEE::ODBD::LOT20::RAW {
 // Explicit host invocation only. Caller serializes service/attempt access.
 // The host must persist intent before invoking this function (LOT21).
 // No printer discovery, installation, elevation or silent default selection.
-RECEIPT submit(ATTEMPT& attempt,const TARGET& target,const INTENT& intent,
+static RECEIPT submit(ATTEMPT& attempt,const TARGET& target,const INTENT& intent,
  HANDOFF& handoff,const L::DOCUMENT& document) noexcept {
  RECEIPT r{handoff.request,0,0,RESULT::HOLD};
  if(!attempt.claim(target,intent,handoff,document))return r;
@@ -39,5 +39,23 @@ RECEIPT submit(ATTEMPT& attempt,const TARGET& target,const INTENT& intent,
  // Do not retry, abort or delete implicitly on ambiguous outcome.
  ClosePrinter(printer);
  record(handoff,r);return r;
+}
+}
+
+namespace GLONASS::ALLISEE::ODBD::LOT21::NATIVE {
+struct STORE {
+ const wchar_t* dir;
+ bool persist_new(const RECORD& r) noexcept {return publish(dir,r)==STATUS::COMMITTED;}
+};
+struct SENDER {
+ W::RECEIPT send(R::ATTEMPT& a,const R::TARGET& t,const R::INTENT& i,W::HANDOFF& h,const L::DOCUMENT& d) noexcept {
+  return R::submit(a,t,i,h,d);
+ }
+};
+OUTCOME submit_once(const wchar_t* dir,const R::TARGET& target,const R::INTENT& intent,
+ W::HANDOFF& handoff,const L::DOCUMENT& document) noexcept {
+ if(!dir||!*dir)return {SUBMISSION::INVALID,{}};
+ STORE store{dir};SENDER sender{};
+ return execute(store,sender,target,intent,handoff,document);
 }
 }
