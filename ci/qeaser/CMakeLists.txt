@@ -319,3 +319,9 @@ set_target_properties(allisee_lot21_replica_test PROPERTIES CXX_STANDARD 20 CXX_
 target_compile_options(allisee_lot21_replica_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
 add_test(NAME ALLISEE_LOT21_REPLICA COMMAND allisee_lot21_replica_test)
 add_dependencies(QEASER_QUALIFICATION allisee_lot21_replica_test)
+
+add_executable(allisee_lot21_replicated_store_test ../../tests/ALLISEE_LOT21_REPLICATED_STORE_test.cpp)
+set_target_properties(allisee_lot21_replicated_store_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(allisee_lot21_replicated_store_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+add_test(NAME ALLISEE_LOT21_REPLICATED_STORE COMMAND allisee_lot21_replicated_store_test)
+add_dependencies(QEASER_QUALIFICATION allisee_lot21_replicated_store_test)
