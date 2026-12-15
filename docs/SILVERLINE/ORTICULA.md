@@ -20,7 +20,15 @@ format (schema, count, metadata digest, compartment keys, coordinates,
 payload digests). Decode requires supplied BOOK v1 metadata and an
 independent BOOK v2 commitment before publishing the reconstructed manifest.
 This is not a full payload archive or independent provenance authentication.
-MAGAZINE wire, complete metadata serialization, payload-byte storage,
+MAGAZINE payload manifest serialization is also implemented. Complete metadata serialization, payload-byte storage,
 QJECTS accounting, durable persistence and native tests remain outstanding.
+
+## BINDER — current designation (user-directed rename)
+BINDER is the ORTICULA canonical serialization and reconstruction interface.
+BOOK_PAYLOAD_BINDER.hpp and MAGAZINE_PAYLOAD_BINDER.hpp expose BINDER
+namespaces as aliases of the historical WIRE implementations. The historical
+headers and schema identifiers remain unchanged for compatibility.
+This is a naming change, not a protocol or byte-layout mutation.
+New metadata and payload serialization development uses BINDER.
 
 Historical protocols preserved. RELEASE HOLD.
