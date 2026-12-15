@@ -12,3 +12,8 @@ add_executable(hendecadi_native_test ../tests/HENDECADI_NATIVE_test.cpp)
 set_target_properties(hendecadi_native_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
 target_compile_options(hendecadi_native_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
 add_test(NAME HENDECADI_NATIVE COMMAND hendecadi_native_test)
+
+add_executable(dekatongue_tsv_test ../tests/DEKATONGUE_TSV_test.cpp)
+set_target_properties(dekatongue_tsv_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(dekatongue_tsv_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+add_test(NAME DEKATONGUE_TSV COMMAND dekatongue_tsv_test)
