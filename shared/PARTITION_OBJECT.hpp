@@ -3,6 +3,7 @@
 #include "PARTITION_N_PLUS_ONE.hpp"
 namespace GLONASS::PARTITION::OBJECTS {
 namespace P=N_PLUS_ONE;
+using U=::GLONASS::PARTITION::U;
 struct KEY {U catalog{},object{},revision{};};
 constexpr bool valid(KEY k) noexcept{return k.catalog&&k.object&&k.revision;}
 constexpr bool same(KEY a,KEY b) noexcept{return a.catalog==b.catalog&&a.object==b.object&&a.revision==b.revision;}
