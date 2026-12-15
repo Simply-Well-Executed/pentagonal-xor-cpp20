@@ -104,8 +104,38 @@ try {
         # Enumerate system PIDs for relationship tests but RECORD only
         # sampled build descendants and selected named tools.
         $snapshot=@(Get-CimInstance -ClassName Win32_Process -ErrorAction Stop)
+        # Capture missing image paths immediately after enumeration, before
+        # ancestry expansion and report construction. Short-lived tools may
+        # disappear during that work. Keep only identity-checked observations.
+        $earlyPaths=@{}
         $current=@{}
-        foreach($p in $snapshot){$current[[int]$p.ProcessId]=$p}
+        foreach($p in $snapshot){
+            $current[[int]$p.ProcessId]=$p
+            if(-not $watch.Contains([string]$p.Name) -or
+               $null -eq $p.CreationDate -or
+               -not [string]::IsNullOrWhiteSpace([string]$p.ExecutablePath)){continue}
+            $live=$null
+            try {
+                $live=Get-Process -Id ([int]$p.ProcessId) -ErrorAction Stop
+                $liveBirth=([DateTimeOffset]$live.StartTime).ToUniversalTime()
+                $cimBirth=([DateTimeOffset]$p.CreationDate).ToUniversalTime()
+                $candidate=[string]$live.Path
+                if([Math]::Abs(($liveBirth-$cimBirth).TotalMilliseconds) -le 1 -and
+                   [IO.Path]::IsPathFullyQualified($candidate) -and
+                   [IO.File]::Exists($candidate) -and
+                   [string]::Equals([IO.Path]::GetFileName($candidate),[string]$p.Name,
+                                    [StringComparison]::OrdinalIgnoreCase)){
+                    $earlyKey=Get-JstarObservationKey ([pscustomobject]@{
+                        pid=[int]$p.ProcessId;created_utc=$cimBirth.ToString('o');name=[string]$p.Name
+                    })
+                    $earlyPaths[$earlyKey]=$candidate
+                }
+            }catch{
+                # No inferred path or success on a missed observation.
+            }finally{
+                if($null -ne $live){$live.Dispose()}
+            }
+        }
         # Build ancestry from *this snapshot only*. A stale PID retained
         # across samples can otherwise turn unrelated services into descendants.
         $active=[Collections.Generic.HashSet[int]]::new()
@@ -162,9 +192,14 @@ try {
             $pathSource=if([string]::IsNullOrWhiteSpace($observedPath)){
                 'UNVERIFIED'
             }else{'CIM_PROCESS_EXECUTABLE_PATH'}
+            if($pathSource -ceq 'UNVERIFIED' -and $earlyPaths.ContainsKey($key)){
+                $observedPath=$earlyPaths[$key]
+                $pathSource='LIVE_PROCESS_PID_BIRTH_NAME_VERIFIED'
+            }
             if($pathSource -ceq 'UNVERIFIED' -and
                $scope -ceq 'build_descendant' -and
                $null -ne $p.CreationDate){
+                $live=$null
                 try{
                     $live=Get-Process -Id $observedPid -ErrorAction Stop
                     $liveBirth=([DateTimeOffset]$live.StartTime).ToUniversalTime()
@@ -180,6 +215,8 @@ try {
                     }
                 }catch{
                     # The process may already have exited; keep JSTAR HOLD.
+                }finally{
+                    if($null -ne $live){$live.Dispose()}
                 }
             }
             if($scope -ceq 'build_root' -and $pathSource -ceq 'UNVERIFIED'){
