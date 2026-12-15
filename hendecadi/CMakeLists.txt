@@ -17,3 +17,8 @@ add_executable(dekatongue_tsv_test ../tests/DEKATONGUE_TSV_test.cpp)
 set_target_properties(dekatongue_tsv_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
 target_compile_options(dekatongue_tsv_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
 add_test(NAME DEKATONGUE_TSV COMMAND dekatongue_tsv_test)
+
+add_executable(dekatongue_custody_test ../tests/DEKATONGUE_CUSTODY_test.cpp)
+set_target_properties(dekatongue_custody_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(dekatongue_custody_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+add_test(NAME DEKATONGUE_CUSTODY COMMAND dekatongue_custody_test)
