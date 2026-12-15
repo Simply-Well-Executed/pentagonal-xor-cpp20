@@ -59,10 +59,38 @@ $definitions=[ordered]@{
  OctaDi='octadi/G_SHARP.hpp'
 }
 if($Lane -ceq 'All' -or $Lane -ceq 'HeptaDi'){
- # No executable lookup, invocation, download or foreign compiler fallback.
- $legacy=Join-Path $root 'heptadi/HeptaDiLua3L.lua'
- $digest=if([IO.File]::Exists($legacy)){Hash $legacy}else{'HISTORICAL_SOURCE_NOT_IN_ACTIVE_TREE'}
- Record 'HeptaDi' 'HOLD' 'NATIVE_CPP20_MIGRATION_REQUIRED' $digest 'NOT_EXECUTED' 'foreign_dispatch_disabled_native_source_and_CTest_receipts_required'
+ $beforeCount=$items.Count
+ try {
+# Execute the native qualification in fresh external custody. Never accept
+# an existing receipt or promote a source-only migration.
+$heptaOut=Join-Path $out 'hepta-native'
+$heptaSource=Join-Path $root 'heptadi/HEPTADI_NATIVE.hpp'
+$heptaBefore=Hash $heptaSource
+& (Join-Path $root 'ci/Invoke-HeptaDiNativeQualification.ps1') -RepositoryRoot $root -EvidenceDirectory $heptaOut
+$heptaReceipt=Join-Path $heptaOut 'heptadi-native.tsv'
+$heptaBinary=Join-Path $heptaOut 'build/Release/heptadi_native_test.exe'
+if(-not [IO.File]::Exists($heptaReceipt) -or -not [IO.File]::Exists($heptaBinary) -or (Hash $heptaSource) -cne $heptaBefore){
+ throw 'HEPTADI|HOLD|fresh_receipt_or_source_custody_missing'
+}
+$heptaRows=@([IO.File]::ReadAllLines($heptaReceipt))
+if($heptaRows.Count -ne 12 -or $heptaRows[0] -cne ('schema'+[char]9+'HEPTADI-NATIVE-001') -or
+ $heptaRows[2] -cne ('binary_sha256'+[char]9+(Hash $heptaBinary)) -or
+ $heptaRows[3] -cne ('ctest_sha256'+[char]9+(Hash (Join-Path $heptaOut 'ctest.log'))) -or
+ $heptaRows[4] -cne ('result'+[char]9+'PASS') -or
+ $heptaRows[5] -cne ('release'+[char]9+'HOLD')){
+ throw 'HEPTADI|HOLD|receipt_mismatch'
+}
+$heptaFiles=@('heptadi/HEPTADI_NATIVE.hpp','heptadi/HeptaDiLua3L.lua','heptadi/CMakeLists.txt','tests/HEPTADI_NATIVE_test.cpp','ci/Invoke-HeptaDiNativeQualification.ps1','ci/Assert-ExternalEvidencePath.ps1')
+for($i=0;$i -lt $heptaFiles.Count;$i++){
+ if($heptaRows[6+$i] -cne ($heptaFiles[$i]+[char]9+(Hash (Join-Path $root $heptaFiles[$i])))){
+  throw 'HEPTADI|HOLD|receipt_source_mismatch'
+ }
+}
+Record 'HeptaDi' 'PASS' 'MSVC_CPP20_CMAKE_3.30.0' $heptaBefore (Hash $heptaBinary) ('native_CTest_receipt_sha256='+(Hash $heptaReceipt))
+ }catch{
+  Write-Host 'LADDERDI|HeptaDi|HOLD|lane_exception'
+  if($items.Count -eq $beforeCount){Record 'HeptaDi' 'HOLD' 'LANE_EXCEPTION' 'NONE' 'NONE' 'see_native_diagnostics'}else{throw}
+ }
 }
 if($Lane -ceq 'All' -or $Lane -ceq 'NonaDi'){
  $beforeCount=$items.Count
