@@ -44,4 +44,26 @@ Assert-Fixture ($e.Count -eq 1 -and $e[0].StartsWith('contradictory_process_scop
 $e.Clear()
 Assert-JstarObservationCustody $a $e
 Assert-Fixture ($e.Count -eq 0) 'ENRICHED_RECORD_PATH_GATE'
-Write-Host 'JSTAR_REGRESSION|SYNTHETIC_FIXTURES=12|RELEASE=HOLD'
+
+# Early live-path evidence uses the same identity and conflict contract.
+$e.Clear()
+$early=New-Observation -scope 'host_sample' -image 'C:\VS\cl.exe'
+$early.executable_path_source='LIVE_PROCESS_PID_BIRTH_NAME_VERIFIED'
+$missing=New-Observation
+Merge-JstarObservation $early $missing $e
+Assert-JstarObservationCustody $early $e
+Assert-Fixture ($e.Count -eq 0 -and $early.scope -ceq 'build_descendant' -and $early.executable_path_source -ceq 'LIVE_PROCESS_PID_BIRTH_NAME_VERIFIED') 'EARLY_PATH_RETAINED_ON_ANCESTRY_PROMOTION'
+$e.Clear()
+$late=New-Observation -birth '2026-12-11T12:00:02.0000000+00:00'
+Merge-JstarObservation $late $early $e
+Assert-Fixture ($e.Count -eq 1 -and $late.executable_path -ceq '') 'EARLY_PATH_NOT_REUSED_FOR_NEW_BIRTH'
+$e.Clear()
+Merge-JstarObservation $early (New-Observation -image 'D:\Other\cl.exe') $e
+Assert-Fixture ($e.Count -eq 1 -and $e[0].StartsWith('contradictory_process_image|') -and $early.executable_path -ceq 'C:\VS\cl.exe') 'EARLY_PATH_CONFLICT_HOLD'
+$e.Clear()
+$absent=New-Observation
+Merge-JstarObservation $absent (New-Observation) $e
+Assert-JstarObservationCustody $absent $e
+Assert-Fixture ($e.Count -eq 1 -and $e[0].StartsWith('unverifiable_build_descendant_executable_path|')) 'REPEATED_MISSING_PATH_REMAINS_HOLD'
+
+Write-Host 'JSTAR_REGRESSION|SYNTHETIC_FIXTURES=16|RELEASE=HOLD'
