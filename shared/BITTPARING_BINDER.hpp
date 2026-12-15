@@ -5,6 +5,8 @@ namespace GLONASS::BITTPARING::BINDER {
 namespace H=CGMPX::H;
 namespace Z=CGMPX::Z;
 using STATUS=CGMPX::B::STATUS;
+using Byte=::GLONASS::BITTPARING::Byte;
+using U=::GLONASS::BITTPARING::U;
 inline constexpr U SCHEMA=0x42505442494e0001ULL, HEADER=32, MAX_FRAME=41;
 struct KEY {U record{},revision{};};
 struct VALUE {KEY key{};unsigned width{};U a{},b{};};
