@@ -21,22 +21,17 @@ if(MSVC AND WIN32 AND BUILD_TESTING)
     CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
   target_link_libraries(BLOCKCHANGE_THAIZARKEEPERS_DISK_test PRIVATE blockchange_native)
   add_dependencies(BLOCKCHANGE_THAIZARKEEPERS_DISK_test WATCHGUARD)
-  foreach(bc_target IN ITEMS CGMPX_test BITTPARING_test BITTPARING_BINDER_test
-      BLOCKCHANGE_test BLOCKCHANGE_PAGEFILE_test BLOCKCHANGE_PAGEFILE_ALLOCATOR_test
-      BLOCKCHANGE_PAGEFILE_WRITEBACK_test BLOCKCHANGE_PAGEFILE_QUARANTINE_test
-      BLOCKCHANGE_PAGEFILE_MULTIPAGE_test BLOCKCHANGE_PAGEFILE_BATCH_SCAN_test
-      BLOCKCHANGE_PAGEFILE_BOUNDARY_test
-      BLOCKCHANGE_QJECTS_test
-      BLOCKCHANGE_QJECTS_EVIDENCE_test
-      BLOCKCHANGE_HIERARCHY_test
-      BLOCKCHANGE_DIMEPIECE_RECEIPT_test
-      BLOCKCHANGE_COREAO_test
-      BLOCKCHANGE_INTERRUPTION_test
-      BLOCKCHANGE_PRECISION_EVIDENCE_test
-      BLOCKCHANGE_PRECISION_WIRE_test
-      BLOCKCHANGE_THAIZARKEEPERS_RECEIPT_test
-      BLOCKCHANGE_PAGEFILE_NATIVE_LINK_test)
+  include("${CMAKE_CURRENT_LIST_DIR}/BLOCKCHANGE_roster.cmake")
+  # Generate the C++ registry from the exact same source as CTest.
+  set(bc_registry "// SPDX-License-Identifier: 0BSD\n#pragma once\nnamespace GLONASS::BLOCKCHANGE::PRECISION::ROSTER {\ninline constexpr const char* automatic_names[]={\n")
+  foreach(bc_name IN LISTS BLOCKCHANGE_AUTOMATIC_TARGETS)
+    string(APPEND bc_registry "  \"${bc_name}\",\n")
+  endforeach()
+  string(APPEND bc_registry "};\ninline constexpr const char* manual_name=\"${BLOCKCHANGE_MANUAL_TARGET}\";\n}\n")
+  file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/BLOCKCHANGE_roster_generated.hpp" CONTENT "${bc_registry}")
+  foreach(bc_target IN LISTS BLOCKCHANGE_AUTOMATIC_TARGETS)
     add_executable(${bc_target} tests/${bc_target}.cpp)
+    target_include_directories(${bc_target} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
     target_compile_features(${bc_target} PRIVATE cxx_std_20)
     set_target_properties(${bc_target} PROPERTIES
       CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
