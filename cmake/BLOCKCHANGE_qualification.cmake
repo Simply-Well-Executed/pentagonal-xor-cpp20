@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: 0BSD
 # Native MSVC only; no network, no filesystem-writing test invocation.
-if(MSVC AND WIN32 AND BUILD_TESTING)
+if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC" AND WIN32 AND BUILD_TESTING)
   add_library(blockchange_native STATIC
     native/BLOCKCHANGE_PAGEFILE_NATIVE.cpp
     native/BLOCKCHANGE_PAGEFILE_NATIVE_INSPECT.cpp
@@ -8,7 +8,8 @@ if(MSVC AND WIN32 AND BUILD_TESTING)
     native/BLOCKCHANGE_PAGEFILE_NATIVE_BATCH_INSPECT.cpp
     native/BLOCKCHANGE_THAIZARKEEPERS_OBSERVE.cpp
     native/BLOCKCHANGE_THAIZARKEEPERS_NATIVE_ARCHIVE.cpp
-    native/BLOCKCHANGE_PRECISION_NATIVE.cpp)
+    native/BLOCKCHANGE_PRECISION_NATIVE.cpp
+    native/SILVERLINE_BLOCKCHAIN_NATIVE.cpp)
   target_compile_features(blockchange_native PUBLIC cxx_std_20)
   set_target_properties(blockchange_native PROPERTIES
     CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
@@ -38,7 +39,8 @@ if(MSVC AND WIN32 AND BUILD_TESTING)
       CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
     add_dependencies(${bc_target} WATCHGUARD)
     if(bc_target STREQUAL "BLOCKCHANGE_PAGEFILE_NATIVE_LINK_test" OR
-       bc_target STREQUAL "BLOCKCHANGE_PRECISION_COLLECT_test")
+       bc_target STREQUAL "BLOCKCHANGE_PRECISION_COLLECT_test" OR
+       bc_target STREQUAL "SILVERLINE_BLOCKCHAIN_NATIVE_test")
       target_link_libraries(${bc_target} PRIVATE blockchange_native)
     endif()
     foreach(bc_pass IN ITEMS 01 02)
