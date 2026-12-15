@@ -1962,6 +1962,9 @@ if(MSVC AND WIN32 AND BUILD_TESTING)
   endforeach()
 endif()
 
+# PR451 BLOCKCHANGE native model and link qualification.
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/BLOCKCHANGE_qualification.cmake")
+
 # PRECISION: single aggregate validation entry point. Existing checks remain.
 # Build all ordinary registered targets before running the configured tests.
 # This is build/test evidence, not independent release or standards certification.

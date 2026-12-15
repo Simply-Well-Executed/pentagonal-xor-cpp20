@@ -1,0 +1,5 @@
+// SPDX-License-Identifier: 0BSD
+#pragma once
+#include "BLOCKCHANGE_PAGING.hpp"
+#include "BLOCKCHANGE_INTEGRITY.hpp"
+// BLOCKCHANGE = BITTPARING x BINDER x BOOK x MAGAZINE x BANKED.

@@ -224,3 +224,122 @@ target_compile_options(mpegd_test PRIVATE /O2 /W4 /permissive- /constexpr:steps1
 add_test(NAME MPEGd COMMAND mpegd_test)
 set_tests_properties(MPEGd PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
 add_dependencies(QEASER_QUALIFICATION mpegd_test)
+
+# INDEXTER logical time and typed prefix custody; native evidence HOLD.
+add_executable(indexter_test ../../tests/INDEXTER_test.cpp)
+set_target_properties(indexter_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(indexter_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+add_test(NAME INDEXTER COMMAND indexter_test)
+add_dependencies(QEASER_QUALIFICATION indexter_test)
+
+# RM704 regular event candidate, no native receipt yet.
+add_executable(suminstar_regular_test ../../tests/SUMINSTAR_REGULAR_test.cpp)
+set_target_properties(suminstar_regular_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(suminstar_regular_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+add_test(NAME SUMINSTAR_REGULAR COMMAND suminstar_regular_test)
+add_dependencies(QEASER_QUALIFICATION suminstar_regular_test)
+
+# VOLATILE single-owner RAM model; no concurrency or persistence qualification.
+add_executable(suminstar_volatile_test ../../tests/SUMINSTAR_VOLATILE_test.cpp)
+set_target_properties(suminstar_volatile_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(suminstar_volatile_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+add_test(NAME SUMINSTAR_VOLATILE COMMAND suminstar_volatile_test)
+add_dependencies(QEASER_QUALIFICATION suminstar_volatile_test)
+
+# INSPO reachability and nine-lane rollback regression; native HOLD.
+add_executable(suminstar_inspo_test ../../tests/SUMINSTAR_INSPO_test.cpp)
+set_target_properties(suminstar_inspo_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(suminstar_inspo_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+add_test(NAME SUMINSTAR_INSPO COMMAND suminstar_inspo_test)
+set_tests_properties(SUMINSTAR_INSPO PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+add_dependencies(QEASER_QUALIFICATION suminstar_inspo_test)
+
+# ZODIARA LOT03: native evidence HOLD.
+add_executable(zodiara_lot03_test ../../tests/ZODIARA_LOT03_test.cpp)
+set_target_properties(zodiara_lot03_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(zodiara_lot03_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+add_test(NAME ZODIARA_LOT03 COMMAND zodiara_lot03_test)
+add_dependencies(QEASER_QUALIFICATION zodiara_lot03_test)
+
+# ZODIARA LOT04: query execution and answer verification; native HOLD.
+add_executable(zodiara_lot04_test ../../tests/ZODIARA_LOT04_test.cpp)
+set_target_properties(zodiara_lot04_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(zodiara_lot04_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+add_test(NAME ZODIARA_LOT04 COMMAND zodiara_lot04_test)
+add_dependencies(QEASER_QUALIFICATION zodiara_lot04_test)
+
+# Uppercase I-Lstroke-I JOINER constellation; native evidence HOLD.
+add_executable(ili_joiner_test ../../tests/ILI_JOINER_test.cpp)
+set_target_properties(ili_joiner_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(ili_joiner_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+add_test(NAME ILI_JOINER COMMAND ili_joiner_test)
+add_dependencies(QEASER_QUALIFICATION ili_joiner_test)
+
+# ALLISEE FEARYAMID presentation and bounded binary objects; native HOLD.
+add_executable(allisee_test ../../tests/ALLISEE_test.cpp)
+set_target_properties(allisee_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(allisee_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+add_test(NAME ALLISEE COMMAND allisee_test)
+add_dependencies(QEASER_QUALIFICATION allisee_test)
+
+# LOT22 diagnostic mirror; no operational voting or native evidence.
+add_executable(allisee_mirror_test ../../tests/ALLISEE_BOOLEANSTAR_MIRROR_test.cpp)
+set_target_properties(allisee_mirror_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(allisee_mirror_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+add_test(NAME ALLISEE_BOOLEANSTAR_MIRROR COMMAND allisee_mirror_test)
+add_dependencies(QEASER_QUALIFICATION allisee_mirror_test)
+
+# LOT23 staged PAR repair, native evidence HOLD.
+add_executable(shadedledger_test ../../tests/SHADEDLEDGER_test.cpp)
+set_target_properties(shadedledger_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(shadedledger_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+add_test(NAME SHADEDLEDGER COMMAND shadedledger_test)
+add_dependencies(QEASER_QUALIFICATION shadedledger_test)
+
+# ONE LOT partition custody, native evidence HOLD.
+add_executable(silverline_one_lot_test ../../tests/SILVERLINE_ONE_LOT_test.cpp)
+set_target_properties(silverline_one_lot_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(silverline_one_lot_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+add_test(NAME SILVERLINE_ONE_LOT COMMAND silverline_one_lot_test)
+add_dependencies(QEASER_QUALIFICATION silverline_one_lot_test)
+
+# LOT21: mock sender only in CTest; native library has no automatic entry point.
+add_executable(allisee_lot21_test ../../tests/ALLISEE_LOT21_test.cpp)
+add_library(allisee_lot21_native STATIC ../../native/ALLISEE_LOT21_WAL.cpp ../../native/ALLISEE_WIN11_RAW.cpp)
+target_link_libraries(allisee_lot21_native PRIVATE Winspool)
+foreach(t IN ITEMS allisee_lot21_test allisee_lot21_native)
+  set_target_properties(${t} PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(${t} PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+endforeach()
+add_test(NAME ALLISEE_LOT21 COMMAND allisee_lot21_test)
+add_dependencies(QEASER_QUALIFICATION allisee_lot21_test allisee_lot21_native)
+
+add_executable(allisee_lot21_replica_test ../../tests/ALLISEE_LOT21_REPLICA_test.cpp)
+set_target_properties(allisee_lot21_replica_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(allisee_lot21_replica_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+add_test(NAME ALLISEE_LOT21_REPLICA COMMAND allisee_lot21_replica_test)
+add_dependencies(QEASER_QUALIFICATION allisee_lot21_replica_test)
+
+add_executable(allisee_lot21_replicated_store_test ../../tests/ALLISEE_LOT21_REPLICATED_STORE_test.cpp)
+set_target_properties(allisee_lot21_replicated_store_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(allisee_lot21_replicated_store_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+add_test(NAME ALLISEE_LOT21_REPLICATED_STORE COMMAND allisee_lot21_replicated_store_test)
+add_dependencies(QEASER_QUALIFICATION allisee_lot21_replicated_store_test)
+
+add_executable(allisee_lot21_recovery_view_test ../../tests/ALLISEE_LOT21_RECOVERY_VIEW_test.cpp)
+set_target_properties(allisee_lot21_recovery_view_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(allisee_lot21_recovery_view_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+add_test(NAME ALLISEE_LOT21_RECOVERY_VIEW COMMAND allisee_lot21_recovery_view_test)
+add_dependencies(QEASER_QUALIFICATION allisee_lot21_recovery_view_test)
+
+add_executable(allisee_qject_objects_test ../../tests/ALLISEE_QJECT_OBJECTS_test.cpp)
+set_target_properties(allisee_qject_objects_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(allisee_qject_objects_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+add_test(NAME ALLISEE_QJECT_OBJECTS COMMAND allisee_qject_objects_test)
+add_dependencies(QEASER_QUALIFICATION allisee_qject_objects_test)
+
+add_executable(science_object_test ../../tests/SCIENCE_OBJECT_test.cpp)
+set_target_properties(science_object_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(science_object_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+add_test(NAME SCIENCE_OBJECT COMMAND science_object_test)
+add_dependencies(QEASER_QUALIFICATION science_object_test)

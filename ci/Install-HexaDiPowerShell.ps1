@@ -1,43 +1,49 @@
 # SPDX-License-Identifier: 0BSD
-# Official PowerShell GitHub release bootstrap. Freeze toolchain for comparisons.
-# Authoritative digest is live PowerShell/PowerShell latest release metadata.
+# Offline admission of the existing frozen PowerShell archive pin.
+# The pin is inherited from the previous bootstrap, not newly authenticated.
 [CmdletBinding()]
-param([Parameter(Mandatory=$true)][string]$DestinationDirectory)
+param(
+ [Parameter(Mandatory=$true)][string]$DestinationDirectory,
+ [string]$ArchivePath=$env:HEXADI_PINNED_ARCHIVE
+)
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
-$dest=[IO.Path]::GetFullPath($DestinationDirectory)
-if([IO.Directory]::Exists($dest)){throw 'HEXADI_BOOT|HOLD|output_not_fresh'}
 if(-not $IsWindows){throw 'HEXADI_BOOT|HOLD|Windows_required'}
-$headers=@{
- Accept='application/vnd.github+json'
- 'X-GitHub-Api-Version'='2022-11-28'
- 'User-Agent'='swe-hexadi-official-pwsh'
-}
-if(-not [string]::IsNullOrWhiteSpace($env:GH_TOKEN)){
- $headers.Authorization='Bearer '+$env:GH_TOKEN
-}
-$release=Invoke-RestMethod -Uri 'https://api.github.com/repos/PowerShell/PowerShell/releases/latest' -Headers $headers
 $expectedVersion='7.7.0'
 $expectedDigest='7c74e03b20a75b59715847439d046a6214b1863ee79b187872980f139bb4a05f'
-if($release.tag_name -cne ('v'+$expectedVersion) -or $release.draft -or $release.prerelease){
- throw 'HEXADI_BOOT|HOLD|upstream_latest_version_changed_reaudit_required'
+if([string]::IsNullOrWhiteSpace($ArchivePath)){
+ throw 'HEXADI_BOOT|HOLD|offline_pinned_archive_not_staged'
 }
-$matches=@($release.assets|Where-Object {$_.name -ceq ('PowerShell-'+$expectedVersion+'-win-x64.zip')})
-if($matches.Count -ne 1 -or
-   $matches[0].digest -cne ('sha256:'+$expectedDigest) -or
-   $matches[0].browser_download_url -cne
-     ('https://github.com/PowerShell/PowerShell/releases/download/v'+$expectedVersion+
-      '/PowerShell-'+$expectedVersion+'-win-x64.zip')){
- throw 'HEXADI_BOOT|HOLD|official_release_digest_or_asset_mismatch'
+$source=[IO.Path]::GetFullPath($ArchivePath)
+$dest=[IO.Path]::GetFullPath($DestinationDirectory)
+# Only absolute local drive paths; no UNC or device paths.
+foreach($path in @($source,$dest)){
+ if($path -cnotmatch '^[A-Za-z]:[\\/]'){throw 'HEXADI_BOOT|HOLD|local_drive_required'}
+ $drive=[IO.DriveInfo]::new([IO.Path]::GetPathRoot($path))
+ if($drive.DriveType -ne [IO.DriveType]::Fixed){throw 'HEXADI_BOOT|HOLD|fixed_local_drive_required'}
+ $cursor=$path
+ while(-not [string]::IsNullOrEmpty($cursor)){
+  if([IO.File]::Exists($cursor) -or [IO.Directory]::Exists($cursor)){
+   if(([IO.File]::GetAttributes($cursor) -band [IO.FileAttributes]::ReparsePoint) -ne 0){
+    throw 'HEXADI_BOOT|HOLD|reparse_path_forbidden'
+   }
+  }
+  $parent=[IO.Path]::GetDirectoryName($cursor)
+  if($parent -ceq $cursor){break}
+  $cursor=$parent
+ }
 }
+if(-not [IO.File]::Exists($source)){throw 'HEXADI_BOOT|HOLD|offline_archive_missing'}
+if([IO.Directory]::Exists($dest) -or [IO.File]::Exists($dest)){throw 'HEXADI_BOOT|HOLD|output_not_fresh'}
+# Reject corrupt inputs before creating any output. Copy without overwrite,
+# then verify the staged bytes independently before extraction.
+$inputHash=(Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash.ToLowerInvariant()
+if($inputHash -cne $expectedDigest){throw 'HEXADI_BOOT|HOLD|offline_archive_sha256_mismatch'}
 [void][IO.Directory]::CreateDirectory($dest)
 $zip=Join-Path $dest 'official-powershell.zip'
-# Public release binary; never forward GitHub token to redirected asset hosts.
-Invoke-WebRequest -Uri $matches[0].browser_download_url -OutFile $zip -MaximumRedirection 5
+[IO.File]::Copy($source,$zip,$false)
 $actual=(Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
-if($actual -cne $expectedDigest){
- throw 'HEXADI_BOOT|HOLD|download_sha256_not_equal_to_GitHub_release'
-}
+if($actual -cne $expectedDigest){throw 'HEXADI_BOOT|HOLD|staged_archive_sha256_mismatch'}
 $install=Join-Path $dest 'extracted'
 Expand-Archive -LiteralPath $zip -DestinationPath $install
 $exe=Join-Path $install 'pwsh.exe'
@@ -48,4 +54,4 @@ if($LASTEXITCODE -ne 0 -or $observed.Count -ne 1 -or $observed[0] -cne $expected
 }
 Write-Host ('HEXADI_BOOT|PASS|TAG=v'+$expectedVersion+
  '|OFFICIAL_RELEASE_SHA256='+$actual+'|PROCESS_VERSION='+$observed[0]+
- '|FROZEN=YES|RELEASE=HOLD')
+ '|CUSTODY=OFFLINE_PINNED|FROZEN=YES|RELEASE=HOLD')
