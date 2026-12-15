@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "BOOK_METADATA_BINDER.hpp"
+#include "BACKCAP.hpp"
 namespace GLONASS::BOOK::ARCHIVE_BINDER {
 namespace K=::GLONASS::ORTICULA::BANKED;
 namespace M=::GLONASS::BOOK::METADATA_BINDER;
@@ -8,13 +9,14 @@ namespace P=::GLONASS::BOOK::PAYLOAD;
 namespace W=P::BINDER;
 namespace H=D::H;
 inline constexpr U SCHEMA=0x424142494e440001ULL;
-inline constexpr U HEADER=48;
+namespace BC=::GLONASS::ORTICULA::BACKCAP;
+inline constexpr U HEADER=BC::ARCHIVE_HEADER;
 // Caller owns storage and guarantees readable, immutable, non-overlapping
 // input/output ranges for each operation. No allocation or native I/O here.
 template<unsigned N> constexpr bool extent(U payload,U& out) noexcept {
- constexpr U base=HEADER+K::CAPACITY<N>::COMBINED;
- if(payload>~U(0)-base)return false;
- out=base+payload;return true;
+ BC::BYTES result{};
+ if(!BC::archive(K::CAPACITY<N>::MEMBERS,{payload},result))return false;
+ out=result.value;return true;
 }
 template<unsigned N> struct SCRATCH {
  M::FRAME<N> metadata{};
