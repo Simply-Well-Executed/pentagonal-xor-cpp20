@@ -6,9 +6,9 @@ enum class PRESENCE {MISSING,PRESENT,UNREADABLE};
 struct OBSERVED {PRESENCE state=PRESENCE::MISSING;WIRE wire{};};
 enum class RECOVERY {HOLD,RECONCILE,CONTENT_VERIFIED,CONTRADICTED};
 constexpr RECOVERY recover(const RECORD& expected,const OBSERVED& intent,
- const OBSERVED& commit,const F::FRAME* data,U cap) noexcept {
+ const OBSERVED& commit,const F::FRAME* data) noexcept {
  if(expected.kind!=KIND::INTENT||!valid_record(expected)||
- !W::within(expected.page.offset,W::PAGE_BYTES,cap))return RECOVERY::CONTRADICTED;
+ !W::within(expected.page.offset,W::PAGE_BYTES))return RECOVERY::CONTRADICTED;
  if(intent.state==PRESENCE::UNREADABLE||commit.state==PRESENCE::UNREADABLE)return RECOVERY::HOLD;
  if(intent.state==PRESENCE::MISSING)return commit.state==PRESENCE::MISSING?RECOVERY::HOLD:RECOVERY::CONTRADICTED;
  RECORD a{},b{};
@@ -24,12 +24,12 @@ constexpr RECOVERY recover(const RECORD& expected,const OBSERVED& intent,
  return RECOVERY::CONTENT_VERIFIED;
 }
 constexpr U verified_prefix(const RECORD* e,const OBSERVED* i,const OBSERVED* c,
- const F::FRAME* data,U count,U cap) noexcept {
+ const F::FRAME* data,U count) noexcept {
  if(!e||!i||!c||!data)return 0;
  U n=0;
  for(;n<count;++n){
   if(n&&(e[n-1].sequence==~U(0)||e[n].sequence!=e[n-1].sequence+1))break;
-  if(recover(e[n],i[n],c[n],data+n,cap)!=RECOVERY::CONTENT_VERIFIED)break;
+  if(recover(e[n],i[n],c[n],data+n)!=RECOVERY::CONTENT_VERIFIED)break;
  }
  return n;
 }
