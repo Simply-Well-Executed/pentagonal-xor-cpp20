@@ -19,12 +19,12 @@ constexpr bool same(KEY a,KEY b) noexcept {
 struct POLICY {MODE mode=MODE::OFF;U protocol{},clock_source{};};
 struct STAMP {KEY key{};U protocol{},clock_source{};T::CLOCK clock{};bool present=false;};
 struct REPORT {STATUS status=STATUS::HOLD;STAMP stamp{};B::RESULT five{},seven{};};
-// XX reverses P order; XY exchanges the outer P pair and the inner P pair.
+// XX reverses P order; XY swaps P1/P2 and P4/P5, leaving P3 fixed.
 // Q witnesses retain their own coordinates. These are proposed reversible
 // presentation permutations, not alterations of the meaning of the gates.
 constexpr unsigned coordinate(FOLD f,unsigned i) noexcept {
  if(i>=5)return i;
- return f==FOLD::XX?4-i:(i==0?4:i==4?0:i==1?3:i==3?1:2);
+ return f==FOLD::XX?4-i:(i==0?1:i==1?0:i==3?4:i==4?3:2);
 }
 constexpr bool fold(FOLD f,const WITNESS (&source)[7],WITNESS (&out)[7]) noexcept {
  if(f!=FOLD::XX&&f!=FOLD::XY)return false;
@@ -33,6 +33,7 @@ constexpr bool fold(FOLD f,const WITNESS (&source)[7],WITNESS (&out)[7]) noexcep
  for(unsigned i=0;i<7;++i)out[i]=temp[i];return true;
 }
 constexpr B::RESULT combine(const WITNESS (&w)[7],unsigned n) noexcept {
+ if(n>7)return {B::STATUS::INVALID,false};
  B::STEP steps[7]{};bool rejected=false;
  for(unsigned i=0;i<n;++i){
   steps[i]={B::OP::AND,w[i].value,w[i].present};
