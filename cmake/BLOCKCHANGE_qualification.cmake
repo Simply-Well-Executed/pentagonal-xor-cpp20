@@ -13,6 +13,14 @@ if(MSVC AND WIN32 AND BUILD_TESTING)
     CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
   target_link_libraries(blockchange_native PRIVATE kernel32)
   add_dependencies(blockchange_native WATCHGUARD)
+  # Explicit operator-run disk fixture: build only, never automatic CTest.
+  add_executable(BLOCKCHANGE_THAIZARKEEPERS_DISK_test
+    tests/BLOCKCHANGE_THAIZARKEEPERS_DISK_test.cpp)
+  target_compile_features(BLOCKCHANGE_THAIZARKEEPERS_DISK_test PRIVATE cxx_std_20)
+  set_target_properties(BLOCKCHANGE_THAIZARKEEPERS_DISK_test PROPERTIES
+    CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_link_libraries(BLOCKCHANGE_THAIZARKEEPERS_DISK_test PRIVATE blockchange_native)
+  add_dependencies(BLOCKCHANGE_THAIZARKEEPERS_DISK_test WATCHGUARD)
   foreach(bc_target IN ITEMS CGMPX_test BITTPARING_test BITTPARING_BINDER_test
       BLOCKCHANGE_test BLOCKCHANGE_PAGEFILE_test BLOCKCHANGE_PAGEFILE_ALLOCATOR_test
       BLOCKCHANGE_PAGEFILE_WRITEBACK_test BLOCKCHANGE_PAGEFILE_QUARANTINE_test
