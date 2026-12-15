@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "BOOK_PAYLOAD.hpp"
+#include "BANKED.hpp"
 namespace GLONASS::BOOK::PAYLOAD::WIRE {
 inline constexpr U SCHEMA=0x4250574952450001ULL;
 // Manifest only: BOOK v1 metadata is supplied separately, never inferred.
 // LE64 schema, count, metadata digest, then canonical compartment records.
 template<unsigned N> struct FRAME {
- static_assert(N<=4095);
- static constexpr U SIZE=48+80*U(N+1);
+ static constexpr U SIZE=::GLONASS::ORTICULA::BANKED::CAPACITY<N>::MANIFEST;
  H::Byte bytes[SIZE]{};
 };
 constexpr void put(H::Byte* p,U& at,U v) noexcept {
