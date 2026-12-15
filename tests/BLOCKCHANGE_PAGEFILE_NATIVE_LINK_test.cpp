@@ -2,6 +2,7 @@
 #include "../shared/BLOCKCHANGE_PAGEFILE_NATIVE_INSPECT.hpp"
 #include "../shared/BLOCKCHANGE_PAGEFILE_NATIVE_BATCH_INSPECT.hpp"
 #include "../shared/BLOCKCHANGE_THAIZARKEEPERS_NATIVE_ARCHIVE.hpp"
+#include "../shared/BLOCKCHANGE_PRECISION_NATIVE.hpp"
 namespace C=GLONASS::BLOCKCHANGE;
 namespace P=C::PAGEFILE;
 namespace N=P::NATIVE;
@@ -21,5 +22,11 @@ int main(){
  if(S::observe_native(nullptr,q,batch,o)!=C::STATUS::CONTRADICTED)return 6;
  if(A::publish_new(nullptr,o)!=A::PUBLICATION::INVALID)return 7;
  if(A::read_existing(nullptr,q,o)!=A::PUBLICATION::INVALID)return 8;
+ namespace Q=C::PRECISION;
+ Q::RECEIPT receipt{};
+ Q::H::Digest digest{};
+ if(Q::NATIVE::publish(nullptr,receipt)!=Q::NATIVE::IO::INVALID)return 9;
+ if(Q::NATIVE::retrieve(nullptr,receipt.context,receipt.slot,receipt)!=Q::NATIVE::IO::INVALID)return 10;
+ if(Q::NATIVE::hash_file(nullptr,digest)!=Q::NATIVE::IO::INVALID)return 11;
  return N::REOPEN_WRITE_AUTHORIZED||P::EVICTION_AUTHORIZED?5:0;
 }
