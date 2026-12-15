@@ -144,8 +144,32 @@ if($Lane -ceq 'All' -or $Lane -ceq 'TriDecaDi'){
 if($Lane -ceq 'All' -or $Lane -ceq 'OctaDi'){
  $beforeCount=$items.Count
  try {
-# Native CTest receipts must be obtained separately; do not promote retirement.
-Record 'OctaDi' 'HOLD' 'NATIVE_CPP20' (Hash (Join-Path $root 'octadi/G_SHARP.hpp')) 'NOT_BUNDLED' 'native_CTest_evidence_required'
+# Execute the native qualification in fresh external custody. Never accept
+# an existing receipt or promote a source-only migration.
+$octaOut=Join-Path $out 'octa-native'
+$octaSource=Join-Path $root 'octadi/G_SHARP.hpp'
+$octaBefore=Hash $octaSource
+& (Join-Path $root 'ci/Invoke-OctaDiNativeQualification.ps1') -RepositoryRoot $root -EvidenceDirectory $octaOut
+$octaReceipt=Join-Path $octaOut 'octadi-native.tsv'
+$octaBinary=Join-Path $octaOut 'build/Release/octadi_native_test.exe'
+if(-not [IO.File]::Exists($octaReceipt) -or -not [IO.File]::Exists($octaBinary) -or (Hash $octaSource) -cne $octaBefore){
+ throw 'OCTADI|HOLD|fresh_receipt_or_source_custody_missing'
+}
+$octaRows=@([IO.File]::ReadAllLines($octaReceipt))
+if($octaRows.Count -ne 11 -or $octaRows[0] -cne ('schema'+[char]9+'OCTADI-NATIVE-001') -or
+ $octaRows[2] -cne ('binary_sha256'+[char]9+(Hash $octaBinary)) -or
+ $octaRows[3] -cne ('ctest_sha256'+[char]9+(Hash (Join-Path $octaOut 'ctest.log'))) -or
+ $octaRows[4] -cne ('result'+[char]9+'PASS') -or
+ $octaRows[5] -cne ('release'+[char]9+'HOLD')){
+ throw 'OCTADI|HOLD|receipt_mismatch'
+}
+$octaFiles=@('octadi/G_SHARP.hpp','octadi/CMakeLists.txt','tests/OCTADI_NATIVE_test.cpp','ci/Invoke-OctaDiNativeQualification.ps1','ci/Assert-ExternalEvidencePath.ps1')
+for($i=0;$i -lt $octaFiles.Count;$i++){
+ if($octaRows[6+$i] -cne ($octaFiles[$i]+[char]9+(Hash (Join-Path $root $octaFiles[$i])))){
+  throw 'OCTADI|HOLD|receipt_source_mismatch'
+ }
+}
+Record 'OctaDi' 'PASS' 'MSVC_CPP20_CMAKE_3.30.0' $octaBefore (Hash $octaBinary) ('native_CTest_receipt_sha256='+(Hash $octaReceipt))
  }catch{
   Write-Host 'LADDERDI|OctaDi|HOLD|lane_exception'
   if($items.Count -eq $beforeCount){Record 'OctaDi' 'HOLD' 'LANE_EXCEPTION' 'NONE' 'NONE' 'see_native_diagnostics'}else{throw}
