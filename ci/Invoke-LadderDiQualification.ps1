@@ -214,16 +214,72 @@ if($null -eq $masm -or $null -eq $cl -or -not [IO.File]::Exists($cpp)){
  }
 }
 if($Lane -ceq 'All' -or $Lane -ceq 'DoDecaDi'){
- # No executable lookup, invocation, download or foreign compiler fallback.
- $legacy=Join-Path $root 'dodecadi/DoDecaDi.pl'
- $digest=if([IO.File]::Exists($legacy)){Hash $legacy}else{'HISTORICAL_SOURCE_NOT_IN_ACTIVE_TREE'}
- Record 'DoDecaDi' 'HOLD' 'NATIVE_CPP20_MIGRATION_REQUIRED' $digest 'NOT_EXECUTED' 'foreign_dispatch_disabled_native_source_and_CTest_receipts_required'
+ $beforeCount=$items.Count
+ try {
+# Execute the native qualification in fresh external custody. Never accept
+# an existing receipt or promote a source-only migration.
+$dodecaOut=Join-Path $out 'dodeca-native'
+$dodecaSource=Join-Path $root 'dodecadi/DODECADI_NATIVE.hpp'
+$dodecaBefore=Hash $dodecaSource
+& (Join-Path $root 'ci/Invoke-DoDecaDiNativeQualification.ps1') -RepositoryRoot $root -EvidenceDirectory $dodecaOut
+$dodecaReceipt=Join-Path $dodecaOut 'dodecadi-native.tsv'
+$dodecaBinary=Join-Path $dodecaOut 'build/Release/dodecadi_native_test.exe'
+if(-not [IO.File]::Exists($dodecaReceipt) -or -not [IO.File]::Exists($dodecaBinary) -or (Hash $dodecaSource) -cne $dodecaBefore){
+ throw 'DODECADI|HOLD|fresh_receipt_or_source_custody_missing'
+}
+$dodecaRows=@([IO.File]::ReadAllLines($dodecaReceipt))
+if($dodecaRows.Count -ne 12 -or $dodecaRows[0] -cne ('schema'+[char]9+'DODECADI-NATIVE-001') -or
+ $dodecaRows[2] -cne ('binary_sha256'+[char]9+(Hash $dodecaBinary)) -or
+ $dodecaRows[3] -cne ('ctest_sha256'+[char]9+(Hash (Join-Path $dodecaOut 'ctest.log'))) -or
+ $dodecaRows[4] -cne ('result'+[char]9+'PASS') -or
+ $dodecaRows[5] -cne ('release'+[char]9+'HOLD')){
+ throw 'DODECADI|HOLD|receipt_mismatch'
+}
+$dodecaFiles=@('dodecadi/DODECADI_NATIVE.hpp','dodecadi/DoDecaDi.pl','dodecadi/CMakeLists.txt','tests/DODECADI_NATIVE_test.cpp','ci/Invoke-DoDecaDiNativeQualification.ps1','ci/Assert-ExternalEvidencePath.ps1')
+for($i=0;$i -lt $dodecaFiles.Count;$i++){
+ if($dodecaRows[6+$i] -cne ($dodecaFiles[$i]+[char]9+(Hash (Join-Path $root $dodecaFiles[$i])))){
+  throw 'DODECADI|HOLD|receipt_source_mismatch'
+ }
+}
+Record 'DoDecaDi' 'PASS' 'MSVC_CPP20_CMAKE_3.30.0' $dodecaBefore (Hash $dodecaBinary) ('native_CTest_receipt_sha256='+(Hash $dodecaReceipt))
+ }catch{
+  Write-Host 'LADDERDI|DoDecaDi|HOLD|lane_exception'
+  if($items.Count -eq $beforeCount){Record 'DoDecaDi' 'HOLD' 'LANE_EXCEPTION' 'NONE' 'NONE' 'see_native_diagnostics'}else{throw}
+ }
 }
 if($Lane -ceq 'All' -or $Lane -ceq 'TriDecaDi'){
- # No executable lookup, invocation, download or foreign compiler fallback.
- $legacy=Join-Path $root 'tridecadi/TriDecaDi.ml'
- $digest=if([IO.File]::Exists($legacy)){Hash $legacy}else{'HISTORICAL_SOURCE_NOT_IN_ACTIVE_TREE'}
- Record 'TriDecaDi' 'HOLD' 'NATIVE_CPP20_MIGRATION_REQUIRED' $digest 'NOT_EXECUTED' 'foreign_dispatch_disabled_native_source_and_CTest_receipts_required'
+ $beforeCount=$items.Count
+ try {
+# Execute the native qualification in fresh external custody. Never accept
+# an existing receipt or promote a source-only migration.
+$tridecaOut=Join-Path $out 'trideca-native'
+$tridecaSource=Join-Path $root 'tridecadi/TRIDECADI_NATIVE.hpp'
+$tridecaBefore=Hash $tridecaSource
+& (Join-Path $root 'ci/Invoke-TriDecaDiNativeQualification.ps1') -RepositoryRoot $root -EvidenceDirectory $tridecaOut
+$tridecaReceipt=Join-Path $tridecaOut 'tridecadi-native.tsv'
+$tridecaBinary=Join-Path $tridecaOut 'build/Release/tridecadi_native_test.exe'
+if(-not [IO.File]::Exists($tridecaReceipt) -or -not [IO.File]::Exists($tridecaBinary) -or (Hash $tridecaSource) -cne $tridecaBefore){
+ throw 'TRIDECADI|HOLD|fresh_receipt_or_source_custody_missing'
+}
+$tridecaRows=@([IO.File]::ReadAllLines($tridecaReceipt))
+if($tridecaRows.Count -ne 12 -or $tridecaRows[0] -cne ('schema'+[char]9+'TRIDECADI-NATIVE-001') -or
+ $tridecaRows[2] -cne ('binary_sha256'+[char]9+(Hash $tridecaBinary)) -or
+ $tridecaRows[3] -cne ('ctest_sha256'+[char]9+(Hash (Join-Path $tridecaOut 'ctest.log'))) -or
+ $tridecaRows[4] -cne ('result'+[char]9+'PASS') -or
+ $tridecaRows[5] -cne ('release'+[char]9+'HOLD')){
+ throw 'TRIDECADI|HOLD|receipt_mismatch'
+}
+$tridecaFiles=@('tridecadi/TRIDECADI_NATIVE.hpp','tridecadi/TriDecaDi.ml','tridecadi/CMakeLists.txt','tests/TRIDECADI_NATIVE_test.cpp','ci/Invoke-TriDecaDiNativeQualification.ps1','ci/Assert-ExternalEvidencePath.ps1')
+for($i=0;$i -lt $tridecaFiles.Count;$i++){
+ if($tridecaRows[6+$i] -cne ($tridecaFiles[$i]+[char]9+(Hash (Join-Path $root $tridecaFiles[$i])))){
+  throw 'TRIDECADI|HOLD|receipt_source_mismatch'
+ }
+}
+Record 'TriDecaDi' 'PASS' 'MSVC_CPP20_CMAKE_3.30.0' $tridecaBefore (Hash $tridecaBinary) ('native_CTest_receipt_sha256='+(Hash $tridecaReceipt))
+ }catch{
+  Write-Host 'LADDERDI|TriDecaDi|HOLD|lane_exception'
+  if($items.Count -eq $beforeCount){Record 'TriDecaDi' 'HOLD' 'LANE_EXCEPTION' 'NONE' 'NONE' 'see_native_diagnostics'}else{throw}
+ }
 }
 if($Lane -ceq 'All' -or $Lane -ceq 'OctaDi'){
  $beforeCount=$items.Count
