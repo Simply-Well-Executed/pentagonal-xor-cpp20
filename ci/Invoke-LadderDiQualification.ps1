@@ -105,16 +105,72 @@ Record 'NonaDi' $(if($nonRun.Exit -eq 0){'PASS'}else{'HOLD'}) 'SELF_EXCLUDE' (Ha
  }
 }
 if($Lane -ceq 'All' -or $Lane -ceq 'EnneaDi'){
- # No executable lookup, invocation, download or foreign compiler fallback.
- $legacy=Join-Path $root 'enneadi/EnneaDi.rs'
- $digest=if([IO.File]::Exists($legacy)){Hash $legacy}else{'HISTORICAL_SOURCE_NOT_IN_ACTIVE_TREE'}
- Record 'EnneaDi' 'HOLD' 'NATIVE_CPP20_MIGRATION_REQUIRED' $digest 'NOT_EXECUTED' 'foreign_dispatch_disabled_native_source_and_CTest_receipts_required'
+ $beforeCount=$items.Count
+ try {
+# Execute the native qualification in fresh external custody. Never accept
+# an existing receipt or promote a source-only migration.
+$enneaOut=Join-Path $out 'ennea-native'
+$enneaSource=Join-Path $root 'enneadi/ENNEADI_NATIVE.hpp'
+$enneaBefore=Hash $enneaSource
+& (Join-Path $root 'ci/Invoke-EnneaDiNativeQualification.ps1') -RepositoryRoot $root -EvidenceDirectory $enneaOut
+$enneaReceipt=Join-Path $enneaOut 'enneadi-native.tsv'
+$enneaBinary=Join-Path $enneaOut 'build/Release/enneadi_native_test.exe'
+if(-not [IO.File]::Exists($enneaReceipt) -or -not [IO.File]::Exists($enneaBinary) -or (Hash $enneaSource) -cne $enneaBefore){
+ throw 'ENNEADI|HOLD|fresh_receipt_or_source_custody_missing'
+}
+$enneaRows=@([IO.File]::ReadAllLines($enneaReceipt))
+if($enneaRows.Count -ne 12 -or $enneaRows[0] -cne ('schema'+[char]9+'ENNEADI-NATIVE-001') -or
+ $enneaRows[2] -cne ('binary_sha256'+[char]9+(Hash $enneaBinary)) -or
+ $enneaRows[3] -cne ('ctest_sha256'+[char]9+(Hash (Join-Path $enneaOut 'ctest.log'))) -or
+ $enneaRows[4] -cne ('result'+[char]9+'PASS') -or
+ $enneaRows[5] -cne ('release'+[char]9+'HOLD')){
+ throw 'ENNEADI|HOLD|receipt_mismatch'
+}
+$enneaFiles=@('enneadi/ENNEADI_NATIVE.hpp','enneadi/EnneaDi.rs','enneadi/CMakeLists.txt','tests/ENNEADI_NATIVE_test.cpp','ci/Invoke-EnneaDiNativeQualification.ps1','ci/Assert-ExternalEvidencePath.ps1')
+for($i=0;$i -lt $enneaFiles.Count;$i++){
+ if($enneaRows[6+$i] -cne ($enneaFiles[$i]+[char]9+(Hash (Join-Path $root $enneaFiles[$i])))){
+  throw 'ENNEADI|HOLD|receipt_source_mismatch'
+ }
+}
+Record 'EnneaDi' 'PASS' 'MSVC_CPP20_CMAKE_3.30.0' $enneaBefore (Hash $enneaBinary) ('native_CTest_receipt_sha256='+(Hash $enneaReceipt))
+ }catch{
+  Write-Host 'LADDERDI|EnneaDi|HOLD|lane_exception'
+  if($items.Count -eq $beforeCount){Record 'EnneaDi' 'HOLD' 'LANE_EXCEPTION' 'NONE' 'NONE' 'see_native_diagnostics'}else{throw}
+ }
 }
 if($Lane -ceq 'All' -or $Lane -ceq 'DecaDi'){
- # No executable lookup, invocation, download or foreign compiler fallback.
- $legacy=Join-Path $root 'decadi/DecaDi.go'
- $digest=if([IO.File]::Exists($legacy)){Hash $legacy}else{'HISTORICAL_SOURCE_NOT_IN_ACTIVE_TREE'}
- Record 'DecaDi' 'HOLD' 'NATIVE_CPP20_MIGRATION_REQUIRED' $digest 'NOT_EXECUTED' 'foreign_dispatch_disabled_native_source_and_CTest_receipts_required'
+ $beforeCount=$items.Count
+ try {
+# Execute the native qualification in fresh external custody. Never accept
+# an existing receipt or promote a source-only migration.
+$decaOut=Join-Path $out 'deca-native'
+$decaSource=Join-Path $root 'decadi/DECADI_NATIVE.hpp'
+$decaBefore=Hash $decaSource
+& (Join-Path $root 'ci/Invoke-DecaDiNativeQualification.ps1') -RepositoryRoot $root -EvidenceDirectory $decaOut
+$decaReceipt=Join-Path $decaOut 'decadi-native.tsv'
+$decaBinary=Join-Path $decaOut 'build/Release/decadi_native_test.exe'
+if(-not [IO.File]::Exists($decaReceipt) -or -not [IO.File]::Exists($decaBinary) -or (Hash $decaSource) -cne $decaBefore){
+ throw 'DECADI|HOLD|fresh_receipt_or_source_custody_missing'
+}
+$decaRows=@([IO.File]::ReadAllLines($decaReceipt))
+if($decaRows.Count -ne 12 -or $decaRows[0] -cne ('schema'+[char]9+'DECADI-NATIVE-001') -or
+ $decaRows[2] -cne ('binary_sha256'+[char]9+(Hash $decaBinary)) -or
+ $decaRows[3] -cne ('ctest_sha256'+[char]9+(Hash (Join-Path $decaOut 'ctest.log'))) -or
+ $decaRows[4] -cne ('result'+[char]9+'PASS') -or
+ $decaRows[5] -cne ('release'+[char]9+'HOLD')){
+ throw 'DECADI|HOLD|receipt_mismatch'
+}
+$decaFiles=@('decadi/DECADI_NATIVE.hpp','decadi/DecaDi.go','decadi/CMakeLists.txt','tests/DECADI_NATIVE_test.cpp','ci/Invoke-DecaDiNativeQualification.ps1','ci/Assert-ExternalEvidencePath.ps1')
+for($i=0;$i -lt $decaFiles.Count;$i++){
+ if($decaRows[6+$i] -cne ($decaFiles[$i]+[char]9+(Hash (Join-Path $root $decaFiles[$i])))){
+  throw 'DECADI|HOLD|receipt_source_mismatch'
+ }
+}
+Record 'DecaDi' 'PASS' 'MSVC_CPP20_CMAKE_3.30.0' $decaBefore (Hash $decaBinary) ('native_CTest_receipt_sha256='+(Hash $decaReceipt))
+ }catch{
+  Write-Host 'LADDERDI|DecaDi|HOLD|lane_exception'
+  if($items.Count -eq $beforeCount){Record 'DecaDi' 'HOLD' 'LANE_EXCEPTION' 'NONE' 'NONE' 'see_native_diagnostics'}else{throw}
+ }
 }
 if($Lane -ceq 'All' -or $Lane -ceq 'UnDecaDi'){
  $beforeCount=$items.Count
