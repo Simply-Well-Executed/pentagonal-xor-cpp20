@@ -8,8 +8,7 @@ enum class KIND:U {INTENT=1,COMMIT=2};
 struct RECORD {KIND kind{};U sequence{};PAGE page{};};
 struct WIRE {F::Byte bytes[SIZE]{};};
 constexpr bool valid_record(const RECORD& r) noexcept {
- return r.sequence&&valid(r.page)&&r.page.offset%W::PAGE_BYTES==0&&
- r.page.offset<=~U(0)-W::PAGE_BYTES&&
+ return r.sequence&&valid(r.page)&&W::within(r.page.offset,W::PAGE_BYTES)&&
  (r.kind==KIND::INTENT||r.kind==KIND::COMMIT);
 }
 constexpr bool matches(const RECORD& a,const RECORD& b) noexcept {
