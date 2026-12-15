@@ -45,5 +45,5 @@ constexpr U replay(ALLOCATOR& alloc,const RECORD* e,const OBSERVED* i,
  }
  return n;
 }
-inline constexpr bool RELEASE_HOLD=true;
+// RELEASE_HOLD is declared once in BLOCKCHANGE_PAGEFILE.hpp.
 }
