@@ -22,3 +22,13 @@ add_executable(dekatongue_custody_test ../tests/DEKATONGUE_CUSTODY_test.cpp)
 set_target_properties(dekatongue_custody_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
 target_compile_options(dekatongue_custody_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
 add_test(NAME DEKATONGUE_CUSTODY COMMAND dekatongue_custody_test)
+
+# Explicit opt-in: operator supplies a fresh external evidence directory.
+# No automatic cleanup; interrupted and complete artifacts remain retained.
+set(DEKATONGUE_FILESYSTEM_EVIDENCE "" CACHE PATH "Fresh external native filesystem fixture directory")
+add_executable(dekatongue_windows_test ../tests/DEKATONGUE_WINDOWS_test.cpp)
+set_target_properties(dekatongue_windows_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(dekatongue_windows_test PRIVATE /O2 /W4 /permissive- /constexpr:steps10000000)
+if(NOT DEKATONGUE_FILESYSTEM_EVIDENCE STREQUAL "")
+  add_test(NAME DEKATONGUE_WINDOWS COMMAND dekatongue_windows_test "${DEKATONGUE_FILESYSTEM_EVIDENCE}")
+endif()
