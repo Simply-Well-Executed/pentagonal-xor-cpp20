@@ -37,7 +37,8 @@ if(MSVC AND WIN32 AND BUILD_TESTING)
     set_target_properties(${bc_target} PROPERTIES
       CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
     add_dependencies(${bc_target} WATCHGUARD)
-    if(bc_target STREQUAL "BLOCKCHANGE_PAGEFILE_NATIVE_LINK_test")
+    if(bc_target STREQUAL "BLOCKCHANGE_PAGEFILE_NATIVE_LINK_test" OR
+       bc_target STREQUAL "BLOCKCHANGE_PRECISION_COLLECT_test")
       target_link_libraries(${bc_target} PRIVATE blockchange_native)
     endif()
     foreach(bc_pass IN ITEMS 01 02)
