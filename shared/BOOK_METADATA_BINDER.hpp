@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "BOOK_PAYLOAD_BINDER.hpp"
+#include "BANKED.hpp"
 namespace GLONASS::BOOK::METADATA_BINDER {
 namespace W=::GLONASS::BOOK::PAYLOAD::BINDER;
 namespace H=D::H;
@@ -8,8 +9,7 @@ inline constexpr U SCHEMA=0x424d42494e440001ULL;
 // Fixed canonical projection: inactive timestamp/evidence fields are zero.
 // No native padding; complete BOOK only. External v1 seal required on decode.
 template<unsigned N> struct FRAME {
- static_assert(N<=4095);
- static constexpr U SIZE=56+272*U(N+1);
+ static constexpr U SIZE=::GLONASS::ORTICULA::BANKED::CAPACITY<N>::METADATA;
  H::Byte bytes[SIZE]{};
 };
 template<unsigned N> constexpr bool encode(const OBJECT<N>& b,FRAME<N>& out) noexcept {
