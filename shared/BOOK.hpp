@@ -1,17 +1,18 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
-#include "PARTITION_OBJECT.hpp"
+#include "COMPARTMENT.hpp"
 #include "DIMEPIECE.hpp"
 namespace GLONASS::BOOK {
 namespace P=::GLONASS::PARTITION::OBJECTS;
 namespace T=::GLONASS::TIMETHARVING;
 namespace D=::GLONASS::DIMEPIECE;
+namespace C=::GLONASS::COMPARTMENT;
 using U=T::U;
 enum class LEVEL { NONE,TIMETHARVING,DIMEPIECE };
 enum class STATUS { HOLD,READY,CONTRADICTED };
 struct PAGE {
  U member{};
- T::KEY datum{};
+ C::KEY datum{}; // Legacy field spelling; canonical designation COMPARTMENT.
  LEVEL level{};
  T::STAMP stamp{};
  D::RECORD evidence{};
@@ -33,7 +34,7 @@ template<unsigned N> constexpr bool open(const P::OBJECT<N>& group,U ledger,OBJE
 // Each page binds to an original member, not the page's presentation order.
 // Optional timestamps never substitute for required custody or accounting evidence.
 // No mutation on failure; a DIMEPIECE must pass all ten checks.
-template<unsigned N> constexpr STATUS append(OBJECT<N>& b,LEVEL level,T::KEY key,
+template<unsigned N> constexpr STATUS append(OBJECT<N>& b,LEVEL level,C::KEY key,
  T::POLICY policy,T::FOLD fold,const T::WITNESS (&w)[7],const T::T::CLOCK* clock,
  const D::RECORD* evidence,const D::H::Byte* bytes,U extent,bool payload_available,
  const D::H::Digest* independent_seal) noexcept {
