@@ -37,5 +37,21 @@ constexpr bool reconcile(const BATCH_SCAN& scan,const ROW* rows,U count,
  if(scan.result(complete)==SCAN::CONSISTENT&&l.account.accepted!=count)return false;
  out=l;return true;
 }
+// Canonical projection from scanner-derived row outcomes. The caller cannot
+// supply a classification independently of the observation.
+constexpr Q::CLASS classify(ROW_STATE state) noexcept {
+ switch(state){
+ case ROW_STATE::VERIFIED:return Q::CLASS::ACCEPTED;
+ case ROW_STATE::UNRESOLVED:return Q::CLASS::QUAGMIRE;
+ case ROW_STATE::CONTRADICTED:return Q::CLASS::QUANDRY;
+ default:return Q::CLASS::QUARENTINE;
+ }
+}
+constexpr bool derive(const BATCH_SCAN& scan,bool complete,LEDGER& out) noexcept {
+ if(scan.seen>NATIVE::BATCH_LIMIT)return false;
+ ROW rows[NATIVE::BATCH_LIMIT]{};
+ for(U j=0;j<scan.seen;++j)rows[j]={j+1,classify(scan.rows[j])};
+ return reconcile(scan,rows,scan.seen,complete,out);
+}
 inline constexpr bool RELEASE_HOLD=true;
 }
