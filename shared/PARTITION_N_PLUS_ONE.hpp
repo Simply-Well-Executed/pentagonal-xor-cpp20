@@ -4,6 +4,7 @@
 #include "BOOLEANSTAR.hpp"
 namespace GLONASS::PARTITION::N_PLUS_ONE {
 namespace B=::swe::geometry::booleanstar;
+using U=::GLONASS::PARTITION::U;
 template<unsigned N> struct MAP {
  static_assert(N<=4095);
  U extent{};
