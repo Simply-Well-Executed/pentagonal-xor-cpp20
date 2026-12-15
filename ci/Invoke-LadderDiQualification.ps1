@@ -89,6 +89,8 @@ for($i=0;$i -lt $heptaFiles.Count;$i++){
 Record 'HeptaDi' 'PASS' 'MSVC_CPP20_CMAKE_3.30.0' $heptaBefore (Hash $heptaBinary) ('native_CTest_receipt_sha256='+(Hash $heptaReceipt))
  }catch{
   Write-Host 'LADDERDI|HeptaDi|HOLD|lane_exception'
+  # Retain the exception separately; do not change the HOLD receipt contract.
+  Write-Host ('LADDERDI|HeptaDi|DIAGNOSTIC|'+$_.Exception.GetType().FullName+'|'+($_.Exception.Message -replace '[\r\n]',' '))
   if($items.Count -eq $beforeCount){Record 'HeptaDi' 'HOLD' 'LANE_EXCEPTION' 'NONE' 'NONE' 'see_native_diagnostics'}else{throw}
  }
 }
@@ -101,6 +103,8 @@ $nonRun=Run 'nona-self-exclude' (Get-Command pwsh).Source @('-NoLogo','-NoProfil
 Record 'NonaDi' $(if($nonRun.Exit -eq 0){'PASS'}else{'HOLD'}) 'SELF_EXCLUDE' (Hash $non) 'NOT_EXECUTED' ('active_node_candidate_exit='+$nonRun.Exit)
  }catch{
   Write-Host 'LADDERDI|NonaDi|HOLD|lane_exception'
+  # Retain the exception separately; do not change the HOLD receipt contract.
+  Write-Host ('LADDERDI|NonaDi|DIAGNOSTIC|'+$_.Exception.GetType().FullName+'|'+($_.Exception.Message -replace '[\r\n]',' '))
   if($items.Count -eq $beforeCount){Record 'NonaDi' 'HOLD' 'LANE_EXCEPTION' 'NONE' 'NONE' 'see_native_diagnostics'}else{throw}
  }
 }
@@ -135,6 +139,8 @@ for($i=0;$i -lt $enneaFiles.Count;$i++){
 Record 'EnneaDi' 'PASS' 'MSVC_CPP20_CMAKE_3.30.0' $enneaBefore (Hash $enneaBinary) ('native_CTest_receipt_sha256='+(Hash $enneaReceipt))
  }catch{
   Write-Host 'LADDERDI|EnneaDi|HOLD|lane_exception'
+  # Retain the exception separately; do not change the HOLD receipt contract.
+  Write-Host ('LADDERDI|EnneaDi|DIAGNOSTIC|'+$_.Exception.GetType().FullName+'|'+($_.Exception.Message -replace '[\r\n]',' '))
   if($items.Count -eq $beforeCount){Record 'EnneaDi' 'HOLD' 'LANE_EXCEPTION' 'NONE' 'NONE' 'see_native_diagnostics'}else{throw}
  }
 }
@@ -169,6 +175,8 @@ for($i=0;$i -lt $decaFiles.Count;$i++){
 Record 'DecaDi' 'PASS' 'MSVC_CPP20_CMAKE_3.30.0' $decaBefore (Hash $decaBinary) ('native_CTest_receipt_sha256='+(Hash $decaReceipt))
  }catch{
   Write-Host 'LADDERDI|DecaDi|HOLD|lane_exception'
+  # Retain the exception separately; do not change the HOLD receipt contract.
+  Write-Host ('LADDERDI|DecaDi|DIAGNOSTIC|'+$_.Exception.GetType().FullName+'|'+($_.Exception.Message -replace '[\r\n]',' '))
   if($items.Count -eq $beforeCount){Record 'DecaDi' 'HOLD' 'LANE_EXCEPTION' 'NONE' 'NONE' 'see_native_diagnostics'}else{throw}
  }
 }
@@ -210,6 +218,8 @@ if($null -eq $masm -or $null -eq $cl -or -not [IO.File]::Exists($cpp)){
 }
  }catch{
   Write-Host 'LADDERDI|UnDecaDi|HOLD|lane_exception'
+  # Retain the exception separately; do not change the HOLD receipt contract.
+  Write-Host ('LADDERDI|UnDecaDi|DIAGNOSTIC|'+$_.Exception.GetType().FullName+'|'+($_.Exception.Message -replace '[\r\n]',' '))
   if($items.Count -eq $beforeCount){Record 'UnDecaDi' 'HOLD' 'LANE_EXCEPTION' 'NONE' 'NONE' 'see_native_diagnostics'}else{throw}
  }
 }
@@ -244,6 +254,8 @@ for($i=0;$i -lt $dodecaFiles.Count;$i++){
 Record 'DoDecaDi' 'PASS' 'MSVC_CPP20_CMAKE_3.30.0' $dodecaBefore (Hash $dodecaBinary) ('native_CTest_receipt_sha256='+(Hash $dodecaReceipt))
  }catch{
   Write-Host 'LADDERDI|DoDecaDi|HOLD|lane_exception'
+  # Retain the exception separately; do not change the HOLD receipt contract.
+  Write-Host ('LADDERDI|DoDecaDi|DIAGNOSTIC|'+$_.Exception.GetType().FullName+'|'+($_.Exception.Message -replace '[\r\n]',' '))
   if($items.Count -eq $beforeCount){Record 'DoDecaDi' 'HOLD' 'LANE_EXCEPTION' 'NONE' 'NONE' 'see_native_diagnostics'}else{throw}
  }
 }
@@ -278,6 +290,8 @@ for($i=0;$i -lt $tridecaFiles.Count;$i++){
 Record 'TriDecaDi' 'PASS' 'MSVC_CPP20_CMAKE_3.30.0' $tridecaBefore (Hash $tridecaBinary) ('native_CTest_receipt_sha256='+(Hash $tridecaReceipt))
  }catch{
   Write-Host 'LADDERDI|TriDecaDi|HOLD|lane_exception'
+  # Retain the exception separately; do not change the HOLD receipt contract.
+  Write-Host ('LADDERDI|TriDecaDi|DIAGNOSTIC|'+$_.Exception.GetType().FullName+'|'+($_.Exception.Message -replace '[\r\n]',' '))
   if($items.Count -eq $beforeCount){Record 'TriDecaDi' 'HOLD' 'LANE_EXCEPTION' 'NONE' 'NONE' 'see_native_diagnostics'}else{throw}
  }
 }
@@ -312,6 +326,8 @@ for($i=0;$i -lt $octaFiles.Count;$i++){
 Record 'OctaDi' 'PASS' 'MSVC_CPP20_CMAKE_3.30.0' $octaBefore (Hash $octaBinary) ('native_CTest_receipt_sha256='+(Hash $octaReceipt))
  }catch{
   Write-Host 'LADDERDI|OctaDi|HOLD|lane_exception'
+  # Retain the exception separately; do not change the HOLD receipt contract.
+  Write-Host ('LADDERDI|OctaDi|DIAGNOSTIC|'+$_.Exception.GetType().FullName+'|'+($_.Exception.Message -replace '[\r\n]',' '))
   if($items.Count -eq $beforeCount){Record 'OctaDi' 'HOLD' 'LANE_EXCEPTION' 'NONE' 'NONE' 'see_native_diagnostics'}else{throw}
  }
 }
@@ -356,6 +372,8 @@ if($Lane -ceq 'All' -or $Lane -ceq 'HenDecaDi'){
   Record 'HenDecaDi' 'PASS' 'MSVC_CPP20_CMAKE_3.30.0' $henBefore (Hash (Join-Path $henOut 'build/Release/hendecadi_native_test.exe')) ('four_native_CTest_receipt_sha256='+(Hash $henReceipt))
  }catch{
   Write-Host 'LADDERDI|HenDecaDi|HOLD|lane_exception'
+  # Retain the exception separately; do not change the HOLD receipt contract.
+  Write-Host ('LADDERDI|HenDecaDi|DIAGNOSTIC|'+$_.Exception.GetType().FullName+'|'+($_.Exception.Message -replace '[\r\n]',' '))
   if($items.Count -eq $beforeCount){Record 'HenDecaDi' 'HOLD' 'LANE_EXCEPTION' 'NONE' 'NONE' 'see_native_diagnostics'}else{throw}
  }
 }
