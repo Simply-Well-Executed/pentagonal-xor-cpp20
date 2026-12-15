@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
-#include "ALLISEE_LOT21_REPLICA.hpp"
+#include "ALLISEE_QJECTS.hpp"
 namespace GLONASS::ALLISEE::ODBD::LOT21::RECOVERY_VIEW {
 enum class STATE { HOLD,READY,CONTRADICTED };
 enum class ACTION { QUARANTINE,RECORDED_ACCEPTANCE,RECORDED_REJECTION };
@@ -10,6 +10,7 @@ template<unsigned K> struct VIEW {
  static_assert(K>=1&&K<=P::D::LANES);
  ROW rows[K]{};unsigned count{},quarantined{},accepted{},rejected{};
  STATE state=STATE::HOLD;
+ QJECTS::ACCOUNT qjects{};
 };
 // Source manifest must be independently retained and complete. This view is
 // not an operational queue: even missing intents cannot imply safe replay.
@@ -27,6 +28,7 @@ template<unsigned N,unsigned K> constexpr STATE reconstruct(
   last=q.sequence;
   const auto r=REPLICA_CUSTODY::inspect<N>(e.expected,members,copies[i]);
   if(r.state==RECOVERY::CONTRADICTED)return STATE::CONTRADICTED;
+  if(!v.qjects.add(QJECTS::classify(r.state)))return STATE::CONTRADICTED;
   ROW row{q,e.expected.intent.lane,ACTION::QUARANTINE,false};
   if(e.payload_present){
    H::Digest d{};
@@ -40,6 +42,7 @@ template<unsigned N,unsigned K> constexpr STATE reconstruct(
   else ++v.quarantined;
   v.rows[v.count++]=row;
  }
+ if(!v.qjects.conserved()||v.qjects.recovered()!=v.accepted)return STATE::CONTRADICTED;
  v.state=STATE::READY;out=v;return v.state;
 }
 // No hydration of PRINT_COORDINATOR, no fabricated QEASER receipts,
