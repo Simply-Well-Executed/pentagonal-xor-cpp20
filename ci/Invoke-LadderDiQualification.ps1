@@ -260,10 +260,48 @@ Record 'OctaDi' 'PASS' 'MSVC_CPP20_CMAKE_3.30.0' $octaBefore (Hash $octaBinary) 
  }
 }
 if($Lane -ceq 'All' -or $Lane -ceq 'HenDecaDi'){
- # No executable lookup, invocation, download or foreign compiler fallback.
- $legacy=Join-Path $root 'hendecadi/HenDecaDi.R'
- $digest=if([IO.File]::Exists($legacy)){Hash $legacy}else{'HISTORICAL_SOURCE_NOT_IN_ACTIVE_TREE'}
- Record 'HenDecaDi' 'HOLD' 'NATIVE_CPP20_MIGRATION_REQUIRED' $digest 'NOT_EXECUTED' 'foreign_dispatch_disabled_native_source_and_CTest_receipts_required'
+ $beforeCount=$items.Count
+ try {
+  $henOut=Join-Path $out 'hen-native'
+  $henSource=Join-Path $root 'hendecadi/HENDECADI_NATIVE.hpp'
+  $henBefore=Hash $henSource
+  & (Join-Path $root 'ci/Invoke-HenDecaDiNativeQualification.ps1') -RepositoryRoot $root -EvidenceDirectory $henOut
+  $henReceipt=Join-Path $henOut 'hendecadi-native.tsv'
+  $henRows=@([IO.File]::ReadAllLines($henReceipt))
+  if($henRows.Count -ne 23 -or $henRows[0] -cne ('schema'+[char]9+'HENDECADI-NATIVE-001') -or
+    $henRows[2] -cne ('result'+[char]9+'PASS') -or $henRows[3] -cne ('release'+[char]9+'HOLD')){
+   throw 'HENDECADI|HOLD|receipt_shape_mismatch'
+  }
+  $henTests=[ordered]@{
+   HENDECADI_NATIVE='hendecadi_native_test'
+   DEKATONGUE_TSV='dekatongue_tsv_test'
+   DEKATONGUE_CUSTODY='dekatongue_custody_test'
+   DEKATONGUE_WINDOWS='dekatongue_windows_test'
+  }
+  $pos=4
+  foreach($name in $henTests.Keys){
+   $binary=Join-Path $henOut ('build/Release/'+$henTests[$name]+'.exe')
+   $log=Join-Path $henOut ($name+'.log')
+   if($henRows[$pos] -cne ($name+[char]9+(Hash $binary)+[char]9+(Hash $log))){
+    throw 'HENDECADI|HOLD|test_receipt_mismatch'
+   }
+   $pos++
+  }
+  foreach($rel in @('filesystem/complete/dekatongue.tsv','filesystem/interrupted/dekatongue.pending')){
+   if($henRows[$pos] -cne ($rel+[char]9+(Hash (Join-Path $henOut $rel)))){throw 'HENDECADI|HOLD|filesystem_receipt_mismatch'}
+   $pos++
+  }
+  $henFiles=@('hendecadi/HENDECADI_NATIVE.hpp','hendecadi/HenDecaDi.R','hendecadi/DEKATONGUE_TSV.hpp','hendecadi/DEKATONGUE_CUSTODY.hpp','hendecadi/DEKATONGUE_WINDOWS.hpp','include/JSTAR_Independent_SHA256.hpp','hendecadi/CMakeLists.txt','tests/HENDECADI_NATIVE_test.cpp','tests/DEKATONGUE_TSV_test.cpp','tests/DEKATONGUE_CUSTODY_test.cpp','tests/DEKATONGUE_WINDOWS_test.cpp','ci/Invoke-HenDecaDiNativeQualification.ps1','ci/Assert-ExternalEvidencePath.ps1')
+  foreach($rel in $henFiles){
+   if($henRows[$pos] -cne ($rel+[char]9+(Hash (Join-Path $root $rel)))){throw 'HENDECADI|HOLD|source_receipt_mismatch'}
+   $pos++
+  }
+  if($pos -ne $henRows.Count -or (Hash $henSource) -cne $henBefore){throw 'HENDECADI|HOLD|source_changed'}
+  Record 'HenDecaDi' 'PASS' 'MSVC_CPP20_CMAKE_3.30.0' $henBefore (Hash (Join-Path $henOut 'build/Release/hendecadi_native_test.exe')) ('four_native_CTest_receipt_sha256='+(Hash $henReceipt))
+ }catch{
+  Write-Host 'LADDERDI|HenDecaDi|HOLD|lane_exception'
+  if($items.Count -eq $beforeCount){Record 'HenDecaDi' 'HOLD' 'LANE_EXCEPTION' 'NONE' 'NONE' 'see_native_diagnostics'}else{throw}
+ }
 }
 $expectedCount=if($Lane -ceq 'All'){9}else{1}
 if($items.Count -ne ($expectedCount+1)){throw 'LADDERDI|HOLD|lane_count_mismatch'}
