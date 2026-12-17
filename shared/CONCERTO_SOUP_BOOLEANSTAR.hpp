@@ -6,14 +6,17 @@ namespace GLONASS::CONCERTO::GRAPHICS::STAR {
 namespace K=::GLONASS::TIMETHARVING;
 namespace B=K::B;
 using WITNESS=K::WITNESS;
-// JOINT: complement of OIF; dimensionless, not an anatomical angle.
+// JAUNDIS: dimensional flexibility model, distinct from JOINT phase complement.
 // Exploratory quarter-loss model: retain 3/4 of previous flexibility
 // per dimension step. Not a measured or universal physical law.
-constexpr STATUS joint(unsigned dimension,const Q& radians,Q& out) noexcept {
+constexpr STATUS jaundis(unsigned dimension,const Q& radians,Q& out) noexcept {
  if(dimension<1||dimension>3||!R::accounting(radians)||radians.negative)return STATUS::REJECTED;
  Q q=radians,f{};if(R::make(false,3,4,f)!=R::STATE::EXACT)return STATUS::HOLD;
  for(unsigned i=1;i<dimension;++i)if(R::product(q,f,q)!=R::STATE::EXACT)return STATUS::HOLD;
  out=q;return STATUS::EXACT;
+}
+constexpr STATUS joint(unsigned dimension,const Q& radians,Q& out) noexcept {
+ return jaundis(dimension,radians,out); // historical compatibility
 }
 // P1 SOUP, P2 OIF, P3 NTZ, P4 MUE, P5 REEL_TIME.
 // Q1 independent fidelity evidence, Q2 independent provenance evidence.
