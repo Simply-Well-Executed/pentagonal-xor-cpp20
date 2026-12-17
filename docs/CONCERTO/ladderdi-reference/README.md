@@ -21,7 +21,7 @@ existing NONADI-001 scanner still flags JavaScript and is not bypassed.
 | TriDecaDi | biomizz.ml | seven C7 stations | 2^30-1 |
 | HeptaDi | biomizz.lua | seven C7 stations, candidate historical syntax | 65535 |
 | UnDecaDi | biomizz.asm | three scalar stations only | U64 |
-| NonaDi | biomizz.js | seven C7 stations, BigInt | U64 |
+| NonaDi | biomizz.js | seven C7 stations, four 16-bit LONGA limbs | U64 |
 
 Canonical mathematical authority remains shared/biomizz.hpp and bounded
 reference shared/biomizz_c7.h. All foreign sources are unqualified
@@ -32,3 +32,11 @@ PIGMA=-1 for expected=1 observed=2, precision=50 for loss=50,
 p=1/20 admitted and p=2/1 rejected. Expected results are not run receipts.
 Lua historical syntax/runtime and MASM linkage remain unverified.
 No active foreign dispatch changes. RELEASE HOLD.
+
+NonaDi successor: fixed four-limb U64 arithmetic, five-limb division remainder,
+eight-limb multiplication scratch, JEWEL complement roundtrip witness.
+No arbitrary-precision built-in. Integer intermediates fit Number exactly;
+ratios remain reduced limb pairs. word() only admits safe scalar integers;
+larger U64 values enter as limbs. Inspired by OCEANSTREAM_PERT_LONGAS.hpp
+(limb transport and complement witnesses), not identical to its gene model.
+New representation protocol; prior commit retained. No Node execution.
