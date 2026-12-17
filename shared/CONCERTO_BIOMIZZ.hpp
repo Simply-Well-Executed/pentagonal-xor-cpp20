@@ -32,9 +32,9 @@ template<unsigned N>constexpr STATUS project(SCOPE s,const ROW<N>& row,A::ROW& o
  out={{A::DOMAIN::ACCOUNTING,s.protocol,s.book,row.datum},row.source,row.revision,row.route,d};
  return STATUS::EXACT;
 }
-template<unsigned N>struct REPORT {A::REPORT ranking{};B::Q<N> total{},pigma{};};
+template<unsigned N>struct REPORT {A::REPORT ranking{};B::Q<N> total{},pigma{};bool financial_present=false;};
 // Recompute from original typed rows; do not accept preselected RADAM rows.
-// REVIEW on conflicts publishes no financial result. Arithmetic discrepancy
+// REVIEW on conflicts publishes ranking only, with financial_present=false. Arithmetic discrepancy
 // publishes exact signed PIGMA as REVIEW; never a fraud verdict.
 template<unsigned N,unsigned C>constexpr STATUS reconcile(SCOPE scope,
  const ROW<N>(&rows)[C],U count,const H::Digest* anchor,
@@ -48,11 +48,11 @@ template<unsigned N,unsigned C>constexpr STATUS reconcile(SCOPE scope,
  const auto s=A::reduxtun(manifest,count,anchor,ranks,result.ranking);
  if(s==A::STATUS::REJECTED)return STATUS::REJECTED;
  if(s!=A::STATUS::EXACT)return STATUS::HOLD;
- if(result.ranking.review)return STATUS::REVIEW;
+ if(result.ranking.review){out=result;return STATUS::REVIEW;}
  for(U i=0;i<count;++i)if(A::radam(ranks[i].state))
   if(R::sum(result.total,rows[i].amount,result.total)!=R::STATE::EXACT)return STATUS::HOLD;
  if(R::difference(result.total,observed,result.pigma)!=R::STATE::EXACT)return STATUS::HOLD;
- out=result;return R::zero(result.pigma.numerator)?STATUS::EXACT:STATUS::REVIEW;
+ result.financial_present=true;out=result;return R::zero(result.pigma.numerator)?STATUS::EXACT:STATUS::REVIEW;
 }
 inline constexpr bool FRAUD_VERDICT=false,DURABLE=false,RELEASE_HOLD=true;
 }
