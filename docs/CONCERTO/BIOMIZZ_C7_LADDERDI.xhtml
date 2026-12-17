@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head><title>BIOMIZZ C7 and DOGMA</title><meta http-equiv="Content-Type" content="application/xhtml+xml; charset=UTF-8" /></head>
+<body><h1>BIOMIZZ C7 and DOGMA</h1>
+<p>0BSD. RELEASE HOLD. Documentation only, no script execution or external DTD resolution.</p>
+<p>Canonical C++20 authority: shared/biomizz.hpp. C7 bounded C-compatible witness: shared/biomizz_c7.h. C7 is a proposed seven-station label, not a C language standard.</p>
+<h2>DOGMA archive conservation</h2><p>Archive bytes = 152 + 352*n + sum(sidecar extents) + payload bytes. BANKED and BACKCAP define overhead. This technical invariant does not amend governance.</p>
+<h2>Seven C7 stations</h2><ol><li>SIGMA sum</li><li>PI product</li><li>Mean as rational pair</li><li>Experience ratio</li><li>PIGMA signed residual</li><li>Precision-loss complement</li><li>Statistical p range admission</li></ol>
+<p>Known-answer sample 1,2,3: sum 6, product 6, mean 2/1; expected 1, observed 2: residual -1; experience 1/2; loss 50 gives score 50; p=1/20 is in range. C++20 retains richer provenance and rational operations. No full parity claim.</p>
+<h2>LADDERDI historical transcriptions</h2><p>Illustrative partial arithmetic transcriptions only, not complete C7 implementations or executable source files. Native migration policy remains in force. No foreign runtimes, imports, workflow changes or execution. Small known-answer sample only unless bounds are explicitly enforced. No equivalence, license clearance or qualification claimed.</p>
+<h3>OctaDi Python 2/3</h3><pre>def c7(xs, expected, observed):
+    if not xs or len(xs) &gt; 4096:
+        raise ValueError("invalid sample")
+    s, p = 0, 1
+    for x in xs:
+        if x &lt; 0: raise ValueError("unsigned sample")
+        s += x
+        p *= x
+    return s, p, (s, len(xs)), expected-observed
+# Rational pairs are unreduced here; normalize with Euclid before comparison.</pre>
+<h3>HeptaDi Lua 3</h3><pre>function c7(x,n,e,o)
+  local s,p,i
+  s=0; p=1
+  for i=1,n do s=s+x[i]; p=p*x[i] end
+  return s,p,s,n,e-o
+end
+-- Small exact-integer fixture only; historical numeric range not qualified.</pre>
+<h3>EnneaDi Rust</h3><pre>fn c7(xs: &amp;[u64], e: u64, o: u64) -&gt; Option&lt;(u64,u64,u64,u64,i128)&gt; {
+    if xs.is_empty() || xs.len()&gt;4096 { return None; }
+    let mut s=0u64; let mut p=1u64;
+    for &amp;x in xs { s=s.checked_add(x)?; p=p.checked_mul(x)?; }
+    Some((s,p,s,xs.len() as u64,e as i128-o as i128))
+}</pre>
+<h3>DecaDi Go</h3><pre>func c7(xs []uint64) (s,p uint64,ok bool) {
+    if len(xs)==0 || len(xs)&gt;4096 { return }
+    p=1
+    for _,x:=range xs {
+        if x&gt;^uint64(0)-s || (x!=0 &amp;&amp; p&gt;^uint64(0)/x) { return 0,0,false }
+        s+=x; p*=x
+    }
+    return s,p,true
+}</pre>
+<h3>HenDecaDi R</h3><pre>c7 &lt;- function(x, expected, observed) {
+  stopifnot(length(x)&gt;0, length(x)&lt;=4096, all(x&gt;=0))
+  list(sigma=sum(x), pi=prod(x), mean=c(sum(x),length(x)),
+       pigma=expected-observed)
+}
+# Small exactly representable integer fixture only.</pre>
+<h3>DoDecaDi Perl</h3><pre>sub c7 {
+    my ($e,$o,@x)=@_;
+    die "invalid sample" unless @x &amp;&amp; @x&lt;=4096;
+    my ($s,$p)=(0,1);
+    for my $v (@x) { die "unsigned sample" if $v&lt;0; $s+=$v; $p*=$v; }
+    return ($s,$p,$s,scalar(@x),$e-$o);
+}
+# Small integer fixture only; overflow semantics unqualified.</pre>
+<h3>TriDecaDi OCaml</h3><pre>let c7 xs e o =
+  let s = List.fold_left (+) 0 xs in
+  let p = List.fold_left ( * ) 1 xs in
+  (s,p,(s,List.length xs),e-o)
+(* Small integer fixture only; machine-int overflow not qualified. *)</pre>
+<h3>UnDecaDi MASM x64</h3><pre>; Scalar PIGMA magnitude/sign example, not a complete ABI
+; RCX expected, RDX observed; RAX magnitude, R8D negative
+xor r8d,r8d
+mov rax,rcx
+sub rax,rdx
+jnc pigma_done
+neg rax
+mov r8d,1
+pigma_done:
+; continue with caller-defined receipt</pre>
+<h3>NonaDi Node/npm</h3><pre>SELF_EXCLUDE: no transcription or execution lane admitted.</pre>
+<p>Missing stations, exact rational normalization, overflow, metadata, native receipts and full DTD validation remain HOLD. XHTML 1.0 Strict profile uses XML 1.0; no invented type or version attributes.</p>
+</body></html>
