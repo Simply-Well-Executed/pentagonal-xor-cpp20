@@ -6,7 +6,10 @@ Explicit user request authorizes source addition to PR452 only. Existing
 LADDERDI-002 dispatch and migration policy unchanged. No interpreter or
 compiler invocation, runtime bundling, dependency installation, workflow
 activation or release admission. These source extensions may trigger
-existing exclusion gates; do not bypass them. NonaDi remains SELF_EXCLUDE.
+existing exclusion gates; do not bypass them. NonaDi source exclusion is
+superseded for this BIOMIZZ reference by explicit user direction at baseline
+4693d29ed6bbe3fd7e6dcb1132d7f9b3b342376c. Runtime admission remains HOLD;
+existing NONADI-001 scanner still flags JavaScript and is not bypassed.
 
 | Lane | Source | Intended coverage | Numeric bound |
 |---|---|---|---|
@@ -18,7 +21,7 @@ existing exclusion gates; do not bypass them. NonaDi remains SELF_EXCLUDE.
 | TriDecaDi | biomizz.ml | seven C7 stations | 2^30-1 |
 | HeptaDi | biomizz.lua | seven C7 stations, candidate historical syntax | 65535 |
 | UnDecaDi | biomizz.asm | three scalar stations only | U64 |
-| NonaDi | none | SELF_EXCLUDE | not applicable |
+| NonaDi | biomizz.js | seven C7 stations, BigInt | U64 |
 
 Canonical mathematical authority remains shared/biomizz.hpp and bounded
 reference shared/biomizz_c7.h. All foreign sources are unqualified
