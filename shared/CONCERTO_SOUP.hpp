@@ -72,6 +72,7 @@ template<unsigned C>constexpr STATUS reconcile(const FRAME(&frames)[C],U count,c
  A::ROW rows[C]{};A::RANK ranks[C]{};REPORT r{};
  for(U i=0;i<count;++i)if(!project(frames[i],rows[i]))return STATUS::REJECTED;
  const auto s=A::reduxtun(rows,count,anchor,ranks,r.ranking);if(s!=STATUS::EXACT)return s;
+ // Conflict report is explicitly published; no qualified frame counts.
  if(r.ranking.review){out=r;return STATUS::HOLD;}
  for(U i=0;i<count;++i)if(A::radam(ranks[i].state)){
   switch(frames[i].zone){case NTZ::NATIVE:++r.native;break;case NTZ::PREDICTED:++r.predicted;break;case NTZ::REPEATED:++r.repeated;break;}
