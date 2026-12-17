@@ -3,7 +3,7 @@
 namespace P=GLONASS::BLOCKCHANGE::PRECISION;
 namespace R=P::ROSTER;
 int main(){
- if(!R::unique()||R::automatic_count!=64)return 1;
+ if(!R::unique()||R::automatic_count!=65)return 1;
  for(P::U j=1;j<=R::automatic_count+1;++j){
   const auto id=j<=R::automatic_count?j:R::manual_id;
   for(P::U p=1;p<=2;++p){
