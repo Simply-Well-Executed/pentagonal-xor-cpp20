@@ -15,7 +15,9 @@ constexpr STATUS project(const ROW& row,A::ROW& out) noexcept {
  if(!row.record||!row.expected)return STATUS::HOLD;
  const auto& e=*row.expected;
  if(!e.lineage||!e.revision)return STATUS::REJECTED;
- if(P::verify(*row.record,e)!=P::STATUS::VERIFIED_BINDINGS)return STATUS::REJECTED;
+ const auto status=P::verify(*row.record,e);
+ if(status==P::STATUS::HOLD)return STATUS::HOLD;
+ if(status!=P::STATUS::VERIFIED_BINDINGS)return STATUS::REJECTED;
  H::Digest d{};
  if(!A::W::B::digest(row.record->bytes,row.record->size,d))return STATUS::HOLD;
  out={{A::DOMAIN::DOCUMENT,row.protocol,row.scope,e.lineage},row.source,e.revision,row.route,d};
