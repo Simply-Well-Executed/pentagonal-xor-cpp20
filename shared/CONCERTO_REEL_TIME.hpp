@@ -78,7 +78,7 @@ constexpr STATUS scan(const Byte* bytes,U size,const RECORD* expected,U count,
 // SUPERPINE restores prior root only as a proposed append-only UNDO.
 constexpr STATUS propose_undo(const PREFIX& p,RECORD& out) noexcept {
  const auto& s=p.state;
- if(!s.active||!s.started||!valid(s.origin)||!valid(s.current)||s.lsn==~U(0))return STATUS::HOLD;
+ if(p.tail||!s.active||!s.started||!valid(s.origin)||!valid(s.current)||s.lsn==~U(0))return STATUS::HOLD;
  out={s.transaction,s.lsn+1,OP::UNDO,s.current,s.origin};return STATUS::EXACT;
 }
 // FUDGEMEAL admission uses an external acknowledgement verifier. Claimed
