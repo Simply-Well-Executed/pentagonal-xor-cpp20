@@ -8,9 +8,9 @@ events. Canonical amount commitment includes scope, datum, limb width,
 normalized sign and exact rational numerator/denominator. TORNRADAM
 manifest retains source, revision and route. Independently retained
 manifest required. Sum only RADAM contributions. Equal revision conflict
-returns REVIEW without publishing a financial result. Arithmetic REVIEW
-publishes signed PIGMA (calculated minus observed). Caller must distinguish
-by checking fresh output; no fraud or actuarial certification.
+returns REVIEW with ranking evidence and financial_present=false.
+Arithmetic REVIEW publishes financial_present=true and signed PIGMA
+(calculated minus observed). No fraud or actuarial certification.
 Synthetic 100/120/120/30 gives 150, not 370. Missing anchor HOLD,
 wrong scope/changed amount REJECTED, conflicting 121 REVIEW.
 No physical deletion, foreign runtime, FX conversion or native execution.
