@@ -54,15 +54,18 @@ template<unsigned N>constexpr STATUS reduxtun(const ROW* rows,U count,
  if(!anchor)return STATUS::HOLD;
  if(!H::equal(seal,*anchor))return STATUS::REJECTED;
  if(count>N)return STATUS::HOLD;
- RANK ranks[N]{};REPORT r{count,0,0,0,seal};
+ RANK ranks[N]{};bool conflicts[N]{};REPORT r{count,0,0,0,seal};
+ // Identify conflicting rows once, then propagate by partition in ranking.
+ // Quadratic bounded work rather than repeating pair checks for every row.
+ for(U i=0;i<count;++i)for(U j=0;j<i;++j)
+  if(same(rows[i].key,rows[j].key)&&rows[i].revision==rows[j].revision&&
+     !H::equal(rows[i].payload,rows[j].payload))conflicts[i]=conflicts[j]=true;
  for(U i=0;i<count;++i){
   U rank=1;bool conflict=false;
   for(U j=0;j<count;++j){
    if(!same(rows[i].key,rows[j].key))continue;
    if(earlier(rows[j],j,rows[i],i))++rank;
-   // Any conflicting equal-revision pair in this partition requires review.
-   for(U k=0;k<j;++k)if(same(rows[j].key,rows[k].key)&&
-    rows[j].revision==rows[k].revision&&!H::equal(rows[j].payload,rows[k].payload))conflict=true;
+   conflict|=conflicts[j];
   }
   const auto state=conflict?CLASS::REVIEW:rank==1?CLASS::CURRENT:CLASS::SUPERSEDED;
   ranks[i]={i,rank,state};
