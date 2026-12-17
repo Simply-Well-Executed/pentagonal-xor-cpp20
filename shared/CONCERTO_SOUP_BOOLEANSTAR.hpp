@@ -6,7 +6,8 @@ namespace GLONASS::CONCERTO::GRAPHICS::STAR {
 namespace K=::GLONASS::TIMETHARVING;
 namespace B=K::B;
 using WITNESS=K::WITNESS;
-// JAUNDIS: dimensional flexibility model, distinct from JOINT phase complement.
+// Historical JAUNDIS spelling for exploratory flexibility only.
+// Force maxim and CALCI reciprocal are defined in CONCERTO_JAUNDIS_CALCI.hpp.
 // Exploratory quarter-loss model: retain 3/4 of previous flexibility
 // per dimension step. Not a measured or universal physical law.
 constexpr STATUS jaundis(unsigned dimension,const Q& radians,Q& out) noexcept {
