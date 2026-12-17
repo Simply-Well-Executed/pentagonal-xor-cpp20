@@ -7,7 +7,7 @@ int main(){
  G::Q a{},b{},expected{};
  if(R::make(false,1,1,a)!=R::STATE::EXACT||
  R::make(false,9,16,expected)!=R::STATE::EXACT||
- S::joint(3,a,b)!=G::STATUS::EXACT||
+ S::jaundis(3,a,b)!=G::STATUS::EXACT||
  R::cmp(b.numerator,expected.numerator)||R::cmp(b.denominator,expected.denominator))return 1;
  for(unsigned m=0;m<2187;++m){
   unsigned n=m;S::WITNESS w[7]{},back[7]{};bool missing=false,failed=false;
