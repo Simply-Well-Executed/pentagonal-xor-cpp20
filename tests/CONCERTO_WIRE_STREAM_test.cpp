@@ -15,7 +15,7 @@ int main(){
  S::Byte bytes[W::SIZE+C::PERIOD_WIRE::SIZE]{};
  for(C::U i=0;i<W::SIZE;++i)bytes[i]=a.bytes[i];
  for(C::U i=0;i<C::PERIOD_WIRE::SIZE;++i)bytes[W::SIZE+i]=b.bytes[i];
- S::SPAN stream{bytes,sizeof(bytes)},slice{};S::VIEW v{};S::H::Digest seal{};
+ S::SALMON stream{bytes,sizeof(bytes)},slice{};S::VIEW v{};S::H::Digest seal{};
  if(!K::digest(e,2,seal)||S::inspect(e,2,nullptr,stream,v)!=S::STATUS::HOLD||v.members)return 2;
  if(S::inspect(e,2,&seal,stream,v)!=S::STATUS::EXACT||v.consumed!=512||v.members!=2)return 3;
  if(S::locate(e,2,&seal,stream,e[1].link,slice)!=S::STATUS::EXACT||
@@ -28,7 +28,16 @@ int main(){
  }
  if(S::inspect(e,2,&seal,{bytes,511},v)!=S::STATUS::REJECTED||
  S::inspect(e,2,&seal,{bytes,513},v)!=S::STATUS::REJECTED)return 7;
- S::M::ACCOUNT acc{};
+ S::SESSION session{e,2,&seal,stream};
+ S::SOCKETING acc{};
+ S::VIEW named{};
+ if(S::inspect(session,named)!=S::STATUS::EXACT||named.consumed!=512||
+ S::locate(session,e[1].link,slice)!=S::STATUS::EXACT||slice.size!=352)return 12;
+ S::SPAN legacy=stream;
+ if(legacy.bytes!=stream.bytes||S::socket(session,100,acc)!=S::STATUS::EXACT||
+ acc.archive.archive_bytes!=1612)return 13;
+ S::SESSION unanchored{e,2,nullptr,stream};
+ if(S::socket(unanchored,100,acc)!=S::STATUS::HOLD||acc.archive.archive_bytes!=1612)return 14;
  if(S::account(e,2,&seal,stream,100,acc)!=S::STATUS::EXACT||
  acc.catalog_bytes!=144||acc.archive.archive_bytes!=1612)return 8;
  if(S::account(e,2,&seal,stream,~C::U(0),acc)!=S::STATUS::HOLD||acc.archive.archive_bytes!=1612)return 9;
