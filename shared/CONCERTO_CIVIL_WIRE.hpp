@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "CONCERTO_PERIOD_WIRE.hpp"
+#include "CONCERTO_CHINA_SCHEDULE.hpp"
 namespace GLONASS::CONCERTO::CIVIL_WIRE {
 namespace W=TEMPORAL_WIRE;
 namespace X=TEMPORAL;
