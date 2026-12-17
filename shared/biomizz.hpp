@@ -95,14 +95,14 @@ template<unsigned N>constexpr STATUS present_value(const SCOPE& scope,const T::R
  if(!count)return STATUS::HOLD;
  if(T::assess(origin)!=T::STATUS::EXACT||origin.basis.protocol!=scope.source.protocol||
  !T::same(origin.basis,scope.theta.effective.basis)||
- T::T::LESS(origin.elapsed,scope.theta.effective.elapsed))return STATUS::REJECTED;
+ ::GLONASS::CONCERTO::T::LESS(origin.elapsed,scope.theta.effective.elapsed))return STATUS::REJECTED;
  VALUATION<N> v{scope,origin,count};Q<N> one{};
  if(R::make(false,1,1,one)!=R::STATE::EXACT)return STATUS::HOLD;
  v.factor=one;auto last=origin.elapsed;
  for(U i=0;i<count;++i){const auto& r=rows[i];
  if(!P::valid(r.source)||r.source.protocol!=scope.source.protocol||
  T::assess(r.time)!=T::STATUS::EXACT||!T::same(r.time.basis,origin.basis)||
- !T::T::LESS(last,r.time.elapsed)||!R::accounting(r.amount)||!R::accounting(r.rate))return STATUS::REJECTED;
+ !::GLONASS::CONCERTO::T::LESS(last,r.time.elapsed)||!R::accounting(r.amount)||!R::accounting(r.rate))return STATUS::REJECTED;
  Q<N> f{},term{};
  if(R::sum(one,r.rate,f)!=R::STATE::EXACT)return STATUS::HOLD;
  if(f.negative||R::zero(f.numerator))return STATUS::REJECTED;
