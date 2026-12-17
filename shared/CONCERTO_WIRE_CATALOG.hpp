@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "CONCERTO_CIVIL_WIRE.hpp"
+#include "CONCERTO_DOGMA.hpp"
 #include "CONCERTO_PROFILE_WIRE.hpp"
 namespace GLONASS::CONCERTO::WIRE_CATALOG {
 namespace W=TEMPORAL_WIRE;
@@ -65,9 +66,9 @@ constexpr bool account(const ENTRY* entries,U count,U payload,ACCOUNT& out) noex
   total+=entries[i].bytes;
  }
  if(payload>~U(0)-total)return false;
- W::A::BYTES archive{};
- if(!W::A::archive(count,{payload+total},archive))return false;
- out={count,total,payload,archive.value};return true;
+ DOGMA::ACCOUNT archive{};
+ if(!DOGMA::account(count,total,payload,archive))return false;
+ out={count,total,payload,archive.archive_bytes};return true;
 }
 // Canonical manifest commitment retains caller order and all route identities.
 // No hidden sorting, deduplication or embedded-frame double counting.
