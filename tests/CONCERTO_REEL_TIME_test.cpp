@@ -15,7 +15,7 @@ int main(){
  R::propose_undo(p,undo)!=R::STATUS::EXACT||!R::same(undo.after,a))return 2;
  auto s=p.state;if(R::replay(undo,s)!=R::STATUS::EXACT||s.active||!R::same(s.current,a))return 3;
  for(C::U n=1;n<R::SIZE;++n)
- if(R::scan(bytes,2*R::SIZE+n,log,3,initial,p)!=R::STATUS::HOLD||p.tail!=n||p.verified_lsn!=2)return 4;
+ if(R::scan(bytes,2*R::SIZE+n,log,3,initial,p)!=R::STATUS::HOLD||p.tail!=n||p.verified_lsn!=2||R::propose_undo(p,undo)!=R::STATUS::HOLD)return 4;
  if(R::scan(bytes,sizeof(bytes),log,3,initial,p)!=R::STATUS::EXACT||p.verified_lsn!=3||
  R::admit(p,2,b,V{true})!=R::STATUS::HOLD||R::admit(p,3,b,V{})!=R::STATUS::HOLD||
  R::admit(p,3,b,V{true})!=R::STATUS::EXACT)return 5;
