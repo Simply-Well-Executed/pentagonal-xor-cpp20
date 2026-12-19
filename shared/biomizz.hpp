@@ -4,7 +4,9 @@
 #include "CONCERTO_TEMPORAL.hpp"
 #include "BIOMIZZ_ZED.hpp"
 #include "FLAWLESS.hpp"
+#include "BIOMIZZ_PARITY.hpp"
 namespace GLONASS::BIOMIZZ {
+namespace PARITY=::GLONASS::BIOMIZZ_PARITY;
 namespace FLAWLESS=::GLONASS::FLAWLESS;
 namespace CALCU=::GLONASS::BIOMIZZ_CALCU;
 namespace ZED=::GLONASS::BIOMIZZ_ZED;
