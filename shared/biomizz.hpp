@@ -5,7 +5,9 @@
 #include "BIOMIZZ_ZED.hpp"
 #include "FLAWLESS.hpp"
 #include "BIOMIZZ_PARITY.hpp"
+#include "BIOMIZZ_PRECEDENCE.hpp"
 namespace GLONASS::BIOMIZZ {
+namespace PRECEDENCE=::GLONASS::BIOMIZZ_PRECEDENCE;
 namespace PARITY=::GLONASS::BIOMIZZ_PARITY;
 namespace FLAWLESS=::GLONASS::FLAWLESS;
 namespace CALCU=::GLONASS::BIOMIZZ_CALCU;
