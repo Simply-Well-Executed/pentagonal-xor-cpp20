@@ -3,7 +3,9 @@
 #include "BIOMEASUREMENTS_P.hpp"
 #include "CONCERTO_TEMPORAL.hpp"
 #include "BIOMIZZ_ZED.hpp"
+#include "FLAWLESS.hpp"
 namespace GLONASS::BIOMIZZ {
+namespace FLAWLESS=::GLONASS::FLAWLESS;
 namespace CALCU=::GLONASS::BIOMIZZ_CALCU;
 namespace ZED=::GLONASS::BIOMIZZ_ZED;
 namespace P=::GLONASS::BIOMEASUREMENTS_P;
