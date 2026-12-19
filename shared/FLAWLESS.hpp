@@ -36,5 +36,63 @@ constexpr bool regression() noexcept {
  return PI(4097,z)==R::STATE::UNDEFINED&&z.jewels==6;
 }
 static_assert(regression());
+// JEWELA: round nonnegative rational to decimal places, ties to odd.
+// Preserve exact interval; endpoint agreement is sufficient for certification.
+template<unsigned N>constexpr R::STATE round(const Q<N>& x,unsigned places,Q<N>& out) noexcept {
+ if(!R::accounting(x)||x.negative||places>18)return R::STATE::UNDEFINED;
+ R::U scale=1;for(unsigned i=0;i<places;++i)scale*=10;
+ Q<N> factor{},scaled{},v{};
+ if(R::make(false,scale,1,factor)!=R::STATE::EXACT||
+ R::product(x,factor,scaled)!=R::STATE::EXACT)return R::STATE::HOLD;
+ R::NAT<N> whole{},rem{},other{};
+ if(!R::divmod(scaled.numerator,scaled.denominator,whole,rem)||
+ !R::sub(scaled.denominator,rem,other))return R::STATE::HOLD;
+ const int c=R::cmp(rem,other);
+ if(c>0||(c==0&&!(whole.limb[0]&1U)))
+  if(!R::add(whole,R::one<N>(),whole))return R::STATE::HOLD;
+ v.numerator=whole;v.denominator=factor.numerator;
+ if(R::normalize(v)!=R::STATE::EXACT)return R::STATE::HOLD;
+ out=v;return R::STATE::EXACT;
+}
+template<unsigned N>struct JEWELA {ZED<N> interval{};Q<N> scalar{};unsigned places{};};
+// Start at L6 if requested, refine only until both endpoints round identically.
+// No output mutation on HOLD; no upper-bound-only scalar admission.
+template<unsigned N>constexpr R::STATE optimize(unsigned start,unsigned limit,unsigned places,JEWELA<N>& out) noexcept {
+ if(!start||start>limit||limit>4096||places>18)return R::STATE::UNDEFINED;
+ Q<N> j{},s{},ratio{},two{},tail{},upper{},lo{},hi{};
+ if(R::make(false,2,1,two)!=R::STATE::EXACT)return R::STATE::HOLD;
+ j=two;
+ for(unsigned k=0;k<limit;++k){
+  if(R::sum(s,j,s)!=R::STATE::EXACT||
+     R::make(false,k+1,2*k+3,ratio)!=R::STATE::EXACT||
+     R::product(j,ratio,j)!=R::STATE::EXACT)return R::STATE::HOLD;
+  if(k+1<start)continue;
+  if(R::product(two,j,tail)!=R::STATE::EXACT||
+     R::sum(s,tail,upper)!=R::STATE::EXACT||
+     round(s,places,lo)!=R::STATE::EXACT||
+     round(upper,places,hi)!=R::STATE::EXACT)return R::STATE::HOLD;
+  if(R::cmp(lo.numerator,hi.numerator)==0&&R::cmp(lo.denominator,hi.denominator)==0){
+   out={{s,upper,j,tail,k+1},lo,places};return R::STATE::EXACT;
+  }
+ }
+ return R::STATE::HOLD;
+}
+constexpr bool jewela_regression() noexcept {
+ JEWELA<2> v{};
+ ZED<2> z{};
+ if(PI(6,z)!=R::STATE::EXACT||!equal(z.upper,20224,6435))return false;
+ if(optimize(6,6,2,v)!=R::STATE::HOLD||v.interval.jewels!=0)return false;
+ if(optimize(6,8,2,v)!=R::STATE::EXACT||v.interval.jewels!=8||
+ !equal(v.scalar,157,50)||!equal(v.interval.lower,47104,15015)||
+ !equal(v.interval.upper,2405888,765765))return false;
+ Q<2> x{},y{};
+ if(R::make(false,3135,1000,x)!=R::STATE::EXACT||
+ round(x,2,y)!=R::STATE::EXACT||!equal(y,313,100))return false;
+ if(R::make(false,3145,1000,x)!=R::STATE::EXACT||
+ round(x,2,y)!=R::STATE::EXACT||!equal(y,315,100))return false;
+ return optimize(6,7,2,v)==R::STATE::HOLD&&v.interval.jewels==8;
+}
+static_assert(jewela_regression());
+
 inline constexpr bool NATIVE_QUALIFIED=false,RELEASE_HOLD=true;
 }
