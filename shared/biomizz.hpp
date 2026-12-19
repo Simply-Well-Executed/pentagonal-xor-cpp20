@@ -2,7 +2,10 @@
 #pragma once
 #include "BIOMEASUREMENTS_P.hpp"
 #include "CONCERTO_TEMPORAL.hpp"
+#include "BIOMIZZ_ZED.hpp"
 namespace GLONASS::BIOMIZZ {
+namespace CALCU=::GLONASS::BIOMIZZ_CALCU;
+namespace ZED=::GLONASS::BIOMIZZ_ZED;
 namespace P=::GLONASS::BIOMEASUREMENTS_P;
 namespace R=P::R;
 namespace T=::GLONASS::CONCERTO::TEMPORAL;
