@@ -12,7 +12,11 @@
 #include "BIOMIZZ_STATELESS.hpp"
 #include "BIOMIZZ_PI_RECONCILIATION.hpp"
 #include "BIOMIZZ_GIT_999.hpp"
+#include "BIOMIZZ_JEWELS_LONGAS_TINGZ.hpp"
+#include "BIOMIZZ_QSTAR_FUSION.hpp"
 namespace GLONASS::BIOMIZZ {
+namespace FRACTION_FOLD=::GLONASS::BIOMIZZ_JEWELS_LONGAS_TINGZ;
+namespace QSTAR_FUSION=::GLONASS::BIOMIZZ_QSTAR_FUSION;
 namespace GIT_999=::GLONASS::BIOMIZZ_GIT_999;
 namespace PI_RECONCILIATION=::GLONASS::BIOMIZZ_PI_RECONCILIATION;
 namespace STATELESS=::GLONASS::BIOMIZZ_STATELESS;
@@ -51,7 +55,8 @@ template<unsigned N>constexpr STATUS sigma(const Q<N>* x,U count,Q<N>& out) noex
  if(!count)return STATUS::HOLD;
  Q<N> s{};
  for(U i=0;i<count;++i){if(!R::accounting(x[i]))return STATUS::REJECTED;
- if(R::sum(s,x[i],s)!=R::STATE::EXACT)return STATUS::HOLD;}
+ if constexpr(N<=64){if(FRACTION_FOLD::add(s,x[i],s)!=R::STATE::EXACT)return STATUS::HOLD;}
+ else if(R::sum(s,x[i],s)!=R::STATE::EXACT)return STATUS::HOLD;}
  out=s;return STATUS::EXACT;
 }
 template<unsigned N>constexpr STATUS pi(const Q<N>* x,U count,Q<N>& out) noexcept {
