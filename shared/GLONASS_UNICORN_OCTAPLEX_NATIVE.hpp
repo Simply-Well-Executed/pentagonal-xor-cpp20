@@ -54,9 +54,10 @@ public:
 template<unsigned N> constexpr bool mapping(const ECOPTIC::GROUP& g,const TARGET (&t)[N],
  unsigned n) noexcept {
  if(!g.main||g.draws>7||!n||n>N||
-    (g.integrated_guard&&g.guard)||(g.pancake&&(g.draws||g.guard)))return false;
+    (g.integrated_guard&&g.guard)||(g.pancake&&(g.draws||g.guard||g.integrated_guard))||
+    (g.guard&&g.draws>6))return false;
  if(!g.pancake&&!g.integrated_guard&&!g.guard)return false;
- U ids[9]{};unsigned k=0;ids[k++]=g.main;
+ U ids[8]{};unsigned k=0;ids[k++]=g.main;
  for(unsigned i=0;i<g.draws;++i)ids[k++]=g.draw[i];
  if(g.guard)ids[k++]=g.guard;
  for(unsigned i=0;i<k;++i){
