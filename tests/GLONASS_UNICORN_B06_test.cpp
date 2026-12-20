@@ -1,0 +1,19 @@
+// SPDX-License-Identifier: 0BSD
+#include "../shared/GLONASS_UNICORN_NERD_BENCH.hpp"
+namespace U=GLONASS::UNICORN;
+namespace H=U::HAODA;
+int main() {
+ if(!H::regression())return 1;
+ if(!H::FIVE_LANES::regression())return 2;
+ if(!H::TORNRADAM::regression())return 3;
+ if(!H::MEMORYGON::regression())return 4;
+ if(!U::ECOPTIC::regression())return 5;
+ if(!U::SHADERS::regression())return 6;
+ if(!U::ENDLESS_COREAO::regression())return 7;
+ if(!U::JUGGLER::regression())return 8;
+ if(!U::GUARDBAND::regression())return 9;
+ if(!U::OC7::regression())return 10;
+ if(!U::NERD_BENCH::regression())return 11;
+ // Re-exercise aggregate path; no measured throughput claim.
+ return U::NERD_BENCH::SILVERHAND()?0:12;
+}
