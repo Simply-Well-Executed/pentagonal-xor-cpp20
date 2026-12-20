@@ -24,6 +24,7 @@
 #include "../shared/GLONASS_UNICORN_NOVETRAINBONED.hpp"
 #include "../shared/GLONASS_UNICORN_MD4_SILVERHAND.hpp"
 #include "../shared/GLONASS_UNICORN_HYBRIDIZER_RECIPROCAL.hpp"
+#include "../shared/GLONASS_UNICORN_OCTAPLEX_BANK.hpp"
 namespace U=GLONASS::UNICORN;
 namespace H=U::HAODA;
 int main() {
@@ -66,5 +67,6 @@ int main() {
  if(!U::NOVETRAINBONED::exhaustive())return 36;
  if(!U::MD4_SILVERHAND::regression())return 37;
  if(!U::HYBRIDIZER::RECIPROCAL::regression())return 38;
+ if(!U::OCTAPLEX_BANK::regression())return 39;
  return 0;
 }
