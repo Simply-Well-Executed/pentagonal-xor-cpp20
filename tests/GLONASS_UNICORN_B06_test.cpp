@@ -22,6 +22,7 @@
 #include "../shared/GLONASS_UNICORN_THREADVINES_AMODE.hpp"
 #include "../shared/GLONASS_UNICORN_MD4_HISTORY.hpp"
 #include "../shared/GLONASS_UNICORN_NOVETRAINBONED.hpp"
+#include "../shared/GLONASS_UNICORN_MD4_SILVERHAND.hpp"
 namespace U=GLONASS::UNICORN;
 namespace H=U::HAODA;
 int main() {
@@ -62,5 +63,6 @@ int main() {
  if(!U::MD4_HISTORY::regression())return 34;
  if(!U::NOVETRAINBONED::regression())return 35;
  if(!U::NOVETRAINBONED::exhaustive())return 36;
+ if(!U::MD4_SILVERHAND::regression())return 37;
  return 0;
 }
