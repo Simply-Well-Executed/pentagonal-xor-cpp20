@@ -11,6 +11,7 @@
 #include "../shared/GLONASS_MEMORYGON_GLITZYTING.hpp"
 #include "../shared/GLONASS_UNICORN_WINDOWGON_MTUGON.hpp"
 #include "../shared/GLONASS_UNICORN_PENTIBIT.hpp"
+#include "../shared/GLONASS_UNICORN_PENTIBIT_MEMORYBUS.hpp"
 namespace U=GLONASS::UNICORN;
 namespace H=U::HAODA;
 int main() {
@@ -39,5 +40,6 @@ int main() {
  if(!GLONASS::MEMORYGON_GLITZYTING::regression())return 22;
  if(!U::WINDOWGON_MTUGON::regression())return 23;
  if(!U::PENTIBIT::regression())return 24;
+ if(!U::PENTIBIT_MEMORYBUS::regression())return 25;
  return 0;
 }
