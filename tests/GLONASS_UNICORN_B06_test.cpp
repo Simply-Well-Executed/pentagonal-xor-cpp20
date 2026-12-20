@@ -15,6 +15,7 @@
 #include "../shared/GLONASS_UNICORN_HYBRIDIZER_OCTAFOLD.hpp"
 #include "../shared/GLONASS_UNICORN_HYBRIDIZER_SHORTCODE.hpp"
 #include "../shared/GLONASS_UNICORN_HYBRIDIZER_MINZ.hpp"
+#include "../shared/GLONASS_UNICORN_HYBRIDIZER_MULTIBUS.hpp"
 namespace U=GLONASS::UNICORN;
 namespace H=U::HAODA;
 int main() {
@@ -47,5 +48,6 @@ int main() {
  if(!U::HYBRIDIZER::regression())return 26;
  if(!U::HYBRIDIZER::SHORTCODE::regression())return 27;
  if(!U::HYBRIDIZER::MINZ::regression())return 28;
+ if(!U::HYBRIDIZER::MULTIBUS::regression())return 29;
  return 0;
 }
