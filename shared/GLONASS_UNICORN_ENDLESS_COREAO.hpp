@@ -5,8 +5,9 @@ namespace GLONASS::UNICORN::ENDLESS_COREAO {
 namespace H=::GLONASS::UNICORN::HAODA;
 namespace M=H::MEMORYGON;
 using U=H::U;
-enum class STATE {EMPTY,FLIGHT,CAUGHT};
+enum class STATE {EMPTY,FLIGHT,CAUGHT,BUMPED};
 struct TICKET {U sequence{},source{};M::TOKEN token{};H::ID id{};};
+struct BUMP {TICKET ticket{};U reason{},evidence{};};
 constexpr bool same(TICKET a,TICKET b) noexcept {
  return a.sequence==b.sequence&&a.source==b.source&&a.token.pool==b.token.pool&&
  a.token.slot==b.token.slot&&a.token.generation==b.token.generation&&H::same(a.id,b.id);
@@ -15,7 +16,7 @@ constexpr bool same(TICKET a,TICKET b) noexcept {
 template<unsigned N> class RING {
  static_assert(N>=1&&N<=64);
  M::POOL<N> pool_;
- struct SLOT {TICKET t{};STATE state{};};
+ struct SLOT {TICKET t{};STATE state{};U reason{},evidence{};};
  SLOT s_[N]{};unsigned head_{},tail_{},used_{};U last_{};bool hold_{};
 public:
  explicit constexpr RING(U pool) noexcept:pool_(pool){}
@@ -35,6 +36,35 @@ public:
     s.state=STATE::CAUGHT;return true;
    }
   }return false;
+ }
+ // BUMPMAPPING: explicit interruption of a reserved flight. Workers
+ // hold private copies only; caller serializes access and retains receipts.
+ constexpr bool bump(TICKET t,U reason,U evidence,BUMP& receipt) noexcept {
+  if(hold_||!reason||!evidence)return false;
+  for(unsigned i=0;i<used_;++i){auto& s=s_[(head_+i)%N];
+   if(s.state==STATE::FLIGHT&&same(s.t,t)){
+    if(!pool_.cancel(t.token)){hold_=true;return false;}
+    s.state=STATE::BUMPED;s.reason=reason;s.evidence=evidence;
+    receipt={t,reason,evidence};return true;
+   }
+  }return false;
+ }
+ // Retry in original queue position, with fresh pool token.
+ constexpr bool retry(const BUMP& b,TICKET& out) noexcept {
+  if(hold_)return false;
+  for(unsigned i=0;i<used_;++i){auto& s=s_[(head_+i)%N];
+   if(s.state==STATE::BUMPED&&same(s.t,b.ticket)&&s.reason==b.reason&&s.evidence==b.evidence){
+    M::TOKEN t{};if(!pool_.reserve(t))return false;
+    s.t.token=t;s.state=STATE::FLIGHT;out=s.t;return true;
+   }
+  }return false;
+ }
+ // Explicit terminal cancellation, reported in FIFO order, never as a page.
+ constexpr bool discard(const BUMP& b) noexcept {
+  if(hold_||!used_)return false;
+  const auto& s=s_[head_];
+  if(s.state!=STATE::BUMPED||!same(s.t,b.ticket)||s.reason!=b.reason||s.evidence!=b.evidence)return false;
+  s_[head_]={};head_=(head_+1)%N;--used_;return true;
  }
  constexpr bool front(TICKET& out) const noexcept {
   if(hold_||!used_||s_[head_].state!=STATE::CAUGHT)return false;
