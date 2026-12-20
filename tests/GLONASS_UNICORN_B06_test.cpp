@@ -28,6 +28,7 @@
 #include "../shared/GLONASS_UNICORN_HYBRIDIZER_MINZ_LIVE.hpp"
 #include "../shared/GLONASS_MEMORYGON_UNIFIED.hpp"
 #include "../shared/GLONASS_UNICORN_PENTIBIT_FRAME.hpp"
+#include "../shared/GLONASS_UNICORN_DECASTAR.hpp"
 namespace U=GLONASS::UNICORN;
 namespace H=U::HAODA;
 int main() {
@@ -74,5 +75,6 @@ int main() {
  if(!U::HYBRIDIZER::MINZ_LIVE::regression())return 40;
  if(!GLONASS::MEMORYGON_UNIFIED::regression())return 41;
  if(!U::PENTIBIT_FRAME::regression())return 42;
+ if(!U::DECASTAR::regression())return 43;
  return 0;
 }
