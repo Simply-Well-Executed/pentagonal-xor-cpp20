@@ -21,6 +21,7 @@
 #include "../shared/GLONASS_UNICORN_CHEEVE_POLISH_TWIST.hpp"
 #include "../shared/GLONASS_UNICORN_THREADVINES_AMODE.hpp"
 #include "../shared/GLONASS_UNICORN_MD4_HISTORY.hpp"
+#include "../shared/GLONASS_UNICORN_NOVETRAINBONED.hpp"
 namespace U=GLONASS::UNICORN;
 namespace H=U::HAODA;
 int main() {
@@ -59,5 +60,7 @@ int main() {
  if(!U::CHEEVE::regression())return 32;
  if(!U::THREADVINES::regression())return 33;
  if(!U::MD4_HISTORY::regression())return 34;
+ if(!U::NOVETRAINBONED::regression())return 35;
+ if(!U::NOVETRAINBONED::exhaustive())return 36;
  return 0;
 }
