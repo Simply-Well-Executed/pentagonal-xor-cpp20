@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 #include "../shared/GLONASS_UNICORN_HAODA_INTEGRATION.hpp"
+#include "../shared/GLONASS_UNICORN_BUMPMAPPING.hpp"
 namespace U=GLONASS::UNICORN;
 namespace H=U::HAODA;
 int main() {
@@ -16,5 +17,6 @@ int main() {
  if(!U::NERD_BENCH::regression())return 11;
  // Re-exercise aggregate path; no measured throughput claim.
  if(!U::NERD_BENCH::SILVERHAND())return 12;
- return U::HAODA_INTEGRATION::regression()?0:13;
+ if(!U::HAODA_INTEGRATION::regression())return 13;
+ return U::BUMPMAPPING::regression()?0:14;
 }
