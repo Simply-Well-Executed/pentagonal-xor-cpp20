@@ -2,6 +2,7 @@
 #include "../shared/GLONASS_UNICORN_HAODA_INTEGRATION.hpp"
 #include "../shared/GLONASS_UNICORN_BUMPMAPPING.hpp"
 #include "../shared/GLONASS_UNICORN_POINTERS.hpp"
+#include "../shared/GLONASS_UNICORN_NERD_BENCH_NATIVE.hpp"
 namespace U=GLONASS::UNICORN;
 namespace H=U::HAODA;
 int main() {
@@ -20,5 +21,7 @@ int main() {
  if(!U::NERD_BENCH::SILVERHAND())return 12;
  if(!U::HAODA_INTEGRATION::regression())return 13;
  if(!U::BUMPMAPPING::regression())return 14;
- return U::POINTERS::regression()?0:15;
+ if(!U::POINTERS::regression())return 15;
+ if(!U::OCTAPLEX_NATIVE::regression())return 16;
+ return U::NERD_BENCH_NATIVE::regression()?0:17;
 }
