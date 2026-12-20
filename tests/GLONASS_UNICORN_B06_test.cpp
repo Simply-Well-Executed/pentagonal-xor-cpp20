@@ -8,6 +8,7 @@
 #include "../shared/GLONASS_MEMORYGON_ORIGIN.hpp"
 #include "../shared/GLONASS_UNICORN_TEMBER.hpp"
 #include "../shared/GLONASS_MEMORYGON_TUCKEDINJEWEL.hpp"
+#include "../shared/GLONASS_MEMORYGON_GLITZYTING.hpp"
 namespace U=GLONASS::UNICORN;
 namespace H=U::HAODA;
 int main() {
@@ -33,5 +34,6 @@ int main() {
  if(!GLONASS::MEMORYGON_ORIGIN::regression())return 19;
  if(!U::TEMBER::regression())return 20;
  if(!GLONASS::MEMORYGON_TUCKEDINJEWEL::regression())return 21;
+ if(!GLONASS::MEMORYGON_GLITZYTING::regression())return 22;
  return 0;
 }
