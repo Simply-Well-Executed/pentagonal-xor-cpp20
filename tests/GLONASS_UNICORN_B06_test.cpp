@@ -42,6 +42,7 @@
 #include "../shared/GLONASS_UNICORN_DURABLE_PREFIX.hpp"
 #include "../shared/GLONASS_UNICORN_OCTAPLEX_GUARDED.hpp"
 #include "../shared/GLONASS_UNICORN_NERD_BENCH_PAIRED.hpp"
+#include "../shared/GLONASS_UNICORN_ZRF_INTERPOLATION.hpp"
 namespace U=GLONASS::UNICORN;
 namespace H=U::HAODA;
 int main() {
@@ -102,5 +103,6 @@ int main() {
  if(!U::DURABLE_PREFIX::regression())return 54;
  if(!U::OCTAPLEX_GUARDED::regression())return 55;
  if(!U::NERD_BENCH_PAIRED::regression())return 56;
+ if(!U::ZRF_INTERPOLATION::regression())return 57;
  return 0;
 }
