@@ -29,6 +29,7 @@
 #include "../shared/GLONASS_MEMORYGON_UNIFIED.hpp"
 #include "../shared/GLONASS_UNICORN_PENTIBIT_FRAME.hpp"
 #include "../shared/GLONASS_UNICORN_DECASTAR.hpp"
+#include "../shared/GLONASS_UNICORN_SHAWTAN_COREAO.hpp"
 namespace U=GLONASS::UNICORN;
 namespace H=U::HAODA;
 int main() {
@@ -76,5 +77,6 @@ int main() {
  if(!GLONASS::MEMORYGON_UNIFIED::regression())return 41;
  if(!U::PENTIBIT_FRAME::regression())return 42;
  if(!U::DECASTAR::regression())return 43;
+ if(!U::SHAWTAN::regression())return 44;
  return 0;
 }
