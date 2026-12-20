@@ -32,6 +32,7 @@
 #include "../shared/GLONASS_UNICORN_SHAWTAN_COREAO.hpp"
 #include "../shared/GLONASS_UNICORN_AEREATH_GUARDBAND.hpp"
 #include "../shared/GLONASS_UNICORN_PENTIBIT_AUTH.hpp"
+#include "../shared/GLONASS_UNICORN_PENTIBIT_PUBLICATION.hpp"
 namespace U=GLONASS::UNICORN;
 namespace H=U::HAODA;
 int main() {
@@ -82,5 +83,6 @@ int main() {
  if(!U::SHAWTAN::regression())return 44;
  if(!U::AEREATH::regression())return 45;
  if(!U::PENTIBIT_AUTH::regression())return 46;
+ if(!U::PENTIBIT_PUBLICATION::regression())return 47;
  return 0;
 }
