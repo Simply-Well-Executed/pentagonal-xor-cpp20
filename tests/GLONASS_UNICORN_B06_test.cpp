@@ -39,6 +39,7 @@
 #include "../shared/GLONASS_UNICORN_NETCODE_ENV.hpp"
 #include "../shared/GLONASS_UNICORN_MAGNETS_OBDD.hpp"
 #include "../shared/GLONASS_UNICORN_TINTIN_EPOCH.hpp"
+#include "../shared/GLONASS_UNICORN_DURABLE_PREFIX.hpp"
 namespace U=GLONASS::UNICORN;
 namespace H=U::HAODA;
 int main() {
@@ -96,5 +97,6 @@ int main() {
  if(!U::NETCODE_ENV::regression())return 51;
  if(!U::MAGNETS_OBDD::regression())return 52;
  if(!U::TINTIN_EPOCH::regression())return 53;
+ if(!U::DURABLE_PREFIX::regression())return 54;
  return 0;
 }
