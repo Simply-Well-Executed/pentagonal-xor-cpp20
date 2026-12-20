@@ -19,6 +19,7 @@
 #include "../shared/GLONASS_UNICORN_HYBRIDIZER_PAINTER.hpp"
 #include "../shared/GLONASS_UNICORN_HYBRIDIZER_ENTROPY.hpp"
 #include "../shared/GLONASS_UNICORN_CHEEVE_POLISH_TWIST.hpp"
+#include "../shared/GLONASS_UNICORN_THREADVINES_AMODE.hpp"
 namespace U=GLONASS::UNICORN;
 namespace H=U::HAODA;
 int main() {
@@ -55,5 +56,6 @@ int main() {
  if(!U::HYBRIDIZER::PAINTER::regression())return 30;
  if(!U::HYBRIDIZER::ENTROPY::regression())return 31;
  if(!U::CHEEVE::regression())return 32;
+ if(!U::THREADVINES::regression())return 33;
  return 0;
 }
