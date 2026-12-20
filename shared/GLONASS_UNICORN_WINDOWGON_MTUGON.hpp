@@ -6,11 +6,23 @@ namespace GLONASS::UNICORN::WINDOWGON_MTUGON {
 namespace O=::GLONASS::MEMORYGON_ORIGIN;
 using U=O::U;
 inline constexpr U NS=1000000000ULL,DEN=8*NS;
-// Checked conservative arithmetic: reject intermediate overflow rather
-// than silently truncate. BDP is rounded upward to a whole byte.
+// Exact quotient/remainder multiplication, without a 128-bit compiler
+// extension. Reject only unrepresentable rounded results; no truncation.
 constexpr bool bdp(U bits_sec,U rtt_ns,U& bytes) noexcept {
- if(!bits_sec||!rtt_ns||bits_sec>~U{0}/rtt_ns)return false;
- U n=bits_sec*rtt_ns;bytes=n/DEN+U(n%DEN!=0);return true;
+ if(!bits_sec||!rtt_ns)return false;
+ U q=0,r=0,whole=bits_sec/DEN,part=bits_sec%DEN;
+ for(unsigned i=64;i>0;--i){
+  U bit=(rtt_ns>>(i-1))&1ULL;
+  U rem=2*r+bit*part,carry=rem/DEN;
+  if(q>(~U{0})/2)return false;
+  q*=2;
+  if(bit&&whole>~U{0}-q)return false;
+  q+=bit*whole;
+  if(carry>~U{0}-q)return false;
+  q+=carry;r=rem%DEN;
+ }
+ if(r&&q==~U{0})return false;
+ bytes=q+U(r!=0);return true;
 }
 struct WINDOW {U required{},admitted{},remaining{};bool limited{};};
 // Caller supplies disjoint already-accounted process costs and actual
@@ -46,11 +58,10 @@ constexpr bool admit(U payload,PATH path,const WINDOW& w,OC7::CREDIT& credit,PLA
 constexpr bool regression() noexcept {
  U n=9;
  if(!bdp(1000000000000ULL,10000000,n)||n!=1250000000ULL||
-    bdp(~U{0},2,n)||n!=1250000000ULL||!bdp(1,1,n)||n!=1)return false;
+    bdp(~U{0},~U{0},n)||n!=1250000000ULL||!bdp(1,1,n)||n!=1)return false;
  WINDOW w{};
- if(!window(1000000000000ULL,100000000,{},O::BANK,w)) {
-  // 1 Tbps x 100 ms exceeds the checked intermediate range.
- } else return false;
+ if(!window(1000000000000ULL,100000000,{},O::BANK,w)||
+    w.required!=12500000000ULL||w.admitted!=O::BANK||!w.limited)return false;
  if(!window(1000000000ULL,100000000,{},1000000,w)||
     w.required!=12500000||w.admitted!=1000000||!w.limited)return false;
  PLAN p{};
