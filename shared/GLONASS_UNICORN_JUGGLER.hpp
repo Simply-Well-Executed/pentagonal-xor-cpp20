@@ -18,6 +18,22 @@ public:
    if(E::same(w.ticket,c.work.ticket))return Q::catch_work(ring_,w,c);
   }return false;
  }
+ // BUMPMAPPING keeps the canonical job and FIFO position intact.
+ bool bump(E::TICKET t,U reason,U evidence,E::BUMP& receipt) noexcept {
+  return ring_.bump(t,reason,evidence,receipt);
+ }
+ bool retry(const E::BUMP& b,Q::WORK& out) noexcept {
+  for(unsigned i=0;i<used_;++i){auto& w=jobs_[(head_+i)%N];
+   if(E::same(w.ticket,b.ticket)){
+    E::TICKET next{};if(!ring_.retry(b,next))return false;
+    w.ticket=next;out=w;return true;
+   }
+  }return false;
+ }
+ bool discard(const E::BUMP& b) noexcept {
+  if(!used_||!E::same(jobs_[head_].ticket,b.ticket)||!ring_.discard(b))return false;
+  jobs_[head_]={};head_=(head_+1)%N;--used_;return true;
+ }
  bool drain(E::TICKET& t,H::PAGE& p) noexcept {
   if(!used_||!ring_.consume(jobs_[head_].ticket,p))return false;
   t=jobs_[head_].ticket;jobs_[head_]={};head_=(head_+1)%N;--used_;return true;
