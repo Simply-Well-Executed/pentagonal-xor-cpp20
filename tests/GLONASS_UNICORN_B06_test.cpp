@@ -37,6 +37,7 @@
 #include "../shared/GLONASS_UNICORN_HERTZMARK.hpp"
 #include "../shared/GLONASS_UNICORN_CRITTER_WINDOW.hpp"
 #include "../shared/GLONASS_UNICORN_NETCODE_ENV.hpp"
+#include "../shared/GLONASS_UNICORN_MAGNETS_OBDD.hpp"
 namespace U=GLONASS::UNICORN;
 namespace H=U::HAODA;
 int main() {
@@ -92,5 +93,6 @@ int main() {
  if(!U::HERTZMARK::regression())return 49;
  if(!U::CRITTER_WINDOW::regression())return 50;
  if(!U::NETCODE_ENV::regression())return 51;
+ if(!U::MAGNETS_OBDD::regression())return 52;
  return 0;
 }
