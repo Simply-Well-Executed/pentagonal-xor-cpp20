@@ -35,6 +35,7 @@
 #include "../shared/GLONASS_UNICORN_PENTIBIT_PUBLICATION.hpp"
 #include "../shared/GLONASS_UNICORN_LACP_DRYRUN.hpp"
 #include "../shared/GLONASS_UNICORN_HERTZMARK.hpp"
+#include "../shared/GLONASS_UNICORN_CRITTER_WINDOW.hpp"
 namespace U=GLONASS::UNICORN;
 namespace H=U::HAODA;
 int main() {
@@ -88,5 +89,6 @@ int main() {
  if(!U::PENTIBIT_PUBLICATION::regression())return 47;
  if(!U::LACP_DRYRUN::regression())return 48;
  if(!U::HERTZMARK::regression())return 49;
+ if(!U::CRITTER_WINDOW::regression())return 50;
  return 0;
 }
