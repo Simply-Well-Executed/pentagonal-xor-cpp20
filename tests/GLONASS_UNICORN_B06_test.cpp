@@ -26,6 +26,7 @@
 #include "../shared/GLONASS_UNICORN_HYBRIDIZER_RECIPROCAL.hpp"
 #include "../shared/GLONASS_UNICORN_OCTAPLEX_BANK.hpp"
 #include "../shared/GLONASS_UNICORN_HYBRIDIZER_MINZ_LIVE.hpp"
+#include "../shared/GLONASS_MEMORYGON_UNIFIED.hpp"
 namespace U=GLONASS::UNICORN;
 namespace H=U::HAODA;
 int main() {
@@ -70,5 +71,6 @@ int main() {
  if(!U::HYBRIDIZER::RECIPROCAL::regression())return 38;
  if(!U::OCTAPLEX_BANK::regression())return 39;
  if(!U::HYBRIDIZER::MINZ_LIVE::regression())return 40;
+ if(!GLONASS::MEMORYGON_UNIFIED::regression())return 41;
  return 0;
 }
