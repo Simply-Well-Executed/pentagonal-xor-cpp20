@@ -30,6 +30,7 @@
 #include "../shared/GLONASS_UNICORN_PENTIBIT_FRAME.hpp"
 #include "../shared/GLONASS_UNICORN_DECASTAR.hpp"
 #include "../shared/GLONASS_UNICORN_SHAWTAN_COREAO.hpp"
+#include "../shared/GLONASS_UNICORN_AEREATH_GUARDBAND.hpp"
 namespace U=GLONASS::UNICORN;
 namespace H=U::HAODA;
 int main() {
@@ -78,5 +79,6 @@ int main() {
  if(!U::PENTIBIT_FRAME::regression())return 42;
  if(!U::DECASTAR::regression())return 43;
  if(!U::SHAWTAN::regression())return 44;
+ if(!U::AEREATH::regression())return 45;
  return 0;
 }
