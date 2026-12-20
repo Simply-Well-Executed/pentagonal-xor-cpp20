@@ -7,6 +7,7 @@
 
 #include "../shared/GLONASS_MEMORYGON_ORIGIN.hpp"
 #include "../shared/GLONASS_UNICORN_TEMBER.hpp"
+#include "../shared/GLONASS_MEMORYGON_TUCKEDINJEWEL.hpp"
 namespace U=GLONASS::UNICORN;
 namespace H=U::HAODA;
 int main() {
@@ -31,5 +32,6 @@ int main() {
  if(!U::POINTERS_MEMORYGON::regression())return 18;
  if(!GLONASS::MEMORYGON_ORIGIN::regression())return 19;
  if(!U::TEMBER::regression())return 20;
+ if(!GLONASS::MEMORYGON_TUCKEDINJEWEL::regression())return 21;
  return 0;
 }
