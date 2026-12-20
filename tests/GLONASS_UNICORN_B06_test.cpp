@@ -4,6 +4,9 @@
 #include "../shared/GLONASS_UNICORN_POINTERS.hpp"
 #include "../shared/GLONASS_UNICORN_NERD_BENCH_NATIVE.hpp"
 #include "../shared/GLONASS_UNICORN_POINTERS_MEMORYGON.hpp"
+
+#include "../shared/GLONASS_MEMORYGON_ORIGIN.hpp"
+#include "../shared/GLONASS_UNICORN_TEMBER.hpp"
 namespace U=GLONASS::UNICORN;
 namespace H=U::HAODA;
 int main() {
@@ -25,5 +28,8 @@ int main() {
  if(!U::POINTERS::regression())return 15;
  if(!U::OCTAPLEX_NATIVE::regression())return 16;
  if(!U::NERD_BENCH_NATIVE::regression())return 17;
- return U::POINTERS_MEMORYGON::regression()?0:18;
+ if(!U::POINTERS_MEMORYGON::regression())return 18;
+ if(!GLONASS::MEMORYGON_ORIGIN::regression())return 19;
+ if(!U::TEMBER::regression())return 20;
+ return 0;
 }
