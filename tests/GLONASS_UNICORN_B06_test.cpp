@@ -41,6 +41,7 @@
 #include "../shared/GLONASS_UNICORN_TINTIN_EPOCH.hpp"
 #include "../shared/GLONASS_UNICORN_DURABLE_PREFIX.hpp"
 #include "../shared/GLONASS_UNICORN_OCTAPLEX_GUARDED.hpp"
+#include "../shared/GLONASS_UNICORN_NERD_BENCH_PAIRED.hpp"
 namespace U=GLONASS::UNICORN;
 namespace H=U::HAODA;
 int main() {
@@ -100,5 +101,6 @@ int main() {
  if(!U::TINTIN_EPOCH::regression())return 53;
  if(!U::DURABLE_PREFIX::regression())return 54;
  if(!U::OCTAPLEX_GUARDED::regression())return 55;
+ if(!U::NERD_BENCH_PAIRED::regression())return 56;
  return 0;
 }
