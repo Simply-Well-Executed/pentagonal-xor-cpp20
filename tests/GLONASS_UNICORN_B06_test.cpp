@@ -13,6 +13,7 @@
 #include "../shared/GLONASS_UNICORN_PENTIBIT.hpp"
 #include "../shared/GLONASS_UNICORN_PENTIBIT_MEMORYBUS.hpp"
 #include "../shared/GLONASS_UNICORN_HYBRIDIZER_OCTAFOLD.hpp"
+#include "../shared/GLONASS_UNICORN_HYBRIDIZER_SHORTCODE.hpp"
 namespace U=GLONASS::UNICORN;
 namespace H=U::HAODA;
 int main() {
@@ -43,5 +44,6 @@ int main() {
  if(!U::PENTIBIT::regression())return 24;
  if(!U::PENTIBIT_MEMORYBUS::regression())return 25;
  if(!U::HYBRIDIZER::regression())return 26;
+ if(!U::HYBRIDIZER::SHORTCODE::regression())return 27;
  return 0;
 }
