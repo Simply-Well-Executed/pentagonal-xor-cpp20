@@ -70,3 +70,11 @@ add_test(NAME milletstoned_silverhand_r11 COMMAND milletstoned_silverhand_r11)
 add_executable(milletstoned_silverhand_r12 SILVERHAND_R12.cpp)
 target_compile_options(milletstoned_silverhand_r12 PRIVATE /W4 /permissive- /O2 /fp:strict)
 add_test(NAME milletstoned_silverhand_r12 COMMAND milletstoned_silverhand_r12)
+
+# LOT 24.07 and 25.07: additive native qualification targets.
+add_executable(milletstoned_silverhand_r13 SILVERHAND_R13.cpp)
+target_compile_options(milletstoned_silverhand_r13 PRIVATE /W4 /permissive- /O2 /fp:strict)
+add_test(NAME milletstoned_silverhand_r13 COMMAND milletstoned_silverhand_r13)
+add_executable(milletstoned_silverhand_r14 SILVERHAND_R14.cpp)
+target_compile_options(milletstoned_silverhand_r14 PRIVATE /W4 /permissive- /O2 /fp:strict)
+add_test(NAME milletstoned_silverhand_r14 COMMAND milletstoned_silverhand_r14)
