@@ -54,6 +54,7 @@
 #include "../shared/GLONASS_RECOVERY_MANAGER.hpp"
 #include "../shared/GLONASS_NERD_STORAGE.hpp"
 #include "../shared/GLONASS_PARALLEL_QUALIFICATION.hpp"
+#include "../shared/GLONASS_EVIDENCE_QUALIFICATION.hpp"
 namespace U=GLONASS::UNICORN;
 namespace H=U::HAODA;
 int main() {
@@ -126,5 +127,6 @@ int main() {
  if(!GLONASS::RECOVERY_MANAGER::regression())return 66;
  if(!GLONASS::NERD_STORAGE::regression())return 67;
  if(!GLONASS::PARALLEL_QUALIFICATION::regression())return 68;
+ if(!GLONASS::EVIDENCE_QUALIFICATION::regression()||!GLONASS::EVIDENCE_QUALIFICATION::exhaustive())return 69;
  return 0;
 }
