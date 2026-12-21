@@ -45,6 +45,7 @@
 #include "../shared/GLONASS_UNICORN_ZRF_INTERPOLATION.hpp"
 #include "../shared/GLONASS_UNICORN_SMURF.hpp"
 #include "../shared/GLONASS_MEMORYGON_PENTAGONSTAR.hpp"
+#include "../shared/GLONASS_MEMORYGON_FOUNDATION.hpp"
 namespace U=GLONASS::UNICORN;
 namespace H=U::HAODA;
 int main() {
@@ -108,5 +109,6 @@ int main() {
  if(!U::ZRF_INTERPOLATION::regression())return 57;
  if(!U::SMURF::regression())return 58;
  if(!GLONASS::MEMORYGON_PENTAGONSTAR::regression())return 59;
+ if(!GLONASS::MEMORYGON_FOUNDATION::regression())return 60;
  return 0;
 }
