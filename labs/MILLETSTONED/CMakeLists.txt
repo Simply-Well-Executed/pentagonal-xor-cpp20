@@ -49,3 +49,9 @@ target_include_directories(milletstoned_silverhand_r08 PRIVATE ../../include ../
 target_compile_options(milletstoned_silverhand_r08 PRIVATE /W4 /permissive- /O2 /fp:strict /FI COREAO_DRAPES_R08.hpp)
 target_link_libraries(milletstoned_silverhand_r08 PRIVATE kernel32)
 add_test(NAME milletstoned_silverhand_r08 COMMAND milletstoned_silverhand_r08)
+
+# LOT 20.07: retain all historical targets; integrated AIRGAP recovery fixture.
+add_executable(milletstoned_silverhand_r09 SILVERHAND_R09.cpp)
+target_compile_options(milletstoned_silverhand_r09 PRIVATE /W4 /permissive- /O2 /fp:strict)
+target_link_libraries(milletstoned_silverhand_r09 PRIVATE kernel32)
+add_test(NAME milletstoned_silverhand_r09 COMMAND milletstoned_silverhand_r09)
