@@ -48,6 +48,7 @@
 #include "../shared/GLONASS_MEMORYGON_FOUNDATION.hpp"
 #include "../shared/GLONASS_MEMORYGON_BIND.hpp"
 #include "../shared/GLONASS_MEMORYGON_SEAL_CUSTODY.hpp"
+#include "../shared/GLONASS_MEMORYGON_TETRIS.hpp"
 namespace U=GLONASS::UNICORN;
 namespace H=U::HAODA;
 int main() {
@@ -114,5 +115,6 @@ int main() {
  if(!GLONASS::MEMORYGON_FOUNDATION::regression())return 60;
  if(!GLONASS::MEMORYGON_BIND::regression())return 61;
  if(!GLONASS::MEMORYGON_SEAL_CUSTODY::regression())return 62;
+ if(!GLONASS::MEMORYGON_TETRIS::regression()||!GLONASS::MEMORYGON_TETRIS::exhaustive())return 63;
  return 0;
 }
