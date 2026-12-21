@@ -2,7 +2,32 @@
 #pragma once
 #include "BIOMEASUREMENTS_P.hpp"
 #include "CONCERTO_TEMPORAL.hpp"
+#include "BIOMIZZ_ZED.hpp"
+#include "FLAWLESS.hpp"
+#include "BIOMIZZ_PARITY.hpp"
+#include "BIOMIZZ_PRECEDENCE.hpp"
+#include "BIOMIZZ_BUDGETING.hpp"
+#include "BIOMIZZ_OPTIMAL.hpp"
+#include "BIOMIZZ_XHTML_STRICT.hpp"
+#include "BIOMIZZ_STATELESS.hpp"
+#include "BIOMIZZ_PI_RECONCILIATION.hpp"
+#include "BIOMIZZ_GIT_999.hpp"
+#include "BIOMIZZ_JEWELS_LONGAS_TINGZ.hpp"
+#include "BIOMIZZ_QSTAR_FUSION.hpp"
 namespace GLONASS::BIOMIZZ {
+namespace FRACTION_FOLD=::GLONASS::BIOMIZZ_JEWELS_LONGAS_TINGZ;
+namespace QSTAR_FUSION=::GLONASS::BIOMIZZ_QSTAR_FUSION;
+namespace GIT_999=::GLONASS::BIOMIZZ_GIT_999;
+namespace PI_RECONCILIATION=::GLONASS::BIOMIZZ_PI_RECONCILIATION;
+namespace STATELESS=::GLONASS::BIOMIZZ_STATELESS;
+namespace XHTML_STRICT=::GLONASS::BIOMIZZ_XHTML_STRICT;
+namespace OPTIMAL=::GLONASS::BIOMIZZ_OPTIMAL;
+namespace BUDGETING=::GLONASS::BIOMIZZ_BUDGETING;
+namespace PRECEDENCE=::GLONASS::BIOMIZZ_PRECEDENCE;
+namespace PARITY=::GLONASS::BIOMIZZ_PARITY;
+namespace FLAWLESS=::GLONASS::FLAWLESS;
+namespace CALCU=::GLONASS::BIOMIZZ_CALCU;
+namespace ZED=::GLONASS::BIOMIZZ_ZED;
 namespace P=::GLONASS::BIOMEASUREMENTS_P;
 namespace R=P::R;
 namespace T=::GLONASS::CONCERTO::TEMPORAL;
@@ -30,7 +55,8 @@ template<unsigned N>constexpr STATUS sigma(const Q<N>* x,U count,Q<N>& out) noex
  if(!count)return STATUS::HOLD;
  Q<N> s{};
  for(U i=0;i<count;++i){if(!R::accounting(x[i]))return STATUS::REJECTED;
- if(R::sum(s,x[i],s)!=R::STATE::EXACT)return STATUS::HOLD;}
+ if constexpr(N<=64){if(FRACTION_FOLD::add(s,x[i],s)!=R::STATE::EXACT)return STATUS::HOLD;}
+ else if(R::sum(s,x[i],s)!=R::STATE::EXACT)return STATUS::HOLD;}
  out=s;return STATUS::EXACT;
 }
 template<unsigned N>constexpr STATUS pi(const Q<N>* x,U count,Q<N>& out) noexcept {
@@ -38,8 +64,32 @@ template<unsigned N>constexpr STATUS pi(const Q<N>* x,U count,Q<N>& out) noexcep
  if(!count)return STATUS::HOLD;
  Q<N> p{};if(R::make(false,1,1,p)!=R::STATE::EXACT)return STATUS::HOLD;
  for(U i=0;i<count;++i){if(!R::accounting(x[i]))return STATUS::REJECTED;
- if(R::product(p,x[i],p)!=R::STATE::EXACT)return STATUS::HOLD;}
+ if constexpr(N<=64){if(FRACTION_FOLD::multiply(p,x[i],p)!=R::STATE::EXACT)return STATUS::HOLD;}
+ else if(R::product(p,x[i],p)!=R::STATE::EXACT)return STATUS::HOLD;}
  out=p;return STATUS::EXACT;
+}
+// Exact weighted sum and normalized weighted mean. Weights are nonnegative;
+// signed observations are admitted. Zero total weight is undefined.
+template<unsigned N>struct WEIGHTED {Q<N> sum{},weight{},mean{};U count{};};
+template<unsigned N>constexpr STATUS weighted_sigma(const Q<N>* x,const Q<N>* weights,U count,WEIGHTED<N>& out) noexcept {
+ if(count>MAX_ROWS||(!x&&count)||(!weights&&count))return STATUS::REJECTED;
+ if(!count)return STATUS::HOLD;
+ WEIGHTED<N> v{};
+ for(U i=0;i<count;++i){
+  if(!R::accounting(x[i])||!P::nonnegative(weights[i]))return STATUS::REJECTED;
+  if constexpr(N<=64){
+   if(FRACTION_FOLD::multiply_add(v.sum,x[i],weights[i],v.sum)!=R::STATE::EXACT||
+   FRACTION_FOLD::add(v.weight,weights[i],v.weight)!=R::STATE::EXACT)return STATUS::HOLD;
+  }else{
+   Q<N> term{};
+   if(R::product(x[i],weights[i],term)!=R::STATE::EXACT||
+   R::sum(v.sum,term,v.sum)!=R::STATE::EXACT||
+   R::sum(v.weight,weights[i],v.weight)!=R::STATE::EXACT)return STATUS::HOLD;
+  }
+ }
+ if(R::zero(v.weight.numerator))return STATUS::REJECTED;
+ if(R::quotient(v.sum,v.weight,v.mean)!=R::STATE::EXACT)return STATUS::HOLD;
+ v.count=count;out=v;return STATUS::EXACT;
 }
 // THETA: immutable reference to assumptions and effective logical time.
 struct THETA {SOURCE source{};U model{},assumption_set{};T::RECORD effective{};};
@@ -54,12 +104,47 @@ template<unsigned N>constexpr STATUS moments(const Q<N>* x,U count,MOMENTS<N>& o
  Q<N> n{},ss{};
  if(R::make(false,count,1,n)!=R::STATE::EXACT||R::quotient(m.sum,n,m.mean)!=R::STATE::EXACT)return STATUS::HOLD;
  for(U i=0;i<count;++i){Q<N> d{},square{};
- if(R::difference(x[i],m.mean,d)!=R::STATE::EXACT||R::product(d,d,square)!=R::STATE::EXACT||
- R::sum(ss,square,ss)!=R::STATE::EXACT)return STATUS::HOLD;}
+ if(R::difference(x[i],m.mean,d)!=R::STATE::EXACT)return STATUS::HOLD;
+ if constexpr(N<=64){if(FRACTION_FOLD::multiply_add(ss,d,d,ss)!=R::STATE::EXACT)return STATUS::HOLD;}
+ else if(R::product(d,d,square)!=R::STATE::EXACT||R::sum(ss,square,ss)!=R::STATE::EXACT)return STATUS::HOLD;}
  if(R::quotient(ss,n,m.population_variance)!=R::STATE::EXACT)return STATUS::HOLD;
  if(count>1){if(R::make(false,count-1,1,n)!=R::STATE::EXACT||
  R::quotient(ss,n,m.sample_variance)!=R::STATE::EXACT)return STATUS::HOLD;m.sample_present=true;}
  m.count=count;out=m;return STATUS::EXACT;
+}
+template<unsigned N>struct COVARIANCE {Q<N> mean_x{},mean_y{},population{},sample{};U count{};bool sample_present{};};
+// Paired observations in caller-aligned order; signed covariance is valid.
+template<unsigned N>constexpr STATUS covariance(const Q<N>* x,const Q<N>* y,U count,COVARIANCE<N>& out) noexcept {
+ COVARIANCE<N> v{};Q<N> sx{},sy{},n{},ss{};
+ auto a=sigma(x,count,sx);if(a!=STATUS::EXACT)return a;
+ auto b=sigma(y,count,sy);if(b!=STATUS::EXACT)return b;
+ if(R::make(false,count,1,n)!=R::STATE::EXACT||
+ R::quotient(sx,n,v.mean_x)!=R::STATE::EXACT||R::quotient(sy,n,v.mean_y)!=R::STATE::EXACT)return STATUS::HOLD;
+ for(U i=0;i<count;++i){
+  Q<N> dx{},dy{},term{};
+  if(R::difference(x[i],v.mean_x,dx)!=R::STATE::EXACT||
+  R::difference(y[i],v.mean_y,dy)!=R::STATE::EXACT)return STATUS::HOLD;
+  if constexpr(N<=64){if(FRACTION_FOLD::multiply_add(ss,dx,dy,ss)!=R::STATE::EXACT)return STATUS::HOLD;}
+  else if(R::product(dx,dy,term)!=R::STATE::EXACT||R::sum(ss,term,ss)!=R::STATE::EXACT)return STATUS::HOLD;
+ }
+ if(R::quotient(ss,n,v.population)!=R::STATE::EXACT)return STATUS::HOLD;
+ if(count>1){
+  if(R::make(false,count-1,1,n)!=R::STATE::EXACT||R::quotient(ss,n,v.sample)!=R::STATE::EXACT)return STATUS::HOLD;
+  v.sample_present=true;
+ }
+ v.count=count;out=v;return STATUS::EXACT;
+}
+inline bool weighted_regression() noexcept {
+ bool ok=true;Q<2> x[2]{},y[2]{},w[2]{};
+ ok=ok&&R::make(false,1,1,x[0])==R::STATE::EXACT&&R::make(false,3,1,x[1])==R::STATE::EXACT;
+ y[0]=x[1];y[1]=x[0];
+ ok=ok&&R::make(false,1,4,w[0])==R::STATE::EXACT&&R::make(false,3,4,w[1])==R::STATE::EXACT;
+ WEIGHTED<2> v{};ok=ok&&weighted_sigma(x,w,2,v)==STATUS::EXACT&&FRACTION_FOLD::equal(v.mean,false,5,2);
+ COVARIANCE<2> c{};ok=ok&&covariance(x,y,2,c)==STATUS::EXACT&&
+ FRACTION_FOLD::equal(c.population,true,1,1)&&FRACTION_FOLD::equal(c.sample,true,2,1);
+ MOMENTS<2> m{};ok=ok&&moments(x,2,m)==STATUS::EXACT&&FRACTION_FOLD::equal(m.population_variance,false,1,1);
+ w[0]={};w[1]={};ok=ok&&weighted_sigma(x,w,2,v)==STATUS::REJECTED&&FRACTION_FOLD::equal(v.mean,false,5,2);
+ return ok;
 }
 // EXPERIENCE: actual/expected, zero expected is undefined, not zero.
 template<unsigned N>constexpr STATUS experience(const Q<N>& actual,const Q<N>& expected,Q<N>& out) noexcept {

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "TRAFFICSTAR.hpp"
+#include "ANNUM.hpp"
 namespace GLONASS::RUSHHOUR {
 namespace T=TRAFFICSTAR;namespace R=T::R;namespace C=T::C;
 using U=T::U;template<unsigned N>using Q=T::Q<N>;
@@ -25,6 +26,9 @@ template<unsigned N>constexpr STATUS accumulate(BAND<N>&b,const Q<N>&q,U count)n
 }
 template<unsigned N>constexpr STATUS forecast(const T::OBSERVATION<N>* data,U count,T::SCOPE scope,U target,U as_of,U minimum,FORECAST<N>&out)noexcept{
  if(!T::valid(scope)||!minimum||target%BUCKET||as_of>target||(!data&&count))return STATUS::REJECTED;
+ const auto horizon=::GLONASS::CONCERTO::ANNUM::admit_epoch(as_of,as_of,target);
+ if(horizon==::GLONASS::CONCERTO::ANNUM::CONFIDENCE::NULL_STATE)return STATUS::HOLD;
+ if(horizon!=::GLONASS::CONCERTO::ANNUM::CONFIDENCE::TRUE_STATE)return STATUS::REJECTED;
  FORECAST<N>f{};f.scope=scope;f.target=target;f.as_of=as_of;
  for(U i=0;i<count;++i){
  const auto&o=data[i];

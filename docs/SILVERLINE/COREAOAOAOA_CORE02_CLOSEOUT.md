@@ -1,0 +1,16 @@
+<!-- SPDX-License-Identifier: 0BSD -->
+# COREAOAOAOA / CORE.02 candidate closeout
+Reviewed PR453 head d236f7546bc54b2c47397e460056ecbfd3dbb647. Starting head 3926890b1f9b37731ea176a47e647874557a58d5. Additive custody; R01/R02/R03, ONE LOT, BIGLOTS and prior records retained.
+| Lot | Candidate header (shared/) | Source blob | Implementation commit | Registration commit | Diagnostic |
+|---|---|---|---|---|---|
+| R03.05 | GLONASS_UNICORN_HYBRIDIZER_RECIPROCAL.hpp | fa512fcfeca2d42e7994ce456fd917f8c3e6ed80 | 355c6c8f46b7d190c00bdcbafd07c3a971726ea5 | 53ebbebfa340f33f641f5a303d39f339f5300efe | 38 |
+| R03.06 | GLONASS_UNICORN_OCTAPLEX_BANK.hpp | 357925e2ff418fe82ef3fe9ef392dea4a0bac6d0 | fac7f40931655abe9fb3ce93a161e22daf927a89 | 83a0218e79d51c58f913a9fcaa2db0ac6c4d660e | 39 |
+| R03.07 | GLONASS_UNICORN_HYBRIDIZER_MINZ_LIVE.hpp | b8458fd00ed190a9e6c2e8954928939ee8c54046 | 2015b66e0fba2938c2e7f36489b2665a4fc4f053 | 589ad43fcf4d3b0db13ef0a4f4905a1dec23bf74 | 40 |
+| R03.08 | GLONASS_MEMORYGON_UNIFIED.hpp | 0ab5e16b6bb37fd7069e8ff987935c5eae76d15c | 9477843807b76d65fdadde7b2645c831e61fbce7 | d236f7546bc54b2c47397e460056ecbfd3dbb647 | 41 |
+Test registry tests/GLONASS_UNICORN_B06_test.cpp blob a00f5543e496650ddb304017608cee591c0aa883. Diagnostics 01-41 registered, not executed here.
+## YANG / YIN / CORE
+Original candidate source authored in the engineering conversation, using existing local headers and 0BSD declarations. No independent license or similarity audit. R03.05 checks reciprocal XOR against caller endpoints; no authentication. R03.06 checks logical coordinates and live directory custody; no physical affinity claim. R03.07 reuses one 4096-byte staging page and verifies both snapshot endpoints; existing retired leases may read until released. R03.08 embeds one directory and one staging object in a noncopyable owner, charging sizeof(owner) plus caller-supplied external host bytes once. Exact checked aggregate snapshot admission uses the existing one-bank limit. Fixtures cover exact cap, cap+1, overflow, alias, wrong owner, outstanding reader and stale generation rejection.
+## Remaining acceptance gaps
+The unified owner is a new candidate integration path, not a repository-wide migration of every legacy pool. Host/stack/OS memory and external objects must be accounted by the caller; no independent process measurement, global allocator enforcement or concurrent admission is established. External serialization and unique arena ranges remain prerequisites. Fixed backing exists before initialization; host admission must occur before constructing large owners in production. Existing callers are not automatically migrated. Full owner inventory, migration and independently measured aggregate cap remain open under R03.08 acceptance and R03.22 qualification. No independent native build or CTest receipts. Historical MD4 is research only; RETREAT exploratory.
+## Scheduling
+CORE.02 candidate batch recorded for scheduling only: R03.05-08 addressed at candidate level, R03.08 acceptance remains open. 8/22 candidate obligations addressed, 14 not yet addressed; this is not a completion or qualification count. Next candidate R03.09 PENTIBIT canonical frame; dependencies retain all evidence requirements. No main writes, frozen-head writes, history rewrite or release waiver. RELEASE HOLD.

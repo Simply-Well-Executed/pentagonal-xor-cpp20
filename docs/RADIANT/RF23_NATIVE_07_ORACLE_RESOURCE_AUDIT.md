@@ -1,0 +1,33 @@
+<!-- SPDX-License-Identifier: 0BSD -->
+# RF.23 NATIVE.07 / independent arithmetic and resource source review
+RELEASE HOLD. Reviewed HEAD 5a06e125af1d575f918da0880aab5de571fe30e8; PR453 open draft unmerged, repository update 2026-12-21T16:20:14+00:00. Parent 61362e6b1e28c2218734aa3931eb3f03b4b25b95 reconciled: only NATIVE.06 added, 24 lines, zero deletions. Independent arithmetic below recomputed outside implementation; no native C++ execution or independent OS measurement.
+## Resource invariants
+PAGE=4096; BANK=CAP_RUNTIME=4294967296; CAP_LOGICAL=34359738368; pages per bank=1048576; logical pages=8388608; last logical byte=34359738367. Eight logical banks are not eight resident 4 GiB allocations. Address=bank*4294967296+page*4096+byte; valid bank 0..7, page 0..1048575, byte 0..4095. FOUNDATION ledger initializes committed=sizeof(LEDGER), reserved=0, free=CAP-committed; reserve rejects charge greater than free, commit transfers reserved to committed, cancel/release restore free. Induction over valid serialized transitions preserves committed+reserved+free=CAP; audit recomputes slot sums and validates identities. This proves a conditional accounting invariant, not physical enforcement. Caller must prove disjoint actual extents, unique authority across restart, serialization and complete allocation lifecycle. Ledger self-storage already charged; do not double-count it as separate host backing. Fixed slots limit admission independently of free bytes.
+## Source witnesses (provider blobs)
+| Path relative to shared/ | Blob |
+| --- | --- |
+| GLONASS_MEMORYGON_ORIGIN.hpp | ae2b33a9fd5b0123efc791d2b6237a35741e8c8d |
+| GLONASS_MEMORYGON_FOUNDATION.hpp | b3891f3625826c9518fd19376d437a44778684fe |
+| GLONASS_MEMORYGON_UNIFIED.hpp | 0ab5e16b6bb37fd7069e8ff987935c5eae76d15c |
+| GLONASS_RADIANT_MEMORYGON.hpp | 7c956c62c476c36e925c880e32d96bf4d80f48ee |
+| GLONASS_RADIANT_OCTAPLEX.hpp | e23c1ea4150347b4d9361b00b0d798b9fe36c279 |
+| GLONASS_RADIANT_SMURF.hpp | 233b344e34775f66df370dd1b8c2b2771e4abe99 |
+| GLONASS_RADIANT_PENTIBIT.hpp | 87d99d3627de40043a1c1c17c1f95c905b6f279b |
+| GLONASS_RADIANT_PCMR.hpp | 8e61328cc3ac35285a5477351699a3844ff71516 |
+| GLONASS_SIDECHANNEL.hpp | ed5117478b9ff80fc986419ededa926d68e8c3a9 |
+| GLONASS_UNICORN_PENTIBIT_FRAME.hpp | 555af3c6c472d4a28cfe0770ebf0494bd8fa3e1a |
+| GLONASS_UNICORN_DURABLE_PREFIX.hpp | 11ec04d6b6572078cea43fef49e4ab17a4d1c77e |
+Five RADIANT test sources re-read: MEMORYGON c9597551f2321dd284bc613291deea59eb58a9b0; OCTAPLEX 5050b6cb411119b03b569473eaf37a29ce267edf; SMURF 4efb1966c99a7a01d9fb362ff124db7218fef4a5; PENTIBIT 961549fb0aa61423f3284e20fd135cfac74a0a60; PCMR 84a96dda527cb81aeeaa7e6f2d70b913bbd599cb. Match prior SILVERHAND receipts; no independent Git blob rehash. SIDECHANNEL/frame/durable-prefix reviewed via selected source lines, not complete dependency audit.
+## Oracle and lifecycle findings
+| Module | Recomputed authored domain | Remaining evidence |
+| --- | --- | --- |
+| MEMORYGON | 9*5*5=225 footprint cases; 8*4*4=128 address cases | ABI sizeof-dependent footprint; actual allocation extents and transitive stack/OS overhead |
+| OCTAPLEX | 2^8=256 lane masks | conductor lane zero, up to seven draw lanes; actual worker dispatch/join/affinity and exclusive lifecycle |
+| SMURF | 8^3*17=8704 scalar cases; 256 max-tick coordinates | independently authenticated coefficients and execution, full all-max coefficient case |
+| PENTIBIT | 16 masks; 512-42=470 reserved-word corruptions | nonzero signed rational oracle, direct helper bounds, authenticated frame/plan binding and replay |
+| PCMR | 4*4=16 ordered cut pairs | real durable flush/readback, authenticated prior payload and history membership |
+SMURF finite difference proof: v0=C, d0=A+B, dd=2A; d_n=A(2n+1)+B, v_n=A*n*n+B*n+C. For unsigned byte coefficients and t<=4096, maximum 255*(4096^2+4096+1)=4279234815. Existing boundary fixture uses A=i,B=255-i,C=255, not simultaneous all-max; add separate proposed all-max test, no existing test mutation. Four distinct arrays plus recomputation do not prove independent execution or trusted coefficients. PENTIBIT uses 512*8=4096 logical bytes, 42*8=336 active bytes and 470*8=3760 reserved bytes. Structural serialization is not authentication. Public write_exact/read_exact helpers lack explicit index bounds; require precondition audit or separately reviewed guard before arbitrary caller exposure. PCMR restores supplied prior payload as successor, not erasure; model CRC64 and simulated flush do not authenticate or establish OS durability.
+## Specific resource gaps and proposed acceptance
+MEMORYGON charges explicit page/frame/composite sizes and caller categories; sizeof does not include transitive allocations. UNIFIED existing owner has separate local accounting and caller-supplied external host overhead; no proven global integration of all owners. OCTAPLEX masks fixture charges Batch host object, but rejects fixture fills ledger with synthetic host charge and does not allocate corresponding gigabytes; ticket arrays, stack, OS and legacy regression backing not independently metered. Lifecycle booleans are caller assertions. Require independently measured disjoint extents including allocator metadata, stacks, IPC, CNG, scratch, restart overlap and all processes in approved scope; define whether cap applies to committed memory, working set or another metric before OS enforcement. Preserve exact aggregate 4 GiB policy; no per-bank resident cap substitution. Proposed negative fixtures: exact-cap admission plus one byte, duplicate extent ownership, cross-ledger/restart identity reuse, partial allocation cleanup, worker failure and join, stale ticket, corrupted coefficient provenance, out-of-range helper index, invalid replay and unauthenticated compensation prior. Require actual Windows resource measurements and independent allocation/ownership receipts; no inferred pass from ledger arithmetic or serial CTest scheduling. No executable fixtures added or executed.
+## Disposition
+NATIVE.07 source-review candidate complete upon verified commit; independent native oracle execution and resource enforcement remain HOLD. NATIVE.06 still blocked; next NATIVE.08 consolidates all eight sublots without waiver. Source registration 20/20, generated inventory and native execution 0/20 verified. RADIANT candidates 22/24, accepted 0/24; V01 initial review 14/20 accepted 0/20; SILVERHAND original source denominator 61/61 unchanged. Preserve topology, SC01, authentication, frozen refs, 0BSD, STD-free MSVC-only C++20, CMake/CTest 3.30.0, PowerShell 7.7.0. No implementation/workflow changes, no native execution, no release authorization.

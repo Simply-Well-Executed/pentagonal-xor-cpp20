@@ -1965,6 +1965,67 @@ endif()
 # PR451 BLOCKCHANGE native model and link qualification.
 include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/BLOCKCHANGE_qualification.cmake")
 
+# PR453 BIGLOT B06: model regression, not measured performance.
+if(MSVC AND WIN32 AND BUILD_TESTING)
+  add_executable(GLONASS_UNICORN_B06_test tests/GLONASS_UNICORN_B06_test.cpp)
+  target_compile_features(GLONASS_UNICORN_B06_test PRIVATE cxx_std_20)
+  set_target_properties(GLONASS_UNICORN_B06_test PROPERTIES
+    CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(GLONASS_UNICORN_B06_test PRIVATE /W4 /permissive-)
+  add_dependencies(GLONASS_UNICORN_B06_test WATCHGUARD)
+  foreach(b06_lap IN ITEMS 01 02)
+    add_test(NAME GLONASS_UNICORN_B06_test_pass${b06_lap} COMMAND GLONASS_UNICORN_B06_test)
+    set_tests_properties(GLONASS_UNICORN_B06_test_pass${b06_lap} PROPERTIES
+      LABELS "PR453;HAODA;BIGLOT_B06;model;not_release_qualification")
+  endforeach()
+endif()
+
+# RF23 NATIVE.05: explicit RADIANT candidate roster; source registration is not qualification.
+# Opt-in preserves all existing default and archive-only build behavior.
+option(SWE_RADIANT_QUALIFICATION "Register twenty RADIANT native regression candidates" OFF)
+if(SWE_RADIANT_QUALIFICATION)
+  if(NOT BUILD_TESTING OR NOT WIN32 OR NOT MSVC OR NOT CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+    message(FATAL_ERROR "RADIANT|HOLD|native_MSVC_BUILD_TESTING_required")
+  endif()
+  if(NOT CMAKE_VERSION VERSION_EQUAL "3.30.0")
+    message(FATAL_ERROR "RADIANT|HOLD|pinned_CMake_3.30.0_required")
+  endif()
+  execute_process(COMMAND "${CMAKE_CTEST_COMMAND}" --version
+    RESULT_VARIABLE radiant_ctest_exit OUTPUT_VARIABLE radiant_ctest_version
+    ERROR_VARIABLE radiant_ctest_error OUTPUT_STRIP_TRAILING_WHITESPACE)
+  if(NOT radiant_ctest_exit STREQUAL "0" OR
+     NOT radiant_ctest_version MATCHES "^ctest version 3[.]30[.]0([\r\n]|$)")
+    message(FATAL_ERROR "RADIANT|HOLD|pinned_CTest_3.30.0_required")
+  endif()
+  set(radiant_roster
+    CALCI COMPASS CROWN SOLIDSTAR ARCSTAR SIGMOIDSTAR BOOLEANSTAR HERTZMARK
+    QUADRATURE SPECTRUM FILTERSTAR MODULATION MULTIPLEX SIDECHANNEL DWDM
+    PENTIBIT MEMORYGON OCTAPLEX SMURF PCMR)
+  list(LENGTH radiant_roster radiant_count)
+  if(NOT radiant_count EQUAL 20)
+    message(FATAL_ERROR "RADIANT|HOLD|roster_count_mismatch")
+  endif()
+  foreach(radiant_module IN LISTS radiant_roster)
+    set(radiant_target "GLONASS_RADIANT_${radiant_module}_test")
+    set(radiant_source "${CMAKE_CURRENT_SOURCE_DIR}/tests/${radiant_target}.cpp")
+    if(NOT EXISTS "${radiant_source}" OR TARGET "${radiant_target}")
+      message(FATAL_ERROR "RADIANT|HOLD|missing_source_or_duplicate_target|${radiant_target}")
+    endif()
+    add_executable(${radiant_target} "${radiant_source}")
+    target_compile_features(${radiant_target} PRIVATE cxx_std_20)
+    set_target_properties(${radiant_target} PROPERTIES
+      CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+    target_compile_options(${radiant_target} PRIVATE /O2 /W4 /permissive-)
+    add_dependencies(${radiant_target} WATCHGUARD)
+    if(radiant_module STREQUAL "PENTIBIT")
+      target_link_libraries(${radiant_target} PRIVATE bcrypt)
+    endif()
+    add_test(NAME ${radiant_target} COMMAND ${radiant_target})
+    set_tests_properties(${radiant_target} PROPERTIES
+      LABELS "RADIANT;RF23;candidate;not_release_qualification" RUN_SERIAL TRUE)
+  endforeach()
+endif()
+
 # PRECISION: single aggregate validation entry point. Existing checks remain.
 # Build all ordinary registered targets before running the configured tests.
 # This is build/test evidence, not independent release or standards certification.

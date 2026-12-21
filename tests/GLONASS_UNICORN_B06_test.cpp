@@ -1,0 +1,140 @@
+// SPDX-License-Identifier: 0BSD
+#include "../shared/GLONASS_UNICORN_HAODA_INTEGRATION.hpp"
+#include "../shared/GLONASS_UNICORN_BUMPMAPPING.hpp"
+#include "../shared/GLONASS_UNICORN_POINTERS.hpp"
+#include "../shared/GLONASS_UNICORN_NERD_BENCH_NATIVE.hpp"
+#include "../shared/GLONASS_UNICORN_POINTERS_MEMORYGON.hpp"
+
+#include "../shared/GLONASS_MEMORYGON_ORIGIN.hpp"
+#include "../shared/GLONASS_UNICORN_TEMBER.hpp"
+#include "../shared/GLONASS_MEMORYGON_TUCKEDINJEWEL.hpp"
+#include "../shared/GLONASS_MEMORYGON_GLITZYTING.hpp"
+#include "../shared/GLONASS_UNICORN_WINDOWGON_MTUGON.hpp"
+#include "../shared/GLONASS_UNICORN_PENTIBIT.hpp"
+#include "../shared/GLONASS_UNICORN_PENTIBIT_MEMORYBUS.hpp"
+#include "../shared/GLONASS_UNICORN_HYBRIDIZER_OCTAFOLD.hpp"
+#include "../shared/GLONASS_UNICORN_HYBRIDIZER_SHORTCODE.hpp"
+#include "../shared/GLONASS_UNICORN_HYBRIDIZER_MINZ.hpp"
+#include "../shared/GLONASS_UNICORN_HYBRIDIZER_MULTIBUS.hpp"
+#include "../shared/GLONASS_UNICORN_HYBRIDIZER_PAINTER.hpp"
+#include "../shared/GLONASS_UNICORN_HYBRIDIZER_ENTROPY.hpp"
+#include "../shared/GLONASS_UNICORN_CHEEVE_POLISH_TWIST.hpp"
+#include "../shared/GLONASS_UNICORN_THREADVINES_AMODE.hpp"
+#include "../shared/GLONASS_UNICORN_MD4_HISTORY.hpp"
+#include "../shared/GLONASS_UNICORN_NOVETRAINBONED.hpp"
+#include "../shared/GLONASS_UNICORN_MD4_SILVERHAND.hpp"
+#include "../shared/GLONASS_UNICORN_HYBRIDIZER_RECIPROCAL.hpp"
+#include "../shared/GLONASS_UNICORN_OCTAPLEX_BANK.hpp"
+#include "../shared/GLONASS_UNICORN_HYBRIDIZER_MINZ_LIVE.hpp"
+#include "../shared/GLONASS_MEMORYGON_UNIFIED.hpp"
+#include "../shared/GLONASS_UNICORN_PENTIBIT_FRAME.hpp"
+#include "../shared/GLONASS_UNICORN_DECASTAR.hpp"
+#include "../shared/GLONASS_UNICORN_SHAWTAN_COREAO.hpp"
+#include "../shared/GLONASS_UNICORN_AEREATH_GUARDBAND.hpp"
+#include "../shared/GLONASS_UNICORN_PENTIBIT_AUTH.hpp"
+#include "../shared/GLONASS_UNICORN_PENTIBIT_PUBLICATION.hpp"
+#include "../shared/GLONASS_UNICORN_LACP_DRYRUN.hpp"
+#include "../shared/GLONASS_UNICORN_HERTZMARK.hpp"
+#include "../shared/GLONASS_UNICORN_CRITTER_WINDOW.hpp"
+#include "../shared/GLONASS_UNICORN_NETCODE_ENV.hpp"
+#include "../shared/GLONASS_UNICORN_MAGNETS_OBDD.hpp"
+#include "../shared/GLONASS_UNICORN_TINTIN_EPOCH.hpp"
+#include "../shared/GLONASS_UNICORN_DURABLE_PREFIX.hpp"
+#include "../shared/GLONASS_UNICORN_OCTAPLEX_GUARDED.hpp"
+#include "../shared/GLONASS_UNICORN_NERD_BENCH_PAIRED.hpp"
+#include "../shared/GLONASS_UNICORN_ZRF_INTERPOLATION.hpp"
+#include "../shared/GLONASS_UNICORN_SMURF.hpp"
+#include "../shared/GLONASS_MEMORYGON_PENTAGONSTAR.hpp"
+#include "../shared/GLONASS_MEMORYGON_FOUNDATION.hpp"
+#include "../shared/GLONASS_MEMORYGON_BIND.hpp"
+#include "../shared/GLONASS_MEMORYGON_SEAL_CUSTODY.hpp"
+#include "../shared/GLONASS_MEMORYGON_TETRIS.hpp"
+#include "../shared/GLONASS_RWREXVEC9A.hpp"
+#include "../shared/GLONASS_MAIN_MAILBOX.hpp"
+#include "../shared/GLONASS_RECOVERY_MANAGER.hpp"
+#include "../shared/GLONASS_NERD_STORAGE.hpp"
+#include "../shared/GLONASS_PARALLEL_QUALIFICATION.hpp"
+#include "../shared/GLONASS_EVIDENCE_QUALIFICATION.hpp"
+#include "../shared/GLONASS_PUBLICATION_QUALIFICATION.hpp"
+#include "../shared/GLONASS_NETWORK_QUALIFICATION.hpp"
+#include "../shared/GLONASS_SIDECHANNEL.hpp"
+#include "../shared/GLONASS_FEARYAMID_QUALIFICATION.hpp"
+namespace U=GLONASS::UNICORN;
+namespace H=U::HAODA;
+int main() {
+ if(!H::regression())return 1;
+ if(!H::FIVE_LANES::regression())return 2;
+ if(!H::TORNRADAM::regression())return 3;
+ if(!H::MEMORYGON::regression())return 4;
+ if(!U::ECOPTIC::regression())return 5;
+ if(!U::SHADERS::regression())return 6;
+ if(!U::ENDLESS_COREAO::regression())return 7;
+ if(!U::JUGGLER::regression())return 8;
+ if(!U::GUARDBAND::regression())return 9;
+ if(!U::OC7::regression())return 10;
+ if(!U::NERD_BENCH::regression())return 11;
+ // Re-exercise aggregate path; no measured throughput claim.
+ if(!U::NERD_BENCH::SILVERHAND())return 12;
+ if(!U::HAODA_INTEGRATION::regression())return 13;
+ if(!U::BUMPMAPPING::regression())return 14;
+ if(!U::POINTERS::regression())return 15;
+ if(!U::OCTAPLEX_NATIVE::regression())return 16;
+ if(!U::NERD_BENCH_NATIVE::regression())return 17;
+ if(!U::POINTERS_MEMORYGON::regression())return 18;
+ if(!GLONASS::MEMORYGON_ORIGIN::regression())return 19;
+ if(!U::TEMBER::regression())return 20;
+ if(!GLONASS::MEMORYGON_TUCKEDINJEWEL::regression())return 21;
+ if(!GLONASS::MEMORYGON_GLITZYTING::regression())return 22;
+ if(!U::WINDOWGON_MTUGON::regression())return 23;
+ if(!U::PENTIBIT::regression())return 24;
+ if(!U::PENTIBIT_MEMORYBUS::regression())return 25;
+ if(!U::HYBRIDIZER::regression())return 26;
+ if(!U::HYBRIDIZER::SHORTCODE::regression())return 27;
+ if(!U::HYBRIDIZER::MINZ::regression())return 28;
+ if(!U::HYBRIDIZER::MULTIBUS::regression())return 29;
+ if(!U::HYBRIDIZER::PAINTER::regression())return 30;
+ if(!U::HYBRIDIZER::ENTROPY::regression())return 31;
+ if(!U::CHEEVE::regression())return 32;
+ if(!U::THREADVINES::regression())return 33;
+ if(!U::MD4_HISTORY::regression())return 34;
+ if(!U::NOVETRAINBONED::regression())return 35;
+ if(!U::NOVETRAINBONED::exhaustive())return 36;
+ if(!U::MD4_SILVERHAND::regression())return 37;
+ if(!U::HYBRIDIZER::RECIPROCAL::regression())return 38;
+ if(!U::OCTAPLEX_BANK::regression())return 39;
+ if(!U::HYBRIDIZER::MINZ_LIVE::regression())return 40;
+ if(!GLONASS::MEMORYGON_UNIFIED::regression())return 41;
+ if(!U::PENTIBIT_FRAME::regression())return 42;
+ if(!U::DECASTAR::regression())return 43;
+ if(!U::SHAWTAN::regression())return 44;
+ if(!U::AEREATH::regression())return 45;
+ if(!U::PENTIBIT_AUTH::regression())return 46;
+ if(!U::PENTIBIT_PUBLICATION::regression())return 47;
+ if(!U::LACP_DRYRUN::regression())return 48;
+ if(!U::HERTZMARK::regression())return 49;
+ if(!U::CRITTER_WINDOW::regression())return 50;
+ if(!U::NETCODE_ENV::regression())return 51;
+ if(!U::MAGNETS_OBDD::regression())return 52;
+ if(!U::TINTIN_EPOCH::regression())return 53;
+ if(!U::DURABLE_PREFIX::regression())return 54;
+ if(!U::OCTAPLEX_GUARDED::regression())return 55;
+ if(!U::NERD_BENCH_PAIRED::regression())return 56;
+ if(!U::ZRF_INTERPOLATION::regression())return 57;
+ if(!U::SMURF::regression())return 58;
+ if(!GLONASS::MEMORYGON_PENTAGONSTAR::regression())return 59;
+ if(!GLONASS::MEMORYGON_FOUNDATION::regression())return 60;
+ if(!GLONASS::MEMORYGON_BIND::regression())return 61;
+ if(!GLONASS::MEMORYGON_SEAL_CUSTODY::regression())return 62;
+ if(!GLONASS::MEMORYGON_TETRIS::regression()||!GLONASS::MEMORYGON_TETRIS::exhaustive())return 63;
+ if(!GLONASS::rWREXvec9a::regression()||!GLONASS::rWREXvec9a::exhaustive())return 64;
+ if(!GLONASS::MAIN_MAILBOX::regression())return 65;
+ if(!GLONASS::RECOVERY_MANAGER::regression())return 66;
+ if(!GLONASS::NERD_STORAGE::regression())return 67;
+ if(!GLONASS::PARALLEL_QUALIFICATION::regression())return 68;
+ if(!GLONASS::EVIDENCE_QUALIFICATION::regression()||!GLONASS::EVIDENCE_QUALIFICATION::exhaustive())return 69;
+ if(!GLONASS::PUBLICATION_QUALIFICATION::regression())return 70;
+ if(!GLONASS::NETWORK_QUALIFICATION::regression()||!GLONASS::NETWORK_QUALIFICATION::exhaustive())return 71;
+ if(!GLONASS::SIDECHANNEL::regression())return 72;
+ if(!GLONASS::FEARYAMID_QUALIFICATION::regression())return 73;
+ return 0;
+}

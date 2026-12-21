@@ -52,6 +52,9 @@ template<unsigned N,unsigned C>constexpr STATUS forecast(T::SCOPE scope,
  static_assert(C>=1&&C<=4096);
  if(!T::valid(scope)||count>C||!minimum||target%F::BUCKET||as_of>target)
   return STATUS::REJECTED;
+ const auto horizon=ANNUM::admit_epoch(as_of,as_of,target);
+ if(horizon==ANNUM::CONFIDENCE::NULL_STATE)return STATUS::HOLD;
+ if(horizon!=ANNUM::CONFIDENCE::TRUE_STATE)return STATUS::REJECTED;
  if(!count)return STATUS::HOLD;
  A::ROW manifest[C]{};A::RANK ranks[C]{};
  for(U i=0;i<count;++i){
