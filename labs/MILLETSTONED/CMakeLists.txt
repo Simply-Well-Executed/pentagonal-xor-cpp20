@@ -36,3 +36,9 @@ add_test(NAME milletstoned_silverhand_r05 COMMAND milletstoned_silverhand_r05)
 add_executable(milletstoned_silverhand_r06 SILVERHAND_R06.cpp)
 target_compile_options(milletstoned_silverhand_r06 PRIVATE /W4 /permissive- /O2 /fp:strict)
 add_test(NAME milletstoned_silverhand_r06 COMMAND milletstoned_silverhand_r06)
+
+# LOT 18.06: native persistence qualification; earlier targets retained.
+add_executable(milletstoned_silverhand_r07 SILVERHAND_R07.cpp)
+target_compile_options(milletstoned_silverhand_r07 PRIVATE /W4 /permissive- /O2 /fp:strict)
+target_link_libraries(milletstoned_silverhand_r07 PRIVATE kernel32)
+add_test(NAME milletstoned_silverhand_r07 COMMAND milletstoned_silverhand_r07)
