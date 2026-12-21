@@ -26,3 +26,8 @@ add_test(NAME milletstoned_silverhand_r03 COMMAND milletstoned_silverhand_r03)
 add_executable(milletstoned_silverhand_r04 SILVERHAND_R04.cpp)
 target_compile_options(milletstoned_silverhand_r04 PRIVATE /W4 /permissive- /O2 /fp:strict)
 add_test(NAME milletstoned_silverhand_r04 COMMAND milletstoned_silverhand_r04)
+
+# LOT 16.06: retain historical tests and register R05.
+add_executable(milletstoned_silverhand_r05 SILVERHAND_R05.cpp)
+target_compile_options(milletstoned_silverhand_r05 PRIVATE /W4 /permissive- /O2 /fp:strict)
+add_test(NAME milletstoned_silverhand_r05 COMMAND milletstoned_silverhand_r05)
