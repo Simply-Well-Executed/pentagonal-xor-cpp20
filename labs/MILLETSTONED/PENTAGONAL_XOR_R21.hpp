@@ -23,7 +23,7 @@ constexpr Signal resolve(unsigned p){
  return p==1?Signal::one:p==5?Signal::zero:p>=2&&p<=4?Signal::awaited:Signal::invalid;
 }
 constexpr Signal exclusive(Signal a,Signal b){
- if(a==Signal::invalid||b==Signal::invalid)return Signal::invalid;
+ if((a!=Signal::zero&&a!=Signal::one&&a!=Signal::awaited)||(b!=Signal::zero&&b!=Signal::one&&b!=Signal::awaited))return Signal::invalid;
  if(a==Signal::awaited||b==Signal::awaited)return Signal::awaited;
  if((a!=Signal::one&&a!=Signal::zero)||(b!=Signal::one&&b!=Signal::zero))return Signal::invalid;
  return a==b?Signal::zero:Signal::one;
