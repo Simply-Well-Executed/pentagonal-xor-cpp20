@@ -78,3 +78,9 @@ add_test(NAME milletstoned_silverhand_r13 COMMAND milletstoned_silverhand_r13)
 add_executable(milletstoned_silverhand_r14 SILVERHAND_R14.cpp)
 target_compile_options(milletstoned_silverhand_r14 PRIVATE /W4 /permissive- /O2 /fp:strict)
 add_test(NAME milletstoned_silverhand_r14 COMMAND milletstoned_silverhand_r14)
+
+# LOT 26.07: additive native THERMITE qualification target.
+add_executable(milletstoned_silverhand_r15 SILVERHAND_R15.cpp)
+target_compile_options(milletstoned_silverhand_r15 PRIVATE /W4 /permissive- /O2 /fp:strict)
+target_link_libraries(milletstoned_silverhand_r15 PRIVATE kernel32)
+add_test(NAME milletstoned_silverhand_r15 COMMAND milletstoned_silverhand_r15)
