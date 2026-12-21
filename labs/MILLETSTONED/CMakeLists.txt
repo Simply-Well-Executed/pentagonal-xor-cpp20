@@ -84,3 +84,9 @@ add_executable(milletstoned_silverhand_r15 SILVERHAND_R15.cpp)
 target_compile_options(milletstoned_silverhand_r15 PRIVATE /W4 /permissive- /O2 /fp:strict)
 target_link_libraries(milletstoned_silverhand_r15 PRIVATE kernel32)
 add_test(NAME milletstoned_silverhand_r15 COMMAND milletstoned_silverhand_r15)
+
+# LOT 27.07: preserve earlier tests; native recovery and dimensions.
+add_executable(milletstoned_silverhand_r16 SILVERHAND_R16.cpp)
+target_compile_options(milletstoned_silverhand_r16 PRIVATE /W4 /permissive- /O2 /fp:strict)
+target_link_libraries(milletstoned_silverhand_r16 PRIVATE kernel32)
+add_test(NAME milletstoned_silverhand_r16 COMMAND milletstoned_silverhand_r16)
