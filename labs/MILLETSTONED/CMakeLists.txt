@@ -11,3 +11,8 @@ enable_testing()
 add_executable(milletstoned_coreao COREAO.cpp)
 target_compile_options(milletstoned_coreao PRIVATE /W4 /permissive- /O2)
 add_test(NAME milletstoned_coreao COMMAND milletstoned_coreao)
+
+# LOT 13.06: preserve original fixture and add independent qualification target.
+add_executable(milletstoned_silverhand_r02 SILVERHAND_R02.cpp)
+target_compile_options(milletstoned_silverhand_r02 PRIVATE /W4 /permissive- /O2 /fp:strict)
+add_test(NAME milletstoned_silverhand_r02 COMMAND milletstoned_silverhand_r02)
