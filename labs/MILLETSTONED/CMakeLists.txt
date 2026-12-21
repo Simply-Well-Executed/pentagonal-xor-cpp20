@@ -21,3 +21,8 @@ add_test(NAME milletstoned_silverhand_r02 COMMAND milletstoned_silverhand_r02)
 add_executable(milletstoned_silverhand_r03 SILVERHAND_R03.cpp)
 target_compile_options(milletstoned_silverhand_r03 PRIVATE /W4 /permissive- /O2 /fp:strict)
 add_test(NAME milletstoned_silverhand_r03 COMMAND milletstoned_silverhand_r03)
+
+# LOT 15.07: preserve all earlier CTest targets.
+add_executable(milletstoned_silverhand_r04 SILVERHAND_R04.cpp)
+target_compile_options(milletstoned_silverhand_r04 PRIVATE /W4 /permissive- /O2 /fp:strict)
+add_test(NAME milletstoned_silverhand_r04 COMMAND milletstoned_silverhand_r04)
