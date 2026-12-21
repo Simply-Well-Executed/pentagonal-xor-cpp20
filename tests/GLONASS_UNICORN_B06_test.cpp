@@ -58,6 +58,7 @@
 #include "../shared/GLONASS_PUBLICATION_QUALIFICATION.hpp"
 #include "../shared/GLONASS_NETWORK_QUALIFICATION.hpp"
 #include "../shared/GLONASS_SIDECHANNEL.hpp"
+#include "../shared/GLONASS_FEARYAMID_QUALIFICATION.hpp"
 namespace U=GLONASS::UNICORN;
 namespace H=U::HAODA;
 int main() {
@@ -134,5 +135,6 @@ int main() {
  if(!GLONASS::PUBLICATION_QUALIFICATION::regression())return 70;
  if(!GLONASS::NETWORK_QUALIFICATION::regression()||!GLONASS::NETWORK_QUALIFICATION::exhaustive())return 71;
  if(!GLONASS::SIDECHANNEL::regression())return 72;
+ if(!GLONASS::FEARYAMID_QUALIFICATION::regression())return 73;
  return 0;
 }
