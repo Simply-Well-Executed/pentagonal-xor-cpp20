@@ -16,3 +16,8 @@ add_test(NAME milletstoned_coreao COMMAND milletstoned_coreao)
 add_executable(milletstoned_silverhand_r02 SILVERHAND_R02.cpp)
 target_compile_options(milletstoned_silverhand_r02 PRIVATE /W4 /permissive- /O2 /fp:strict)
 add_test(NAME milletstoned_silverhand_r02 COMMAND milletstoned_silverhand_r02)
+
+# LOT 14.05: independent elementary and Q62 qualification fixtures.
+add_executable(milletstoned_silverhand_r03 SILVERHAND_R03.cpp)
+target_compile_options(milletstoned_silverhand_r03 PRIVATE /W4 /permissive- /O2 /fp:strict)
+add_test(NAME milletstoned_silverhand_r03 COMMAND milletstoned_silverhand_r03)
