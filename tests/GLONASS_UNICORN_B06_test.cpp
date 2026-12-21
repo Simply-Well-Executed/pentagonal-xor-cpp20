@@ -50,6 +50,7 @@
 #include "../shared/GLONASS_MEMORYGON_SEAL_CUSTODY.hpp"
 #include "../shared/GLONASS_MEMORYGON_TETRIS.hpp"
 #include "../shared/GLONASS_RWREXVEC9A.hpp"
+#include "../shared/GLONASS_MAIN_MAILBOX.hpp"
 namespace U=GLONASS::UNICORN;
 namespace H=U::HAODA;
 int main() {
@@ -118,5 +119,6 @@ int main() {
  if(!GLONASS::MEMORYGON_SEAL_CUSTODY::regression())return 62;
  if(!GLONASS::MEMORYGON_TETRIS::regression()||!GLONASS::MEMORYGON_TETRIS::exhaustive())return 63;
  if(!GLONASS::rWREXvec9a::regression()||!GLONASS::rWREXvec9a::exhaustive())return 64;
+ if(!GLONASS::MAIN_MAILBOX::regression())return 65;
  return 0;
 }
