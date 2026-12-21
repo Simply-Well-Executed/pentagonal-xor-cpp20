@@ -42,3 +42,10 @@ add_executable(milletstoned_silverhand_r07 SILVERHAND_R07.cpp)
 target_compile_options(milletstoned_silverhand_r07 PRIVATE /W4 /permissive- /O2 /fp:strict)
 target_link_libraries(milletstoned_silverhand_r07 PRIVATE kernel32)
 add_test(NAME milletstoned_silverhand_r07 COMMAND milletstoned_silverhand_r07)
+
+# LOT 19.07: retain prior targets, link existing native archive implementation.
+add_executable(milletstoned_silverhand_r08 SILVERHAND_R08.cpp ../../native/BLOCKCHANGE_THAIZARKEEPERS_NATIVE_ARCHIVE.cpp)
+target_include_directories(milletstoned_silverhand_r08 PRIVATE ../../include ../../shared)
+target_compile_options(milletstoned_silverhand_r08 PRIVATE /W4 /permissive- /O2 /fp:strict /FI COREAO_DRAPES_R08.hpp)
+target_link_libraries(milletstoned_silverhand_r08 PRIVATE kernel32)
+add_test(NAME milletstoned_silverhand_r08 COMMAND milletstoned_silverhand_r08)
