@@ -130,3 +130,12 @@ add_executable(milletstoned_silverhand_r23 SILVERHAND_R23.cpp)
 target_compile_options(milletstoned_silverhand_r23 PRIVATE /W4 /permissive- /O2 /fp:strict)
 target_link_libraries(milletstoned_silverhand_r23 PRIVATE kernel32)
 add_test(NAME milletstoned_silverhand_r23 COMMAND milletstoned_silverhand_r23)
+
+# LOT 35.11 and 35.12 additive native tests.
+add_executable(milletstoned_silverhand_r24 SILVERHAND_R24.cpp)
+target_compile_options(milletstoned_silverhand_r24 PRIVATE /W4 /permissive- /O2 /fp:strict)
+add_test(NAME milletstoned_silverhand_r24 COMMAND milletstoned_silverhand_r24)
+add_executable(milletstoned_silverhand_custody_r24 SILVERHAND_CUSTODY_R24.cpp)
+target_compile_options(milletstoned_silverhand_custody_r24 PRIVATE /W4 /permissive- /O2 /fp:strict)
+target_link_libraries(milletstoned_silverhand_custody_r24 PRIVATE kernel32)
+add_test(NAME milletstoned_silverhand_custody_r24 COMMAND milletstoned_silverhand_custody_r24)
