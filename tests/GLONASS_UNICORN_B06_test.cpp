@@ -53,6 +53,7 @@
 #include "../shared/GLONASS_MAIN_MAILBOX.hpp"
 #include "../shared/GLONASS_RECOVERY_MANAGER.hpp"
 #include "../shared/GLONASS_NERD_STORAGE.hpp"
+#include "../shared/GLONASS_PARALLEL_QUALIFICATION.hpp"
 namespace U=GLONASS::UNICORN;
 namespace H=U::HAODA;
 int main() {
@@ -124,5 +125,6 @@ int main() {
  if(!GLONASS::MAIN_MAILBOX::regression())return 65;
  if(!GLONASS::RECOVERY_MANAGER::regression())return 66;
  if(!GLONASS::NERD_STORAGE::regression())return 67;
+ if(!GLONASS::PARALLEL_QUALIFICATION::regression())return 68;
  return 0;
 }
