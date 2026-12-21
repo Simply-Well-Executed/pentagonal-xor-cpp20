@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: 0BSD
+cmake_minimum_required(VERSION 3.30)
+project(MILLETSTONED LANGUAGES CXX)
+if(NOT CMAKE_HOST_WIN32 OR NOT WIN32 OR NOT CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+ message(FATAL_ERROR "MILLETSTONED|HOLD|native_MSVC_only")
+endif()
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+enable_testing()
+add_executable(milletstoned_coreao COREAO.cpp)
+target_compile_options(milletstoned_coreao PRIVATE /W4 /permissive- /O2)
+add_test(NAME milletstoned_coreao COMMAND milletstoned_coreao)
