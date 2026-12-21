@@ -55,3 +55,9 @@ add_executable(milletstoned_silverhand_r09 SILVERHAND_R09.cpp)
 target_compile_options(milletstoned_silverhand_r09 PRIVATE /W4 /permissive- /O2 /fp:strict)
 target_link_libraries(milletstoned_silverhand_r09 PRIVATE kernel32)
 add_test(NAME milletstoned_silverhand_r09 COMMAND milletstoned_silverhand_r09)
+
+# LOT 21.07: R10 qualification; historical targets retained.
+add_executable(milletstoned_silverhand_r10 SILVERHAND_R10.cpp)
+target_compile_options(milletstoned_silverhand_r10 PRIVATE /W4 /permissive- /O2 /fp:strict)
+target_link_libraries(milletstoned_silverhand_r10 PRIVATE kernel32)
+add_test(NAME milletstoned_silverhand_r10 COMMAND milletstoned_silverhand_r10)
