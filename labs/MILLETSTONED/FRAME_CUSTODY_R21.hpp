@@ -5,7 +5,8 @@
 namespace milletstoned::lot32::custody {
 namespace M=lot18;namespace F=lot22;namespace Q=BOOLEANSTAR::SHA256;
 using B=M::B;using Digest=M::H::Digest;
-inline constexpr unsigned BODY=1960,SIZE=1992;
+inline constexpr unsigned BODY=96+80+64+24+5*(32+10*32),SIZE=BODY+32;
+static_assert(BODY==2024&&SIZE==2056);
 struct Wire {B bytes[SIZE]{};};
 struct Record {U generation{};Digest previous{},tests{};Frame frame{};};
 constexpr bool dual(const B* p,unsigned n,Digest& out){
@@ -18,22 +19,24 @@ constexpr bool encode(const Record& e,Wire& out){
  const auto& f=e.frame;Ratio phase{};
  if(!lot30::encode(f.modulation,f.symbol,phase))return false;
  Wire w{};unsigned off=0;
+ auto word=[&](U v){if(off>BODY||BODY-off<8)return false;M::put(w.bytes+off,v);off+=8;return true;};
  const U fields[]={0x50584f5200000021ULL,e.generation,150,5,f.angular_pitch.value.n,f.angular_pitch.value.d,
  f.time.total,f.time.next,f.modulation,f.symbol,phase.n,phase.d};
- for(auto v:fields){M::put(w.bytes+off,v);off+=8;}
- for(auto v:f.time.count){M::put(w.bytes+off,v);off+=8;}
- for(auto v:f.bond){M::put(w.bytes+off,v);off+=8;}
+ for(auto v:fields){if(!word(v))return false;}
+ for(auto v:f.time.count){if(!word(v))return false;}
+ for(auto v:f.bond){if(!word(v))return false;}
+ if(off>BODY||BODY-off<64)return false;
  for(unsigned i=0;i<32;++i){w.bytes[off+i]=e.previous.bytes[i];w.bytes[off+32+i]=e.tests.bytes[i];}off+=64;
  const U parent[]={f.hydro.zed,static_cast<U>(f.hydro.radians_n),static_cast<U>(f.hydro.radians_d)};
- for(auto v:parent){M::put(w.bytes+off,v);off+=8;}
+ for(auto v:parent){if(!word(v))return false;}
  for(const auto& child:f.hydro.children){
  const U meta[]={child.id,child.model.zed,static_cast<U>(child.model.radians_n),static_cast<U>(child.model.radians_d)};
- for(auto v:meta){M::put(w.bytes+off,v);off+=8;}
+ for(auto v:meta){if(!word(v))return false;}
  for(const auto& pair:child.model.stars){
  const F::Head heads[]={pair.p,pair.q};
  for(const auto& h:heads){
  const U words[]={h.id,static_cast<U>(h.polarity),h.qualified?1ULL:0ULL,static_cast<U>(h.payload)};
- for(auto v:words){M::put(w.bytes+off,v);off+=8;}
+ for(auto v:words){if(!word(v))return false;}
  }}}
  if(off!=BODY)return false;
  Digest seal{};if(!dual(w.bytes,BODY,seal))return false;
