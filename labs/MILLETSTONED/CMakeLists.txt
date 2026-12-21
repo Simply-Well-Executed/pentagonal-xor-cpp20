@@ -90,3 +90,22 @@ add_executable(milletstoned_silverhand_r16 SILVERHAND_R16.cpp)
 target_compile_options(milletstoned_silverhand_r16 PRIVATE /W4 /permissive- /O2 /fp:strict)
 target_link_libraries(milletstoned_silverhand_r16 PRIVATE kernel32)
 add_test(NAME milletstoned_silverhand_r16 COMMAND milletstoned_silverhand_r16)
+
+# LOT 28-31: additive native qualification targets.
+
+add_executable(milletstoned_silverhand_r17 SILVERHAND_R17.cpp)
+target_compile_options(milletstoned_silverhand_r17 PRIVATE /W4 /permissive- /O2 /fp:strict)
+add_test(NAME milletstoned_silverhand_r17 COMMAND milletstoned_silverhand_r17)
+
+add_executable(milletstoned_silverhand_r18 SILVERHAND_R18.cpp)
+target_compile_options(milletstoned_silverhand_r18 PRIVATE /W4 /permissive- /O2 /fp:strict)
+add_test(NAME milletstoned_silverhand_r18 COMMAND milletstoned_silverhand_r18)
+
+add_executable(milletstoned_silverhand_r19 SILVERHAND_R19.cpp)
+target_compile_options(milletstoned_silverhand_r19 PRIVATE /W4 /permissive- /O2 /fp:strict)
+add_test(NAME milletstoned_silverhand_r19 COMMAND milletstoned_silverhand_r19)
+
+add_executable(milletstoned_silverhand_r20 SILVERHAND_R20.cpp)
+target_compile_options(milletstoned_silverhand_r20 PRIVATE /W4 /permissive- /O2 /fp:strict)
+target_link_libraries(milletstoned_silverhand_r20 PRIVATE kernel32)
+add_test(NAME milletstoned_silverhand_r20 COMMAND milletstoned_silverhand_r20)
