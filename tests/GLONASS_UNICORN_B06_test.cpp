@@ -57,6 +57,7 @@
 #include "../shared/GLONASS_EVIDENCE_QUALIFICATION.hpp"
 #include "../shared/GLONASS_PUBLICATION_QUALIFICATION.hpp"
 #include "../shared/GLONASS_NETWORK_QUALIFICATION.hpp"
+#include "../shared/GLONASS_SIDECHANNEL.hpp"
 namespace U=GLONASS::UNICORN;
 namespace H=U::HAODA;
 int main() {
@@ -132,5 +133,6 @@ int main() {
  if(!GLONASS::EVIDENCE_QUALIFICATION::regression()||!GLONASS::EVIDENCE_QUALIFICATION::exhaustive())return 69;
  if(!GLONASS::PUBLICATION_QUALIFICATION::regression())return 70;
  if(!GLONASS::NETWORK_QUALIFICATION::regression()||!GLONASS::NETWORK_QUALIFICATION::exhaustive())return 71;
+ if(!GLONASS::SIDECHANNEL::regression())return 72;
  return 0;
 }
