@@ -52,6 +52,7 @@
 #include "../shared/GLONASS_RWREXVEC9A.hpp"
 #include "../shared/GLONASS_MAIN_MAILBOX.hpp"
 #include "../shared/GLONASS_RECOVERY_MANAGER.hpp"
+#include "../shared/GLONASS_NERD_STORAGE.hpp"
 namespace U=GLONASS::UNICORN;
 namespace H=U::HAODA;
 int main() {
@@ -122,5 +123,6 @@ int main() {
  if(!GLONASS::rWREXvec9a::regression()||!GLONASS::rWREXvec9a::exhaustive())return 64;
  if(!GLONASS::MAIN_MAILBOX::regression())return 65;
  if(!GLONASS::RECOVERY_MANAGER::regression())return 66;
+ if(!GLONASS::NERD_STORAGE::regression())return 67;
  return 0;
 }
