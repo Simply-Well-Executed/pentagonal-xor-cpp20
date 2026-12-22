@@ -190,3 +190,9 @@ add_executable(milletstoned_silverhand_r29 SILVERHAND_R29.cpp)
 target_compile_options(milletstoned_silverhand_r29 PRIVATE /W4 /permissive- /O2 /fp:strict)
 target_link_libraries(milletstoned_silverhand_r29 PRIVATE kernel32)
 add_test(NAME milletstoned_silverhand_r29 COMMAND milletstoned_silverhand_r29)
+
+# LOT 40 canonical custody qualification.
+add_executable(milletstoned_silverhand_custody_r29 SILVERHAND_CUSTODY_R29.cpp)
+target_compile_options(milletstoned_silverhand_custody_r29 PRIVATE /W4 /permissive- /O2 /fp:strict)
+target_link_libraries(milletstoned_silverhand_custody_r29 PRIVATE kernel32)
+add_test(NAME milletstoned_silverhand_custody_r29 COMMAND milletstoned_silverhand_custody_r29)
