@@ -9,16 +9,18 @@ int main(){
  wchar_t root[MAX_PATH]{},dir[MAX_PATH]{},first[MAX_PATH]{},second[MAX_PATH]{},partial[MAX_PATH]{};
  DWORD n=GetTempPathW(MAX_PATH,root);if(!n||n>=MAX_PATH)return 1;
  // Use a unique directory name with an exclusive directory creation.
- if(n+40>=MAX_PATH)return 2;
+ // 16 prefix + 16 hex + separator + longest leaf (11) + NUL.
+ if(n>MAX_PATH-45)return 2;
  for(DWORD i=0;i<n;++i)dir[i]=root[i];
  const wchar_t prefix[]=L"milletstoned-r30-";
  unsigned at=n;for(unsigned i=0;prefix[i];++i)dir[at++]=prefix[i];
- const unsigned long long id=(static_cast<unsigned long long>(GetCurrentProcessId())<<32)|GetCurrentThreadId();
+ FILETIME time{};GetSystemTimeAsFileTime(&time);
+ const unsigned long long id=(static_cast<unsigned long long>(time.dwHighDateTime)<<32)|time.dwLowDateTime;
  for(unsigned i=0;i<16;++i)dir[at++]=L"0123456789abcdef"[(id>>(60-4*i))&15ULL];
  dir[at]=0;
  if(!CreateDirectoryW(dir,nullptr))return 3;
- auto name=[&](wchar_t* out,const wchar_t* tail){unsigned i=0;for(;dir[i];++i)out[i]=dir[i];out[i++]=L'\\';for(unsigned j=0;tail[j];++j)out[i++]=tail[j];out[i]=0;};
- name(first,L"one.bin");name(second,L"two.bin");name(partial,L"partial.bin");
+ auto name=[&](wchar_t* out,const wchar_t* tail){unsigned i=0;for(;dir[i];++i){if(i>=MAX_PATH-1)return false;out[i]=dir[i];}if(i>=MAX_PATH-1)return false;out[i++]=L'\\';for(unsigned j=0;tail[j];++j){if(i>=MAX_PATH-1)return false;out[i++]=tail[j];}out[i]=0;return true;};
+ if(!name(first,L"one.bin")||!name(second,L"two.bin")||!name(partial,L"partial.bin"))return 14;
  C::Record a{};C::Wire w{},next{};a.generation=1;a.tests.bytes[0]=1;a.room.volume_m3={90,1};
  a.before.mass_mg[0]={100,1};a.before.reservoir_mg={20,1};a.request={{10,1},{1,4},{1,8},false,1};
  if(!G::step(a.room,a.before,a.request,a.witness)||!C::encode(a,w))return 4;
