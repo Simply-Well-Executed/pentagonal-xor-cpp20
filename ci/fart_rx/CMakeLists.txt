@@ -16,3 +16,8 @@ foreach(t IN ITEMS fart_wia fart_rx_test)
   target_compile_options(${t} PRIVATE /W4 /permissive-)
 endforeach()
 add_test(NAME FART_RX_identity COMMAND fart_rx_test)
+
+add_executable(fart_acquire_test ../../tests/PRINTEXAS_FART_ACQUIRE_test.cpp)
+set_target_properties(fart_acquire_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(fart_acquire_test PRIVATE /W4 /permissive-)
+add_test(NAME FART_RX_acquisition_custody COMMAND fart_acquire_test)
