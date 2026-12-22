@@ -36,3 +36,10 @@ FART.04: explicit request/attempt/receipt contracts and callback prototype; acqu
 FART.05: bounded-memory native BCrypt SHA-256 file readback candidate and matching custody contracts. Actual durable original storage, independent file identity/readback, known-answer runtime fixtures and power-loss testing remain outstanding.
 FART.06–09 unchanged. Prior rows above retained as historical batch 01 state; this section is the successor status.
 Native MSVC/CTest NOT_TESTED; no physical scanner access or merge. No direct networking or new workflow.
+
+## Batch 04: FART width family
+
+Starting HEAD a2506af95609f11f048989f8553f519d06649692 reconciled.
+FART.07 source candidate: four unsigned equal-width lanes in TORQUE, MIRAGE, CYAN, MARINE order; MSB-first canonical byte stream. FART8/16/24/32/64/128 use respectively 2/4/6/8/16/32 bits per lane. FART128 is 16 bytes of payload, not a compiler-specific 128-bit integer. Unused storage bytes must be zero. Packing is exact and reversible only for already representable channel values; out-of-range input rejected, no silent truncation, no automatic sensor quantization or precision recovery. This is an encoding proposal, not a physical laser fusion, color calibration, standardized pixel format or NTSC model. No Q.
+One explicit batch accepts at most 128 records; record 129 is rejected without mutation, no implicit rollover. This is a user-selected software limit, not a medical threshold. Width and batch length are separate dimensions.
+Fixtures authored for all six widths, canonical byte examples, out-of-range rejection, padding rejection and 128/129 boundary. Native MSVC/CTest NOT_TESTED. FART.06 source pixel admission, FART.04 bounded physical transfer, FART.05 durable custody, FART.08 integration and FART.09 qualification remain outstanding. RELEASE HOLD.
