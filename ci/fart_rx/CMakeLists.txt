@@ -44,3 +44,10 @@ add_executable(faecalculator_test ../../tests/PRINTEXAS_FAECALCULATOR_test.cpp)
 set_target_properties(faecalculator_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
 target_compile_options(faecalculator_test PRIVATE /W4 /permissive-)
 add_test(NAME PRINTEXAS_FAECALCULATOR COMMAND faecalculator_test)
+
+# Hardware-free local stream and intent qualification.
+add_executable(fart_stream_intent_test ../../tests/PRINTEXAS_FART_STREAM_INTENT_test.cpp)
+set_target_properties(fart_stream_intent_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(fart_stream_intent_test PRIVATE /W4 /permissive- /EHsc)
+target_link_libraries(fart_stream_intent_test PRIVATE ole32 uuid bcrypt)
+add_test(NAME FART_RX_stream_intent COMMAND fart_stream_intent_test)
