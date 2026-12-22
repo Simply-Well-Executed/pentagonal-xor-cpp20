@@ -21,3 +21,6 @@ add_executable(fart_acquire_test ../../tests/PRINTEXAS_FART_ACQUIRE_test.cpp)
 set_target_properties(fart_acquire_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
 target_compile_options(fart_acquire_test PRIVATE /W4 /permissive-)
 add_test(NAME FART_RX_acquisition_custody COMMAND fart_acquire_test)
+
+target_sources(fart_wia PRIVATE ../../native/PRINTEXAS_FART_TRANSFER.cpp ../../native/PRINTEXAS_FART_HASH.cpp)
+target_link_libraries(fart_wia PRIVATE bcrypt)
