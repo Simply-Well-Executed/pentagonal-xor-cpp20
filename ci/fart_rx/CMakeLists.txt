@@ -60,3 +60,15 @@ set_target_properties(fart_terminal_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD
 target_compile_options(fart_terminal_test PRIVATE /W4 /permissive- /EHsc)
 target_link_libraries(fart_terminal_test PRIVATE fart_wia ole32 uuid bcrypt)
 add_test(NAME FART_RX_terminal_recovery COMMAND fart_terminal_test)
+
+# Exploratory BWP and local-only durable FIFO qualification.
+add_executable(bwp_test ../../tests/PRINTEXAS_BWP_test.cpp)
+set_target_properties(bwp_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(bwp_test PRIVATE /W4 /permissive-)
+add_test(NAME PRINTEXAS_BWP_ARCSIGN COMMAND bwp_test)
+
+add_executable(goldilocks_journal_test ../../tests/PRINTEXAS_GOLDILOCKS_JOURNAL_test.cpp)
+set_target_properties(goldilocks_journal_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(goldilocks_journal_test PRIVATE /W4 /permissive- /EHsc)
+target_link_libraries(goldilocks_journal_test PRIVATE ole32 uuid bcrypt)
+add_test(NAME GOLDILOCKS_durable_replay COMMAND goldilocks_journal_test)
