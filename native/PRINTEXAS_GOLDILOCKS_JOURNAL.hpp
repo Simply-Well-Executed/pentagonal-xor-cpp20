@@ -74,6 +74,9 @@ inline bool publish(const wchar_t* path,const WIRE& w) noexcept {
  if(!CloseHandle(h))ok=false;
  WIRE back{};return ok&&read(path,back)&&same(w,back);
 }
+// Verifier must authenticate the external terminal and bind it to the full
+// queued blob, queue identity and event. No callback is stored in the journal.
+using VERIFY_TERMINAL=bool (*)(const EVENT&,const BLOB<PAYLOAD>&,void*) noexcept;
 class JOURNAL {
  FIFO<PAYLOAD> fifo_{};wchar_t directory_[F::ID_CAP]{};U queue_{};ANCHOR head_{};bool attempted_{},ready_{};
  bool eligible(const EVENT& e) const noexcept {
@@ -83,8 +86,9 @@ class JOURNAL {
   BLOB<PAYLOAD> b{};return e.op==OP::retire&&fifo_.peek(b)==STATUS::ACCEPTED&&a.serial==b.address.serial&&
    a.source==b.address.source&&a.revision==b.address.revision&&a.seal==b.address.seal;
  }
- bool apply(const EVENT& e,const WIRE& w) noexcept {
+ bool apply(const EVENT& e,const WIRE& w,VERIFY_TERMINAL verify=nullptr,void* context=nullptr) noexcept {
   if(!eligible(e))return false;
+  if(e.op==OP::retire&&verify){BLOB<PAYLOAD> front{};if(fifo_.peek(front)!=STATUS::ACCEPTED||!verify(e,front,context))return false;}
   auto b=e.blob;const auto a=b.address;STATUS st=STATUS::HOLD;
   if(e.op==OP::append){b.address.serial=0;st=fifo_.append(b);}
   else st=fifo_.retire(a.serial,a.source,a.revision,a.seal,true,b);
@@ -96,8 +100,9 @@ class JOURNAL {
   if(head_.sequence==~U{0}||!name(directory_,queue_,head_.sequence+1,path))return false;
   DWORD a=GetFileAttributesW(path);return a==INVALID_FILE_ATTRIBUTES&&GetLastError()==ERROR_FILE_NOT_FOUND;
  }
- bool commit(EVENT& e,ANCHOR& out) noexcept {
+ bool commit(EVENT& e,ANCHOR& out,VERIFY_TERMINAL verify=nullptr,void* context=nullptr) noexcept {
   if(!ready_||!eligible(e))return false;
+  if(e.op==OP::retire&&verify){BLOB<PAYLOAD> front{};if(fifo_.peek(front)!=STATUS::ACCEPTED||!verify(e,front,context))return false;}
   WIRE w{};wchar_t path[F::ID_CAP]{};
   if(!encode(e,w)||!name(directory_,queue_,e.sequence,path))return false;
   if(!publish(path,w)||!apply(e,w)){ready_=false;return false;}
@@ -108,7 +113,8 @@ public:
  // One-shot restart from a caller-authenticated anchor. Budget bounds work,
  // not total historic record count. A partial/contradicted replay stays HOLD.
  // No dispatch or reauthorization from a recovered record.
- bool recover(const wchar_t* dir,U queue,const ANCHOR& trusted,U budget) noexcept {
+private:
+ bool recover_impl(const wchar_t* dir,U queue,const ANCHOR& trusted,U budget,VERIFY_TERMINAL verify,void* context) noexcept {
   if(attempted_)return false;attempted_=true;
   if(!queue||!F::local_path(dir)||trusted.sequence>budget||(trusted.sequence? !nonzero(trusted.seal):nonzero(trusted.seal)))return false;
   DWORD attrs=GetFileAttributesW(dir);
@@ -116,9 +122,17 @@ public:
   queue_=queue;for(unsigned i=0;dir[i];++i)directory_[i]=dir[i];
   while(head_.sequence<trusted.sequence){
    wchar_t path[F::ID_CAP]{};WIRE w{};EVENT e{};
-   if(!name(directory_,queue_,head_.sequence+1,path)||!read(path,w)||!decode(w,e)||!apply(e,w))return false;
+   if(!name(directory_,queue_,head_.sequence+1,path)||!read(path,w)||!decode(w,e)||!apply(e,w,verify,context))return false;
   }
   ready_=F::equal_digest(head_.seal,trusted.seal)&&absent_next();return ready_;
+ }
+public:
+ // Historical unverified-terminal entry preserved; strict callers use REGENERON.
+ bool recover(const wchar_t* dir,U queue,const ANCHOR& trusted,U budget) noexcept {
+  return recover_impl(dir,queue,trusted,budget,nullptr,nullptr);
+ }
+ bool recover_verified(const wchar_t* dir,U queue,const ANCHOR& trusted,U budget,VERIFY_TERMINAL verify,void* context) noexcept {
+  return verify&&recover_impl(dir,queue,trusted,budget,verify,context);
  }
  bool ready()const noexcept{return ready_;}
  STATUS peek(BLOB<PAYLOAD>& out)const noexcept{return ready_?fifo_.peek(out):STATUS::HOLD;}
@@ -131,10 +145,17 @@ public:
  // Terminal digest is externally verified evidence, not a boolean approval
  // or proof of physical delivery. No side effects or automatic replay.
  bool retire(U serial,U source,U revision,U identity,const DIGEST& terminal,ANCHOR& out) noexcept {
+  return retire_impl(serial,source,revision,identity,terminal,out,nullptr,nullptr);
+ }
+ bool retire_verified(U serial,U source,U revision,U identity,const DIGEST& terminal,ANCHOR& out,VERIFY_TERMINAL verify,void* context) noexcept {
+  return verify&&retire_impl(serial,source,revision,identity,terminal,out,verify,context);
+ }
+private:
+ bool retire_impl(U serial,U source,U revision,U identity,const DIGEST& terminal,ANCHOR& out,VERIFY_TERMINAL verify,void* context) noexcept {
   if(!ready_||head_.sequence==~U{0})return false;
   EVENT e{};e.queue=queue_;e.sequence=head_.sequence+1;e.previous=head_.seal;e.op=OP::retire;e.terminal=terminal;
   e.blob.address.serial=serial;e.blob.address.source=source;e.blob.address.revision=revision;e.blob.address.seal=identity;
-  return commit(e,out);
+  return commit(e,out,verify,context);
  }
 };
 inline constexpr bool RELEASE_HOLD=true;
