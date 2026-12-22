@@ -196,3 +196,8 @@ add_executable(milletstoned_silverhand_custody_r29 SILVERHAND_CUSTODY_R29.cpp)
 target_compile_options(milletstoned_silverhand_custody_r29 PRIVATE /W4 /permissive- /O2 /fp:strict)
 target_link_libraries(milletstoned_silverhand_custody_r29 PRIVATE kernel32)
 add_test(NAME milletstoned_silverhand_custody_r29 COMMAND milletstoned_silverhand_custody_r29)
+
+# LOT 41 fixed-room gas propagation qualification.
+add_executable(milletstoned_silverhand_r30 SILVERHAND_R30.cpp)
+target_compile_options(milletstoned_silverhand_r30 PRIVATE /W4 /permissive- /O2 /fp:strict)
+add_test(NAME milletstoned_silverhand_r30 COMMAND milletstoned_silverhand_r30)
