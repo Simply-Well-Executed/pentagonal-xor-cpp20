@@ -73,14 +73,15 @@ public:
 // One stream, one terminal notification, no automatic repeat.
 class AUTH_CALLBACK final:public IWiaTransferCallback {
  LONG refs_=1,issued_=0,ended_=0,stopped_=0;
- IStream* stream_;HANDLE cancel_;
+ BOUNDED_STREAM* stream_;HANDLE cancel_;
+ void revoke() noexcept {InterlockedExchange(&stopped_,1);stream_->abandon();}
  bool stop() noexcept {
   if(InterlockedCompareExchange(&stopped_,0,0))return true;
-  if(WaitForSingleObject(cancel_,0)!=WAIT_TIMEOUT){InterlockedExchange(&stopped_,1);return true;}
+  if(WaitForSingleObject(cancel_,0)!=WAIT_TIMEOUT){revoke();return true;}
   return false;
  }
 public:
- AUTH_CALLBACK(IStream* stream,HANDLE cancel) noexcept:stream_(stream),cancel_(cancel){stream_->AddRef();}
+ AUTH_CALLBACK(BOUNDED_STREAM* stream,HANDLE cancel) noexcept:stream_(stream),cancel_(cancel){stream_->AddRef();}
  ~AUTH_CALLBACK(){stream_->Release();CloseHandle(cancel_);}
  bool complete() noexcept {return !stop()&&InterlockedCompareExchange(&issued_,0,0)==1&&InterlockedCompareExchange(&ended_,0,0)==1;}
  HRESULT STDMETHODCALLTYPE QueryInterface(REFIID iid,void** out) override{
@@ -90,16 +91,16 @@ public:
  ULONG STDMETHODCALLTYPE AddRef() override{return static_cast<ULONG>(InterlockedIncrement(&refs_));}
  ULONG STDMETHODCALLTYPE Release() override{LONG n=InterlockedDecrement(&refs_);if(!n)delete this;return static_cast<ULONG>(n);}
  HRESULT STDMETHODCALLTYPE TransferCallback(LONG,WiaTransferParams* p) override{
-  if(!p){InterlockedExchange(&stopped_,1);return E_POINTER;}
+  if(!p){revoke();return E_POINTER;}
   if(stop())return S_FALSE;
-  if(FAILED(p->hrErrorStatus)||p->lMessage==WIA_TRANSFER_MSG_NEW_PAGE){InterlockedExchange(&stopped_,1);return E_ABORT;}
-  if(p->lMessage==WIA_TRANSFER_MSG_END_OF_TRANSFER&&InterlockedIncrement(&ended_)!=1){InterlockedExchange(&stopped_,1);return E_ABORT;}
+  if(FAILED(p->hrErrorStatus)||p->lMessage==WIA_TRANSFER_MSG_NEW_PAGE){revoke();return E_ABORT;}
+  if(p->lMessage==WIA_TRANSFER_MSG_END_OF_TRANSFER&&InterlockedIncrement(&ended_)!=1){revoke();return E_ABORT;}
   return S_OK;
  }
  HRESULT STDMETHODCALLTYPE GetNextStream(LONG,BSTR,BSTR,IStream** out) override{
-  if(!out){InterlockedExchange(&stopped_,1);return E_POINTER;}*out=nullptr;
+  if(!out){revoke();return E_POINTER;}*out=nullptr;
   if(stop())return S_FALSE;
-  if(InterlockedIncrement(&issued_)!=1||InterlockedCompareExchange(&ended_,0,0)){InterlockedExchange(&stopped_,1);return E_ABORT;}
+  if(InterlockedIncrement(&issued_)!=1||InterlockedCompareExchange(&ended_,0,0)){revoke();return E_ABORT;}
   stream_->AddRef();*out=stream_;return S_OK;
  }
 };
@@ -132,20 +133,20 @@ RECEIPT acquire_bmp(ATTEMPT&,const INVENTORY&,const REQUEST& request,
  return {request.acquisition,0,TRANSFER::HOLD,E_NOTIMPL};
 }
 
-TERMINAL acquire_bmp_authorized(ATTEMPT& attempt,const INVENTORY& inventory,const REQUEST& request,
- const wchar_t* item,const wchar_t* directory,const wchar_t* output,U64 cap,HANDLE cancel_event) noexcept {
+TERMINAL acquire_authorized(ATTEMPT& attempt,const INVENTORY& inventory,const REQUEST& request,
+ const wchar_t* item,const wchar_t* directory,const wchar_t* output,U64 cap,HANDLE cancel_event,CAPTURE_MODE mode) noexcept {
  TERMINAL t{};t.receipt={request.acquisition,0,TRANSFER::HOLD,E_INVALIDARG};
  wchar_t end[ID_CAP]{};
- if(!admit(inventory,request)||!valid_id(item)||!local_path(output)||!terminal_name(directory,request.acquisition,end)||
+ if((mode!=CAPTURE_MODE::BMP&&mode!=CAPTURE_MODE::PROVIDER_ORIGINAL)||!admit(inventory,request)||!valid_id(item)||!local_path(output)||!terminal_name(directory,request.acquisition,end)||
  !cap||cap>STREAM_LIMIT||!cancel_event||CompareStringOrdinal(end,-1,output,-1,TRUE)==CSTR_EQUAL)return t;
  // No device access unless this invocation creates and observes a fresh intent.
  if(WaitForSingleObject(cancel_event,0)!=WAIT_TIMEOUT)return t;
  if(!attempt.claim(inventory,request))return t;
- if(publish_intent(directory,inventory,request,item,output,cap)!=INTENT_STATUS::observed){t.receipt.native_error=E_ACCESSDENIED;return t;}
+ if(publish_intent(directory,inventory,request,item,output,cap,mode)!=INTENT_STATUS::observed){t.receipt.native_error=E_ACCESSDENIED;return t;}
  auto finish=[&](TRANSFER state,HRESULT hr) noexcept {
   t.receipt.state=state;t.receipt.native_error=hr;
   if(state!=TRANSFER::COMPLETE){t.original={};t.receipt.bytes=0;}
-  if(publish_terminal(directory,inventory,request,item,output,cap,t)!=INTENT_STATUS::observed){
+  if(publish_terminal(directory,inventory,request,item,output,cap,t,mode)!=INTENT_STATUS::observed){
    t.original={};t.receipt={request.acquisition,0,TRANSFER::UNCERTAIN,E_FAIL};
   }
   return t;
@@ -155,7 +156,7 @@ TERMINAL acquire_bmp_authorized(ATTEMPT& attempt,const INVENTORY& inventory,cons
  if(hr!=S_OK)return finish(TRANSFER::FAILED,hr);
  LONG flags=0;hr=session.item->GetItemType(&flags);
  if(hr!=S_OK||!(flags&WiaItemTypeTransfer)||(flags&WiaItemTypeFolder))return finish(TRANSFER::FAILED,E_INVALIDARG);
- hr=write_format(session.item);if(hr!=S_OK)return finish(TRANSFER::FAILED,hr);
+ if(mode==CAPTURE_MODE::BMP){hr=write_format(session.item);if(hr!=S_OK)return finish(TRANSFER::FAILED,hr);}
  IWiaTransfer* transfer=nullptr;
  hr=session.item->QueryInterface(IID_IWiaTransfer,reinterpret_cast<void**>(&transfer));
  if(hr!=S_OK||!transfer)return finish(TRANSFER::FAILED,FAILED(hr)?hr:E_UNEXPECTED);
@@ -165,18 +166,22 @@ TERMINAL acquire_bmp_authorized(ATTEMPT& attempt,const INVENTORY& inventory,cons
  if(DuplicateHandle(GetCurrentProcess(),cancel_event,GetCurrentProcess(),&duplicate,SYNCHRONIZE,FALSE,0)){
   try{callback=new AUTH_CALLBACK(stream,duplicate);}catch(...){CloseHandle(duplicate);}
  }
- if(!callback){stream->Release();transfer->Release();return finish(TRANSFER::FAILED,E_OUTOFMEMORY);}
+ if(!callback){stream->abandon();stream->Release();transfer->Release();return finish(TRANSFER::FAILED,E_OUTOFMEMORY);}
  if(WaitForSingleObject(cancel_event,0)!=WAIT_TIMEOUT){
-  callback->Release();stream->Release();transfer->Release();return finish(TRANSFER::CANCELLED,E_ABORT);
+  stream->abandon();callback->Release();stream->Release();transfer->Release();return finish(TRANSFER::CANCELLED,E_ABORT);
  }
  // This call is reachable only from explicit host invocation; never invoked by fixtures.
  hr=transfer->Download(0,callback);
  bool complete=hr==S_OK&&callback->complete();
  transfer->Release();callback->Release();
- if(!complete){stream->Release();return finish(TRANSFER::UNCERTAIN,hr==S_OK?E_ABORT:hr);}
- hr=stream->seal_original(t.original);stream->Release();
+ if(!complete||WaitForSingleObject(cancel_event,0)!=WAIT_TIMEOUT){stream->abandon();stream->Release();return finish(TRANSFER::UNCERTAIN,hr==S_OK?E_ABORT:hr);}
+ hr=stream->seal_original(t.original);if(hr!=S_OK)stream->abandon();stream->Release();
  if(hr!=S_OK||!observe_original(output,cap,t.original))return finish(TRANSFER::UNCERTAIN,FAILED(hr)?hr:E_FAIL);
  t.receipt.bytes=t.original.length;
  return finish(TRANSFER::COMPLETE,S_OK);
+}
+TERMINAL acquire_bmp_authorized(ATTEMPT& attempt,const INVENTORY& inventory,const REQUEST& request,
+ const wchar_t* item,const wchar_t* directory,const wchar_t* output,U64 cap,HANDLE cancel_event) noexcept {
+ return acquire_authorized(attempt,inventory,request,item,directory,output,cap,cancel_event,CAPTURE_MODE::BMP);
 }
 }
