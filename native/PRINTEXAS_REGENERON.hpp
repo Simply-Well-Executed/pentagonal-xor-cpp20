@@ -96,6 +96,12 @@ public:
   if(attempted_)return false;attempted_=true;
   if(!authority||!terminal||!queue||!F::local_path(dir)||!authority(queue,current,context)||
    !inventory(dir,queue,current.sequence,budget))return false;
+  // Verify every persisted anchor against its corresponding canonical event.
+  for(U seq=1;seq&&seq<=current.sequence;++seq){
+   wchar_t path[F::ID_CAP]{};D::WIRE w{};D::EVENT e{};
+   if(!D::name(dir,queue,seq,path)||!D::read(path,w)||!D::decode(w,e)||
+    e.queue!=queue||e.sequence!=seq||!observe(dir,queue,{seq,D::seal(w)}))return false;
+  }
   if(current.sequence&&!observe(dir,queue,current))return false;
   if(!inner_.recover_verified(dir,queue,current,budget,terminal,context))return false;
   queue_=queue;for(unsigned i=0;dir[i];++i)dir_[i]=dir[i];ready_=true;return true;
