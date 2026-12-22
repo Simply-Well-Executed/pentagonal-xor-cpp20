@@ -24,3 +24,8 @@ add_test(NAME FART_RX_acquisition_custody COMMAND fart_acquire_test)
 
 target_sources(fart_wia PRIVATE ../../native/PRINTEXAS_FART_TRANSFER.cpp ../../native/PRINTEXAS_FART_HASH.cpp)
 target_link_libraries(fart_wia PRIVATE bcrypt)
+
+add_executable(fart_widths_test ../../tests/PRINTEXAS_FART_WIDTHS_test.cpp)
+set_target_properties(fart_widths_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(fart_widths_test PRIVATE /W4 /permissive-)
+add_test(NAME FART_RX_widths COMMAND fart_widths_test)
