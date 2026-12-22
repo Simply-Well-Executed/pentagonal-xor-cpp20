@@ -142,3 +142,21 @@ CONFLAGURATION R33 proposed: MESHIQUE, FARTING, ROTHERLAND, TRANCE, MAESTRO, MET
 ## Evidence and outstanding obligations
 
 Existing source candidates and historical lot evidence: FART_RX_LOTS.md; shared/PRINTEXAS_FART_RX.hpp, PRINTEXAS_FART_ACQUIRE.hpp, PRINTEXAS_FART_CUSTODY.hpp, PRINTEXAS_FART_WIDTHS.hpp, PRINTEXAS_GOLDILOCKS_VEC9A.hpp, PRINTEXAS_HYPERNION.hpp, PRINTEXAS_FAECALCULATOR.hpp; native/PRINTEXAS_FART_TRANSFER.hpp/.cpp and PRINTEXAS_FART_HASH.cpp; ci/fart_rx/CMakeLists.txt. Existing fixtures are authored, not executed. The acquisition entry still returns HOLD/E_NOTIMPL. Durable queue custody, independent hash/readback and recovery, actual native MSVC/CTest, physical qualification and repository-wide gates remain OPEN. No release decision other than HOLD.
+
+## Successor custody checkpoint: LOT41 and FART prerequisites
+
+Historical records above retained; no renumbering or release promotion. Commit UTC timestamps below are GitHub metadata converted to explicit +00:00. Source readback/ancestry are not native qualification.
+
+- f3533555ff81aab208c8bf4a05d01355ede152f2 | 2026-12-22T23:18:41+00:00 | separate 160-byte auxiliary sigmoid/inflation wire.
+- caefc47f0cb2c61f73624cbe2e9c849bc6b09c64 | 2026-12-22T23:19:05+00:00 | auxiliary mathematical and corruption fixtures.
+- 92917b61c3ab0defa0c25398432a6a1d0083ddab | 2026-12-22T23:19:32+00:00 | gas filesystem fixture.
+- cb8ed0ab0076186c055d9fde1177fd366c7a3ba8 | 2026-12-22T23:21:30+00:00 | auxiliary native persistence.
+- 2123f9eb5a14b4beef64eead7f54a4b090137e65 | 2026-12-22T23:23:17+00:00 | path-bound correction: original +40 guard insufficient for longest leaf; use conservative +45 and checked append. FILETIME name with exclusive directory creation; collision fails closed. Four replaced lines preserved in predecessor history.
+- 7a79bc6654834203130f9a11eb0235db37cc8385 | 2026-12-22T23:23:22+00:00 | two additive R30 CTest registrations.
+- f212868645db1042e73b3afc5859e74de61505dd | 2026-12-22T23:24:14+00:00 | FART bounded disk IStream candidate.
+- a66b0fc8f380be6e8789c08ee3ad7b0833f047be | 2026-12-22T23:25:05+00:00 | canonical SHA-256 intent and exclusive publication candidate.
+- 574fde2ffa4d300492502cc9a1521e08b79ebdee | 2026-12-22T23:25:51+00:00 | hardware-free stream and intent fixture.
+- 5e1b6b1151cac8f254313d9dddd53419cee8309a | 2026-12-22T23:25:56+00:00 | native FART stream/intent CTest registration.
+- e102d3838baa3c04fc4289c6e2d6cb8c8ece87a3 | 2026-12-22T23:26:29+00:00 | auxiliary native filesystem source separation fixture.
+
+01.02: auxiliary custody implementation and fixture registration advanced; compilation, actual crash durability and authenticated source authority OPEN. 02.04: exclusive-create disk IStream source implemented, 1 GiB maximum file extent is a proposed conservative bound distinct from aggregate memory budget. Supports bounded seek/backpatch during capture and sealed write rejection; no sparse gaps, growth via SetSize, clone or CopyTo. Native COM/provider compatibility OPEN. 02.09: intent source implemented, binds acquisition ID, exact device ID, item, output path and byte cap in 6200-byte wire (6168 body + 32 SHA-256); deterministic ID filename in a fixed trusted local namespace, existing/torn intent never automatically retried. Requires trusted private directory, no reparse ancestors, one namespace, independent authorization, and caller-controlled lifecycle. No crash/power-loss qualification or authenticated authorization proof. Drive-letter syntax validation alone does not establish a local physical drive or prevent all filesystem aliases. 02.05 remains HOLD: acquire_bmp still E_NOTIMPL, no provider download, cancellation integration, sealed-original independent hash/readback or hardware operation. No runtime fixture executed. 04.05–06 durable GOLDILOCKS custody remains OPEN. Aggregate 4 GiB and native policy gates OPEN. Preserve original and all supplemental denominators. RELEASE HOLD.
