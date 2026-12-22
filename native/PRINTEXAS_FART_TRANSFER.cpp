@@ -177,6 +177,10 @@ TERMINAL acquire_authorized(ATTEMPT& attempt,const INVENTORY& inventory,const RE
  if(!complete||WaitForSingleObject(cancel_event,0)!=WAIT_TIMEOUT){stream->abandon();stream->Release();return finish(TRANSFER::UNCERTAIN,hr==S_OK?E_ABORT:hr);}
  hr=stream->seal_original(t.original);if(hr!=S_OK)stream->abandon();stream->Release();
  if(hr!=S_OK||!observe_original(output,cap,t.original))return finish(TRANSFER::UNCERTAIN,FAILED(hr)?hr:E_FAIL);
+ DIGEST independent{};U64 count=0;long error=0;
+ if(!hash_file_bounded(output,cap,independent,count,error)||count!=t.original.length||!equal_digest(independent,t.original.digest)||
+ !observe_original(output,cap,t.original)||WaitForSingleObject(cancel_event,0)!=WAIT_TIMEOUT)
+  return finish(TRANSFER::UNCERTAIN,E_FAIL);
  t.receipt.bytes=t.original.length;
  return finish(TRANSFER::COMPLETE,S_OK);
 }
