@@ -15,7 +15,7 @@ constexpr bool greater(RATIO a,RATIO b) noexcept {
 }
 // Measured units: energy in nanojoules, elapsed nanoseconds, completed
 // records, and independently measured absolute error in a common unit.
-struct OCTANE { PROFILE profile{}; U energy_nj{},elapsed_ns{},records{};RATIO absolute_error{}; };
+struct OCTANE { PROFILE profile{}; U energy_nj{},elapsed_ns{},records{};RATIO absolute_error{},repeatability_span{}; U repeated_trials{},protocol{}; };
 constexpr bool valid(OCTANE m) noexcept {
  return (m.profile==PROFILE::M_PULSE||m.profile==PROFILE::N_PULSE)&&m.elapsed_ns&&m.records&&m.absolute_error.d;
 }
@@ -24,9 +24,19 @@ constexpr bool profile_witness(OCTANE m,OCTANE n) noexcept {
  m.records==n.records&&greater({m.energy_nj,m.elapsed_ns},{n.energy_nj,n.elapsed_ns})&&
  greater({n.records,n.elapsed_ns},{m.records,m.elapsed_ns});
 }
-// Error is never inferred from throughput. Caller supplies independent oracle.
+// Accuracy uses absolute error against an independent reference.
+// Precision uses the observed range across repeated observations under the
+// same frozen protocol. Range is a chosen repeatability metric, not a full
+// statistical uncertainty analysis. Neither follows from throughput.
+constexpr bool comparable(OCTANE a,OCTANE b) noexcept {
+ return valid(a)&&valid(b)&&a.protocol&&a.protocol==b.protocol&&a.records==b.records;
+}
+constexpr bool accuracy_better(OCTANE a,OCTANE b) noexcept {
+ return comparable(a,b)&&greater(b.absolute_error,a.absolute_error);
+}
 constexpr bool precision_better(OCTANE a,OCTANE b) noexcept {
- return valid(a)&&valid(b)&&greater(b.absolute_error,a.absolute_error);
+ return comparable(a,b)&&a.repeated_trials>=2&&a.repeated_trials==b.repeated_trials&&
+ greater(b.repeatability_span,a.repeatability_span);
 }
 struct SAMPLE {U tick{};U revolution{};unsigned degrees{};bool high{};};
 // Exact logical four-quadrant sampled square wave, 50% duty cycle.
