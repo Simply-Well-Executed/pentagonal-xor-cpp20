@@ -39,3 +39,8 @@ add_executable(hypernion_test ../../tests/PRINTEXAS_HYPERNION_test.cpp)
 set_target_properties(hypernion_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
 target_compile_options(hypernion_test PRIVATE /W4 /permissive-)
 add_test(NAME PRINTEXAS_HYPERNION COMMAND hypernion_test)
+
+add_executable(faecalculator_test ../../tests/PRINTEXAS_FAECALCULATOR_test.cpp)
+set_target_properties(faecalculator_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(faecalculator_test PRIVATE /W4 /permissive-)
+add_test(NAME PRINTEXAS_FAECALCULATOR COMMAND faecalculator_test)
