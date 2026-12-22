@@ -128,6 +128,11 @@ public:
  HRESULT STDMETHODCALLTYPE Clone(IStream** out) override{if(out)*out=nullptr;return E_NOTIMPL;}
  // Seal, hash on the exclusive original handle, then explicitly close.
  // Later provider references cannot mutate a sealed or failed stream.
+ // Close write authority even when a provider retains COM references.
+ void abandon() noexcept {
+  GUARD g(&lock_);failed_=true;
+  if(file_!=INVALID_HANDLE_VALUE){HANDLE h=file_;file_=INVALID_HANDLE_VALUE;FlushFileBuffers(h);CloseHandle(h);}
+ }
  HRESULT seal_original(FILE_WITNESS& out) noexcept {
   GUARD g(&lock_);if(failed_||sealed_||!extent_)return STG_E_ACCESSDENIED;
   FILE_WITNESS w{};if(!FlushFileBuffers(file_)||!capture_witness(file_,cap_,w)||w.length!=extent_)return fail(STG_E_WRITEFAULT);
