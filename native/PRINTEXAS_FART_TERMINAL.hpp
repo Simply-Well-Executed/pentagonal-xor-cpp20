@@ -59,10 +59,10 @@ inline bool terminal_decode(const INTENT_WIRE& intent,const TERMINAL_WIRE& wire,
  TERMINAL_WIRE canonical{};if(!terminal_encode(intent,t,canonical)||!terminal_equal(canonical,wire))return false;
  out=t;return true;
 }
-inline INTENT_STATUS recover_terminal(const wchar_t* dir,const INVENTORY& v,const REQUEST& r,const wchar_t* item,const wchar_t* output,U64 cap,TERMINAL& out) noexcept {
+inline INTENT_STATUS recover_terminal(const wchar_t* dir,const INVENTORY& v,const REQUEST& r,const wchar_t* item,const wchar_t* output,U64 cap,TERMINAL& out,CAPTURE_MODE mode=CAPTURE_MODE::BMP) noexcept {
  INTENT_WIRE intent{};wchar_t name[ID_CAP]{};
- if(!make_intent(v,r,item,output,cap,intent)||!terminal_name(dir,r.acquisition,name))return INTENT_STATUS::invalid;
- if(observe_intent(dir,v,r,item,output,cap)!=INTENT_STATUS::observed)return INTENT_STATUS::uncertain;
+ if(!make_intent(v,r,item,output,cap,intent,mode)||!terminal_name(dir,r.acquisition,name))return INTENT_STATUS::invalid;
+ if(observe_intent(dir,v,r,item,output,cap,mode)!=INTENT_STATUS::observed)return INTENT_STATUS::uncertain;
  HANDLE h=CreateFileW(name,GENERIC_READ,0,nullptr,OPEN_EXISTING,FILE_FLAG_OPEN_REPARSE_POINT,nullptr);
  if(h==INVALID_HANDLE_VALUE)return INTENT_STATUS::uncertain;
  TERMINAL_WIRE wire{};DWORD n=0;LARGE_INTEGER size{};
@@ -73,10 +73,10 @@ inline INTENT_STATUS recover_terminal(const wchar_t* dir,const INVENTORY& v,cons
  if(t.receipt.state==TRANSFER::COMPLETE&&!observe_original(output,cap,t.original))return INTENT_STATUS::conflict;
  out=t;return INTENT_STATUS::observed;
 }
-inline INTENT_STATUS publish_terminal(const wchar_t* dir,const INVENTORY& v,const REQUEST& r,const wchar_t* item,const wchar_t* output,U64 cap,const TERMINAL& t) noexcept {
+inline INTENT_STATUS publish_terminal(const wchar_t* dir,const INVENTORY& v,const REQUEST& r,const wchar_t* item,const wchar_t* output,U64 cap,const TERMINAL& t,CAPTURE_MODE mode=CAPTURE_MODE::BMP) noexcept {
  INTENT_WIRE intent{};TERMINAL_WIRE w{};wchar_t name[ID_CAP]{};
- if(!make_intent(v,r,item,output,cap,intent)||!terminal_name(dir,r.acquisition,name)||!terminal_encode(intent,t,w))return INTENT_STATUS::invalid;
- if(observe_intent(dir,v,r,item,output,cap)!=INTENT_STATUS::observed)return INTENT_STATUS::uncertain;
+ if(!make_intent(v,r,item,output,cap,intent,mode)||!terminal_name(dir,r.acquisition,name)||!terminal_encode(intent,t,w))return INTENT_STATUS::invalid;
+ if(observe_intent(dir,v,r,item,output,cap,mode)!=INTENT_STATUS::observed)return INTENT_STATUS::uncertain;
  if(t.receipt.state==TRANSFER::COMPLETE&&!observe_original(output,cap,t.original))return INTENT_STATUS::conflict;
  HANDLE h=CreateFileW(name,GENERIC_WRITE,0,nullptr,CREATE_NEW,FILE_ATTRIBUTE_NORMAL|FILE_FLAG_WRITE_THROUGH|FILE_FLAG_OPEN_REPARSE_POINT,nullptr);
  if(h==INVALID_HANDLE_VALUE){DWORD e=GetLastError();return e==ERROR_FILE_EXISTS||e==ERROR_ALREADY_EXISTS?INTENT_STATUS::conflict:INTENT_STATUS::uncertain;}
@@ -84,7 +84,7 @@ inline INTENT_STATUS publish_terminal(const wchar_t* dir,const INVENTORY& v,cons
  if(ok)ok=WriteFile(h,w.bytes+TERMINAL_BODY,32,&n,nullptr)&&n==32&&FlushFileBuffers(h);
  if(!CloseHandle(h))ok=false;
  TERMINAL back{};TERMINAL_WIRE observed{};
- if(!ok||recover_terminal(dir,v,r,item,output,cap,back)!=INTENT_STATUS::observed||!terminal_encode(intent,back,observed)||!terminal_equal(w,observed))return INTENT_STATUS::uncertain;
+ if(!ok||recover_terminal(dir,v,r,item,output,cap,back,mode)!=INTENT_STATUS::observed||!terminal_encode(intent,back,observed)||!terminal_equal(w,observed))return INTENT_STATUS::uncertain;
  return INTENT_STATUS::observed;
 }
 }
