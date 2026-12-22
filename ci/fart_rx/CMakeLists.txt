@@ -51,3 +51,12 @@ set_target_properties(fart_stream_intent_test PROPERTIES CXX_STANDARD 20 CXX_STA
 target_compile_options(fart_stream_intent_test PRIVATE /W4 /permissive- /EHsc)
 target_link_libraries(fart_stream_intent_test PRIVATE ole32 uuid bcrypt)
 add_test(NAME FART_RX_stream_intent COMMAND fart_stream_intent_test)
+
+# Explicit acquisition API compiles with native exception handling.
+target_compile_options(fart_wia PRIVATE /EHsc)
+target_link_libraries(fart_wia PRIVATE uuid)
+add_executable(fart_terminal_test ../../tests/PRINTEXAS_FART_TERMINAL_test.cpp)
+set_target_properties(fart_terminal_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(fart_terminal_test PRIVATE /W4 /permissive- /EHsc)
+target_link_libraries(fart_terminal_test PRIVATE fart_wia ole32 uuid bcrypt)
+add_test(NAME FART_RX_terminal_recovery COMMAND fart_terminal_test)
