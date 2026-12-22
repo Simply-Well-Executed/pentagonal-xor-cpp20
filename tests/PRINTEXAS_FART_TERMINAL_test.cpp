@@ -38,5 +38,22 @@ int main(){
  F::TERMINAL cancelled{};cancelled.receipt={12,0,F::TRANSFER::CANCELLED,E_ABORT};
  if(F::publish_terminal(dir,v,r,L"item",file,3,cancelled)!=F::INTENT_STATUS::observed||
  F::recover_terminal(dir,v,r,L"item",file,3,result)!=F::INTENT_STATUS::observed||result.receipt.state!=F::TRANSFER::CANCELLED)return 15;
+ // Provider-original mode is bound to a distinct canonical intent digest.
+ r.acquisition=13;const auto mode=F::CAPTURE_MODE::PROVIDER_ORIGINAL;
+ if(F::publish_intent(dir,v,r,L"item",file,3,mode)!=F::INTENT_STATUS::observed)return 16;
+ if(F::observe_intent(dir,v,r,L"item",file,3,F::CAPTURE_MODE::BMP)==F::INTENT_STATUS::observed)return 17;
+ cancelled.receipt.acquisition=13;
+ if(F::publish_terminal(dir,v,r,L"item",file,3,cancelled,mode)!=F::INTENT_STATUS::observed||
+ F::recover_terminal(dir,v,r,L"item",file,3,result,mode)!=F::INTENT_STATUS::observed||
+ F::recover_terminal(dir,v,r,L"item",file,3,result,F::CAPTURE_MODE::BMP)==F::INTENT_STATUS::observed)return 18;
+ count=99;if(F::hash_file_bounded(file,2,independent,count,error)||count!=99)return 19;
+ if(!F::hash_file_bounded(file,3,independent,count,error)||count!=3||!F::equal_digest(expected,independent))return 20;
+ // Simulate a retained provider reference after cancellation.
+ wchar_t abandoned[F::ID_CAP]{};unsigned j=0;for(;dir[j];++j)abandoned[j]=dir[j];
+ const wchar_t leaf[]=L"\\abandoned.bin";for(unsigned k=0;leaf[k];++k)abandoned[j++]=leaf[k];
+ if(F::BOUNDED_STREAM::create(abandoned,3,&s)!=S_OK||!s)return 21;
+ s->AddRef();IStream* retained=s;ok=s->Write(abc,1,&done)==S_OK;s->abandon();s->Release();
+ ok=ok&&FAILED(retained->Write(abc,1,&done));retained->Release();
+ count=0;if(!ok||!F::hash_file_bounded(abandoned,3,independent,count,error)||count!=1)return 22;
  return 0;
 }
