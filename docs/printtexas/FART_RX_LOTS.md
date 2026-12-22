@@ -27,3 +27,12 @@ Native Windows, CMake 3.30.0, MSVC C++20:
     ctest --test-dir build/fart_rx -C Release --output-on-failure
 
 No build or test receipt claimed. WIA COM enumeration may use the installed provider's network transport; no direct network imports added. Explicit host invocation only; no scan, printing, automatic default selection, network reconfiguration or certificate bypass. Windows SDK compatibility, COM behavior, linking, actual device selection, physical acquisition and repository-wide gate integration remain HOLD. No merge.
+
+## Batch 02–03 successor checkpoint
+
+Batch 02 HEAD cf6f1a91c2e1c37d5c33c03e9e58eff405b3b45d reconciled on existing PR 454.
+FART.03: native read-only WIA item property inspection candidate, reports current resolution and extent, not supported ranges. Operational state remains UNKNOWN.
+FART.04: explicit request/attempt/receipt contracts and callback prototype; acquire_bmp deliberately returns HOLD/E_NOTIMPL. Bounded exclusive-create stream, durable intent, native download and cancellation qualification remain outstanding. No scan performed.
+FART.05: bounded-memory native BCrypt SHA-256 file readback candidate and matching custody contracts. Actual durable original storage, independent file identity/readback, known-answer runtime fixtures and power-loss testing remain outstanding.
+FART.06–09 unchanged. Prior rows above retained as historical batch 01 state; this section is the successor status.
+Native MSVC/CTest NOT_TESTED; no physical scanner access or merge. No direct networking or new workflow.
