@@ -149,3 +149,8 @@ add_executable(milletstoned_silverhand_custody_r25 SILVERHAND_CUSTODY_R25.cpp)
 target_compile_options(milletstoned_silverhand_custody_r25 PRIVATE /W4 /permissive- /O2 /fp:strict)
 target_link_libraries(milletstoned_silverhand_custody_r25 PRIVATE kernel32)
 add_test(NAME milletstoned_silverhand_custody_r25 COMMAND milletstoned_silverhand_custody_r25)
+
+# LOT 37 additive native qualification.
+add_executable(milletstoned_silverhand_r26 SILVERHAND_R26.cpp)
+target_compile_options(milletstoned_silverhand_r26 PRIVATE /W4 /permissive- /O2 /fp:strict)
+add_test(NAME milletstoned_silverhand_r26 COMMAND milletstoned_silverhand_r26)
