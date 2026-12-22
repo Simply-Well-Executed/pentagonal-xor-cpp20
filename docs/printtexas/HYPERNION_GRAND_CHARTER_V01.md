@@ -160,3 +160,35 @@ Historical records above retained; no renumbering or release promotion. Commit U
 - e102d3838baa3c04fc4289c6e2d6cb8c8ece87a3 | 2026-12-22T23:26:29+00:00 | auxiliary native filesystem source separation fixture.
 
 01.02: auxiliary custody implementation and fixture registration advanced; compilation, actual crash durability and authenticated source authority OPEN. 02.04: exclusive-create disk IStream source implemented, 1 GiB maximum file extent is a proposed conservative bound distinct from aggregate memory budget. Supports bounded seek/backpatch during capture and sealed write rejection; no sparse gaps, growth via SetSize, clone or CopyTo. Native COM/provider compatibility OPEN. 02.09: intent source implemented, binds acquisition ID, exact device ID, item, output path and byte cap in 6200-byte wire (6168 body + 32 SHA-256); deterministic ID filename in a fixed trusted local namespace, existing/torn intent never automatically retried. Requires trusted private directory, no reparse ancestors, one namespace, independent authorization, and caller-controlled lifecycle. No crash/power-loss qualification or authenticated authorization proof. Drive-letter syntax validation alone does not establish a local physical drive or prevent all filesystem aliases. 02.05 remains HOLD: acquire_bmp still E_NOTIMPL, no provider download, cancellation integration, sealed-original independent hash/readback or hardware operation. No runtime fixture executed. 04.05–06 durable GOLDILOCKS custody remains OPEN. Aggregate 4 GiB and native policy gates OPEN. Preserve original and all supplemental denominators. RELEASE HOLD.
+
+## Successor checkpoint: provider-original, BWP and GOLDILOCKS
+
+Historical records above retained. All dates below 2026-12-22, explicit UTC offset. Prior batch and current successor chain:
+- 0434b19adbedb0e852b5444de7d3524f39efd716 | 2026-12-22T23:32:52+00:00 | sealed original, file identity and SHA-256.
+- 72a0e9dd3ee477979b8156582eba0cf22c25faf0 | 2026-12-22T23:33:37+00:00 | terminal record.
+- ece32009b5c2160c056e1421fb438e959e31ed91 | 2026-12-22T23:34:41+00:00 | authorized API.
+- 2adf07fa3385d84d0a9992307a1bee6522d59e9c | 2026-12-22T23:34:45+00:00 | WIA transfer source.
+- ead48118aea6058496e6bc908be2074b5bdc26e5 | 2026-12-22T23:35:36+00:00 | terminal fixture.
+- f486af6383d8168f14e1dc05eba3fb7864bfa78b | 2026-12-22T23:35:41+00:00 | CTest registration.
+- 91778afe9497374d13e67e5a6960489dacdd16b8 | 2026-12-22T23:37:18+00:00 | abandon retained stream authority.
+- 004445c4ec08e0ec7ab2c5c98fc60027c2858cf6 | 2026-12-22T23:37:23+00:00 | mode-bound intent.
+- d556ae96e438337cb0062a4a83bc39f594089b31 | 2026-12-22T23:37:28+00:00 | inherited mode-bound terminal; actual starting HEAD was one ahead, zero behind supplied 004445c; diff inspected before writes.
+- 2d243a339f63f29180fdd86f4d94cd49bc46cc2a | 2026-12-22T23:39:11+00:00 | provider-original explicit API.
+- ce5ee8f38170cbaf58431560b07cb4d2fb7aa4f7 | 2026-12-22T23:39:17+00:00 | mode integration and cancellation revocation.
+- 865edf79c45ada3a43274e74e2329c31a2231a02 | 2026-12-22T23:39:48+00:00 | bounded independent hash declaration.
+- ee24c7f58add435411e0f8848300c2d7796ef143 | 2026-12-22T23:39:53+00:00 | bounded sequential hash.
+- 244927a5dcbf8175620b7979318518c1906d17a5 | 2026-12-22T23:39:58+00:00 | independent hash before COMPLETE. Tool limit interrupted verification; actual HEAD, one-step ancestry and exact reconstructed readback reconciled before further writes.
+- 4777405a52c8b3c4734158023f4f92347b5b41d1 | 2026-12-22T23:40:38+00:00 | BWP exploratory architecture.
+- 0e0ceb5dcf8138457e3daa352b7b6366db7c86c9 | 2026-12-22T23:41:15+00:00 | mode, bounded hash, retained-reference fixtures.
+- cf54600917a710dc6469f09c6981f6af1a629e63 | 2026-12-22T23:41:21+00:00 | BWP synthetic fixtures.
+- 0b2875a1bf1d63a95b16a65443e41663a4fcf575 | 2026-12-22T23:42:30+00:00 | GOLDILOCKS chained FIFO journal candidate.
+- 80bcc7658ad43cfe60ea40bec4274754a5f60ee7 | 2026-12-22T23:43:21+00:00 | GOLDILOCKS restart fixture.
+- e06fa39cfb99e1680fb48703f2310e5fc66ce800 | 2026-12-22T23:43:26+00:00 | BWP and GOLDILOCKS CTest registration.
+- de3231041d642faf6c26cb8651b18a6652535633 | 2026-12-22T23:44:15+00:00 | distinguish reference accuracy from repeatability precision.
+- d6acaa370ae95635861d9dcf9edc96d7a2cac127 | 2026-12-22T23:44:21+00:00 | corresponding precision fixture.
+
+FART 02.05–09: explicit acquire_authorized mode, fresh intent gate, provider-original leaves WIA format property unchanged (not raw sensor data), BMP remains a requested real format, terminal binds intent digest. Legacy acquire_bmp remains HOLD/E_NOTIMPL. Cancellation revokes write authority when callback observes cancellation or Download returns; no guarantee of immediate physical cancellation while provider blocks, no tested callback compatibility. COMPLETE is custody of provider bytes, not validated pixel encoding. Original seal and independent bounded readback use separate read paths but same BCrypt SHA-256 implementation, not independently implemented cryptography. Trusted directory, filesystem alias/race protections, access controls against external modification, actual power-loss durability, image format validation, aggregate resources and native qualification OPEN. No actual hardware scans or printing.
+
+BWP replaces exploratory BNP label (historical name only), not a file format or replacement for BMP. M-PULSE higher average power and N-PULSE higher throughput are profile hypotheses requiring measured energy/time and same-workload records; OCTANE separates reference error from repeatability range under frozen protocol. ARCSIGN validates five observations spanning four quadrants and a wrap with equal quarter-tick durations, logical HIGH/HIGH/LOW/LOW/HIGH; does not establish physical waveform between samples. Synthetic fixtures, no measured performance. No Q timing variable added.
+
+GOLDILOCKS 04.05/06: separate native journal candidate preserves existing FIFO and Q99. Fixed canonical 4272-byte event (4240 body, 32 SHA-256); chain binds queue, event sequence, prior digest, serial/source/revision/kind/length/seal and payload or external terminal witness. CREATE_NEW publication, body/seal flushing and reopened comparison before applying in-memory FIFO; 128 outstanding limit, fresh serial, no replay of physical side effects. Recovery requires caller-authenticated anchor and work budget, rejects missing/bad chain or next file already present. A stale anchor with a later gap outside the protocol is not fully detected. Trusted directory and externally serialized single owner required; no global cross-directory replay protection, persistent external anchor authority, authenticated terminal witness verification, aggregate memory qualification or crash durability established. Native fixture models full queue, retirement/reuse, stale/wrong anchor, insufficient replay budget, corruption and torn successor. BWP and GOLDILOCKS CTests registered, not executed. All 81 planning IDs unchanged. Historical source revisions preserved in Git. RELEASE HOLD.
