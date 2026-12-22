@@ -9,6 +9,8 @@ enum class INTENT_STATUS { invalid, observed, conflict, uncertain };
 inline constexpr unsigned INTENT_BODY=24+3*ID_CAP*2,INTENT_SIZE=INTENT_BODY+32;
 static_assert(sizeof(wchar_t)==2);
 struct INTENT_WIRE { BYTE bytes[INTENT_SIZE]{}; };
+// Legacy BMP tag preserved; provider-native mode binds a distinct intent tag.
+enum class CAPTURE_MODE:U64 { BMP=0x46415254494e5431ULL, PROVIDER_ORIGINAL=0x46415254494e5432ULL };
 inline bool local_path(const wchar_t* path) noexcept {
  if(!valid_id(path)||!((path[0]>=L'A'&&path[0]<=L'Z')||(path[0]>=L'a'&&path[0]<=L'z'))||path[1]!=L':'||path[2]!=L'\\'||!path[3])return false;
  unsigned start=3;
@@ -31,9 +33,9 @@ inline bool intent_digest(INTENT_WIRE& w) noexcept {
  if(h)BCryptDestroyHash(h);if(a)BCryptCloseAlgorithmProvider(a,0);
  return s>=0;
 }
-inline bool make_intent(const INVENTORY& v,const REQUEST& r,const wchar_t* item,const wchar_t* output,U64 cap,INTENT_WIRE& out) noexcept {
- if(!admit(v,r)||!valid_id(item)||!local_path(output)||!cap||cap>STREAM_LIMIT)return false;
- INTENT_WIRE w{};intent_word(w.bytes,0x46415254494e5431ULL);intent_word(w.bytes+8,r.acquisition);intent_word(w.bytes+16,cap);
+inline bool make_intent(const INVENTORY& v,const REQUEST& r,const wchar_t* item,const wchar_t* output,U64 cap,INTENT_WIRE& out,CAPTURE_MODE mode=CAPTURE_MODE::BMP) noexcept {
+ if((mode!=CAPTURE_MODE::BMP&&mode!=CAPTURE_MODE::PROVIDER_ORIGINAL)||!admit(v,r)||!valid_id(item)||!local_path(output)||!cap||cap>STREAM_LIMIT)return false;
+ INTENT_WIRE w{};intent_word(w.bytes,static_cast<U64>(mode));intent_word(w.bytes+8,r.acquisition);intent_word(w.bytes+16,cap);
  intent_text(w.bytes+24,r.device.id);intent_text(w.bytes+24+2*ID_CAP,item);intent_text(w.bytes+24+4*ID_CAP,output);
  if(!intent_digest(w))return false;out=w;return true;
 }
@@ -57,9 +59,9 @@ inline bool intent_same(const INTENT_WIRE& a,const INTENT_WIRE& b) noexcept {
 }
 // Reopen independently and compare against a newly constructed expected record.
 // No observed intent by itself authorizes dispatch/replay.
-inline INTENT_STATUS observe_intent(const wchar_t* directory,const INVENTORY& v,const REQUEST& r,const wchar_t* item,const wchar_t* output,U64 cap) noexcept {
+inline INTENT_STATUS observe_intent(const wchar_t* directory,const INVENTORY& v,const REQUEST& r,const wchar_t* item,const wchar_t* output,U64 cap,CAPTURE_MODE mode=CAPTURE_MODE::BMP) noexcept {
  wchar_t name[ID_CAP]{};INTENT_WIRE expected{},actual{};
- if(!intent_name(directory,r.acquisition,name)||!make_intent(v,r,item,output,cap,expected))return INTENT_STATUS::invalid;
+ if(!intent_name(directory,r.acquisition,name)||!make_intent(v,r,item,output,cap,expected,mode))return INTENT_STATUS::invalid;
  HANDLE h=CreateFileW(name,GENERIC_READ,0,nullptr,OPEN_EXISTING,FILE_FLAG_OPEN_REPARSE_POINT,nullptr);
  if(h==INVALID_HANDLE_VALUE)return INTENT_STATUS::uncertain;
  LARGE_INTEGER size{};DWORD n=0;
@@ -68,15 +70,15 @@ inline INTENT_STATUS observe_intent(const wchar_t* directory,const INVENTORY& v,
  if(!ok)return INTENT_STATUS::uncertain;
  return intent_same(expected,actual)?INTENT_STATUS::observed:INTENT_STATUS::conflict;
 }
-inline INTENT_STATUS publish_intent(const wchar_t* directory,const INVENTORY& v,const REQUEST& r,const wchar_t* item,const wchar_t* output,U64 cap) noexcept {
+inline INTENT_STATUS publish_intent(const wchar_t* directory,const INVENTORY& v,const REQUEST& r,const wchar_t* item,const wchar_t* output,U64 cap,CAPTURE_MODE mode=CAPTURE_MODE::BMP) noexcept {
  wchar_t name[ID_CAP]{};INTENT_WIRE w{};
- if(!intent_name(directory,r.acquisition,name)||!make_intent(v,r,item,output,cap,w)||CompareStringOrdinal(name,-1,output,-1,TRUE)==CSTR_EQUAL)return INTENT_STATUS::invalid;
+ if(!intent_name(directory,r.acquisition,name)||!make_intent(v,r,item,output,cap,w,mode)||CompareStringOrdinal(name,-1,output,-1,TRUE)==CSTR_EQUAL)return INTENT_STATUS::invalid;
  HANDLE h=CreateFileW(name,GENERIC_WRITE,0,nullptr,CREATE_NEW,FILE_ATTRIBUTE_NORMAL|FILE_FLAG_WRITE_THROUGH|FILE_FLAG_OPEN_REPARSE_POINT,nullptr);
  if(h==INVALID_HANDLE_VALUE){DWORD e=GetLastError();return e==ERROR_FILE_EXISTS||e==ERROR_ALREADY_EXISTS?INTENT_STATUS::conflict:INTENT_STATUS::uncertain;}
  DWORD n=0;bool ok=intent_plain(h)&&WriteFile(h,w.bytes,INTENT_BODY,&n,nullptr)&&n==INTENT_BODY&&FlushFileBuffers(h);
  if(ok)ok=WriteFile(h,w.bytes+INTENT_BODY,32,&n,nullptr)&&n==32&&FlushFileBuffers(h);
  if(!CloseHandle(h))ok=false;
- return ok?observe_intent(directory,v,r,item,output,cap):INTENT_STATUS::uncertain;
+ return ok?observe_intent(directory,v,r,item,output,cap,mode):INTENT_STATUS::uncertain;
 }
 // Flush/readback candidate; crash durability and authenticated user identity unqualified.
 }
