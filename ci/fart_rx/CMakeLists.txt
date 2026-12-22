@@ -72,3 +72,15 @@ set_target_properties(goldilocks_journal_test PROPERTIES CXX_STANDARD 20 CXX_STA
 target_compile_options(goldilocks_journal_test PRIVATE /W4 /permissive- /EHsc)
 target_link_libraries(goldilocks_journal_test PRIVATE ole32 uuid bcrypt)
 add_test(NAME GOLDILOCKS_durable_replay COMMAND goldilocks_journal_test)
+
+# REGENERON and read-only pixel admission, no hardware invocation.
+add_executable(regeneron_test ../../tests/PRINTEXAS_REGENERON_test.cpp)
+set_target_properties(regeneron_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(regeneron_test PRIVATE /W4 /permissive- /EHsc)
+target_link_libraries(regeneron_test PRIVATE ole32 uuid bcrypt)
+add_test(NAME GOLDILOCKS_REGENERON COMMAND regeneron_test)
+
+add_executable(fart_pixels_test ../../tests/PRINTEXAS_FART_PIXELS_test.cpp)
+set_target_properties(fart_pixels_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(fart_pixels_test PRIVATE /W4 /permissive-)
+add_test(NAME FART_RX_pixels_dream COMMAND fart_pixels_test)
