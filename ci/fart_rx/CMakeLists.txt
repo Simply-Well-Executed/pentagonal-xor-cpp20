@@ -34,3 +34,8 @@ add_executable(goldilocks_vec9a_test ../../tests/PRINTEXAS_GOLDILOCKS_VEC9A_test
 set_target_properties(goldilocks_vec9a_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
 target_compile_options(goldilocks_vec9a_test PRIVATE /W4 /permissive-)
 add_test(NAME PRINTEXAS_GOLDILOCKS_VEC9A COMMAND goldilocks_vec9a_test)
+
+add_executable(hypernion_test ../../tests/PRINTEXAS_HYPERNION_test.cpp)
+set_target_properties(hypernion_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(hypernion_test PRIVATE /W4 /permissive-)
+add_test(NAME PRINTEXAS_HYPERNION COMMAND hypernion_test)
