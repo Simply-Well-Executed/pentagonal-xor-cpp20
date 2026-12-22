@@ -13,4 +13,6 @@ RECEIPT acquire_bmp(ATTEMPT& attempt,const INVENTORY& inventory,const REQUEST& r
  const wchar_t* item_name,const wchar_t* new_path) noexcept;
 // Hash an existing local file with bounded memory; no write or deletion.
 bool hash_file(const wchar_t* path,DIGEST& digest,U64& length,long& error) noexcept;
+// Independent bounded sequential hash readback, no writes.
+bool hash_file_bounded(const wchar_t* path,U64 cap,DIGEST& digest,U64& length,long& error) noexcept;
 }
