@@ -30,7 +30,15 @@ int main(){
  if(!G::step(b.room,b.before,b.request,b.witness)||!C::encode(b,next))return 7;
  auto wrong=b.previous;wrong.bytes[0]^=1;
  if(C::persist(second,next,first,&w,&wrong)!=M::Publication::conflict)return 8;
- if(C::persist(second,next,first,&w,&b.previous)!=M::Publication::observed||C::observe(second,next)!=M::Publication::observed)return 9;
+ // An existing writer must prevent predecessor admission; a failed
+ // admission must not create the successor at all.
+ HANDLE competing=CreateFileW(first,GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,
+  nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
+ if(competing==INVALID_HANDLE_VALUE)return 9;
+ const auto blocked=C::persist(second,next,first,&w,&b.previous);
+ const bool closed=CloseHandle(competing)!=0;
+ if(!closed||blocked!=M::Publication::conflict)return 20;
+ if(GetFileAttributesW(second)!=INVALID_FILE_ATTRIBUTES||GetLastError()!=ERROR_FILE_NOT_FOUND)return 24;
  HANDLE h=CreateFileW(partial,GENERIC_WRITE,0,nullptr,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,nullptr);
  if(h==INVALID_HANDLE_VALUE)return 10;
  DWORD written=0;bool ok=WriteFile(h,w.bytes,C::BODY,&written,nullptr)&&written==C::BODY&&FlushFileBuffers(h);
@@ -50,10 +58,8 @@ int main(){
   if(deleter!=INVALID_HANDLE_VALUE){CloseHandle(deleter);return 18;}
   if(GetLastError()!=ERROR_SHARING_VIOLATION)return 19;
   // A separate read-sharing guard may coexist with persist's own guard.
-  wchar_t guarded[MAX_PATH]{};
-  if(!name(guarded,L"guarded.bin"))return 20;
-  if(C::persist(guarded,next,first,&w,&b.previous)!=M::Publication::observed||
-     !guard.matches(w)||C::observe(guarded,next)!=M::Publication::observed)return 21;
+  if(C::persist(second,next,first,&w,&b.previous)!=M::Publication::observed||
+     !guard.matches(w)||C::observe(second,next)!=M::Publication::observed)return 21;
  }
  HANDLE probe=CreateFileW(first,GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,
   nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
