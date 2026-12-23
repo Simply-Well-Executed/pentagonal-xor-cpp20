@@ -29,7 +29,33 @@ int main(){
  if(start)SetEvent(start);if(release)SetEvent(release);
  for(auto h:threads)if(h){DWORD result=99;if(WaitForSingleObject(h,INFINITE)!=WAIT_OBJECT_0||!GetExitCodeThread(h,&result)||result)ok=false;CloseHandle(h);}
  for(auto h:ready)if(h)CloseHandle(h);if(start)CloseHandle(start);if(release)CloseHandle(release);
- if(!ok||budget.used()!=M::PAGE)return 2;
- if(!budget.reserve(M::LIMIT-M::PAGE,reuse)||budget.used()!=M::LIMIT)return 3;
- reuse.release();baseline.release();return budget.used()?4:0;
+ if(!ok||budget.used()!=M::PAGE)return false;
+ if(!budget.reserve(budget.ceiling()-M::PAGE,reuse)||budget.used()!=budget.ceiling())return false;
+ reuse.release();baseline.release();return budget.used()==0;
+}
+int main(){
+ // Preserve the original 4 GiB contention test; no actual large allocation.
+ M::BUDGET original;
+ if(original.ceiling()!=4294967296ULL||!contention(original,3221225472ULL,1073741824ULL))return 1;
+ // Independent scaled oracle: 16 pages, one baseline, two workers each
+ // request 12 pages. Only one may enter; a further 4 pages cannot fit.
+ M::BUDGET small(65536);
+ if(small.ceiling()!=65536||!contention(small,49152,16384))return 2;
+ M::BUDGET zero(0),unaligned(4097),oversize(4294971392ULL);
+ M::BUDGET::LEASE invalid;
+ if(zero.ceiling()||unaligned.ceiling()||oversize.ceiling()||
+    zero.reserve(1,invalid)||unaligned.reserve(1,invalid)||oversize.reserve(1,invalid)||
+    invalid.charged()||zero.used()||unaligned.used()||oversize.used())return 3;
+ // Independent literal boundary witnesses: 4097 bytes consumes 8192.
+ // A rejected reservation must not change either ledger or its lease.
+ M::BUDGET tight(12288),other(4096);
+ M::BUDGET::LEASE first,second;
+ if(!tight.reserve(4097,first)||first.charged()!=8192||tight.used()!=8192||
+    tight.reserve(4097,second)||second.charged()||tight.used()!=8192||
+    other.reserve(1,first)||other.used()||first.charged()!=8192)return 4;
+ if(!tight.reserve(1,second)||tight.used()!=12288||second.charged()!=4096)return 5;
+ first.release();first.release();
+ if(tight.used()!=4096||first.charged()||!other.reserve(1,first)||other.used()!=4096)return 6;
+ first.release();second.release();
+ return tight.used()||other.used()?7:0;
 }

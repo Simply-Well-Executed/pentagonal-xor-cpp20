@@ -13,9 +13,14 @@ constexpr bool charge(U requested,U& out) noexcept {
 // No claim that uninstrumented allocations obey this ledger.
 class BUDGET {
  SRWLOCK lock_=SRWLOCK_INIT;U used_{};
+ const U ceiling_=LIMIT;
  BUDGET(const BUDGET&)=delete;BUDGET& operator=(const BUDGET&)=delete;
 public:
  BUDGET()=default;
+ // An explicit lower host allowance is immutable and page-aligned.
+ // Invalid configurations fail closed instead of reverting to 4 GiB.
+ explicit BUDGET(U ceiling) noexcept:ceiling_(ceiling&&ceiling<=LIMIT&&ceiling%PAGE==0?ceiling:0){}
+ U ceiling() const noexcept{return ceiling_;}
  class LEASE {
   friend class BUDGET;BUDGET* owner_{};U bytes_{};
  public:
@@ -28,9 +33,11 @@ public:
   U charged()const noexcept{return bytes_;}
  };
  bool reserve(U requested,LEASE& out) noexcept {
-  U rounded{};if(out.owner_||!charge(requested,rounded))return false;
+  // A lease belongs to one serialized caller; independent leases may
+  // contend for this ledger. The ledger must outlive every lease.
+  U rounded{};if(out.owner_||!ceiling_||!charge(requested,rounded))return false;
   AcquireSRWLockExclusive(&lock_);
-  bool ok=rounded<=LIMIT-used_;
+  bool ok=used_<=ceiling_&&rounded<=ceiling_-used_;
   if(ok){used_+=rounded;out.owner_=this;out.bytes_=rounded;}
   ReleaseSRWLockExclusive(&lock_);return ok;
  }
