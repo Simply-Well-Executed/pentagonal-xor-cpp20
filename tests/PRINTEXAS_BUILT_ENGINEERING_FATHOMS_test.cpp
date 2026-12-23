@@ -142,4 +142,43 @@ bool flat_geometry() noexcept {
  !E::locate({19,{8,16}},G::LEVEL::FLAT,v,E::LIMIT+1,sentinel)&&
  sentinel.denominator==99;
 }
-int main(){return !accounting()?1:!coordinates()?2:!typed()?3:!flat_geometry()?4:0;}
+namespace Q=F::SQUARE_HOUSE;
+constexpr bool square_area() noexcept {
+ Q::AREA a{};Q::SLOT t{};unsigned back=99;
+ return Q::area(2,a)&&a.triangle==4&&a.flat==8&&a.square==16&&a.house==1024&&
+ Q::slot(127,t)&&t.square_x==7&&t.square_y==0&&t.half==1&&
+ Q::inverse_slot(7,0,1,back)&&back==127&&
+ !Q::area(0,a)&&a.house==1024&&!Q::slot(128,t)&&t.flat==127;
+}
+static_assert(square_area());
+bool square_house() noexcept {
+ for(unsigned rows=2;rows<=64;rows*=2){
+  const unsigned cols=128/rows;const F::FRAME frame{19,{rows,cols}};
+  bool seen[16384]{};unsigned counts[64]{};
+  for(unsigned floor=0;floor<128;++floor)for(unsigned room=0;room<128;++room){
+   G::Vec9a v{room,floor,7,8,9,10,11,12,13};
+   Q::CELL c{};if(!Q::locate(frame,G::LEVEL::MANSION,v,3,c)||
+      !Q::validate(frame,G::LEVEL::MANSION,v,3,c))return false;
+   // Independent regular-grid oracle: 16*cols by 8*rows cell centres.
+   const unsigned gx=(floor%16)*cols+room%cols;
+   const unsigned gy=(7-floor/16)*rows+rows-1-room/cols;
+   if(c.x_num!=(2*gx+1)*rows||c.y_num!=(2*gy+1)*2*cols||
+      !F::same(c.source.logical.source,v))return false;
+   const unsigned index=gy*(16*cols)+gx;
+   if(index>=16384||seen[index])return false;seen[index]=true;
+   ++counts[(gy/rows)*8+gx/(2*cols)];
+   unsigned f=99,r=99;if(!Q::inverse(frame,c.x_num,c.y_num,f,r)||f!=floor||r!=room)return false;
+   auto bad=c;bad.x_num++;if(Q::validate(frame,G::LEVEL::MANSION,v,3,bad))return false;
+   bad=c;bad.source.logical.source.seal++;if(Q::validate(frame,G::LEVEL::MANSION,v,3,bad))return false;
+  }
+  for(bool b:seen)if(!b)return false;
+  for(unsigned n:counts)if(n!=256)return false;
+ }
+ Q::AREA a{};if(!Q::area(E::LIMIT,a)||a.house!=256000000000000ULL)return false;
+ unsigned f=99,r=99;Q::CELL c{};c.x_num=99;G::Vec9a v{};
+ const F::FRAME frame{19,{8,16}};
+ return !Q::inverse(frame,0,1,f,r)&&f==99&&r==99&&
+ !Q::inverse(frame,4096,1,f,r)&&
+ !Q::locate(frame,G::LEVEL::FLAT,v,1,c)&&c.x_num==99;
+}
+int main(){return !accounting()?1:!coordinates()?2:!typed()?3:!flat_geometry()?4:!square_house()?5:0;}
