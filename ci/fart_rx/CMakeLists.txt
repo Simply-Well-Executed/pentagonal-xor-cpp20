@@ -172,3 +172,9 @@ add_test(NAME FAECALCULATOR_pi_bounds COMMAND faecalculator_pi_bounds_test)
 add_test(NAME Vec9a_typed_custody COMMAND vec9a_typed_test)
 add_test(NAME HYPERNION_multiprocess_memory COMMAND memory_multiprocess_test)
 set_tests_properties(HYPERNION_multiprocess_memory PROPERTIES TIMEOUT 90)
+
+# Isolated exploratory STANDARDS five-lateral-face model.
+add_executable(standards_test ../../tests/PRINTEXAS_STANDARDS_test.cpp)
+set_target_properties(standards_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(standards_test PRIVATE /W4 /permissive-)
+add_test(NAME STANDARDS_hydromaster_precision COMMAND standards_test)
