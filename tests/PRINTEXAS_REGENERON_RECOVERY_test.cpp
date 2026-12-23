@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../native/PRINTEXAS_REGENERON_RECOVERY.hpp"
+#include "../native/PRINTEXAS_REGENERON_HIGH_WATER.hpp"
 namespace G=PRINTEXAS::GOLDILOCKS;namespace R=G::REGENERON;namespace D=G::DURABLE;
 namespace C=R::RECOVERY;namespace A=R::AUTHORITY;namespace F=PRINTEXAS::FART_RX;
 namespace M=PRINTEXAS::MEMORY_ADMISSION;
@@ -13,7 +13,23 @@ bool child(const wchar_t* root,const wchar_t* suffix,wchar_t (&out)[F::ID_CAP]) 
  unsigned n=0;for(;root[n];++n){if(n==F::ID_CAP-1)return false;out[n]=root[n];}
  for(unsigned i=0;suffix[i];++i){if(n==F::ID_CAP-1)return false;out[n++]=suffix[i];}out[n]=0;return true;
 }
+namespace H=R::HIGH_WATER;
+bool signed_floor(){
+ R::WITNESS::KEY key{};key.bytes[0]=0x41;
+ H::ASSERTION a{};a.queue=23;a.receipt=8;a.trust.floor.sequence=1;a.trust.floor.seal.value[0]=1;
+ a.trust.current.sequence=2;a.trust.current.seal.value[0]=2;
+ if(!H::tag(key,a,a.tag)||!H::verify(key,a,23,8,a.trust.floor,a.trust))return false;
+ if(H::verify(key,a,23,9,a.trust.floor,a.trust)||H::verify(key,a,24,8,a.trust.floor,a.trust))return false;
+ auto stale=a;stale.receipt=7;if(!H::tag(key,stale,stale.tag)||H::verify(key,stale,23,8,a.trust.floor,a.trust))return false;
+ auto wrong=key;wrong.bytes[0]^=1;if(H::verify(wrong,a,23,8,a.trust.floor,a.trust))return false;
+ auto floor=a.trust.current;if(H::verify(key,a,23,8,floor,a.trust))return false;
+ auto changed=a;changed.trust.current.seal.value[1]=1;
+ if(H::verify(key,changed,23,8,changed.trust.floor,changed.trust))return false;
+ H::CONTEXT context{&key,&a,8,a.trust.floor};
+ return H::verify_trust(23,a.trust,&context)&&!H::verify_trust(24,a.trust,&context);
+}
 int main(){
+ if(!signed_floor())return 20;
  wchar_t root[MAX_PATH]{},dir[F::ID_CAP]{},journal[F::ID_CAP]{},authority[F::ID_CAP]{},file[F::ID_CAP]{};
  DWORD n=GetTempPathW(MAX_PATH,root);if(!n||n>MAX_PATH-100)return 1;
  for(unsigned i=0;i<n;++i)dir[i]=root[i];
