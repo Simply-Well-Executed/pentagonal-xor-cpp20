@@ -48,3 +48,6 @@ int main() {
 
 // Current project policy: all questions use the two-thirds threshold.
 #include "../../shared/sociology/DEMOCRACY_UN_GA_R02.hpp"
+
+// R03 adds proposition semantics and nested clique qualification.
+#include "../../shared/sociology/DEMOCRACY_UN_GA_R03.hpp"
