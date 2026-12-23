@@ -1,0 +1,92 @@
+# HYPERNION acceptance audit V01
+SPDX-License-Identifier: 0BSD
+
+RELEASE HOLD. Reviewed source baseline 2d8b2fc114865474109dbc1787de31cc65abf0fa; derived from exact Grand Charter planning index at that immutable revision, current source inspections, recorded historical evidence and PR file inventory. No native execution, independent scientific qualification or production authority authentication performed. Source presence/inspection is not test execution. R = administrative evidence reviewed at this checkpoint (not full acceptance); C = source candidate, possibly partial; P = proposed/incomplete; U = unverified or missing evidence; B = dependency/authorization blocked. Every row retains outstanding obligations; fully accepted 0/81. Historical lot counts and original scope remain authoritative. Evidence paths are repository-relative labels; abbreviated FART/REGENERON names refer to native/shared PRINTEXAS-prefixed files in the same frozen revision, not new artifacts.
+
+Counts: B=4; C=49; P=16; R=5; U=7; total 81. Original 27 work packages and proposed 18 LOT44 items are separate denominators, not included in this count. No automatic gate promotion.
+
+| ID | Original scope | Review | Evidence/source | Outstanding acceptance obligations |
+|---|---|---|---|---|
+| 01.01 | HEAD reconciliation | R | PR454 HEAD/ancestry/readback | Repeat custody check before every write. |
+| 01.02 | LOT41 R30 custody | C | GAS_PROPAGATION_CUSTODY_R30.hpp; GAS_QUALIFICATION_R30.hpp | Four native R30 receipts, authenticated manifest, independent crash and acceptance review. |
+| 01.03 | LOT42 R31 | B | LOT41_R30.md; LOT42_AUTHORIZED=false | LOT41 acceptance first; implement HAODA/THAILONGA/MAESTRO within original charter. |
+| 01.04 | LOT43 R32 | B | Original charter; LOT43 COMPANDING/RESURRECTION | LOT42 dependency and canonical forward/inverse custody. |
+| 01.05 | LOT44 R33 CONFLAGURATION | P | Charter CONFLAGURATION proposal | Recover precise 18-item scope, approve separately; no denominator promotion. |
+| 01.06 | Historical provenance | R | Grand Charter append-only history | Preserve frozen source and older receipts; verify full historical inventory separately. |
+| 01.07 | Acceptance ledger | R | This 81-row derived audit | Independent acceptance evidence remains absent; reconcile on each checkpoint. |
+| 01.08 | UTC ZULU checkpoints | R | GitHub commit metadata, explicit UTC offsets | Retain actual source/run timestamps; never substitute local clock. |
+| 01.09 | Original charter reconciliation | U | Charter original-recovery limitation; LOT41_R30.md | Recover authoritative original charter and reconcile all 27 packages without guesses. |
+| 02.01 | WIA enumeration | C | native/PRINTEXAS_FART_WIA.cpp | Native compile, explicit authorized enumeration and provider/device evidence. |
+| 02.02 | Exact device identity | C | shared/PRINTEXAS_FART_RX.hpp; FART_RX_test | Native unique-ID fixture and actual item binding. |
+| 02.03 | Capabilities/status | C | native/PRINTEXAS_FART_TRANSFER.cpp inspect_item | Native read-only current resolution/extent; supported ranges and operational status not established. |
+| 02.04 | Bounded exclusive-create IStream | C | native/PRINTEXAS_FART_STREAM.hpp | Native COM compatibility, cap, partial failure and retained-reference fixture execution. |
+| 02.05 | Authorized acquisition | C | native/PRINTEXAS_FART_TRANSFER_AUTHORIZED.hpp; transfer.cpp | Explicit authorization, provider/item/format and physical capture qualification; legacy entry stays HOLD. |
+| 02.06 | Cancellation and uncertainty | C | AUTH_CALLBACK in transfer.cpp | Cancellation races/provider blocked call and terminal uncertainty under native execution. |
+| 02.07 | Immutable original image | C | FART_STREAM; FART_TERMINAL | Original byte preservation and post-seal native/actual provider evidence. |
+| 02.08 | SHA-256/readback | C | FART_HASH.cpp; stream capture_witness | Known-answer/native readback, identity and separate crypto oracle. |
+| 02.09 | Durable intent/recovery | C | FART_INTENT; FART_TERMINAL | Power-loss, trusted directory, anti-retry and authorization provenance. |
+| 03.01 | FART8 | C | shared/PRINTEXAS_FART_WIDTHS.hpp; FART_WIDTHS_test | Native exact 2-bit lane roundtrip/boundaries; no sensor calibration or truncation. |
+| 03.02 | FART16 | C | shared/PRINTEXAS_FART_WIDTHS.hpp; FART_WIDTHS_test | Native exact 4-bit lane roundtrip/boundaries; no sensor calibration or truncation. |
+| 03.03 | FART24 | C | shared/PRINTEXAS_FART_WIDTHS.hpp; FART_WIDTHS_test | Native exact 6-bit lane roundtrip/boundaries; no sensor calibration or truncation. |
+| 03.04 | FART32 | C | shared/PRINTEXAS_FART_WIDTHS.hpp; FART_WIDTHS_test | Native exact 8-bit lane roundtrip/boundaries; no sensor calibration or truncation. |
+| 03.05 | FART64 | C | shared/PRINTEXAS_FART_WIDTHS.hpp; FART_WIDTHS_test | Native exact 16-bit lane roundtrip/boundaries; no sensor calibration or truncation. |
+| 03.06 | FART128 | C | shared/PRINTEXAS_FART_WIDTHS.hpp; FART_WIDTHS_test | Native exact 32-bit lane roundtrip/boundaries; no sensor calibration or truncation. |
+| 03.07 | Pixel format/stride validation | C | shared/PRINTEXAS_FART_PIXELS.hpp | Native 24/32-bit BMP layout/orientation/stride fixtures; unsupported encodings remain HOLD. |
+| 03.08 | Reversible conversion/RX_DREAM | C | FART_DREAM_STAGE; FART_DREAM_OUTPUT; RX_DREAM | Native multi-segment credit/backpressure, exact output, bounded spool and original custody. |
+| 03.09 | PDF publication | C | FART_DREAM_PDF; FART_PDF_VERIFY | Native parser/tamper fixture, independent general PDF renderer, calibrated layout and separate publication authorization. |
+| 04.01 | Queue depth 128 | C | shared/PRINTEXAS_GOLDILOCKS_VEC9A.hpp; FIFO | Native full/empty/wrap and no implicit expansion; decouple capacity semantics from FART batch if approved. |
+| 04.02 | Owned pointer-free blobs | C | BLOB and durable canonical wire | Native owned payload and padding checks; no pointer projection substitution. |
+| 04.03 | Integer coordinate traversal | C | coordinate/ordinal; Vec9a fixture | Native full-domain/boundary oracle and invalid-level handling. |
+| 04.04 | FIFO and backpressure | C | FIFO; durable journal | Native ordering/backpressure and external terminal witness; actual dispatcher not qualified. |
+| 04.05 | Durable seal of seals | C | REGENERON; REGENERON_AUTHORITY; REGENERON_WITNESS | Independent keys, actual terminal evidence, protected authority and cross-store atomicity. |
+| 04.06 | Replay/restart protection | C | REGENERON_RECOVERY; REGENERON_HIGH_WATER | Native crash fixture, independent current floor/receipt, protected directory/owner, exhaustive fault testing. |
+| 04.07 | Nested traversal | C | FLAT/HOUSE/MANSION coordinate model | Logical addressing only; nested traversal algorithm and bounded actual execution unqualified. |
+| 04.08 | Latency benchmarking | P | cost_factor 1:3:9 hypothesis | Freeze benchmark protocol; measure latency and resources without assuming ratio. |
+| 04.09 | Aggregate memory admission | C | MEMORY_ADMISSION; MEMORY_JOB | Native worker enforcement, aggregate baseline/SDK allowance, memory pressure and external-provider scope. |
+| 05.01 | Exact semantic matrix | C | HYPERNION::MATRIX; charter | Independent review exact labels and semantics against each historical variant. |
+| 05.02 | Typed representation | C | GOLDILOCKS::Vec9a integer projection | Full typed R02 matrix and explicit lossless conversion to/from original variants not implemented. |
+| 05.03 | Bounded strings | P | Charter WING/REVISION labels | Define bounded char-array/string encoding, normalization and truncation rejection. |
+| 05.04 | PROVANARD | P | Charter SOURCE=PROVANARD | Define source provenance contract and typed authentication. |
+| 05.05 | PAYBAND | P | Charter KIND=PAYBAND | Define domain, units and reversible typed serialization. |
+| 05.06 | TREASURE | P | Charter SEAL=TREASURE | Define evidence identity vs digest, typed validation and custody. |
+| 05.07 | Canonical serialization | C | GOLDILOCKS_JOURNAL event wire | Full semantic Vec9a canonical serialization and roundtrip across variants remain open. |
+| 05.08 | Parallel preparation | P | Charter SERIAL=PARALLEL | Bounded parallel preparation, deterministic readiness and serial commit witness. |
+| 05.09 | Serial retirement | C | FIFO retire; REGENERON_WITNESS | Native serial retirement ordering and independently verified terminal custody. |
+| 06.01 | 5-QS | C | shared/PRINTEXAS_HYPERNION.hpp FAMILY/QS | Formalize five-Q family semantics, independent witness authentication. |
+| 06.02 | 5-PS | C | HYPERNION FAMILY/PS | Formalize five-P family semantics and native fixture. |
+| 06.03 | 5-PQS | C | HYPERNION FAMILY/PQS | Define composition contract, separate review/implementation evidence. |
+| 06.04 | 5--QQPPS | C | HYPERNION QQPPS candidate | Confirm two-Q/two-P/final reconciliation semantics and cross-station independence. |
+| 06.05 | Frozen reference state | P | Charter frozen-reference requirement | Identify and hash immutable reference model, freeze protocol. |
+| 06.06 | Active dynamics | P | Charter active dynamics | Define transitions, exact invariants and separate baseline comparisons. |
+| 06.07 | Entropy/chaos measurements | P | Charter entropy/chaos | Specify metric, corpus, normalization and independent oracle; no physical claims. |
+| 06.08 | Deterministic replay | P | Charter deterministic replay | Define canonical event stream and replay equivalence, native fixtures. |
+| 06.09 | HYPERNOVA reference recovery | U | Charter HYPERNOVA source not located | Recover authenticated original reference; do not invent source. |
+| 07.01 | Four independent founders | P | Charter four founders | Explicit independent identity/custody model; no merging identities. |
+| 07.02 | FREEKAZOID fifth identity | P | Charter FREEKAZOID | Define fifth identity separately and preserve provenance. |
+| 07.03 | Reversible fusion/decomposition | P | Charter fusion/decomposition | Typed reversible transform and independent inverse; no identity flattening. |
+| 07.04 | SIREDWIN jig, not pyramid | C | FAECALCULATOR::SIREDWIN | Preserve jig-not-pyramid semantics; geometric model and scientific interpretation unqualified. |
+| 07.05 | Exact rational radius | C | FAECALCULATOR reduce/siredwin | Native exact rational radius/domain/overflow fixture. |
+| 07.06 | Symbolic pi*r^2 | C | FAECALCULATOR pi_r2 | Independent coefficient oracle and bounded precision. |
+| 07.07 | Symbolic pi*r^3 | C | FAECALCULATOR pi_r3 | Independent coefficient oracle; not sphere volume. |
+| 07.08 | Progressive rational pi bounds | P | Charter progressive pi bounds | Prove rational enclosing bounds, stopping rules and overflow checks. |
+| 07.09 | Precision/resource qualification | U | Charter precision/resource requirement | Native memory/time, exactness and independent scientific review. |
+| 08.01 | Existing BooleanSTAR | C | FAECALCULATOR references SCANNINGSTAR::BOOLEANSTAR | Native inherited integration and policy audit. |
+| 08.02 | Five-P calculator only | C | FAECALCULATOR calculate five P checks | Independent calculator-domain review; no Q family introduction. |
+| 08.03 | Exact arithmetic/overflow | C | FAECALCULATOR checked multiply/reduce | Native invalid denominator/overflow and exact oracle. |
+| 08.04 | Atomic mass-number modulus | C | FAECALCULATOR atom | Native A mod Z and isotope validation; not average atomic weight. |
+| 08.05 | Quantum shell/subshell capacities | C | FAECALCULATOR shell/subshell | Native mathematical capacity oracle; not occupancy prediction. |
+| 08.06 | CEREWDIN fifth of exploratory four-face topology | P | FAECALCULATOR FACE::CEREWDIN label | Exploratory four-face/fifth-point geometry and reversible mapping unestablished. |
+| 08.07 | Isolated PLANQUE research | C | FAECALCULATOR EXPLORATORY_PLANQUE | Keep isolated 1000/3 nm custom offset, no Planck-length or physical orbital claim. |
+| 08.08 | Independent mathematical oracle | C | FAECALCULATOR_test fixed expectations | Native execution and independent comprehensive mathematical oracle. |
+| 08.09 | Scientific qualification | U | Charter scientific qualification | External scientific evidence and model domain review. |
+| 09.01 | Native MSVC compilation | U | ci/fart_rx and labs/MILLETSTONED CMake pins | Actual native MSVC/SDK compile/link receipts. |
+| 09.02 | CTest | U | Registered native CTest fixtures | Execute exact frozen tests and authenticate logs/exit statuses. |
+| 09.03 | Independent mathematical verification | C | Authored exact arithmetic, parser and regression oracles | Independent native runs and wider coverage, no fabricated results. |
+| 09.04 | Aggregate 4 GiB enforcement | C | MEMORY_JOB; MEMORY_ADMISSION | Actual 4 GiB committed-memory cap under load; separate provider allocations. |
+| 09.05 | Crash/recovery tests | C | REGENERON_RECOVERY and R30 filesystem fixtures | Actual crash/power-loss fault matrix and custody. |
+| 09.06 | Physical printer/scanner qualification | B | FART_RX_LOTS.md | Explicit separate authorization plus native qualification before device operation. |
+| 09.07 | Repository-wide policy gates | U | Charter pinned gates | Run all repository-wide policy gates against exact source; no prohibited toolchain/workflow. |
+| 09.08 | Provenance reconciliation | R | Immutable GitHub ancestry and readbacks | Current batch custody only; full historical reconciliation and native receipt provenance open. |
+| 09.09 | Final release decision | B | PR454 draft/unmerged RELEASE HOLD | All applicable acceptance gates and explicit final release decision. |
+
+Review covers all planning IDs, not exhaustive revalidation of every inherited file or scientific claim. Source candidate status does not establish implementation completeness. LOT42_AUTHORIZED=false; LOT43 and proposed LOT44 not advanced. RELEASE HOLD.
