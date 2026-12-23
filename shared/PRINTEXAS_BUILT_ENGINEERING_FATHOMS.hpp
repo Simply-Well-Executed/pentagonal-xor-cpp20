@@ -68,5 +68,68 @@ inline bool typed_scan(FRAME f,G::LEVEL level,const T::WIRE& wire,T::VERIFY veri
  !same(source,expected))return false;
  return scan(f,level,source,out);
 }
+// Exact physical-shape candidate, independent of rectangular storage.
+// Coordinates (x,y) denote (x,sqrt(3)*y) in a common planar frame.
+// Opposed equilateral triangles share only their complete boundary edge.
+namespace FLAT_GEOMETRY {
+using S=long long;
+inline constexpr S LIMIT=1000000;
+struct POINT {S x{},y{};};
+struct PAIR {POINT a{},b{},c{},d{};};
+constexpr bool bounded(POINT p) noexcept {
+ return p.x>=-LIMIT&&p.x<=LIMIT&&p.y>=-LIMIT&&p.y<=LIMIT;
+}
+constexpr S distance2(POINT a,POINT b) noexcept {
+ const S x=a.x-b.x,y=a.y-b.y;return x*x+3*y*y;
+}
+constexpr S cross(POINT a,POINT b,POINT c) noexcept {
+ return (b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+}
+// Exact metric and opposite open half-planes, no epsilon. Bounds checked
+// before any subtraction/product. Caller supplies a single common frame.
+constexpr bool valid(PAIR p) noexcept {
+ if(!bounded(p.a)||!bounded(p.b)||!bounded(p.c)||!bounded(p.d))return false;
+ const S e=distance2(p.a,p.b);
+ if(!e||distance2(p.a,p.c)!=e||distance2(p.b,p.c)!=e||
+    distance2(p.a,p.d)!=e||distance2(p.b,p.d)!=e)return false;
+ const S c=cross(p.a,p.b,p.c),d=cross(p.a,p.b,p.d);
+ return (c>0&&d<0)||(c<0&&d>0);
+}
+// Canonical horizontal common edge, half-side s. Exact bounding-box
+// height/width=sqrt(3); each triangle has area sqrt(3)*s*s.
+constexpr bool make(S s,PAIR& out) noexcept {
+ if(s<=0||s>LIMIT)return false;
+ PAIR p{{-s,0},{s,0},{0,s},{0,-s}};
+ if(!valid(p))return false;out=p;return true;
+}
+enum class HALF:unsigned {UPPER,LOWER,EDGE};
+struct CELL {
+ VIEW logical{};S half_side{},x_numerator{},y_numerator{};
+ unsigned denominator{};HALF half{};
+};
+// Affine embedding of logical cell centres into the rhombus, without
+// changing room/floor/wing or any other source field. Coordinates
+// represent (x_num/den, sqrt(3)*y_num/den), NOT a rectangular footprint.
+// One logical cell centre per room; no claim of triangular cell shapes.
+constexpr bool locate(FRAME f,G::LEVEL level,const G::Vec9a& source,S s,CELL& out) noexcept {
+ PAIR p{};VIEW v{};
+ if(!make(s,p)||!scan(f,level,source,v))return false;
+ const S u=S(2*v.column+1)*f.shape.rows;
+ const S w=S(2*v.row+1)*f.shape.columns;
+ const unsigned den=2*f.shape.rows*f.shape.columns;
+ const S x=s*(u+w-den),y=s*(u-w);
+ // Exact interior witness |x|+|y| < s in normalized coordinates.
+ const S ax=x<0?-x:x,ay=y<0?-y:y;
+ if(ax+ay>=s*den)return false;
+ out={v,s,x,y,den,y>0?HALF::UPPER:y<0?HALF::LOWER:HALF::EDGE};
+ return true;
+}
+constexpr bool validate(FRAME f,G::LEVEL level,const G::Vec9a& source,S s,const CELL& c) noexcept {
+ CELL w{};return locate(f,level,source,s,w)&&
+ PRINTEXAS::BUILT_ENGINEERING_FATHOMS::validate(f,level,source,c.logical)&&c.half_side==w.half_side&&
+ c.x_numerator==w.x_numerator&&c.y_numerator==w.y_numerator&&
+ c.denominator==w.denominator&&c.half==w.half;
+}
+}
 inline constexpr bool RELEASE_HOLD=true;
 }
