@@ -190,3 +190,9 @@ add_executable(built_engineering_fathoms_test ../../tests/PRINTEXAS_BUILT_ENGINE
 set_target_properties(built_engineering_fathoms_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
 target_compile_options(built_engineering_fathoms_test PRIVATE /W4 /permissive-)
 add_test(NAME FATHOMS_garden_quadrant_custody COMMAND built_engineering_fathoms_test)
+
+# anena: isolated symbolic co-pilot display, no flight authority.
+add_executable(anena_test ../../tests/PRINTEXAS_ANENA_test.cpp)
+set_target_properties(anena_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(anena_test PRIVATE /W4 /permissive-)
+add_test(NAME ANENA_symbolic_fastpi_hypernion COMMAND anena_test)
