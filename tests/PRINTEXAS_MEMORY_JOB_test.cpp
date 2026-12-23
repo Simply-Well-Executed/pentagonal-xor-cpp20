@@ -20,6 +20,14 @@ int wmain(int argc,wchar_t** argv){
   return 0;
  }
  if(argc!=1)return 4;
+ // Independent arithmetic ledger fixture: three component reservations and
+ // one-page boundary. No allocation of the charged capacity occurs.
+ {M::BUDGET budget;M::BUDGET::LEASE baseline,first,second,overflow;
+  if(!budget.reserve(4096,baseline)||!budget.reserve(2ULL*1024*1024*1024,first)||
+   !budget.reserve(2ULL*1024*1024*1024-4096,second)||budget.used()!=M::LIMIT||budget.reserve(1,overflow))return 13;
+  first.release();if(!budget.reserve(1,overflow)||overflow.charged()!=M::PAGE||budget.used()!=2ULL*1024*1024*1024+M::PAGE)return 14;
+  overflow.release();second.release();baseline.release();if(budget.used())return 15;
+ }
  M::JOB_LIMIT invalid;if(invalid.create_bounded(0)||invalid.create_bounded(M::LIMIT+M::PAGE)||invalid.create_bounded(4097))return 12;
  for(unsigned mode=0;mode<2;++mode){
  M::JOB_LIMIT job;if(!(mode?job.create_bounded(SMALL):job.create())||!job.configured())return 5;
