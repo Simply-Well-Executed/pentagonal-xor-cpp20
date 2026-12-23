@@ -126,3 +126,14 @@ Source baseline d7df8cdc41bb49b3cc31dcf33648835ffbd0b19b. Original 81-row classi
 | 09.02–04 | Three supplemental CTest registrations | Actual native receipts and OS-level concurrent-process qualification |
 
 LOT41 native execution facility not discovered; no new receipt. LOT42_AUTHORIZED=false, LOT43 and proposed LOT44 preserved. RELEASE HOLD.
+
+## Successor evidence delta: whole-map traversal (2026-12-23 UTC)
+Source baseline f5df9f1ff1197d7084bdab9423b40428d6be5254. Original 81-row audit preserved. No change to acceptance classifications or existing denominators.
+
+| ID | New evidence | Remaining acceptance obligation |
+|---|---|---|
+| 04.03 | Six directed axis passes with inverse visit mapping and independent odometer | Native exhaustive fixture execution; exact physical embedding not established |
+| 04.07 | Complete FLAT gridmap per HOUSE layer; complete HOUSE view per MANSION unit | Confirm physical grid/cube dimensions; native full-volume fixture and payload custody |
+| 09.02–03 | Two native CTest registrations and independent traversal oracles | Actual MSVC build, CTest receipts and authenticated acceptance |
+
+User's six-sided correction treated as proposed complete-volume traversal rather than only the visible face. Existing 128, 16384, 2097152 logical capacities preserved; 8x16 and 16x8 are explicit test shapes, not mandated geometry. Each MANSION unit contains one whole HOUSE (128 complete FLAT layers); a physical cube with separately defined counts along three axes has not been established. No queue capacity change, implicit full-volume allocation, or automatic acceptance. LOT42 remains blocked. RELEASE HOLD.
