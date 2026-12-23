@@ -164,9 +164,9 @@ TERMINAL acquire_authorized(ATTEMPT& attempt,const INVENTORY& inventory,const RE
  if(mode==CAPTURE_MODE::BMP){hr=write_format(session.item);if(hr!=S_OK)return finish(TRANSFER::FAILED,hr);}
  IWiaTransfer* transfer=nullptr;
  hr=session.item->QueryInterface(IID_IWiaTransfer,reinterpret_cast<void**>(&transfer));
- if(hr!=S_OK||!transfer)return finish(TRANSFER::FAILED,FAILED(hr)?hr:E_UNEXPECTED);
+ if(hr!=S_OK||!transfer){if(transfer)transfer->Release();return finish(TRANSFER::FAILED,FAILED(hr)?hr:E_UNEXPECTED);}
  BOUNDED_STREAM* stream=nullptr;hr=BOUNDED_STREAM::create(output,cap,&stream);
- if(hr!=S_OK||!stream){transfer->Release();return finish(TRANSFER::FAILED,hr);}
+ if(hr!=S_OK||!stream){if(stream){stream->abandon();stream->Release();}transfer->Release();return finish(TRANSFER::FAILED,FAILED(hr)?hr:E_UNEXPECTED);}
  HANDLE duplicate=nullptr;AUTH_CALLBACK* callback=nullptr;
  if(DuplicateHandle(GetCurrentProcess(),cancel_event,GetCurrentProcess(),&duplicate,SYNCHRONIZE,FALSE,0)){
   try{callback=new AUTH_CALLBACK(stream,duplicate);}catch(...){CloseHandle(duplicate);}
