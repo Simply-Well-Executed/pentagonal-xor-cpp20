@@ -66,8 +66,11 @@ inline STATE inspect(const wchar_t* journal,const wchar_t* authority,U queue,
  if(!same_anchor(prior,trust.current)||!replay.recover_verified(journal,queue,trust.current,budget,terminal,context))return STATE::HOLD;
  return missing?STATE::MISSING_LOCAL_CHECKPOINT:STATE::CONSISTENT;
 }
+struct REPAIR_AUTHORIZATION {U queue;TRUST trust;VERIFY_TRUST verify;void* context;};
 inline bool already_authorized(U q,const ANCHOR& a,void* p) noexcept {
- auto* expected=static_cast<const TRUST*>(p);return q&&expected&&same_anchor(a,expected->current);
+ const auto* expected=static_cast<const REPAIR_AUTHORIZATION*>(p);
+ return expected&&q==expected->queue&&same_anchor(a,expected->trust.current)&&
+ expected->verify&&expected->verify(q,expected->trust,expected->context);
 }
 // Explicit review only. The remote authority must already contain the
 // complete authenticated event; no authority advancement, retry or dispatch.
@@ -88,7 +91,7 @@ inline STATE repair_missing(const wchar_t* journal,const wchar_t* authority,U qu
  state=inspect(journal,authority,queue,key,trust,budget,*replay,verify,terminal,context);
  delete replay;
  if(state!=STATE::MISSING_LOCAL_CHECKPOINT)return STATE::HOLD;
- TRUST copy=trust;
+ REPAIR_AUTHORIZATION copy{queue,trust,verify,context};
  if(!persist(journal,queue,trust.current,already_authorized,&copy)||!inventory(journal,queue,trust.current.sequence,budget))return STATE::HOLD;
  // No repaired receipt until fresh authority and complete post-write replay agree.
  replay=nullptr;try{replay=new D::JOURNAL;}catch(...){return STATE::HOLD;}
