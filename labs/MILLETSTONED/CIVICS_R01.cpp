@@ -51,3 +51,6 @@ int main() {
 
 // R03 adds proposition semantics and nested clique qualification.
 #include "../../shared/sociology/DEMOCRACY_UN_GA_R03.hpp"
+
+// R04 preserves per-member axes and explicit cohort projection.
+#include "../../shared/sociology/DEMOCRACY_UN_GA_R04.hpp"
