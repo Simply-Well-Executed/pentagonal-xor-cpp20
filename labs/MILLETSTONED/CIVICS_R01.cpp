@@ -42,3 +42,6 @@ int main() {
     if(C::establishes(report,C::Relation::financial,4u)) return 3;
     return 0;
 }
+
+// UN General Assembly is the preferred recorded-vote profile; retain R01 fixtures.
+#include "../../shared/sociology/DEMOCRACY_UN_GA_R01.hpp"
