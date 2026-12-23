@@ -1,21 +1,32 @@
 // SPDX-License-Identifier: 0BSD
 #include "../native/PRINTEXAS_MEMORY_JOB.hpp"
 namespace M=PRINTEXAS::MEMORY_ADMISSION;
-// Test-only child. No scanner, printer, network, or large committed allocation.
+// Test-only children. Scaled 64 MiB rejection probe; no 4 GiB allocation.
+inline constexpr M::U SMALL=64ULL*1024*1024;
 int wmain(int argc,wchar_t** argv){
- if(argc==2&&lstrcmpW(argv[1],L"--worker")==0){
+ if(argc==2&&(lstrcmpW(argv[1],L"--worker")==0||lstrcmpW(argv[1],L"--pressure")==0)){
   BOOL member=FALSE;
   if(!IsProcessInJob(GetCurrentProcess(),nullptr,&member)||!member)return 1;
   void* p=VirtualAlloc(nullptr,4096,MEM_COMMIT|MEM_RESERVE,PAGE_READWRITE);
   if(!p)return 2;
   static_cast<volatile unsigned char*>(p)[4095]=0x5a;
-  return VirtualFree(p,0,MEM_RELEASE)?0:3;
+  if(!VirtualFree(p,0,MEM_RELEASE))return 3;
+  if(lstrcmpW(argv[1],L"--pressure")==0){
+   void* too_much=VirtualAlloc(nullptr,static_cast<SIZE_T>(SMALL),MEM_COMMIT|MEM_RESERVE,PAGE_READWRITE);
+   if(too_much){VirtualFree(too_much,0,MEM_RELEASE);return 9;}
+   p=VirtualAlloc(nullptr,4096,MEM_COMMIT|MEM_RESERVE,PAGE_READWRITE);
+   if(!p)return 10;return VirtualFree(p,0,MEM_RELEASE)?0:11;
+  }
+  return 0;
  }
  if(argc!=1)return 4;
- M::JOB_LIMIT job;if(!job.create()||!job.configured())return 5;
+ M::JOB_LIMIT invalid;if(invalid.create_bounded(0)||invalid.create_bounded(M::LIMIT+M::PAGE)||invalid.create_bounded(4097))return 12;
+ for(unsigned mode=0;mode<2;++mode){
+ M::JOB_LIMIT job;if(!(mode?job.create_bounded(SMALL):job.create())||!job.configured())return 5;
  wchar_t exe[32768]{};DWORD n=GetModuleFileNameW(nullptr,exe,32768);
  if(!n||n>=32768)return 6;
- wchar_t command[]=L"job-fixture --worker";
+ wchar_t worker[]=L"job-fixture --worker",pressure[]=L"job-fixture --pressure";
+ wchar_t* command=mode?pressure:worker;
  STARTUPINFOW start{};start.cb=sizeof(start);PROCESS_INFORMATION p{};
  if(!CreateProcessW(exe,command,nullptr,nullptr,FALSE,CREATE_SUSPENDED,nullptr,nullptr,&start,&p))return 7;
  bool ok=job.assign_worker(p.hProcess)&&job.configured();
@@ -25,5 +36,7 @@ int wmain(int argc,wchar_t** argv){
  // Only the test's own child is terminated on failure; no unrelated process.
  if(!ok){TerminateProcess(p.hProcess,99);WaitForSingleObject(p.hProcess,10000);}
  CloseHandle(p.hThread);CloseHandle(p.hProcess);
- return ok?0:8;
+ if(!ok)return 8;
+ }
+ return 0;
 }
