@@ -125,5 +125,35 @@ int main(){
  if(A::observe_gas_bound(bound,linked_wire,gas_path,gas_wire,trusted)!=M::Publication::observed||
     A::observe(bound,linked_wire)!=M::Publication::observed||
     P::observe(gas_path,gas_wire)!=M::Publication::observed)return 38;
+ // Independent bridge scenario: retain ordinary delete exclusion across
+ // writer close, then acquire the final write-excluding read guard.
+ // Distinct files with identical bytes are not the same live identity.
+ wchar_t bridge_path[MAX_PATH]{},copy_path[MAX_PATH]{};
+ if(!name(bridge_path,L"bridge.bin")||!name(copy_path,L"copy.bin"))return 39;
+ if(A::persist(copy_path,linked_wire,trusted)!=M::Publication::observed)return 40;
+ HANDLE original=CreateFileW(bridge_path,GENERIC_READ|GENERIC_WRITE,FILE_SHARE_READ,
+  nullptr,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,nullptr);
+ if(original==INVALID_HANDLE_VALUE)return 41;
+ DWORD written=0;A::PublicationBridge bridge;
+ const bool created=WriteFile(original,linked_wire.bytes,A::SIZE,&written,nullptr)&&
+  written==A::SIZE&&FlushFileBuffers(original)&&bridge.hold(bridge_path,original);
+ if(!created){CloseHandle(original);return 42;}
+ if(!bridge.matches(original)||!denied(bridge_path,DELETE)||!denied(bridge_path,GENERIC_WRITE)){
+  CloseHandle(original);return 43;
+ }
+ if(!CloseHandle(original)||!denied(bridge_path,DELETE))return 44;
+ // The bridge does not promise write exclusion during the transition.
+ if(!opened(bridge_path,GENERIC_WRITE))return 45;
+ {
+  A::AuxiliaryGuard final_guard,copy_guard;
+  if(final_guard.hold(bridge_path,linked_wire)!=M::Publication::observed||
+     copy_guard.hold(copy_path,linked_wire)!=M::Publication::observed||
+     !final_guard.matches_bridge(bridge)||copy_guard.matches_bridge(bridge)||
+     !denied(bridge_path,GENERIC_WRITE)||!denied(bridge_path,DELETE)||
+     final_guard.verify(linked_wire)!=M::Publication::observed)return 46;
+ }
+ // Both canonical byte copies remain preserved; the bridge still pins
+ // ordinary deletion of the original until scope exit.
+ if(!denied(bridge_path,DELETE)||A::observe(copy_path,linked_wire)!=M::Publication::observed)return 47;
  return 0;
 }

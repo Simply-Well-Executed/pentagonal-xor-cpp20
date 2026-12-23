@@ -36,6 +36,7 @@ public:
  AuxiliaryGuard(const AuxiliaryGuard&)=delete;
  AuxiliaryGuard& operator=(const AuxiliaryGuard&)=delete;
  ~AuxiliaryGuard(){if(h_!=INVALID_HANDLE_VALUE)CloseHandle(h_);}
+ template<class Bridge> bool matches_bridge(const Bridge& bridge) const noexcept {return bridge.matches(h_);}
  M::Publication verify(const Wire& expected) const noexcept {
   Record r{};if(!decode(expected,r))return M::Publication::invalid;
   if(h_==INVALID_HANDLE_VALUE)return M::Publication::io_uncertain;
@@ -58,6 +59,58 @@ public:
   return status;
  }
 };
+// Compare live handles, not pathname strings or byte equality alone.
+// File index/volume identity is scoped to the local trusted filesystem.
+inline bool same_live_file(HANDLE a,HANDLE b) noexcept {
+ BY_HANDLE_FILE_INFORMATION x{},y{};
+ return a!=INVALID_HANDLE_VALUE&&b!=INVALID_HANDLE_VALUE&&
+  GetFileInformationByHandle(a,&x)&&GetFileInformationByHandle(b,&y)&&
+  (x.nFileIndexHigh||x.nFileIndexLow)&&x.dwVolumeSerialNumber==y.dwVolumeSerialNumber&&
+  x.nFileIndexHigh==y.nFileIndexHigh&&x.nFileIndexLow==y.nFileIndexLow;
+}
+// One read-only bridge with write sharing permits the existing writer to
+// close, while retaining ordinary delete exclusion. No new writer is
+// permitted by the original handle until it closes. The final guard
+// excludes writers again; the bridge alone does NOT exclude writes.
+class PublicationBridge {
+ HANDLE h_=INVALID_HANDLE_VALUE;
+public:
+ PublicationBridge()=default;
+ PublicationBridge(const PublicationBridge&)=delete;
+ PublicationBridge& operator=(const PublicationBridge&)=delete;
+ ~PublicationBridge(){if(h_!=INVALID_HANDLE_VALUE)CloseHandle(h_);}
+ bool hold(const wchar_t* path,HANDLE writer) noexcept {
+  if(h_!=INVALID_HANDLE_VALUE||!path||!*path||writer==INVALID_HANDLE_VALUE)return false;
+  HANDLE h=CreateFileW(path,GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE,nullptr,
+   OPEN_EXISTING,FILE_FLAG_OPEN_REPARSE_POINT,nullptr);
+  if(h==INVALID_HANDLE_VALUE)return false;
+  if(!M::plain(h)||!same_live_file(writer,h)){CloseHandle(h);return false;}
+  h_=h;return true;
+ }
+ bool matches(HANDLE other) const noexcept{return same_live_file(h_,other);}
+};
+// Stronger publication only for the explicit gas-bound API. Retain a
+// live identity bridge across writer close and the guarded reopen.
+inline M::Publication publish_paired(P::PredecessorGuard& source,const P::Wire& gas,
+ const wchar_t* path,const Wire& next) noexcept {
+ Record r{};if(!path||!*path||!decode(next,r))return M::Publication::invalid;
+ HANDLE h=CreateFileW(path,GENERIC_READ|GENERIC_WRITE,FILE_SHARE_READ,nullptr,CREATE_NEW,
+  FILE_ATTRIBUTE_NORMAL|FILE_FLAG_WRITE_THROUGH|FILE_FLAG_OPEN_REPARSE_POINT,nullptr);
+ if(h==INVALID_HANDLE_VALUE){const auto e=GetLastError();return e==ERROR_FILE_EXISTS||e==ERROR_ALREADY_EXISTS?M::Publication::conflict:M::Publication::io_uncertain;}
+ PublicationBridge bridge;
+ DWORD n=0;LARGE_INTEGER zero{},size{};Wire back{};
+ bool ok=M::plain(h)&&WriteFile(h,next.bytes,BODY,&n,nullptr)&&n==BODY&&FlushFileBuffers(h);
+ if(ok)ok=WriteFile(h,next.bytes+BODY,32,&n,nullptr)&&n==32&&FlushFileBuffers(h);
+ if(ok)ok=GetFileSizeEx(h,&size)&&size.QuadPart==SIZE&&SetFilePointerEx(h,zero,nullptr,FILE_BEGIN)&&
+  ReadFile(h,back.bytes,SIZE,&n,nullptr)&&n==SIZE&&same(next,back)&&bridge.hold(path,h);
+ if(!CloseHandle(h))ok=false;
+ if(!ok)return M::Publication::io_uncertain;
+ AuxiliaryGuard final_guard;
+ if(final_guard.hold(path,next)!=M::Publication::observed||
+    !final_guard.matches_bridge(bridge)||!source.matches(gas)||
+    final_guard.verify(next)!=M::Publication::observed)return M::Publication::io_uncertain;
+ return M::Publication::observed;
+}
 // Both handles remain live through both final same-handle readbacks.
 // Ordinary Win32 write/delete exclusion only; no cross-store transaction.
 inline M::Publication paired_observation(P::PredecessorGuard& source,const P::Wire& gas,
@@ -81,9 +134,7 @@ inline M::Publication persist_gas_bound(const wchar_t* path,const Wire& next,
  if(!path||!*path||!gas_path||!*gas_path||!gas_bound(next,gas,trusted_source))return M::Publication::invalid;
  P::PredecessorGuard guard;
  if(!guard.hold(gas_path,gas))return M::Publication::conflict;
- const auto result=persist(path,next,trusted_source);
- if(result!=M::Publication::observed)return result;
- return paired_observation(guard,gas,path,next);
+ return publish_paired(guard,gas,path,next);
 }
 inline M::Publication observe_gas_bound(const wchar_t* path,const Wire& expected,
  const wchar_t* gas_path,const P::Wire& gas,const C::Digest& trusted_source){
