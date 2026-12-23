@@ -49,10 +49,19 @@ inline bool observe_original(const wchar_t* path,U64 cap,const FILE_WITNESS& exp
 class BOUNDED_STREAM final:public IStream {
  HANDLE file_=INVALID_HANDLE_VALUE;LONG refs_=1;SRWLOCK lock_=SRWLOCK_INIT;
  U64 cap_{},pos_{},extent_{};bool failed_{},sealed_{};
+ HANDLE cancel_{};
  struct GUARD{SRWLOCK* p;explicit GUARD(SRWLOCK* q):p(q){AcquireSRWLockExclusive(p);}~GUARD(){ReleaseSRWLockExclusive(p);}};
  explicit BOUNDED_STREAM(U64 cap):cap_(cap){}
- ~BOUNDED_STREAM(){if(file_!=INVALID_HANDLE_VALUE)CloseHandle(file_);}
+ ~BOUNDED_STREAM(){if(file_!=INVALID_HANDLE_VALUE)CloseHandle(file_);if(cancel_)CloseHandle(cancel_);}
  HRESULT fail(HRESULT hr){failed_=true;return hr;}
+ // Called only under lock_. A signaled or unobservable event permanently
+ // revokes this stream's write authority, even without a WIA callback.
+ bool cancelled_locked() noexcept {
+  if(!cancel_||WaitForSingleObject(cancel_,0)==WAIT_TIMEOUT)return false;
+  failed_=true;
+  if(file_!=INVALID_HANDLE_VALUE){HANDLE h=file_;file_=INVALID_HANDLE_VALUE;FlushFileBuffers(h);CloseHandle(h);}
+  return true;
+ }
  HRESULT position(){LARGE_INTEGER n{};n.QuadPart=static_cast<LONGLONG>(pos_);return SetFilePointerEx(file_,n,nullptr,FILE_BEGIN)?S_OK:fail(STG_E_SEEKERROR);}
 public:
  BOUNDED_STREAM(const BOUNDED_STREAM&)=delete;
@@ -78,6 +87,16 @@ public:
   if(GetFileType(s->file_)!=FILE_TYPE_DISK||!GetFileInformationByHandle(s->file_,&info)||(info.dwFileAttributes&(FILE_ATTRIBUTE_DIRECTORY|FILE_ATTRIBUTE_REPARSE_POINT))){s->Release();return STG_E_INVALIDFUNCTION;}
   *out=s;return S_OK;
  }
+ // Bind a caller-owned manual-reset event before handing the stream out.
+ // Retain a private synchronize-only handle for provider-held references.
+ HRESULT bind_cancellation(HANDLE event) noexcept {
+  GUARD g(&lock_);
+  if(!event||event==INVALID_HANDLE_VALUE||cancel_||failed_||sealed_||pos_||extent_||file_==INVALID_HANDLE_VALUE)return E_INVALIDARG;
+  HANDLE copy=nullptr;
+  if(!DuplicateHandle(GetCurrentProcess(),event,GetCurrentProcess(),&copy,SYNCHRONIZE,FALSE,0))return fail(E_ACCESSDENIED);
+  cancel_=copy;
+  return cancelled_locked()?E_ABORT:S_OK;
+ }
  HRESULT STDMETHODCALLTYPE QueryInterface(REFIID iid,void** out) override {
   if(!out)return E_POINTER;*out=nullptr;
   if(IsEqualIID(iid,IID_IUnknown)||IsEqualIID(iid,IID_ISequentialStream)||IsEqualIID(iid,IID_IStream)){*out=static_cast<IStream*>(this);AddRef();return S_OK;}
@@ -95,12 +114,13 @@ public:
  }
  HRESULT STDMETHODCALLTYPE Write(const void* p,ULONG cb,ULONG* done) override {
   GUARD g(&lock_);if(done)*done=0;if(cb&&!p)return E_POINTER;
-  if(sealed_||failed_)return STG_E_ACCESSDENIED;
+  if(cancelled_locked()||sealed_||failed_)return STG_E_ACCESSDENIED;
   if(U64(cb)>cap_-pos_)return fail(STG_E_MEDIUMFULL);
   if(!cb)return S_OK;HRESULT hr=position();if(FAILED(hr))return hr;
   DWORD n=0;BOOL ok=WriteFile(file_,p,cb,&n,nullptr);
   pos_+=n;if(pos_>extent_)extent_=pos_;if(done)*done=n;
-  if(!ok||n!=cb)return fail(STG_E_WRITEFAULT);return S_OK;
+  if(!ok||n!=cb)return fail(STG_E_WRITEFAULT);
+  if(cancelled_locked())return E_ABORT;return S_OK;
  }
  HRESULT STDMETHODCALLTYPE Seek(LARGE_INTEGER delta,DWORD origin,ULARGE_INTEGER* result) override {
   GUARD g(&lock_);if(failed_)return STG_E_SEEKERROR;
@@ -110,12 +130,12 @@ public:
   pos_=next;if(result)result->QuadPart=pos_;return S_OK;
  }
  HRESULT STDMETHODCALLTYPE SetSize(ULARGE_INTEGER n) override {
-  GUARD g(&lock_);if(failed_||sealed_)return STG_E_ACCESSDENIED;
+  GUARD g(&lock_);if(cancelled_locked()||failed_||sealed_)return STG_E_ACCESSDENIED;
   return n.QuadPart==extent_?S_OK:STG_E_INVALIDFUNCTION;
  }
  HRESULT STDMETHODCALLTYPE CopyTo(IStream*,ULARGE_INTEGER,ULARGE_INTEGER* r,ULARGE_INTEGER* w) override {if(r)r->QuadPart=0;if(w)w->QuadPart=0;return E_NOTIMPL;}
  HRESULT STDMETHODCALLTYPE Commit(DWORD flags) override {
-  GUARD g(&lock_);if(flags!=STGC_DEFAULT)return STG_E_INVALIDFLAG;if(failed_||file_==INVALID_HANDLE_VALUE)return STG_E_WRITEFAULT;
+  GUARD g(&lock_);if(flags!=STGC_DEFAULT)return STG_E_INVALIDFLAG;if(cancelled_locked()||failed_||file_==INVALID_HANDLE_VALUE)return STG_E_WRITEFAULT;
   return FlushFileBuffers(file_)?S_OK:fail(STG_E_WRITEFAULT);
  }
  HRESULT STDMETHODCALLTYPE Revert() override{return STG_E_INVALIDFUNCTION;}
@@ -134,16 +154,19 @@ public:
   if(file_!=INVALID_HANDLE_VALUE){HANDLE h=file_;file_=INVALID_HANDLE_VALUE;FlushFileBuffers(h);CloseHandle(h);}
  }
  HRESULT seal_original(FILE_WITNESS& out) noexcept {
-  GUARD g(&lock_);if(failed_||sealed_||!extent_)return STG_E_ACCESSDENIED;
+  GUARD g(&lock_);if(cancelled_locked()||failed_||sealed_||!extent_)return STG_E_ACCESSDENIED;
   FILE_WITNESS w{};if(!FlushFileBuffers(file_)||!capture_witness(file_,cap_,w)||w.length!=extent_)return fail(STG_E_WRITEFAULT);
+  if(cancelled_locked())return E_ABORT;
   sealed_=true;
   HANDLE h=file_;file_=INVALID_HANDLE_VALUE;
   if(!CloseHandle(h))return fail(STG_E_WRITEFAULT);
+  if(cancelled_locked())return E_ABORT;
   out=w;return S_OK;
  }
  HRESULT seal(U64& length) noexcept {
-  GUARD g(&lock_);if(failed_||sealed_||!extent_)return STG_E_ACCESSDENIED;
+  GUARD g(&lock_);if(cancelled_locked()||failed_||sealed_||!extent_)return STG_E_ACCESSDENIED;
   LARGE_INTEGER actual{};if(!FlushFileBuffers(file_)||!GetFileSizeEx(file_,&actual)||actual.QuadPart!=static_cast<LONGLONG>(extent_))return fail(STG_E_WRITEFAULT);
+  if(cancelled_locked())return E_ABORT;
   sealed_=true;length=extent_;return S_OK;
  }
 };

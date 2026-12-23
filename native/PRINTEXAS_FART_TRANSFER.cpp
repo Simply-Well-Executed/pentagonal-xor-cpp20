@@ -167,6 +167,9 @@ TERMINAL acquire_authorized(ATTEMPT& attempt,const INVENTORY& inventory,const RE
  if(hr!=S_OK||!transfer){if(transfer)transfer->Release();return finish(TRANSFER::FAILED,FAILED(hr)?hr:E_UNEXPECTED);}
  BOUNDED_STREAM* stream=nullptr;hr=BOUNDED_STREAM::create(output,cap,&stream);
  if(hr!=S_OK||!stream){if(stream){stream->abandon();stream->Release();}transfer->Release();return finish(TRANSFER::FAILED,FAILED(hr)?hr:E_UNEXPECTED);}
+ // Stream-level cancellation is independent of callback delivery.
+ hr=stream->bind_cancellation(cancel_event);
+ if(hr!=S_OK){stream->abandon();stream->Release();transfer->Release();return finish(hr==E_ABORT?TRANSFER::CANCELLED:TRANSFER::FAILED,hr);}
  HANDLE duplicate=nullptr;AUTH_CALLBACK* callback=nullptr;
  if(DuplicateHandle(GetCurrentProcess(),cancel_event,GetCurrentProcess(),&duplicate,SYNCHRONIZE,FALSE,0)){
   try{callback=new AUTH_CALLBACK(stream,duplicate);}catch(...){CloseHandle(duplicate);}

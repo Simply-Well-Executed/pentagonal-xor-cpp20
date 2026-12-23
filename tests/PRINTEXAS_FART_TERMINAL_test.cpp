@@ -78,5 +78,23 @@ int main(){
   nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
  if(probe==INVALID_HANDLE_VALUE)return 29;
  if(!CloseHandle(probe)||!F::observe_original(file,3,t.original))return 30;
+ // Independent cancellation event: no callback invocation or hardware.
+ wchar_t direct[F::ID_CAP]{};j=0;for(;dir[j];++j)direct[j]=dir[j];
+ const wchar_t direct_leaf[]=L"\\direct-cancel.bin";for(unsigned k=0;direct_leaf[k];++k)direct[j++]=direct_leaf[k];
+ HANDLE event=CreateEventW(nullptr,TRUE,FALSE,nullptr);
+ if(!event)return 31;
+ if(F::BOUNDED_STREAM::create(direct,3,&s)!=S_OK||!s){CloseHandle(event);return 32;}
+ ok=s->bind_cancellation(event)==S_OK&&FAILED(s->bind_cancellation(event))&&s->Write(abc,1,&done)==S_OK&&done==1;
+ s->AddRef();retained=s;s->Release();
+ ok=ok&&SetEvent(event)!=0;CloseHandle(event);
+ // The provider's retained reference still sees cancellation after the
+ // caller closes its event handle. No callback is required.
+ done=99;ok=ok&&FAILED(retained->Write(abc+1,2,&done))&&done==0;
+ F::FILE_WITNESS unchanged{};unchanged.length=99;
+ ok=ok&&FAILED(s->seal_original(unchanged))&&unchanged.length==99;
+ retained->Release();
+ count=0;if(!ok||!F::hash_file_bounded(direct,3,independent,count,error)||count!=1)return 33;
+ const F::DIGEST single_a={{0xca,0x97,0x81,0x12,0xca,0x1b,0xbd,0xca,0xfa,0xc2,0x31,0xb3,0x9a,0x23,0xdc,0x4d,0xa7,0x86,0xef,0xf8,0x14,0x7c,0x4e,0x72,0xb9,0x80,0x77,0x85,0xaf,0xee,0x48,0xbb}};
+ if(!F::equal_digest(single_a,independent))return 34;
  return 0;
 }
