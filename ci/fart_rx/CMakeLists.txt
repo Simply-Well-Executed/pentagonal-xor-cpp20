@@ -91,3 +91,10 @@ set_target_properties(fart_admitted_source_test PROPERTIES CXX_STANDARD 20 CXX_S
 target_compile_options(fart_admitted_source_test PRIVATE /W4 /permissive- /EHsc)
 target_link_libraries(fart_admitted_source_test PRIVATE ole32 uuid bcrypt)
 add_test(NAME FART_RX_admitted_source COMMAND fart_admitted_source_test)
+
+# Non-destructive crash-window classification and explicit repair fixture.
+add_executable(regeneron_recovery_test ../../tests/PRINTEXAS_REGENERON_RECOVERY_test.cpp)
+set_target_properties(regeneron_recovery_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(regeneron_recovery_test PRIVATE /W4 /permissive- /EHsc)
+target_link_libraries(regeneron_recovery_test PRIVATE ole32 uuid bcrypt)
+add_test(NAME GOLDILOCKS_REGENERON_cross_store COMMAND regeneron_recovery_test)
