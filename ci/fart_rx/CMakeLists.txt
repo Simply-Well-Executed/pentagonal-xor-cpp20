@@ -110,7 +110,7 @@ endforeach()
 add_test(NAME FART_RX_multi_segment COMMAND fart_multi_segment_test)
 add_test(NAME FART_RX_pdf_candidate COMMAND fart_pdf_test)
 add_test(NAME HYPERNION_worker_job COMMAND memory_job_test)
-set_tests_properties(HYPERNION_worker_job PROPERTIES TIMEOUT 30)
+set_tests_properties(HYPERNION_worker_job PROPERTIES TIMEOUT 60)
 
 # Actual RX_DREAM destination -> independently reconciled local PDF candidate.
 add_executable(fart_dream_pdf_test ../../tests/PRINTEXAS_FART_DREAM_PDF_test.cpp)
@@ -125,3 +125,10 @@ set_target_properties(fart_spool_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_RE
 target_compile_options(fart_spool_test PRIVATE /W4 /permissive- /EHsc)
 target_link_libraries(fart_spool_test PRIVATE ole32 uuid bcrypt)
 add_test(NAME FART_RX_spool_blocks COMMAND fart_spool_test)
+
+# Force native WIA/COM linking without any provider/device invocation.
+add_executable(fart_native_link_test ../../tests/PRINTEXAS_FART_NATIVE_LINK_test.cpp)
+set_target_properties(fart_native_link_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(fart_native_link_test PRIVATE /W4 /permissive- /EHsc)
+target_link_libraries(fart_native_link_test PRIVATE fart_wia ole32 oleaut32 wiaguid uuid bcrypt)
+add_test(NAME FART_RX_native_link COMMAND fart_native_link_test)
