@@ -98,3 +98,17 @@ set_target_properties(regeneron_recovery_test PROPERTIES CXX_STANDARD 20 CXX_STA
 target_compile_options(regeneron_recovery_test PRIVATE /W4 /permissive- /EHsc)
 target_link_libraries(regeneron_recovery_test PRIVATE ole32 uuid bcrypt)
 add_test(NAME GOLDILOCKS_REGENERON_cross_store COMMAND regeneron_recovery_test)
+
+# Synthetic two-segment DREAM, local PDF candidate and isolated worker.
+add_executable(fart_multi_segment_test ../../tests/PRINTEXAS_FART_MULTI_SEGMENT_test.cpp)
+add_executable(fart_pdf_test ../../tests/PRINTEXAS_FART_PDF_test.cpp)
+add_executable(memory_job_test ../../tests/PRINTEXAS_MEMORY_JOB_test.cpp)
+foreach(t IN ITEMS fart_multi_segment_test fart_pdf_test memory_job_test)
+  set_target_properties(${t} PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(${t} PRIVATE /W4 /permissive- /EHsc)
+  target_link_libraries(${t} PRIVATE ole32 uuid bcrypt)
+endforeach()
+add_test(NAME FART_RX_multi_segment COMMAND fart_multi_segment_test)
+add_test(NAME FART_RX_pdf_candidate COMMAND fart_pdf_test)
+add_test(NAME HYPERNION_worker_job COMMAND memory_job_test)
+set_tests_properties(HYPERNION_worker_job PROPERTIES TIMEOUT 30)
