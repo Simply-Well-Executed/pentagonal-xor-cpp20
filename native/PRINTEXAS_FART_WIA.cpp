@@ -7,6 +7,8 @@
 #include <windows.h>
 #include <wia.h>
 #include <oleauto.h>
+#include <propidl.h>
+#include <sti.h>
 #include "../shared/PRINTEXAS_FART_RX.hpp"
 namespace PRINTEXAS::FART_RX {
 namespace {
@@ -18,12 +20,14 @@ bool copy_bstr(wchar_t (&dst)[ID_CAP],BSTR src) noexcept {
  dst[n]=0;return true;
 }
 HRESULT read_device(IWiaPropertyStorage* storage,DEVICE& d,bool& scanner) noexcept {
+ if(!storage)return E_POINTER;
+ scanner=false;
  PROPSPEC spec[3]{};
  const PROPID ids[3]={WIA_DIP_DEV_ID,WIA_DIP_DEV_NAME,WIA_DIP_DEV_TYPE};
  PROPVARIANT v[3]{};
  for(unsigned i=0;i<3;++i){spec[i].ulKind=PRSPEC_PROPID;spec[i].propid=ids[i];}
  HRESULT hr=storage->ReadMultiple(3,spec,v);
- if(SUCCEEDED(hr)){
+ if(hr==S_OK){
   if(v[2].vt!=VT_I4)hr=E_UNEXPECTED;
   else {
    scanner=GET_STIDEVICE_TYPE(v[2].lVal)==StiDeviceTypeScanner;
@@ -32,7 +36,7 @@ HRESULT read_device(IWiaPropertyStorage* storage,DEVICE& d,bool& scanner) noexce
   }
  }
  for(unsigned i=0;i<3;++i)PropVariantClear(&v[i]);
- return hr;
+ return hr==S_OK?S_OK:FAILED(hr)?hr:E_UNEXPECTED;
 }
 }
 RESULT enumerate(INVENTORY& out) noexcept {
@@ -44,8 +48,10 @@ RESULT enumerate(INVENTORY& out) noexcept {
  IEnumWIA_DEV_INFO* items=nullptr;
  RESULT result=RESULT::FAILED;
  hr=CoCreateInstance(CLSID_WiaDevMgr2,nullptr,CLSCTX_LOCAL_SERVER,IID_IWiaDevMgr2,reinterpret_cast<void**>(&mgr));
- if(SUCCEEDED(hr))hr=mgr->EnumDeviceInfo(WIA_DEVINFO_ENUM_LOCAL,&items);
- if(SUCCEEDED(hr)){
+ if(hr==S_OK&&mgr)hr=mgr->EnumDeviceInfo(WIA_DEVINFO_ENUM_LOCAL,&items);
+ else if(SUCCEEDED(hr))hr=E_UNEXPECTED;
+ if(hr==S_OK&&!items)hr=E_UNEXPECTED;
+ if(hr==S_OK){
   for(;;){
    IWiaPropertyStorage* props=nullptr;ULONG fetched=0;
    hr=items->Next(1,&props,&fetched);
