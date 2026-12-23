@@ -35,7 +35,7 @@ constexpr bool checks(){
  T::INTERVAL reconciled{};
  if(!G::reconcile(10,192,reconciled)||G::reconcile(10,191,reconciled))return false;
  T::ALLOCATION a{};
- if(!T::garden(2097152,a)||a.built!=393216||a.inner_garden!=131072||a.outer_garden!=1572864)return false;
+ if(!T::garden(2097152,a)||a.built!=393216||a.house_parcel_garden!=131072||a.outer_garden!=1572864)return false;
  if(T::garden(15,a)||a.built!=393216)return false;
  T::SCAN s{};
  for(unsigned i=0;i<9;++i)if(!T::arcasanning(i,s)||s.norm_squared!=(i<6?1u:2u))return false;
