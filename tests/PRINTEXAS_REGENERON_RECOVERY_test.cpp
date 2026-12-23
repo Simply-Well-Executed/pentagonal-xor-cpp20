@@ -51,6 +51,42 @@ bool changing_approval(G::U q,const C::TRUST& t,void* context) noexcept {
  auto& v=*static_cast<REVOCATION*>(context);
  v.approved=q==23&&R::same_anchor(t.current,v.expected.current);return v.approved;
 }
+// Hold scratch on the heap under the same admission policy as repair.
+class REPLAY_FIXTURE {
+ M::BUDGET::LEASE lease_{};
+public:
+ D::JOURNAL* replay{};
+ explicit REPLAY_FIXTURE(M::BUDGET& b) noexcept {
+  if(!b.reserve(sizeof(D::JOURNAL)+65536,lease_))return;
+  try{replay=new D::JOURNAL;}catch(...){lease_.release();}
+ }
+ ~REPLAY_FIXTURE(){delete replay;}
+ REPLAY_FIXTURE(const REPLAY_FIXTURE&)=delete;
+ REPLAY_FIXTURE& operator=(const REPLAY_FIXTURE&)=delete;
+};
+bool quarantined(D::JOURNAL& j) noexcept {
+ D::ANCHOR anchor{};anchor.sequence=99;
+ G::BLOB<D::PAYLOAD> blob{};blob.address.serial=99;
+ G::BLOB<D::PAYLOAD> input{};input.address.source=2;input.address.revision=3;
+ input.address.kind=4;input.address.seal=5;input.address.length=1;input.bytes[0]=0x61;
+ return !j.ready()&&!j.anchor(anchor)&&anchor.sequence==99&&
+  j.peek(blob)==G::STATUS::HOLD&&blob.address.serial==99&&
+  !j.append(input,anchor)&&anchor.sequence==99;
+}
+struct LATE_RECORD {
+ C::TRUST expected{};const wchar_t* path{};unsigned calls{};bool created{};
+};
+bool late_record(G::U q,const C::TRUST& t,void* p) noexcept {
+ auto& x=*static_cast<LATE_RECORD*>(p);
+ if(q!=23||!R::same_anchor(t.current,x.expected.current)||!R::same_anchor(t.floor,x.expected.floor))return false;
+ if(++x.calls==2){
+  HANDLE h=CreateFileW(x.path,GENERIC_WRITE,0,nullptr,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,nullptr);
+  if(h==INVALID_HANDLE_VALUE)return false;
+  x.created=CloseHandle(h)!=0;
+  if(!x.created)return false;
+ }
+ return true;
+}
 int main(){
  if(!signed_floor())return 20;
  wchar_t root[MAX_PATH]{},dir[F::ID_CAP]{},journal[F::ID_CAP]{},authority[F::ID_CAP]{},file[F::ID_CAP]{};
@@ -70,6 +106,14 @@ int main(){
  if(repair(f.expected)!=C::STATE::HOLD)return 4;
  f.expected.current={1,D::seal(w)};f.expected.floor=f.expected.current;
  if(!A::publish(authority,23,f.expected.current,key))return 5;
+ // Direct inspection must never expose a ready queue with a missing
+ // local checkpoint. Preserve the classification and its source files.
+ {
+  REPLAY_FIXTURE scratch(memory);
+  if(!scratch.replay||C::inspect(journal,authority,23,key,f.expected,8,*scratch.replay,trust,terminal,&f)!=
+     C::STATE::MISSING_LOCAL_CHECKPOINT||!quarantined(*scratch.replay))return 27;
+ }
+ if(memory.used())return 28;
  // Missing local checkpoint, but no operator approval.
  if(repair(f.expected)!=C::STATE::HOLD||R::observe(journal,23,f.expected.current))return 6;
  f.approval=true;auto rollback=f.expected;rollback.current={};
@@ -82,10 +126,38 @@ int main(){
  if(C::repair_missing(journal,authority,23,key,f.expected,8,memory,changing_trust,terminal,changing_approval,&consistent_revoked)!=C::STATE::HOLD||
     consistent_revoked.checks!=2||consistent_revoked.approved||memory.used()||
     !R::observe(journal,23,f.expected.current))return 26;
- // New nonconsecutive record: do not overwrite or repair around it.
+ // The raw replay instance must also be unusable after post-replay
+ // revocation, not merely accompanied by a HOLD status.
+ {
+  REPLAY_FIXTURE scratch(memory);REVOCATION revoke{f.expected,0,2,false};
+  if(!scratch.replay||C::inspect(journal,authority,23,key,f.expected,8,*scratch.replay,changing_trust,terminal,&revoke)!=
+     C::STATE::HOLD||revoke.checks!=2||!quarantined(*scratch.replay))return 29;
+  if(scratch.replay->recover_verified(journal,23,f.expected.current,8,terminal,&f))return 30;
+ }
+ if(memory.used())return 31;
+ // A previously recovered instance cannot remain ready after reuse
+ // with invalid inputs. Historical records are unchanged.
+ {
+  REPLAY_FIXTURE scratch(memory);
+  if(!scratch.replay||C::inspect(journal,authority,23,key,f.expected,8,*scratch.replay,trust,terminal,&f)!=
+     C::STATE::CONSISTENT||!scratch.replay->ready())return 32;
+  if(C::inspect(journal,authority,0,key,f.expected,8,*scratch.replay,trust,terminal,&f)!=
+     C::STATE::HOLD||!quarantined(*scratch.replay))return 33;
+ }
+ if(memory.used())return 34;
+ // A nonconsecutive record appears during the final trust callback.
+ // Detect the changed inventory without overwriting or repairing it.
  if(!D::name(journal,23,3,file))return 10;
- HANDLE h=CreateFileW(file,GENERIC_WRITE,0,nullptr,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,nullptr);
- if(h==INVALID_HANDLE_VALUE||!CloseHandle(h))return 11;
+ {
+  REPLAY_FIXTURE scratch(memory);LATE_RECORD late{f.expected,file};
+  if(!scratch.replay||C::inspect(journal,authority,23,key,f.expected,8,*scratch.replay,late_record,terminal,&late)!=
+     C::STATE::HOLD||late.calls!=2||!late.created||!quarantined(*scratch.replay))return 35;
+ }
+ if(memory.used())return 36;
+ HANDLE h=CreateFileW(file,GENERIC_READ,0,nullptr,OPEN_EXISTING,FILE_FLAG_OPEN_REPARSE_POINT,nullptr);
+ if(h==INVALID_HANDLE_VALUE)return 11;
+ LARGE_INTEGER late_size{};const bool preserved=GetFileSizeEx(h,&late_size)&&late_size.QuadPart==0;
+ if(!CloseHandle(h)||!preserved)return 37;
  if(repair(f.expected)!=C::STATE::HOLD||memory.used())return 12;
  if(C::distinct_directories(journal,journal)||!C::distinct_directories(journal,authority))return 13;
  // Separate crash fixture: existing torn local checkpoint is never repaired in place.

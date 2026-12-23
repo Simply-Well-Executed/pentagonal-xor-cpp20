@@ -38,6 +38,9 @@ inline bool distinct_directories(const wchar_t* a,const wchar_t* b) noexcept {
 inline STATE inspect(const wchar_t* journal,const wchar_t* authority,U queue,
  const A::KEY& key,const TRUST& trust,U budget,D::JOURNAL& replay,
  VERIFY_TRUST verify,D::VERIFY_TERMINAL terminal,void* context) noexcept {
+ // A previously recovered scratch object is not reusable evidence for
+ // another inspection, even when the new inputs fail preflight.
+ if(replay.ready()){replay.quarantine();return STATE::HOLD;}
  if(!verify||!terminal||!valid(trust)||!queue||!F::local_path(journal)||!F::local_path(authority)||
  !distinct_directories(journal,authority)||
  trust.current.sequence>budget||!verify(queue,trust,context))return STATE::HOLD;
@@ -65,9 +68,18 @@ inline STATE inspect(const wchar_t* journal,const wchar_t* authority,U queue,
  }
  if(!same_anchor(prior,trust.current)||!replay.recover_verified(journal,queue,trust.current,budget,terminal,context))return STATE::HOLD;
  // A replay or terminal witness check may have taken time. Revalidate
- // the exact external authority before returning either eligible state.
- // A HOLD invalidates the caller's use of replay as qualified evidence.
- if(!verify(queue,trust,context))return STATE::HOLD;
+ // external trust and then recheck both bounded inventories and the
+ // current authority record. This is not an atomic cross-store snapshot;
+ // the caller must serialize all store access.
+ if(!verify(queue,trust,context)||
+    !store.verify_current(queue,trust.current)||
+    !inventory_counts(journal,queue,n,missing?n-1:n,budget)||
+    (!missing&&n&&!observe(journal,queue,trust.current))){
+  replay.quarantine();return STATE::HOLD;
+ }
+ // A missing checkpoint is a repair classification, never a ready
+ // journal. Even a consistent observation is not dispatch authority.
+ if(missing)replay.quarantine();
  return missing?STATE::MISSING_LOCAL_CHECKPOINT:STATE::CONSISTENT;
 }
 struct REPAIR_AUTHORIZATION {U queue;TRUST trust;VERIFY_TRUST verify;void* context;};

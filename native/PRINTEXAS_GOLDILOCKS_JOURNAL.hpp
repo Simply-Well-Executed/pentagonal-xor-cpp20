@@ -134,6 +134,9 @@ public:
  bool recover_verified(const wchar_t* dir,U queue,const ANCHOR& trusted,U budget,VERIFY_TERMINAL verify,void* context) noexcept {
   return verify&&recover_impl(dir,queue,trusted,budget,verify,context);
  }
+ // Fail closed permanently for this in-memory instance. Preserve every
+ // on-disk record and the historical one-shot recovery rule.
+ void quarantine() noexcept {attempted_=true;ready_=false;}
  bool ready()const noexcept{return ready_;}
  STATUS peek(BLOB<PAYLOAD>& out)const noexcept{return ready_?fifo_.peek(out):STATUS::HOLD;}
  bool anchor(ANCHOR& out)const noexcept{if(!ready_)return false;out=head_;return true;}
