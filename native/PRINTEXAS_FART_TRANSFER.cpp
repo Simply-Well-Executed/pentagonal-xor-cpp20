@@ -7,6 +7,7 @@
 #include <windows.h>
 #include <wia.h>
 #include <oleauto.h>
+#include <propidl.h>
 #include "PRINTEXAS_FART_TRANSFER.hpp"
 #include "PRINTEXAS_FART_TRANSFER_AUTHORIZED.hpp"
 namespace PRINTEXAS::FART_RX {
@@ -20,18 +21,22 @@ struct SESSION {
   if(FAILED(hr))return hr;
   initialized=true;
   hr=CoCreateInstance(CLSID_WiaDevMgr2,nullptr,CLSCTX_LOCAL_SERVER,IID_IWiaDevMgr2,reinterpret_cast<void**>(&manager));
-  if(FAILED(hr))return hr;
+  if(hr!=S_OK||!manager)return FAILED(hr)?hr:E_UNEXPECTED;
   BSTR d=SysAllocString(id), n=SysAllocString(name);
   if(!d||!n)hr=E_OUTOFMEMORY;
   else {
    hr=manager->CreateDevice(0,d,&root);
-   if(SUCCEEDED(hr))hr=root->FindItemByName(0,n,&item);
+   if(hr==S_OK&&root){hr=root->FindItemByName(0,n,&item);if(hr==S_OK&&!item)hr=E_UNEXPECTED;}
+   else if(SUCCEEDED(hr))hr=E_UNEXPECTED;
   }
-  SysFreeString(d);SysFreeString(n);return hr;
+  SysFreeString(d);SysFreeString(n);return hr==S_OK?S_OK:FAILED(hr)?hr:E_UNEXPECTED;
  }
 };
 HRESULT props(IWiaItem2* item,IWiaPropertyStorage** out) noexcept {
- return item->QueryInterface(IID_IWiaPropertyStorage,reinterpret_cast<void**>(out));
+ if(!item||!out)return E_POINTER;*out=nullptr;
+ const HRESULT hr=item->QueryInterface(IID_IWiaPropertyStorage,reinterpret_cast<void**>(out));
+ if(hr!=S_OK||!*out){if(*out){(*out)->Release();*out=nullptr;}return FAILED(hr)?hr:E_UNEXPECTED;}
+ return S_OK;
 }
 HRESULT write_format(IWiaItem2* item) noexcept {
  IWiaPropertyStorage* s=nullptr;
