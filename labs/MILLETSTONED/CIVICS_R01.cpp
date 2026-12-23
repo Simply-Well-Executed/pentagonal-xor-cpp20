@@ -55,3 +55,23 @@ int main() {
 // R04 preserved in repository history; projection fixture inactive by user direction.
 // R05 requires independently sourced institutional entitlements.
 #include "../../shared/sociology/DEMOCRACY_MEMBERSHIP_R05.hpp"
+
+// MEM.05-07: use only named, sourced records, no arbitrary projection.
+#include "../../shared/sociology/DEMOCRACY_MEMBERSHIP_R06.hpp"
+namespace MEM_CROSS_ISSUE {
+namespace R=SWE::sociology::un_ga_r03;
+using P=R::Position;
+// Indexed official row excerpts, not complete cross-issue roll-call corpus.
+// A/RES/81/7, 81/60, 81/129; 2026-10-28, 12-03, 12-16 respectively.
+// https://digitallibrary.un.org/record/4131295
+// https://digitallibrary.un.org/record/4134775
+// https://digitallibrary.un.org/record/4136237
+constexpr unsigned ballots[]={7u,60u,129u};
+constexpr unsigned harsh_ids[]={1,2,3}; // Algeria, Angola, Bangladesh; fixture-local IDs
+constexpr P harsh[][3]={{P::yes,P::yes,P::yes},{P::yes,P::yes,P::yes},{P::yes,P::yes,P::yes}};
+constexpr unsigned loose_ids[]={4,5,6}; // Albania, Andorra, Australia; fixture-local IDs
+constexpr P loose[][3]={{P::abstain,P::yes,P::no},{P::yes,P::yes,P::no},{P::yes,P::yes,P::no}};
+static_assert(R::group(harsh_ids,ballots,harsh)==R::Clique::harsh);
+static_assert(R::group(loose_ids,ballots,loose)==R::Clique::loose);
+// No causal conclusions; a matched pattern may occur by chance or common interests.
+}
