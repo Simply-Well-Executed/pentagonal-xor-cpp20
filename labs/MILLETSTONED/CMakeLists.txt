@@ -223,3 +223,9 @@ foreach(pair IN ITEMS aux_custody filesystem)
   target_link_libraries(milletstoned_silverhand_${pair}_r30 PRIVATE kernel32)
   add_test(NAME milletstoned_silverhand_${pair}_r30 COMMAND milletstoned_silverhand_${pair}_r30)
 endforeach()
+
+# Supplemental manifest-binding fixture; does not change original four R30 tests.
+add_executable(milletstoned_silverhand_qualification_r30 SILVERHAND_QUALIFICATION_R30.cpp)
+target_compile_options(milletstoned_silverhand_qualification_r30 PRIVATE /W4 /permissive- /O2 /fp:strict)
+target_link_libraries(milletstoned_silverhand_qualification_r30 PRIVATE kernel32)
+add_test(NAME milletstoned_silverhand_qualification_r30 COMMAND milletstoned_silverhand_qualification_r30)
