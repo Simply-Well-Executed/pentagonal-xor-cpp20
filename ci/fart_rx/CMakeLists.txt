@@ -84,3 +84,10 @@ add_executable(fart_pixels_test ../../tests/PRINTEXAS_FART_PIXELS_test.cpp)
 set_target_properties(fart_pixels_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
 target_compile_options(fart_pixels_test PRIVATE /W4 /permissive-)
 add_test(NAME FART_RX_pixels_dream COMMAND fart_pixels_test)
+
+# Admitted immutable original reader, local synthetic BMP only.
+add_executable(fart_admitted_source_test ../../tests/PRINTEXAS_FART_ADMITTED_SOURCE_test.cpp)
+set_target_properties(fart_admitted_source_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(fart_admitted_source_test PRIVATE /W4 /permissive- /EHsc)
+target_link_libraries(fart_admitted_source_test PRIVATE ole32 uuid bcrypt)
+add_test(NAME FART_RX_admitted_source COMMAND fart_admitted_source_test)
