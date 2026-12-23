@@ -36,8 +36,48 @@ constexpr bool fixtures() noexcept {
  return !N::CLINICAL_USE&&!N::FLIGHT_AUTHORIZED&&N::RELEASE_HOLD;
 }
 static_assert(fixtures());
+namespace E=J::ELEVATION;
+constexpr bool elevation_fixture() noexcept {
+ E::INPUT in{{1,2,3,4,1789,30000},42,5*J::GRID,1000,0,J::BRANCH::POSITIVE};
+ E::RESULT datum{},below{},above{};
+ if(!E::solve(in,datum)||datum.height_layer!=E::LAYER::DATUM||
+ datum.radius_grid.lo!=500000000||datum.radius_grid.hi!=500000000)return false;
+ in.height_mm=-1;
+ if(!E::solve(in,below)||!E::validate(in,below)||
+ below.height_layer!=E::LAYER::SUBTERRA||below.radius_grid.lo!=499999999||
+ below.radius_grid.hi!=500000000||below.z.lo>datum.z.lo)return false;
+ in.height_mm=1;
+ if(!E::solve(in,above)||above.height_layer!=E::LAYER::ABOVE_DATUM||
+ above.radius_grid.lo!=500000000||above.radius_grid.hi!=500000001||
+ above.z.hi<datum.z.hi)return false;
+ in.height_mm=-6371000000LL;
+ if(!E::solve(in,below)||below.radius_grid.lo!=493629000||
+ below.radius_grid.hi!=493629000)return false;
+ in.height_mm=6371000000LL;
+ if(!E::solve(in,above)||above.radius_grid.lo!=506371000)return false;
+ in.height_mm=-6371000000LL;in.branch=J::BRANCH::NEGATIVE;
+ if(!E::solve(in,above)||above.z.lo!=-below.z.hi||above.z.hi!=-below.z.lo)return false;
+ auto wrong=in;wrong.datum_id++;
+ if(E::validate(wrong,above))return false;
+ wrong=in;wrong.height_mm=0;if(E::validate(wrong,above))return false;
+ wrong=in;wrong.millimetres_per_tick=0;if(E::solve(wrong,above))return false;
+ wrong=in;wrong.height_mm=(-9223372036854775807LL-1);
+ if(E::magnitude(wrong.height_mm)!=9223372036854775808ULL||E::solve(wrong,above))return false;
+ wrong.height_mm=9223372036854775807LL;if(E::solve(wrong,above))return false;
+ B::ARCHIVE a{99,0,0,0};B::EVENT e{99,1,1,B::MAGIC::PRECISION,B::CHOICE::ACCEPT};
+ B::WITNESS w[5]{};N::ELEVATION_RECORD rec{};
+ if(N::annotate_elevation(a,e,w,in,rec)!=B::STATUS::HOLD)return false;
+ for(auto& witness:w)witness.present=true;
+ if(N::annotate_elevation(a,e,w,in,rec)!=B::STATUS::STORY_EVENT||
+ !N::validate_elevation(in,rec)||rec.geometry.input.height_mm!=-6371000000LL||
+ rec.after.events!=1||a.events!=0)return false;
+ e.choice=B::CHOICE::WITHDRAW;
+ if(N::annotate_elevation(a,e,w,in,rec)!=B::STATUS::HOLD||rec.after.events!=1)return false;
+ return true;
+}
+static_assert(elevation_fixture());
 int main(){
- if(!fixtures())return 1;
+ if(!fixtures()||!elevation_fixture())return 1;
  // Separate inequality oracle for outward square-root bounds.
  for(J::U d=2;d<=32;++d)for(J::U n=1;n<d;++n){
   J::INPUT in{{1,2,3,4,n,d},8*J::GRID,J::BRANCH::POSITIVE};
