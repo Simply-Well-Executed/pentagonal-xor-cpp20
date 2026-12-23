@@ -1,6 +1,7 @@
 #pragma once
 // SPDX-License-Identifier: 0BSD
 #include "GAS_AUX_CUSTODY_R30.hpp"
+#include "GAS_PERSISTENCE_R30.hpp"
 namespace milletstoned::lot41::aux_custody {
 // Separate evidence file, authenticated expected source supplied by caller.
 // Trusted private directory, single writer. Never overwrite or remove evidence.
@@ -25,6 +26,32 @@ inline M::Publication persist(const wchar_t* path,const Wire& next,const C::Dige
  if(!CloseHandle(h))ok=false;
  // Separate reopened observation after closing the exclusive writer.
  return ok?observe(path,next):M::Publication::io_uncertain;
+}
+// Optional stronger contract for auxiliary records whose declared source
+// specifically denotes a gas custody wire seal. Other source namespaces
+// retain the existing digest-only API and are not silently reinterpreted.
+inline bool gas_bound(const Wire& next,const P::Wire& gas,const C::Digest& trusted_source) noexcept {
+ Record aux{};P::Record source{};
+ return decode(next,aux)&&P::decode(gas,source)&&
+  M::H::equal(P::seal(gas),trusted_source)&&M::H::equal(aux.source,trusted_source);
+}
+inline M::Publication persist_gas_bound(const wchar_t* path,const Wire& next,
+ const wchar_t* gas_path,const P::Wire& gas,const C::Digest& trusted_source){
+ if(!path||!*path||!gas_path||!*gas_path||!gas_bound(next,gas,trusted_source))return M::Publication::invalid;
+ P::PredecessorGuard guard;
+ if(!guard.hold(gas_path,gas))return M::Publication::conflict;
+ const auto result=persist(path,next,trusted_source);
+ if(result!=M::Publication::observed)return result;
+ return guard.matches(gas)?M::Publication::observed:M::Publication::io_uncertain;
+}
+inline M::Publication observe_gas_bound(const wchar_t* path,const Wire& expected,
+ const wchar_t* gas_path,const P::Wire& gas,const C::Digest& trusted_source){
+ if(!path||!*path||!gas_path||!*gas_path||!gas_bound(expected,gas,trusted_source))return M::Publication::invalid;
+ P::PredecessorGuard guard;
+ if(!guard.hold(gas_path,gas))return M::Publication::conflict;
+ const auto result=observe(path,expected);
+ if(result!=M::Publication::observed)return result;
+ return guard.matches(gas)?M::Publication::observed:M::Publication::io_uncertain;
 }
 inline constexpr bool DURABILITY_QUALIFIED=false;
 }

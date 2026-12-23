@@ -42,5 +42,43 @@ int main(){
  if(A::persist(one,w,a.source)!=M::Publication::observed||A::observe(one,w)!=M::Publication::observed)return 15;
  if(A::persist(one,w,a.source)!=M::Publication::conflict)return 16;
  if(A::persist(two,v,a.source)!=M::Publication::observed||A::observe(two,v)!=M::Publication::observed)return 17;
- return A::observe(one,v)==M::Publication::conflict&&A::observe(one,w)==M::Publication::observed?0:18;
+ if(A::observe(one,v)!=M::Publication::conflict||A::observe(one,w)!=M::Publication::observed)return 18;
+ // Independently construct and persist a real gas source wire, rather
+ // than treating the synthetic digest labels above as source evidence.
+ wchar_t gas_path[MAX_PATH]{},bound[MAX_PATH]{},missing[MAX_PATH]{},rejected[MAX_PATH]{};
+ if(!name(gas_path,L"gas.bin")||!name(bound,L"bound.bin")||
+    !name(missing,L"missing.bin")||!name(rejected,L"reject.bin"))return 19;
+ P::Record gas{};P::Wire gas_wire{};
+ gas.generation=1;gas.tests.bytes[0]=1;gas.room.volume_m3={90,1};
+ gas.before.mass_mg[0]={100,1};gas.before.reservoir_mg={20,1};
+ gas.request={{10,1},{1,4},{1,8},false,1};
+ if(!G::step(gas.room,gas.before,gas.request,gas.witness)||!P::encode(gas,gas_wire)||
+    P::persist(gas_path,gas_wire,nullptr,nullptr,nullptr)!=M::Publication::observed)return 20;
+ const auto trusted=P::seal(gas_wire);
+ A::Record linked_aux{};linked_aux.kind=A::Kind::sigmoid;linked_aux.identity=3;
+ linked_aux.source=trusted;linked_aux.fields[0]={1,2};linked_aux.fields[1]={1,2};
+ for(unsigned i=2;i<5;++i)linked_aux.fields[i]={0,1};
+ A::Wire linked_wire{};
+ if(!A::encode(linked_aux,linked_wire))return 21;
+ auto tampered=gas_wire;tampered.bytes[0]^=1;
+ auto wrong_seal=trusted;wrong_seal.bytes[0]^=1;
+ if(A::persist_gas_bound(rejected,linked_wire,gas_path,gas_wire,wrong_seal)!=M::Publication::invalid||
+    A::persist_gas_bound(rejected,linked_wire,gas_path,tampered,trusted)!=M::Publication::invalid||
+    A::persist_gas_bound(rejected,w,gas_path,gas_wire,trusted)!=M::Publication::invalid||
+    A::persist_gas_bound(rejected,linked_wire,missing,gas_wire,trusted)!=M::Publication::conflict)return 22;
+ if(GetFileAttributesW(rejected)!=INVALID_FILE_ATTRIBUTES||GetLastError()!=ERROR_FILE_NOT_FOUND)return 23;
+ // An already-open writer prevents source admission; no output created.
+ HANDLE writer=CreateFileW(gas_path,GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,
+  nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
+ if(writer==INVALID_HANDLE_VALUE)return 24;
+ const auto blocked=A::persist_gas_bound(bound,linked_wire,gas_path,gas_wire,trusted);
+ if(!CloseHandle(writer)||blocked!=M::Publication::conflict)return 25;
+ if(GetFileAttributesW(bound)!=INVALID_FILE_ATTRIBUTES||GetLastError()!=ERROR_FILE_NOT_FOUND)return 26;
+ if(A::persist_gas_bound(bound,linked_wire,gas_path,gas_wire,trusted)!=M::Publication::observed||
+    A::observe_gas_bound(bound,linked_wire,gas_path,gas_wire,trusted)!=M::Publication::observed||
+    A::persist_gas_bound(bound,linked_wire,gas_path,gas_wire,trusted)!=M::Publication::conflict)return 27;
+ if(A::observe_gas_bound(bound,linked_wire,missing,gas_wire,trusted)!=M::Publication::conflict||
+    A::observe_gas_bound(bound,linked_wire,gas_path,tampered,trusted)!=M::Publication::invalid||
+    P::observe(gas_path,gas_wire)!=M::Publication::observed)return 28;
+ return 0;
 }
