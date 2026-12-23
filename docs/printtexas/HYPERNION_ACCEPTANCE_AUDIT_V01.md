@@ -109,3 +109,20 @@ Source baseline for this delta: d0553d79951db7bd962edfa93a94eece41053a01. Origin
 | 09.08 | Incremental GitHub custody metadata | Full historical and native receipt reconciliation |
 
 Unchanged obligations are not erased. LOT42 remains blocked by LOT41; LOT43 and proposed LOT44 untouched. RELEASE HOLD.
+
+## Successor evidence delta (2026-12-23 UTC)
+Source baseline d7df8cdc41bb49b3cc31dcf33648835ffbd0b19b. Original 81-row classifications remain unchanged; C=49, P=16, U=7, B=4, R=5; fully accepted 0/81. All evidence here is committed source, not native execution.
+
+| ID | New source evidence | Outstanding obligation |
+|---|---|---|
+| 04.03 | GOLDILOCKS_TRAVERSAL cursor and independent coordinate odometer fixture | Native exhaustive traversal receipt |
+| 04.06 | Strict durable replay now rejects legacy unverified retirement; direct API fixture | Independent production authority, actual crash qualification |
+| 04.07 | Bounded logical FLAT/HOUSE/MANSION coordinate batches | Native execution; nested payload storage, scheduling and custody not authorized |
+| 04.09 | Two worker threads contend on one page-rounded shared budget | Native execution; OS multi-process job pressure and baseline qualification |
+| 05.09 | Strict replay legacy retirement rejection | Native verified-terminal retirement fixture and actual independent terminal evidence |
+| 07.05–07 | Independent bounded exact rational coefficient oracle | Native execution and independent scientific interpretation |
+| 08.03–05 | Rational product, integer division and explicit magnetic-state enumeration | Native execution and broader domain qualification |
+| 08.08 | Independent mathematical oracle fixture | Actual CTest receipt |
+| 09.02–04 | Three supplemental CTest registrations | Actual native receipts and OS-level concurrent-process qualification |
+
+LOT41 native execution facility not discovered; no new receipt. LOT42_AUTHORIZED=false, LOT43 and proposed LOT44 preserved. RELEASE HOLD.
