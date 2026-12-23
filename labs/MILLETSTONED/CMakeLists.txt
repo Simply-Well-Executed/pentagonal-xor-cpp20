@@ -229,3 +229,9 @@ add_executable(milletstoned_silverhand_qualification_r30 SILVERHAND_QUALIFICATIO
 target_compile_options(milletstoned_silverhand_qualification_r30 PRIVATE /W4 /permissive- /O2 /fp:strict)
 target_link_libraries(milletstoned_silverhand_qualification_r30 PRIVATE kernel32)
 add_test(NAME milletstoned_silverhand_qualification_r30 COMMAND milletstoned_silverhand_qualification_r30)
+
+# Supplemental raw artifact readback; not an original R30 acceptance test.
+add_executable(milletstoned_silverhand_artifacts_r30 SILVERHAND_ARTIFACTS_R30.cpp)
+target_compile_options(milletstoned_silverhand_artifacts_r30 PRIVATE /W4 /permissive- /O2 /fp:strict)
+target_link_libraries(milletstoned_silverhand_artifacts_r30 PRIVATE kernel32 bcrypt)
+add_test(NAME milletstoned_silverhand_artifacts_r30 COMMAND milletstoned_silverhand_artifacts_r30)
