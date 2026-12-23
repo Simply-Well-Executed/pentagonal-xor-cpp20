@@ -55,16 +55,16 @@ bool authority_fixture(const wchar_t* root){
  if(!child(journal,L"\\strict")||!child(authority,L"\\authority")||!CreateDirectoryW(journal,nullptr)||!CreateDirectoryW(authority,nullptr))return false;
  W::KEY key{};key.bytes[0]=0x91;AUTH_CONTEXT live_auth;live_auth.terminal_key.bytes[0]=0x72;
  D::ANCHOR genesis{},first{},head{},sentinel{};
- if(!live_auth.store.recover(authority,17,key,genesis,8)||!strict_live.recover(journal,17,genesis,8,auth_current,auth_terminal,&live_auth))return false;
+ if(!live_auth.store.recover(authority,17,key,genesis,8)||!strict_live.recover_authenticated(journal,17,genesis,8,auth_current,auth_terminal,&live_auth))return false;
  G::BLOB<D::PAYLOAD> in{},front{};in.address.source=1;in.address.revision=2;in.address.kind=3;in.address.length=1;in.address.seal=4;in.bytes[0]=0x61;
- if(!strict_live.append(in,first,auth_advance,&live_auth)||!live_auth.store.verify_current(17,first)||strict_live.peek(front)!=G::STATUS::ACCEPTED)return false;
+ if(!strict_live.append_authenticated(in,first,auth_current,auth_advance,&live_auth)||!live_auth.store.verify_current(17,first)||strict_live.peek_authenticated(front,auth_current,&live_auth)!=G::STATUS::ACCEPTED)return false;
  D::EVENT e{};e.queue=17;e.sequence=2;e.op=D::OP::retire;e.previous=first.seal;e.blob.address.serial=1;e.blob.address.source=1;e.blob.address.revision=2;e.blob.address.seal=4;
  if(!W::tag(live_auth.terminal_key,e,front,e.terminal))return false;
  auto bad=e.terminal;bad.value[0]^=1;
- if(strict_live.retire(1,1,2,4,bad,sentinel,auth_advance,auth_terminal,&live_auth)||sentinel.sequence)return false;
- if(!strict_live.retire(1,1,2,4,e.terminal,head,auth_advance,auth_terminal,&live_auth)||head.sequence!=2)return false;
+ if(strict_live.retire_authenticated(1,1,2,4,bad,sentinel,auth_current,auth_advance,auth_terminal,&live_auth)||sentinel.sequence)return false;
+ if(!strict_live.retire_authenticated(1,1,2,4,e.terminal,head,auth_current,auth_advance,auth_terminal,&live_auth)||head.sequence!=2)return false;
  AUTH_CONTEXT again;again.terminal_key=live_auth.terminal_key;
- if(!again.store.recover(authority,17,key,head,8)||!strict_restart.recover(journal,17,head,8,auth_current,auth_terminal,&again)||strict_restart.peek(front)!=G::STATUS::EMPTY)return false;
+ if(!again.store.recover(authority,17,key,head,8)||!strict_restart.recover_authenticated(journal,17,head,8,auth_current,auth_terminal,&again)||strict_restart.peek_authenticated(front,auth_current,&again)!=G::STATUS::EMPTY)return false;
  T::STORE stale,wrong;key.bytes[0]^=1;
  if(wrong.recover(authority,17,key,head,8))return false;key.bytes[0]^=1;
  return !stale.recover(authority,17,key,first,8);
@@ -89,6 +89,29 @@ bool revocation_fixture(const wchar_t* root){
   if(writer.append_authenticated(in,out,verify_current,authorize_advance,&v)||writer.ready()||out.sequence)return false;
   if(i){if(v.auth.current.sequence!=1||!R::observe(dir,9,v.auth.current))return false;}
   else{if(v.auth.current.sequence||!D::name(dir,9,1,path)||GetFileAttributesW(path)!=INVALID_FILE_ATTRIBUTES||GetLastError()!=ERROR_FILE_NOT_FOUND)return false;}
+ }
+ return true;
+}
+// Separate revocation cases for recovery and read-only observation.
+// No device access; caller-owned test directories remain intact.
+static R::JOURNAL recovery_denial,peek_denial;
+bool observation_fixture(const wchar_t* root){
+ for(unsigned i=0;i<2;++i){
+  wchar_t dir[F::ID_CAP]{};unsigned n=0;
+  while(root[n]){if(n>=F::ID_CAP-20)return false;dir[n]=root[n];++n;}
+  const wchar_t suffix[]=L"\\observe-";for(unsigned j=0;suffix[j];++j)dir[n++]=suffix[j];dir[n]=wchar_t(L'0'+i);
+  if(!CreateDirectoryW(dir,nullptr))return false;
+  REVOCATION v{};v.deny_at=i?6:2;D::ANCHOR genesis{},first{};
+  if(!i){
+   if(recovery_denial.recover_authenticated(dir,9,genesis,8,verify_current,terminal,&v)||recovery_denial.ready())return false;
+  }else{
+   if(!peek_denial.recover_authenticated(dir,9,genesis,8,verify_current,terminal,&v))return false;
+   G::BLOB<D::PAYLOAD> in{},out{};in.address.source=11;in.address.revision=12;in.address.kind=13;in.address.length=1;in.address.seal=14;in.bytes[0]=0x61;
+   if(!peek_denial.append_authenticated(in,first,verify_current,authorize_advance,&v))return false;
+   out.address.serial=99;out.bytes[0]=0x77;
+   if(peek_denial.peek_authenticated(out,verify_current,&v)!=G::STATUS::HOLD||peek_denial.ready()||
+      out.address.serial!=99||out.bytes[0]!=0x77||!R::observe(dir,9,first))return false;
+  }
  }
  return true;
 }
@@ -127,6 +150,6 @@ int main(){
  if(R::inventory(dir,9,2,8)||gap.recover(dir,9,head,8,current,terminal,&auth)||gap.ready())return 18;
  // Live writer must also refuse a gap introduced after successful recovery.
  if(live.append(in,sentinel,advance,&auth)||live.ready()||sentinel.sequence||auth.current.sequence!=2)return 19;
- if(!authority_fixture(dir)||!revocation_fixture(dir))return 22;
+ if(!authority_fixture(dir)||!revocation_fixture(dir)||!observation_fixture(dir))return 22;
  return 0;
 }
