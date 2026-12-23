@@ -133,5 +133,22 @@ int main(){
   bool saved=changed->Write(data,got,&written)==S_OK&&written==got&&changed->seal_original(sealed)==S_OK;changed->Release();data[pos]=prior;
   if(!saved||PRINTEXAS::FART_PDF_VERIFY::observe(mutated,8192,sealed,rgb,page)){CloseHandle(rgb);return 30;}
  }
- return CloseHandle(rgb)?0:31;
+ if(!CloseHandle(rgb))return 31;
+ // Exact same prefix plus a trailing byte, or one missing byte, must
+ // fail even when the candidate PDF's own witness is valid.
+ const unsigned char expected[7]={13,12,11,23,22,21,0x5a};
+ for(unsigned i=0;i<2;++i){
+  wchar_t wrong_extent[F::ID_CAP]{};unsigned k=0;while(rgb_path[k]){if(k>=F::ID_CAP-3)return 32;wrong_extent[k]=rgb_path[k];++k;}
+  wrong_extent[k++]=L'.';wrong_extent[k++]=wchar_t(L'0'+i);
+  unsigned n=i?7:5;
+  F::BOUNDED_STREAM* changed=nullptr;F::FILE_WITNESS evidence{};ULONG written=0;
+  if(F::BOUNDED_STREAM::create(wrong_extent,n,&changed)!=S_OK||!changed)return 33;
+  bool saved=changed->Write(expected,n,&written)==S_OK&&written==n&&changed->seal_original(evidence)==S_OK;
+  changed->Release();if(!saved)return 34;
+  HANDLE wrong=CreateFileW(wrong_extent,GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,FILE_FLAG_OPEN_REPARSE_POINT,nullptr);
+  if(wrong==INVALID_HANDLE_VALUE)return 35;
+  bool rejected=!PRINTEXAS::FART_PDF_VERIFY::observe(pdf_path,8192,pdf.pdf,wrong,page);
+  if(!CloseHandle(wrong)||!rejected)return 36;
+ }
+ return F::observe_original(rgb_path,6,receipt.rgb)&&F::observe_original(pdf_path,8192,pdf.pdf)?0:37;
 }
