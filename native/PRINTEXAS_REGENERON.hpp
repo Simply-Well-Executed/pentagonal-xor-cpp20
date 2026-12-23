@@ -80,11 +80,17 @@ inline bool inventory(const wchar_t* dir,U queue,U last,U budget) noexcept {
  return ok&&events==last&&anchors==last;
 }
 class JOURNAL {
- D::JOURNAL inner_{};wchar_t dir_[F::ID_CAP]{};U queue_{};bool attempted_{},ready_{};
+ D::JOURNAL inner_{};wchar_t dir_[F::ID_CAP]{};U queue_{};ANCHOR current_{};U budget_{};bool attempted_{},ready_{};
  bool advance(const ANCHOR& a,VERIFY_ANCHOR authority,void* context) noexcept {
   ready_=false;
-  if(!persist(dir_,queue_,a,authority,context))return false;
-  ready_=true;return true;
+  if(!persist(dir_,queue_,a,authority,context)||!inventory(dir_,queue_,a.sequence,budget_))return false;
+  current_=a;ready_=true;return true;
+ }
+ bool preflight() noexcept {
+  if(!ready()||current_.sequence>=budget_)return false;
+  if(!inventory(dir_,queue_,current_.sequence,budget_)||
+     (current_.sequence&&!observe(dir_,queue_,current_))){ready_=false;return false;}
+  return true;
  }
 public:
  JOURNAL()=default;JOURNAL(const JOURNAL&)=delete;JOURNAL& operator=(const JOURNAL&)=delete;
@@ -104,18 +110,18 @@ public:
   }
   if(current.sequence&&!observe(dir,queue,current))return false;
   if(!inner_.recover_verified(dir,queue,current,budget,terminal,context))return false;
-  queue_=queue;for(unsigned i=0;dir[i];++i)dir_[i]=dir[i];ready_=true;return true;
+  queue_=queue;current_=current;budget_=budget;for(unsigned i=0;dir[i];++i)dir_[i]=dir[i];ready_=true;return true;
  }
  bool ready()const noexcept{return ready_&&inner_.ready();}
  STATUS peek(BLOB<D::PAYLOAD>& out)const noexcept{return ready()?inner_.peek(out):STATUS::HOLD;}
  bool append(const BLOB<D::PAYLOAD>& in,ANCHOR& out,VERIFY_ANCHOR authority,void* context) noexcept {
-  if(!ready()||!authority)return false;
+  if(!authority||!preflight())return false;
   ANCHOR a{};if(!inner_.append(in,a))return false;
   if(!advance(a,authority,context))return false;out=a;return true;
  }
  bool retire(U serial,U source,U revision,U identity,const DIGEST& evidence,ANCHOR& out,
  VERIFY_ANCHOR authority,D::VERIFY_TERMINAL terminal,void* context) noexcept {
-  if(!ready()||!authority||!terminal)return false;
+  if(!authority||!terminal||!preflight())return false;
   ANCHOR a{};if(!inner_.retire_verified(serial,source,revision,identity,evidence,a,terminal,context))return false;
   if(!advance(a,authority,context))return false;out=a;return true;
  }
