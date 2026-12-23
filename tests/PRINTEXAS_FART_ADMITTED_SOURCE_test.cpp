@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../native/PRINTEXAS_FART_ADMITTED_SOURCE.hpp"
+#include "../native/PRINTEXAS_FART_DREAM_STAGE.hpp"
 namespace A=PRINTEXAS::FART_ADMITTED_SOURCE;
 namespace F=PRINTEXAS::FART_RX;namespace M=PRINTEXAS::MEMORY_ADMISSION;
 namespace R=PRINTEXAS::FART_RX_DREAM;namespace D=PRINTEXAS::RX_DREAM;
@@ -7,6 +7,46 @@ bool witness(const F::TERMINAL& t,const D::PAGE& p,void* context) noexcept {
  auto* expected=static_cast<const F::TERMINAL*>(context);
  return expected&&t.receipt.acquisition==7&&p.revision==2&&p.protocol==3&&p.calibration==4&&
  F::same_file_witness(expected->original,t.original);
+}
+namespace S=PRINTEXAS::FART_DREAM_STAGE;
+namespace V=S::D;namespace Q=V::R;
+struct RGB {
+ unsigned char bytes[3]{};unsigned used{},limit{1};
+ bool WRITE_BYTE(F::U64 offset,unsigned char value) noexcept {
+  if(offset!=used||used>=limit||used>=3)return false;
+  bytes[used++]=value;return true;
+ }
+};
+// Synthetic externally verified receipt labels, no physical dispatch.
+bool dream(M::BUDGET& budget,A::SOURCE& source,const D::PAGE& page) noexcept {
+ V::P::SIGNAL signal{};
+ signal.identity=1;signal.island=2;signal.workload=3;signal.protocol=page.protocol;
+ signal.revision=page.revision;signal.source_receipt=page.acquisition;
+ signal.resource_receipt=4;signal.pool_generation=1;signal.bus_width=1;
+ if(!signal.measured.ADD(3))return false;
+ OCEANSTREAM::DREAM::WITNESS counted{};counted.state=OCEANSTREAM::DREAM::STATE::COUNTED;counted.signal=signal;
+ auto session=V::START<3>(counted);
+ auto pool=Q::INITIAL<1>({3,0,1});
+ auto p=V::P::PREPARE(signal,3,3);
+ auto req=V::P::REQUEST(p);
+ if(!req.valid||Q::RESERVE(pool,req.request)!=Q::RESULT::ACCEPTED)return false;
+ Q::EVIDENCE e{1,2,3,page.protocol,page.revision,5,Q::PHASE::ACTIVE,true};
+ if(Q::TRANSITION(pool,e,pool.generation)!=Q::RESULT::ACCEPTED)return false;
+ V::SEGMENT seg{};seg.reservation=p;seg.ordinal=1;seg.epoch=1;seg.light=19;
+ auto bad=seg;bad.reservation.source_receipt=99;
+ if(S::stage(budget,source,session,bad,pool,0,1)!=V::STATE::CONTRADICTION||session.used)return false;
+ if(S::stage(budget,source,session,seg,pool,0,1)!=V::STATE::ACTIVE)return false;
+ RGB rgb{};D::DESTINATION<RGB> dest{page,rgb};
+ V::CREDIT c{1,1,6,3,3,true};
+ if(V::TRANSMIT(session,pool,c,dest)!=V::STATE::BACKPRESSURE||rgb.used!=1||rgb.bytes[0]!=13)return false;
+ rgb.limit=3;
+ if(V::TRANSMIT(session,pool,c,dest)!=V::STATE::CONTRADICTION||rgb.used!=1)return false;
+ c.receipt=7;
+ if(V::TRANSMIT(session,pool,c,dest)!=V::STATE::TAIL||!dest.COMPLETE()||
+ rgb.used!=3||rgb.bytes[1]!=12||rgb.bytes[2]!=11)return false;
+ e.receipt=8;e.next=Q::PHASE::RELEASED;
+ if(Q::TRANSITION(pool,e,pool.generation)!=Q::RESULT::ACCEPTED)return false;
+ return V::TAIL(session,pool,8)==V::STATE::COMPLETE&&dest.COMPLETE();
 }
 int main(){
  wchar_t path[F::ID_CAP]{},root[MAX_PATH]{};
@@ -34,6 +74,7 @@ int main(){
  if(writer!=INVALID_HANDLE_VALUE){CloseHandle(writer);return 8;}
  R::BATCH b{};R::CMY_SEGMENT c{};if(!source.prepare(0,1,b)||!R::cmy(b,c)||c.length!=3||
  c.bytes[0]!=242||c.bytes[1]!=243||c.bytes[2]!=244||source.prepare(1,1,b))return 9;
+ if(!dream(budget,source,page))return 11;
  }
  if(budget.used()||!F::observe_original(path,58,t.original))return 10;
  return 0;
