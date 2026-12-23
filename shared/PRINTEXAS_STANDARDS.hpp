@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
+#include "PRINTEXAS_GARDEN_POLICY.hpp"
 namespace PRINTEXAS::STANDARDS {
 // Exploratory five lateral faces plus a pentagonal base. I precedes
 // interpretation; its mathematical meaning is intentionally undefined.
@@ -10,10 +11,12 @@ struct TRIANGLE {FACE id;unsigned a,b,apex;};
 inline constexpr TRIANGLE FACES[5]={
  {FACE::GARDEN,0,1,5},{FACE::Vec9a,1,2,5},{FACE::ARCASANNING,2,3,5},
  {FACE::COREAOAOAOA,3,4,5},{FACE::HYDROMASTER,4,0,5}};
-struct ALLOCATION {U built{},inner_garden{},outer_garden{};};
+// All garden is exterior. The adjacent parcel is not inside a building.
+struct ALLOCATION {U built{},house_parcel_garden{},outer_garden{};};
 constexpr bool garden(U total,ALLOCATION& out) noexcept {
- if(!total||total%16)return false;
- U q=total/16;out={3*q,q,12*q};return true;
+ GARDEN_POLICY::NESTED n{};
+ if(!GARDEN_POLICY::nested(total,n))return false;
+ out={n.house_parcel.built,n.house_parcel.garden,n.outer_garden};return true;
 }
 // Integer direction and exact squared norm; no rounded unit vector.
 // The nine directions and projection are a proposed viewing convention.
