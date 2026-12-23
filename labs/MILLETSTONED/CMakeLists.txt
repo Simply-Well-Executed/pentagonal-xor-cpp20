@@ -1,5 +1,8 @@
 # SPDX-License-Identifier: 0BSD
-cmake_minimum_required(VERSION 3.30)
+cmake_minimum_required(VERSION 3.30.0)
+if(NOT CMAKE_VERSION STREQUAL "3.30.0")
+ message(FATAL_ERROR "MILLETSTONED|HOLD|CMake_3.30.0_required")
+endif()
 project(MILLETSTONED LANGUAGES CXX)
 if(NOT CMAKE_HOST_WIN32 OR NOT WIN32 OR NOT CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
  message(FATAL_ERROR "MILLETSTONED|HOLD|native_MSVC_only")
