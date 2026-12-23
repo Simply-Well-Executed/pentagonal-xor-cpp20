@@ -147,3 +147,13 @@ add_test(NAME GOLDILOCKS_nested_traversal COMMAND goldilocks_traversal_test)
 add_test(NAME FAECALCULATOR_independent_oracle COMMAND faecalculator_oracle_test)
 add_test(NAME HYPERNION_concurrent_admission COMMAND memory_concurrent_test)
 set_tests_properties(HYPERNION_concurrent_admission PROPERTIES TIMEOUT 30)
+
+# Full-volume six-direction traversal and hierarchical complete gridmaps.
+add_executable(goldilocks_six_direction_test ../../tests/PRINTEXAS_GOLDILOCKS_SIX_DIRECTION_test.cpp)
+add_executable(goldilocks_gridmap_test ../../tests/PRINTEXAS_GOLDILOCKS_GRIDMAP_test.cpp)
+foreach(t IN ITEMS goldilocks_six_direction_test goldilocks_gridmap_test)
+ set_target_properties(${t} PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+ target_compile_options(${t} PRIVATE /W4 /permissive-)
+endforeach()
+add_test(NAME GOLDILOCKS_six_direction COMMAND goldilocks_six_direction_test)
+add_test(NAME GOLDILOCKS_complete_gridmap COMMAND goldilocks_gridmap_test)
