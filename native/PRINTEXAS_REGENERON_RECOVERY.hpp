@@ -17,13 +17,29 @@ inline bool valid(const TRUST& t) noexcept {
  (t.current.sequence?D::nonzero(t.current.seal):!D::nonzero(t.current.seal))&&
  (t.floor.sequence!=t.current.sequence||same_anchor(t.floor,t.current));
 }
+inline bool directory_identity(const wchar_t* path,BY_HANDLE_FILE_INFORMATION& out) noexcept {
+ if(!F::local_path(path))return false;
+ HANDLE h=CreateFileW(path,FILE_READ_ATTRIBUTES,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,nullptr,OPEN_EXISTING,
+ FILE_FLAG_BACKUP_SEMANTICS|FILE_FLAG_OPEN_REPARSE_POINT,nullptr);
+ if(h==INVALID_HANDLE_VALUE)return false;
+ BY_HANDLE_FILE_INFORMATION info{};
+ bool ok=GetFileType(h)==FILE_TYPE_DISK&&GetFileInformationByHandle(h,&info)&&
+ (info.dwFileAttributes&FILE_ATTRIBUTE_DIRECTORY)&&!(info.dwFileAttributes&FILE_ATTRIBUTE_REPARSE_POINT);
+ if(!CloseHandle(h))ok=false;
+ if(!ok)return false;out=info;return true;
+}
+inline bool distinct_directories(const wchar_t* a,const wchar_t* b) noexcept {
+ BY_HANDLE_FILE_INFORMATION x{},y{};
+ return directory_identity(a,x)&&directory_identity(b,y)&&
+ (x.dwVolumeSerialNumber!=y.dwVolumeSerialNumber||x.nFileIndexHigh!=y.nFileIndexHigh||x.nFileIndexLow!=y.nFileIndexLow);
+}
 // Replay scratch is externally admitted; never allocate a second full
 // FIFO on the stack. No repair of a torn existing file or ahead event.
 inline STATE inspect(const wchar_t* journal,const wchar_t* authority,U queue,
  const A::KEY& key,const TRUST& trust,U budget,D::JOURNAL& replay,
  VERIFY_TRUST verify,D::VERIFY_TERMINAL terminal,void* context) noexcept {
  if(!verify||!terminal||!valid(trust)||!queue||!F::local_path(journal)||!F::local_path(authority)||
- CompareStringOrdinal(journal,-1,authority,-1,TRUE)!=CSTR_LESS_THAN&&CompareStringOrdinal(journal,-1,authority,-1,TRUE)!=CSTR_GREATER_THAN||
+ !distinct_directories(journal,authority)||
  trust.current.sequence>budget||!verify(queue,trust,context))return STATE::HOLD;
  A::STORE store;
  if(!store.recover(authority,queue,key,trust.current,budget))return STATE::HOLD;
