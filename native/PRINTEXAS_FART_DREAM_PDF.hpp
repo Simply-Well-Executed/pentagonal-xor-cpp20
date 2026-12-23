@@ -2,6 +2,7 @@
 #pragma once
 #include "PRINTEXAS_FART_DREAM_OUTPUT.hpp"
 #include "PRINTEXAS_FART_PDF.hpp"
+#include "PRINTEXAS_FART_PDF_VERIFY.hpp"
 namespace PRINTEXAS::FART_DREAM_PDF {
 namespace O=FART_DREAM_OUTPUT;namespace P=FART_PDF;namespace A=P::A;namespace F=P::F;namespace M=P::M;
 using U=P::U;using B=P::B;
@@ -44,8 +45,9 @@ inline bool publish(M::BUDGET& budget,A::SOURCE& original,const wchar_t* rgb_pat
  if(ok)ok=F::BOUNDED_STREAM::create(pdf_path,cap,&stream)==S_OK&&stream;
  if(ok){P::WRITER w{*stream,0,cap};ok=P::encode_pixels(w,reader,page)&&stream->seal_original(candidate.pdf)==S_OK&&candidate.pdf.length==w.position;}
  if(stream){if(!ok)stream->abandon();stream->Release();}
+ if(ok)ok=FART_PDF_VERIFY::observe(pdf_path,cap,candidate.pdf,h,page);
  if(!CloseHandle(h))ok=false;
- if(!ok||!F::observe_original(pdf_path,cap,candidate.pdf))return false;
+ if(!ok)return false;
  out=candidate;return true;
 }
 inline constexpr bool RELEASE_HOLD=true;
