@@ -49,7 +49,23 @@ inline bool reference(REFERENCE& out) noexcept {
  c.area=g.area;c.rounded=a;out=c;return true;
 }
 enum class STATE:unsigned {HOLD,ROUNDED_MATCH,ROUNDED_MISMATCH};
-struct REPORT {REFERENCE reference{};REDUX::Ratio candidate{};U candidate_rounded{};STATE state{};};
+// User nomenclature: LONGPI / ALPINE is the Euclidean reference;
+// FASTPI / SUPINE is the exploratory function. Labels alone do not
+// establish two mathematical constants or comparative accuracy.
+enum class PROFILE:unsigned {LONGPI_ALPINE=1,FASTPI_SUPINE=2};
+// Signed reference error = candidate - LONGPI. Units are 1/M::SCALE.
+// Decimal long division avoids multiplying a large numerator by SCALE.
+// This is NOT an error measurement against a separate supine geometry.
+constexpr bool reference_error(REDUX::Ratio v,M::INTERVAL ref,M::INTERVAL& out) noexcept {
+ if(v.status!=REDUX::Status::ok||v.negative||!v.denominator||
+    v.denominator>LIMIT||v.numerator/v.denominator>6||
+    ref.lo<0||ref.hi<ref.lo||ref.hi>6*S(M::SCALE))return false;
+ U a=v.numerator/v.denominator,rem=v.numerator%v.denominator;
+ for(unsigned i=0;i<17;++i){rem*=10;a=10*a+rem/v.denominator;rem%=v.denominator;}
+ out={S(a)-ref.hi,S(a)+S(rem!=0)-ref.lo};return true;
+}
+struct REPORT {REFERENCE reference{};REDUX::Ratio candidate{};U candidate_rounded{};STATE state{};
+ M::INTERVAL error{};};
 // A rounded match is limited to five decimals; no rational is exactly pi.
 // Neither a match nor an interval certificate authorizes flight or release.
 inline bool qualify(const ZED_FRAME& frame,REPORT& out) noexcept {
@@ -57,6 +73,7 @@ inline bool qualify(const ZED_FRAME& frame,REPORT& out) noexcept {
  if(!calci(frame,t)||!calcu(frame,t,r.candidate)||!reference(r.reference))return false;
  if(r.candidate.numerator>~U{0}/DECIMALS||
     !G::round_odd(r.candidate.numerator*DECIMALS,r.candidate.denominator,r.candidate_rounded))return false;
+ if(!reference_error(r.candidate,r.reference.machin,r.error))return false;
  r.state=r.candidate_rounded==r.reference.rounded?STATE::ROUNDED_MATCH:STATE::ROUNDED_MISMATCH;
  out=r;return true;
 }
