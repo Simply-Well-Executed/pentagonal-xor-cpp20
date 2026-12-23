@@ -78,7 +78,7 @@ inline bool publish(const wchar_t* path,const WIRE& w) noexcept {
 // queued blob, queue identity and event. No callback is stored in the journal.
 using VERIFY_TERMINAL=bool (*)(const EVENT&,const BLOB<PAYLOAD>&,void*) noexcept;
 class JOURNAL {
- FIFO<PAYLOAD> fifo_{};wchar_t directory_[F::ID_CAP]{};U queue_{};ANCHOR head_{};bool attempted_{},ready_{};
+ FIFO<PAYLOAD> fifo_{};wchar_t directory_[F::ID_CAP]{};U queue_{};ANCHOR head_{};bool attempted_{},ready_{},strict_{};
  bool eligible(const EVENT& e) const noexcept {
   if(e.queue!=queue_||head_.sequence==~U{0}||e.sequence!=head_.sequence+1||!F::equal_digest(e.previous,head_.seal))return false;
   const auto& a=e.blob.address;
@@ -115,7 +115,7 @@ public:
  // No dispatch or reauthorization from a recovered record.
 private:
  bool recover_impl(const wchar_t* dir,U queue,const ANCHOR& trusted,U budget,VERIFY_TERMINAL verify,void* context) noexcept {
-  if(attempted_)return false;attempted_=true;
+  if(attempted_)return false;attempted_=true;strict_=verify!=nullptr;
   if(!queue||!F::local_path(dir)||trusted.sequence>budget||(trusted.sequence? !nonzero(trusted.seal):nonzero(trusted.seal)))return false;
   DWORD attrs=GetFileAttributesW(dir);
   if(attrs==INVALID_FILE_ATTRIBUTES||!(attrs&FILE_ATTRIBUTE_DIRECTORY)||(attrs&FILE_ATTRIBUTE_REPARSE_POINT))return false;
@@ -145,7 +145,7 @@ public:
  // Terminal digest is externally verified evidence, not a boolean approval
  // or proof of physical delivery. No side effects or automatic replay.
  bool retire(U serial,U source,U revision,U identity,const DIGEST& terminal,ANCHOR& out) noexcept {
-  return retire_impl(serial,source,revision,identity,terminal,out,nullptr,nullptr);
+  return !strict_&&retire_impl(serial,source,revision,identity,terminal,out,nullptr,nullptr);
  }
  bool retire_verified(U serial,U source,U revision,U identity,const DIGEST& terminal,ANCHOR& out,VERIFY_TERMINAL verify,void* context) noexcept {
   return verify&&retire_impl(serial,source,revision,identity,terminal,out,verify,context);
