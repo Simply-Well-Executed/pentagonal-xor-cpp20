@@ -96,5 +96,43 @@ int main(){
  count=0;if(!ok||!F::hash_file_bounded(direct,3,independent,count,error)||count!=1)return 33;
  const F::DIGEST single_a={{0xca,0x97,0x81,0x12,0xca,0x1b,0xbd,0xca,0xfa,0xc2,0x31,0xb3,0x9a,0x23,0xdc,0x4d,0xa7,0x86,0xef,0xf8,0x14,0x7c,0x4e,0x72,0xb9,0x80,0x77,0x85,0xaf,0xee,0x48,0xbb}};
  if(!F::equal_digest(single_a,independent))return 34;
+ // Intent custody: a competing writer must block terminal creation.
+ r.acquisition=14;cancelled.receipt.acquisition=14;
+ if(F::publish_intent(dir,v,r,L"item",file,3)!=F::INTENT_STATUS::observed)return 35;
+ wchar_t ip[F::ID_CAP]{},ep[F::ID_CAP]{};
+ if(!F::intent_name(dir,14,ip)||!F::terminal_name(dir,14,ep))return 36;
+ HANDLE competing=CreateFileW(ip,GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,
+  nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
+ if(competing==INVALID_HANDLE_VALUE)return 37;
+ const auto blocked=F::publish_terminal(dir,v,r,L"item",file,3,cancelled);
+ const bool closed=CloseHandle(competing)!=0;
+ if(!closed||blocked!=F::INTENT_STATUS::uncertain)return 38;
+ if(GetFileAttributesW(ep)!=INVALID_FILE_ATTRIBUTES||GetLastError()!=ERROR_FILE_NOT_FOUND)return 39;
+ F::INTENT_WIRE exact{},wrong_intent{};
+ if(!F::make_intent(v,r,L"item",file,3,exact)||!F::make_intent(v,r,L"other",file,3,wrong_intent))return 40;
+ {
+  F::INTENT_GUARD guard;
+  if(guard.hold(ip,wrong_intent)!=F::INTENT_STATUS::conflict||
+     guard.hold(ip,exact)!=F::INTENT_STATUS::observed||
+     guard.check(wrong_intent)!=F::INTENT_STATUS::conflict)return 41;
+  HANDLE deleter=CreateFileW(ip,DELETE,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,
+   nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
+  if(deleter!=INVALID_HANDLE_VALUE){CloseHandle(deleter);return 42;}
+  if(GetLastError()!=ERROR_SHARING_VIOLATION)return 43;
+  if(F::publish_terminal(dir,v,r,L"item",file,3,cancelled)!=F::INTENT_STATUS::observed||
+     F::recover_terminal(dir,v,r,L"item",file,3,result)!=F::INTENT_STATUS::observed||
+     result.receipt.acquisition!=14||result.receipt.state!=F::TRANSFER::CANCELLED||
+     guard.check(exact)!=F::INTENT_STATUS::observed)return 44;
+ }
+ // A writer on the already-published terminal also prevents recovery;
+ // no output receipt is replaced on uncertain observation.
+ competing=CreateFileW(ep,GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,
+  nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
+ if(competing==INVALID_HANDLE_VALUE)return 45;
+ result.receipt.acquisition=99;
+ const auto uncertain=F::recover_terminal(dir,v,r,L"item",file,3,result);
+ if(!CloseHandle(competing)||uncertain!=F::INTENT_STATUS::uncertain||result.receipt.acquisition!=99)return 46;
+ if(F::recover_terminal(dir,v,r,L"item",file,3,result)!=F::INTENT_STATUS::observed||
+    result.receipt.acquisition!=14)return 47;
  return 0;
 }

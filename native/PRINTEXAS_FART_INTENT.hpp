@@ -57,6 +57,33 @@ inline bool intent_plain(HANDLE h) noexcept {
 inline bool intent_same(const INTENT_WIRE& a,const INTENT_WIRE& b) noexcept {
  unsigned diff=0;for(unsigned i=0;i<INTENT_SIZE;++i)diff|=a.bytes[i]^b.bytes[i];return !diff;
 }
+// Retain the exact intent during terminal publication/recovery. Read-only
+// sharing permits another verifier but excludes ordinary writers/deleters.
+// This is a scoped guard, not an authenticated filesystem trust domain.
+class INTENT_GUARD {
+ HANDLE h_=INVALID_HANDLE_VALUE;
+public:
+ INTENT_GUARD()=default;
+ INTENT_GUARD(const INTENT_GUARD&)=delete;
+ INTENT_GUARD& operator=(const INTENT_GUARD&)=delete;
+ ~INTENT_GUARD(){if(h_!=INVALID_HANDLE_VALUE)CloseHandle(h_);}
+ INTENT_STATUS check(const INTENT_WIRE& expected) const noexcept {
+  if(h_==INVALID_HANDLE_VALUE)return INTENT_STATUS::uncertain;
+  INTENT_WIRE actual{};LARGE_INTEGER zero{},size{};DWORD n=0;
+  if(!intent_plain(h_)||!GetFileSizeEx(h_,&size)||size.QuadPart!=INTENT_SIZE||
+     !SetFilePointerEx(h_,zero,nullptr,FILE_BEGIN)||!ReadFile(h_,actual.bytes,INTENT_SIZE,&n,nullptr)||n!=INTENT_SIZE)
+   return INTENT_STATUS::uncertain;
+  return intent_same(expected,actual)?INTENT_STATUS::observed:INTENT_STATUS::conflict;
+ }
+ INTENT_STATUS hold(const wchar_t* path,const INTENT_WIRE& expected) noexcept {
+  if(h_!=INVALID_HANDLE_VALUE||!local_path(path))return INTENT_STATUS::invalid;
+  h_=CreateFileW(path,GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,FILE_FLAG_OPEN_REPARSE_POINT,nullptr);
+  if(h_==INVALID_HANDLE_VALUE)return INTENT_STATUS::uncertain;
+  const auto status=check(expected);
+  if(status!=INTENT_STATUS::observed){CloseHandle(h_);h_=INVALID_HANDLE_VALUE;}
+  return status;
+ }
+};
 // Reopen independently and compare against a newly constructed expected record.
 // No observed intent by itself authorizes dispatch/replay.
 inline INTENT_STATUS observe_intent(const wchar_t* directory,const INVENTORY& v,const REQUEST& r,const wchar_t* item,const wchar_t* output,U64 cap,CAPTURE_MODE mode=CAPTURE_MODE::BMP) noexcept {
