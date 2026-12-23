@@ -137,3 +137,16 @@ Source baseline f5df9f1ff1197d7084bdab9423b40428d6be5254. Original 81-row audit 
 | 09.02–03 | Two native CTest registrations and independent traversal oracles | Actual MSVC build, CTest receipts and authenticated acceptance |
 
 User's six-sided correction treated as proposed complete-volume traversal rather than only the visible face. Existing 128, 16384, 2097152 logical capacities preserved; 8x16 and 16x8 are explicit test shapes, not mandated geometry. Each MANSION unit contains one whole HOUSE (128 complete FLAT layers); a physical cube with separately defined counts along three axes has not been established. No queue capacity change, implicit full-volume allocation, or automatic acceptance. LOT42 remains blocked. RELEASE HOLD.
+
+## Successor evidence delta: pi bounds, typed custody and multi-process qualification (2026-12-23 UTC)
+Source baseline c5ab7218f580b5246919ec702ad7bf93ad82ec58. Original 81-row audit retained. C=49, P=16, U=7, B=4, R=5; accepted 0/81. No native execution or acceptance promotion.
+
+| ID | Candidate evidence | Remaining obligation |
+|---|---|---|
+| 04.05–06 | REGENERON append_authenticated/retire_authenticated check current authority before and after publication; synthetic revocation fixture | Migrate/qualify callers, independently protected live authority, crash windows and native receipts |
+| 04.09, 09.04 | Two simultaneous child allocations in one job, positive control and scaled job cap | Native execution, independently observe actual baseline/commit and full-ceiling qualification |
+| 05.02–07 | Separate R02 typed record, bounded text, explicit external mapping, 192-byte little-endian wire and mutation fixture | Authenticate original variant mapping, define complete FLOAT/CHAR_ARRAY/STRING/PAYBAND/TREASURE semantics, Unicode and durable integration |
+| 07.08, 08.08 | Bounded rational Machin enclosure and independent alternate arctangent oracle | Native execution and wider precision/overflow qualification |
+| 09.02–03 | Three supplemental CTest registrations | Actual receipts from pinned native MSVC host |
+
+LOT41's four original native receipts remain missing. LOT42_AUTHORIZED=false. LOT43 and proposed LOT44 preserved. No hardware activity, release or scientific qualification. RELEASE HOLD.
