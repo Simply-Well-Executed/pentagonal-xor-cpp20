@@ -55,5 +55,28 @@ int main(){
  s->AddRef();IStream* retained=s;ok=s->Write(abc,1,&done)==S_OK;s->abandon();s->Release();
  ok=ok&&FAILED(retained->Write(abc,1,&done));retained->Release();
  count=0;if(!ok||!F::hash_file_bounded(abandoned,3,independent,count,error)||count!=1)return 22;
+ // Independent Win32 share-mode probes, no actual file mutation.
+ // The original must stay open during terminal custody observation.
+ {
+  F::TERMINAL_ORIGINAL_GUARD guard;
+  auto altered=t.original;altered.digest.value[0]^=1;
+  if(guard.hold(file,3,altered)||!guard.hold(file,3,t.original))return 23;
+  HANDLE writer=CreateFileW(file,GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,
+   nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
+  if(writer!=INVALID_HANDLE_VALUE){CloseHandle(writer);return 24;}
+  if(GetLastError()!=ERROR_SHARING_VIOLATION)return 25;
+  HANDLE deleter=CreateFileW(file,DELETE,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,
+   nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
+  if(deleter!=INVALID_HANDLE_VALUE){CloseHandle(deleter);return 26;}
+  if(GetLastError()!=ERROR_SHARING_VIOLATION)return 27;
+  F::REQUEST original_request{devices[0],11,true};
+  if(F::recover_terminal(dir,v,original_request,L"item",file,3,result)!=F::INTENT_STATUS::observed||
+     !F::same_file_witness(result.original,t.original))return 28;
+ }
+ // The guard is deliberately scoped, not a claim of permanent immutability.
+ HANDLE probe=CreateFileW(file,GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,
+  nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
+ if(probe==INVALID_HANDLE_VALUE)return 29;
+ if(!CloseHandle(probe)||!F::observe_original(file,3,t.original))return 30;
  return 0;
 }
