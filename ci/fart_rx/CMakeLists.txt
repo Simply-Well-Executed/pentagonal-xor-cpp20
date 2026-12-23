@@ -202,3 +202,9 @@ add_executable(anena_pi_test ../../tests/PRINTEXAS_ANENA_PI_test.cpp)
 set_target_properties(anena_pi_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
 target_compile_options(anena_pi_test PRIVATE /W4 /permissive-)
 add_test(NAME ANENA_pi_independent_enclosures COMMAND anena_pi_test)
+
+# NORP: fictional archive annotation with BANJO symbolic enclosure.
+add_executable(norp_test ../../tests/PRINTEXAS_NORP_test.cpp)
+set_target_properties(norp_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(norp_test PRIVATE /W4 /permissive-)
+add_test(NAME NORP_banjo_fiction_custody COMMAND norp_test)
