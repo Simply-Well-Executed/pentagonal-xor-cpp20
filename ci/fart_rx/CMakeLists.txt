@@ -23,7 +23,7 @@ target_compile_options(fart_acquire_test PRIVATE /W4 /permissive-)
 add_test(NAME FART_RX_acquisition_custody COMMAND fart_acquire_test)
 
 target_sources(fart_wia PRIVATE ../../native/PRINTEXAS_FART_TRANSFER.cpp ../../native/PRINTEXAS_FART_HASH.cpp)
-target_link_libraries(fart_wia PRIVATE bcrypt)
+target_link_libraries(fart_wia PRIVATE bcrypt ole32 oleaut32 wiaguid uuid)
 
 add_executable(fart_widths_test ../../tests/PRINTEXAS_FART_WIDTHS_test.cpp)
 set_target_properties(fart_widths_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
@@ -54,7 +54,6 @@ add_test(NAME FART_RX_stream_intent COMMAND fart_stream_intent_test)
 
 # Explicit acquisition API compiles with native exception handling.
 target_compile_options(fart_wia PRIVATE /EHsc)
-target_link_libraries(fart_wia PRIVATE uuid)
 add_executable(fart_terminal_test ../../tests/PRINTEXAS_FART_TERMINAL_test.cpp)
 set_target_properties(fart_terminal_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
 target_compile_options(fart_terminal_test PRIVATE /W4 /permissive- /EHsc)
