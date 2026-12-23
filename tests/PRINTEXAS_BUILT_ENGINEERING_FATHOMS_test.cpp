@@ -88,4 +88,58 @@ bool typed() noexcept {
  }
  return true;
 }
-int main(){return !accounting()?1:!coordinates()?2:!typed()?3:0;}
+namespace E=F::FLAT_GEOMETRY;
+constexpr bool exact_pair() noexcept {
+ E::PAIR p{};
+ if(!E::make(2,p)||!E::valid(p))return false;
+ // Independent side-square oracle: side=4, squared=16.
+ if(E::distance2(p.a,p.b)!=16||E::distance2(p.a,p.c)!=16||
+    E::distance2(p.b,p.c)!=16||E::distance2(p.a,p.d)!=16||
+    E::distance2(p.b,p.d)!=16)return false;
+ auto bad=p;bad.d=bad.c;if(E::valid(bad))return false;
+ bad=p;bad.d.y=-1;if(E::valid(bad))return false;
+ bad=p;bad.d.y=0;if(E::valid(bad))return false;
+ bad=p;bad.d.x=1;if(E::valid(bad))return false;
+ bad=p;bad.a.x=-E::LIMIT-1;if(E::valid(bad))return false;
+ // Translated exact pair and reversed common-edge order remain valid.
+ E::PAIR moved{{3,4},{7,4},{5,6},{5,2}};
+ if(!E::valid(moved)||!E::valid({moved.b,moved.a,moved.c,moved.d}))return false;
+ return !E::make(0,p)&&!E::make(-1,p)&&!E::make(E::LIMIT+1,p)&&p.a.x==-2;
+}
+static_assert(exact_pair());
+bool flat_geometry() noexcept {
+ for(unsigned rows=2;rows<=64;rows*=2){
+  const unsigned cols=128/rows;const F::FRAME frame{19,{rows,cols}};
+  unsigned upper=0,lower=0;
+  E::CELL cells[128]{};
+  for(unsigned room=0;room<128;++room){
+   G::Vec9a v{room,6,7,8,9,10,11,12,13};
+   E::CELL c{};if(!E::locate(frame,G::LEVEL::MANSION,v,1,c)||
+    !E::validate(frame,G::LEVEL::MANSION,v,1,c))return false;
+   const unsigned row=room/cols,col=room%cols;
+   // Independent barycentric oracle using complementary margins.
+   const E::S u=E::S(2*col+1)*rows,w=E::S(2*row+1)*cols;
+   if(c.denominator!=256||c.x_numerator!=u-(256-w)||
+    c.y_numerator!=u-w||c.logical.canonical!=7*16384+6*128+room||
+    !F::same(c.logical.source,v))return false;
+   if(u>w){if(c.half!=E::HALF::UPPER)return false;++upper;}
+   else if(u<w){if(c.half!=E::HALF::LOWER)return false;++lower;}
+   else return false;
+   for(unsigned j=0;j<room;++j)
+    if(c.x_numerator==cells[j].x_numerator&&c.y_numerator==cells[j].y_numerator)return false;
+   cells[room]=c;
+   auto bad=c;bad.y_numerator++;
+   if(E::validate(frame,G::LEVEL::MANSION,v,1,bad))return false;
+   bad=c;bad.half=c.half==E::HALF::UPPER?E::HALF::LOWER:E::HALF::UPPER;
+   if(E::validate(frame,G::LEVEL::MANSION,v,1,bad))return false;
+   bad=c;bad.logical.source.seal++;
+   if(E::validate(frame,G::LEVEL::MANSION,v,1,bad))return false;
+  }
+  if(upper!=64||lower!=64)return false;
+ }
+ E::CELL sentinel{};sentinel.denominator=99;G::Vec9a v{};
+ return !E::locate({19,{8,16}},G::LEVEL::FLAT,v,0,sentinel)&&
+ !E::locate({19,{8,16}},G::LEVEL::FLAT,v,E::LIMIT+1,sentinel)&&
+ sentinel.denominator==99;
+}
+int main(){return !accounting()?1:!coordinates()?2:!typed()?3:!flat_geometry()?4:0;}
