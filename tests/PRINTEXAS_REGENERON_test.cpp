@@ -2,6 +2,7 @@
 #include "../native/PRINTEXAS_MEMORY_ADMISSION.hpp"
 #include "../native/PRINTEXAS_REGENERON_WITNESS.hpp"
 #include "../native/PRINTEXAS_MEMORY_JOB.hpp"
+#include "../native/PRINTEXAS_REGENERON_AUTHORITY.hpp"
 namespace G=PRINTEXAS::GOLDILOCKS;namespace R=G::REGENERON;
 namespace D=G::DURABLE;namespace F=PRINTEXAS::FART_RX;namespace M=PRINTEXAS::MEMORY_ADMISSION;
 // Synthetic independent authority for fixtures only; not an authenticated service.
@@ -42,6 +43,32 @@ bool binding(){
  payload=b;payload.bytes[1]=1;if(W::verify(e,payload,&key))return false;
  return true;
 }
+namespace T=R::AUTHORITY;
+struct AUTH_CONTEXT {T::STORE store;W::KEY terminal_key{};};
+bool auth_current(G::U q,const D::ANCHOR& a,void* p) noexcept {return static_cast<AUTH_CONTEXT*>(p)->store.verify_current(q,a);}
+bool auth_advance(G::U q,const D::ANCHOR& a,void* p) noexcept {return static_cast<AUTH_CONTEXT*>(p)->store.advance(q,a);}
+bool auth_terminal(const D::EVENT& e,const G::BLOB<D::PAYLOAD>& b,void* p) noexcept {return W::verify(e,b,&static_cast<AUTH_CONTEXT*>(p)->terminal_key);}
+static R::JOURNAL strict_live,strict_restart;
+bool authority_fixture(const wchar_t* root){
+ wchar_t journal[F::ID_CAP]{},authority[F::ID_CAP]{};
+ auto child=[&](wchar_t* out,const wchar_t* suffix){unsigned i=0;for(;root[i];++i){if(i>=F::ID_CAP-1)return false;out[i]=root[i];}for(unsigned j=0;suffix[j];++j){if(i>=F::ID_CAP-1)return false;out[i++]=suffix[j];}out[i]=0;return true;};
+ if(!child(journal,L"\\strict")||!child(authority,L"\\authority")||!CreateDirectoryW(journal,nullptr)||!CreateDirectoryW(authority,nullptr))return false;
+ W::KEY key{};key.bytes[0]=0x91;AUTH_CONTEXT live_auth;live_auth.terminal_key.bytes[0]=0x72;
+ D::ANCHOR genesis{},first{},head{},sentinel{};
+ if(!live_auth.store.recover(authority,17,key,genesis,8)||!strict_live.recover(journal,17,genesis,8,auth_current,auth_terminal,&live_auth))return false;
+ G::BLOB<D::PAYLOAD> in{},front{};in.address.source=1;in.address.revision=2;in.address.kind=3;in.address.length=1;in.address.seal=4;in.bytes[0]=0x61;
+ if(!strict_live.append(in,first,auth_advance,&live_auth)||!live_auth.store.verify_current(17,first)||strict_live.peek(front)!=G::STATUS::ACCEPTED)return false;
+ D::EVENT e{};e.queue=17;e.sequence=2;e.op=D::OP::retire;e.previous=first.seal;e.blob.address.serial=1;e.blob.address.source=1;e.blob.address.revision=2;e.blob.address.seal=4;
+ if(!W::tag(live_auth.terminal_key,e,front,e.terminal))return false;
+ auto bad=e.terminal;bad.value[0]^=1;
+ if(strict_live.retire(1,1,2,4,bad,sentinel,auth_advance,auth_terminal,&live_auth)||sentinel.sequence)return false;
+ if(!strict_live.retire(1,1,2,4,e.terminal,head,auth_advance,auth_terminal,&live_auth)||head.sequence!=2)return false;
+ AUTH_CONTEXT again;again.terminal_key=live_auth.terminal_key;
+ if(!again.store.recover(authority,17,key,head,8)||!strict_restart.recover(journal,17,head,8,auth_current,auth_terminal,&again)||strict_restart.peek(front)!=G::STATUS::EMPTY)return false;
+ T::STORE stale,wrong;key.bytes[0]^=1;
+ if(wrong.recover(authority,17,key,head,8))return false;key.bytes[0]^=1;
+ return !stale.recover(authority,17,key,first,8);
+}
 int main(){
  if(!binding())return 20;
  // Empty job only: inspect limits without assigning or launching a process.
@@ -77,5 +104,6 @@ int main(){
  if(R::inventory(dir,9,2,8)||gap.recover(dir,9,head,8,current,terminal,&auth)||gap.ready())return 18;
  // Live writer must also refuse a gap introduced after successful recovery.
  if(live.append(in,sentinel,advance,&auth)||live.ready()||sentinel.sequence||auth.current.sequence!=2)return 19;
+ if(!authority_fixture(dir))return 22;
  return 0;
 }
