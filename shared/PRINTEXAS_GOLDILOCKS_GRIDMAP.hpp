@@ -43,6 +43,26 @@ constexpr bool house(LEVEL level,SHAPE s,unsigned index,HOUSE_VIEW& out) noexcep
 constexpr bool layer(const HOUSE_VIEW& view,unsigned index,FLAT_MAP& out) noexcept {
  return view.level!=LEVEL::FLAT&&flat(view.level,view.shape,view.house,index,out);
 }
+// A separate three-dimensional presentation lattice of whole houses.
+// 128 is not a perfect cube. No equal-sided cube or changed capacity
+// is assumed; callers must explicitly select a factorization.
+struct LATTICE {unsigned x{},y{},z{};};
+struct POSITION {unsigned x{},y{},z{};};
+constexpr bool valid_lattice(LATTICE s) noexcept {
+ return s.x&&s.y&&s.z&&s.x<=ROOMS&&ROOMS%s.x==0&&
+ s.y<=ROOMS/s.x&&(ROOMS/s.x)%s.y==0&&s.z==(ROOMS/s.x)/s.y;
+}
+constexpr bool house_index(LATTICE s,POSITION p,unsigned& out) noexcept {
+ if(!valid_lattice(s)||p.x>=s.x||p.y>=s.y||p.z>=s.z)return false;
+ out=(p.z*s.y+p.y)*s.x+p.x;return true;
+}
+constexpr bool house_position(LATTICE s,unsigned index,POSITION& out) noexcept {
+ if(!valid_lattice(s)||index>=ROOMS)return false;
+ out={index%s.x,(index/s.x)%s.y,index/(s.x*s.y)};return true;
+}
+constexpr bool house_at(LATTICE lattice,POSITION p,SHAPE flat_shape,HOUSE_VIEW& out) noexcept {
+ unsigned index=0;return house_index(lattice,p,index)&&house(LEVEL::MANSION,flat_shape,index,out);
+}
 struct CURSOR {LEVEL level{};SHAPE shape{};unsigned house{},layer{};bool complete{};};
 constexpr bool start(LEVEL level,SHAPE shape,CURSOR& out) noexcept {
  if(!capacity(level)||!valid(shape))return false;out={level,shape,0,0,false};return true;
