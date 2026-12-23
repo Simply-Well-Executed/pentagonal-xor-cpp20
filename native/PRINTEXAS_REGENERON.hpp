@@ -123,6 +123,20 @@ public:
   if(!ready()||!verify||!verify(queue_,current_,context)){ready_=false;return false;}
   return true;
  }
+ // Additive authenticated observation: a recovered/peeked snapshot is
+ // not exposed as successful after revocation. Caller serializes access.
+ bool recover_authenticated(const wchar_t* dir,U queue,const ANCHOR& current,U budget,
+ VERIFY_ANCHOR verify,D::VERIFY_TERMINAL terminal,void* context) noexcept {
+  return recover(dir,queue,current,budget,verify,terminal,context)&&confirm_current(verify,context);
+ }
+ STATUS peek_authenticated(BLOB<D::PAYLOAD>& out,VERIFY_ANCHOR verify,void* context) noexcept {
+  if(!confirm_current(verify,context)||!inventory(dir_,queue_,current_.sequence,budget_)||
+   (current_.sequence&&!observe(dir_,queue_,current_))){ready_=false;return STATUS::HOLD;}
+  BLOB<D::PAYLOAD> candidate{};const STATUS s=inner_.peek(candidate);
+  if(!confirm_current(verify,context))return STATUS::HOLD;
+  if(s==STATUS::ACCEPTED)out=candidate;
+  return s;
+ }
  bool append_authenticated(const BLOB<D::PAYLOAD>& in,ANCHOR& out,VERIFY_ANCHOR verify,
  VERIFY_ANCHOR authorize_advance,void* context) noexcept {
   if(!authorize_advance||!confirm_current(verify,context))return false;
