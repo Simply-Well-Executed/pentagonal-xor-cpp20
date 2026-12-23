@@ -513,3 +513,11 @@ Starting HEAD cc41bc1649a68b7b93c42fdd908531bfe69f30bd. UTC ZULU (+00:00).
 - 0c82ac79d235a4bdbb37c10f0db801b209e32e31 | 2026-12-23T16:33:01+00:00 | native CTest registration.
 - 80dcb03059bb1d0afbbf81c9fdef018648ff1b8a | 2026-12-23T16:33:38+00:00 | appended audit.
 X and Y profile labels remain distinct; chosen norm equation and radius/sign inputs are an exploratory mathematical design, not user-supplied physical law. Z is not uniquely determined without such constraints. NORP retains original BIOFIZZ story-subject authority and requires explicit ACCEPT and all five witnesses, not inferred consent. Historical 81 planning IDs, previous implementations, original BIOFIZZ files, LOT41/42 gates, LOT43 and proposed LOT44 preserved. 496 independent integer cases with zero disagreements; native MSVC C++20/CTest not executed. No biological intervention, operational flight or mission-critical authority. 0BSD and CMake 3.30.0, RELEASE HOLD.
+
+## Successor checkpoint: BANJO / NORP signed elevation and SUBTERRA
+Starting HEAD 1d512b003139e5791a06e91958a2c414890dab5b. UTC ZULU (+00:00).
+- 1466df8509d49e836a7618a49e9162c840f802dd | 2026-12-23T16:43:05+00:00 | signed elevation and calibrated model norm enclosure.
+- b37cb14fbe99561b306f9c31dce7572f6838bc36 | 2026-12-23T16:43:43+00:00 | NORP elevation annotation.
+- 0f3e9e5ff129f2a99c751e9a2c70858adae63516 | 2026-12-23T16:43:49+00:00 | signed elevation, fractional tick, boundary and consent fixtures.
+- 2de9aa88392d51eff82e766d87d7eca7779a104f | 2026-12-23T16:44:46+00:00 | appended audit.
+R elevation input is signed millimetres relative to explicit datum; mathematical norm remains positive, with explicit caller calibration and outward bounds. No implicit physical Earth radius, no altitude-to-flight authority, and not every calibration produces a real BANJO solution. Below datum is SUBTERRA label only (actual ground requires terrain datum). Full signed int64 input representation, safe minimum magnitude; existing bounded solver and both prior profiles preserved. Separate arithmetic 10005 cases, zero discrepancies, no CUDA or GPU APIs. Native MSVC/CTest remains unexecuted. NORP is FICTION only with unchanged BIOFIZZ authority and explicit choice. All 81 planning IDs, LOT41/42 gates, LOT43 and proposed LOT44, 0BSD and CMake 3.30.0 preserved. RELEASE HOLD.
