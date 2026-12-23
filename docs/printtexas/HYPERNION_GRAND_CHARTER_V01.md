@@ -321,3 +321,33 @@ One pre-write HEAD guard rejected a mistyped expected hash; actual exact HEAD re
 01.02: native LOT41 preparation expanded to pinned local environment, immutable source and per-test exact CTest selection, nonempty-selection enforcement, actual executable/log hashes and raw evidence. No native host or compiler invoked; four original R30 test receipts unverified. Supplemental manifest fixture remains separate. LOT42_AUTHORIZED=false; LOT42 not advanced, LOT43 and separately proposed LOT44 untouched.
 
 01.07: see [HYPERNION_ACCEPTANCE_AUDIT_V01.md](HYPERNION_ACCEPTANCE_AUDIT_V01.md) at 5d9d2b3dec456cfba588e022bd9853b109f8af45. 81/81 planning rows reviewed, 5 administrative reviews, 49 source candidates (including partial), 16 proposed/incomplete, 7 unverified/missing evidence, 4 blocked. Fully accepted 0/81 under this derived audit, not a replacement for historical acceptance records. Original 27 and proposed 18 denominators separate. Original charter recovery and HYPERNOVA reference still incomplete. Source-level COM return cleanup performed, exhaustive native compile/link audit and repository-wide policy qualification remain OPEN. Preserve all historical records, BWP M/N OCTANE ARCSIGN, Q99, original Vec9a and CMake 3.30.0, 0BSD native MSVC C++20. No physical scans, printing, worker launch, native execution or fabricated receipts. RELEASE HOLD.
+
+## Successor checkpoint: native link gate, authenticated repair windows, exact PDF extents and scaled memory pressure
+
+Exact starting HEAD 2bf7dcc12df24b5ba76d5ee1c57f74ae3f48e913 reconciled. UTC ZULU (+00:00) metadata; Pacific local date December 22, 2026.
+- 92920513225e4276f3b0822399d31114358e09c5 | 2026-12-23T01:41:50+00:00 | WIA enumeration explicit STI/property declarations and fail-closed COM interface checks.
+- 98b0bf8aa5d2298ee588dd98cd2568758cbffaf7 | 2026-12-23T01:41:56+00:00 | independent PDF parser exact plain PDF and RGB file extents.
+- 860d2fb93a92f23ff4e8a54c5007c428c2136782 | 2026-12-23T01:42:35+00:00 | exact queue and renewed authority at missing checkpoint publication boundary.
+- c0be9fd10fbffa4a9d8fb01197b6aa28749e59a5 | 2026-12-23T01:42:40+00:00 | three synthetic trust-revocation windows.
+- 56b0adf4f547dff01f9184561fa8bb84ce4f896a | 2026-12-23T01:43:37+00:00 | lower page-aligned native job caps bounded by 4 GiB ceiling.
+- b055a927c7cad096f3233f4bfce9c68e8cef3031 | 2026-12-23T01:44:01+00:00 | scaled memory-pressure fixture.
+- 7f8c4cb70f7c11b5c6446ae6d6fe79086895d599 | 2026-12-23T01:45:10+00:00 | independent short/trailing RGB spool fixture.
+- e19c64c7f684a79308968a3af588d720249b0033 | 2026-12-23T01:45:15+00:00 | aggregate 4 GiB software admission across three leases.
+- 85d023212ccf480b50401495023ba4e02ac18a68 | 2026-12-23T01:46:20+00:00 | independently bounded job-wide and per-process limits.
+- 942d7ac3e6c460d6347a4fec00ba876fcfb5316e | 2026-12-23T01:46:25+00:00 | scaled aggregate cap positive-control fixture.
+- 58ac87e416658ef7b4c09c8e725df7c79f3f7489 | 2026-12-23T01:47:17+00:00 | hardware-free native link fixture references WIA and hash translation units.
+- 44778a5478ead52e61ca4f0c2fd0b53b9492054a | 2026-12-23T01:47:22+00:00 | native link CTest and expanded worker timeout.
+- d0553d79951db7bd962edfa93a94eece41053a01 | 2026-12-23T01:48:03+00:00 | isolated LOT41 native diagnostic preparation.
+- c2f9a0725cc040f7f3ebcf6aea5eee7e1a3c50ab | 2026-12-23T01:48:08+00:00 | append-only 81-lot derived audit evidence delta.
+
+One source replacement guard stopped before a write; exact unchanged HEAD read back and a revised replacement was applied. Every listed commit received exact content readback and one-step ancestry/HEAD verification. Microsoft documentation checked for STI device type declarations and independent job/process committed-memory limits: https://learn.microsoft.com/en-us/windows-hardware/drivers/image/wia-dip-dev-type ; https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_extended_limit_information . No native compiler or execution facility discovered; no compile/link/run receipt.
+
+02.01/09.01: WIA enumeration now fails closed on anomalous successful/null COM interfaces and non-S_OK property retrieval. Hardware-free link fixture retains volatile pointer references to native entry points so static library objects and link dependencies must resolve; no provider call. No Windows SDK build executed.
+
+03.09: independent parser requires both input handles to be plain disk files with exact expected extents, rejecting short/trailing RGB even where the PDF witness is valid. Synthetic copies use 5/7 bytes vs expected 6; original files preserved. General PDF renderer, native execution and final publication authorization remain open.
+
+04.06/09.05: repair publication verifies exact queue, anchor and fresh trust again before CREATE_NEW. Three synthetic revocation windows (after approval, before creation, after creation) expect HOLD; absent file remains absent in first two and completed checkpoint bytes remain in third. No real interruption or crash test performed. External authority freshness cannot be made atomic with filesystem creation by this callback; protected independent custody and serialized owner remain requirements.
+
+04.09/09.04: default job and process caps remain exactly 4 GiB; explicit smaller page-aligned limits allowed independently, neither may exceed 4 GiB. Fixture uses 64 MiB job cap and 128 MiB process cap, 64 MiB commit probe expected to reject in scaled job while positive control under 4 GiB expected to succeed; subsequent 4 KiB admission expected to succeed. This is a selected qualification design, not a measurement or proof of concurrent worker aggregate enforcement. Host commit pressure, parent job limits and baseline could affect results. Three logical leases sum exactly to 4 GiB without allocating that memory, reject another byte rounded to a page, and permit reuse after release. No worker launched. Windows job limits apply to charged committed memory, not total resident RAM, kernel or external provider services.
+
+01.02: targeted native diagnostic build preparation and exact CTest selection retained; original four R30 receipts remain unavailable, supplemental fixture separate. LOT42_AUTHORIZED=false; no LOT42/43/44 implementation advance. 81 canonical planning IDs and prior audit rows preserved; appended evidence delta without changing 5 R,49 C,16 P,7 U,4 B; fully accepted 0/81. Original 27 packages and proposed 18 separate. Full original charter and HYPERNOVA reference recovery remain open. Preserve BWP M/N OCTANE ARCSIGN, Q99, all original Vec9a variants, 0BSD, native MSVC C++20, CMake 3.30.0. No hardware operation, PDF generation, native build or fabricated receipts. RELEASE HOLD.
