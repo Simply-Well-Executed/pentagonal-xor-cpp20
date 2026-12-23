@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 #include "../native/PRINTEXAS_MEMORY_ADMISSION.hpp"
 #include "../native/PRINTEXAS_REGENERON_WITNESS.hpp"
+#include "../native/PRINTEXAS_MEMORY_JOB.hpp"
 namespace G=PRINTEXAS::GOLDILOCKS;namespace R=G::REGENERON;
 namespace D=G::DURABLE;namespace F=PRINTEXAS::FART_RX;namespace M=PRINTEXAS::MEMORY_ADMISSION;
 // Synthetic independent authority for fixtures only; not an authenticated service.
@@ -43,6 +44,8 @@ bool binding(){
 }
 int main(){
  if(!binding())return 20;
+ // Empty job only: inspect limits without assigning or launching a process.
+ {M::JOB_LIMIT job;if(job.configured()||!job.create()||!job.configured()||job.create())return 21;}
  M::BUDGET budget;M::BUDGET::LEASE a,b;
  if(!budget.reserve(M::LIMIT-1,a)||a.charged()!=M::LIMIT||budget.reserve(1,b))return 1;
  a.release();if(budget.used()||!budget.reserve(4097,b)||b.charged()!=8192)return 2;
