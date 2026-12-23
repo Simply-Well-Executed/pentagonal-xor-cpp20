@@ -90,3 +90,22 @@ Counts: B=4; C=49; P=16; R=5; U=7; total 81. Original 27 work packages and propo
 | 09.09 | Final release decision | B | PR454 draft/unmerged RELEASE HOLD | All applicable acceptance gates and explicit final release decision. |
 
 Review covers all planning IDs, not exhaustive revalidation of every inherited file or scientific claim. Source candidate status does not establish implementation completeness. LOT42_AUTHORIZED=false; LOT43 and proposed LOT44 not advanced. RELEASE HOLD.
+
+## Successor evidence delta (2026-12-23 UTC)
+Source baseline for this delta: d0553d79951db7bd962edfa93a94eece41053a01. Original 81-row audit above remains immutable as historical evidence. All rows remain outstanding; no new native or independent acceptance receipt. Classifications unchanged: B=4, C=49, P=16, R=5, U=7; fully accepted 0/81.
+
+| ID | New source evidence | Remaining acceptance obligation |
+|---|---|---|
+| 01.02 | LOT41 targeted native diagnostic/runbook preparation | Actual authorized MSVC run, four original receipts, authenticated manifest and independent acceptance |
+| 02.01 | WIA fail-closed COM enumeration and explicit property/STI includes | Actual compile/link and explicitly authorized provider qualification |
+| 02.04 | Native link fixture, no provider calls | Native COM/stream execution |
+| 03.09 | PDF verifier checks exact plain file extents; short/trailing spool regression | Native parser, independent renderer, final publication authorization |
+| 04.06 | Fresh exact queue authority at repair publication and three revocation-window fixtures | Native replay/crash tests, external authority, serialized owner and protected stores |
+| 04.09 | Bounded job-wide and per-process limits, scaled 64 MiB job / 128 MiB process probe and positive control; aggregate lease arithmetic fixture | Actual job execution under load, multiple simultaneous worker qualification, baseline and external-service accounting |
+| 09.01 | Hardware-free WIA native link fixture and targeted R30 build instructions | Native MSVC and Windows SDK compile/link receipts |
+| 09.02 | New FART_RX_native_link registration; extended worker timeout | Actual native CTest execution and authenticated evidence |
+| 09.04 | Scaled job denial probe and software 4 GiB aggregate admission boundary | Actual full-ceiling and multiworker enforcement, not resident-RAM guarantee |
+| 09.05 | Revocation before approval completion, at publication, and after checkpoint creation fixtures | Actual interruption/power-loss tests and external protected trust domain |
+| 09.08 | Incremental GitHub custody metadata | Full historical and native receipt reconciliation |
+
+Unchanged obligations are not erased. LOT42 remains blocked by LOT41; LOT43 and proposed LOT44 untouched. RELEASE HOLD.
