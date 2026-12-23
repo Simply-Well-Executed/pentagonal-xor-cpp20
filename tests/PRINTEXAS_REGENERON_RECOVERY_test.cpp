@@ -14,6 +14,12 @@ bool child(const wchar_t* root,const wchar_t* suffix,wchar_t (&out)[F::ID_CAP]) 
  for(unsigned i=0;suffix[i];++i){if(n==F::ID_CAP-1)return false;out[n++]=suffix[i];}out[n]=0;return true;
 }
 namespace H=R::HIGH_WATER;
+struct LIVE_FIXTURE {H::ASSERTION assertion{};G::U receipt{};D::ANCHOR floor{};unsigned calls{};bool available{true};};
+bool fetch_live(G::U q,H::ASSERTION& a,G::U& receipt,D::ANCHOR& floor,void* p) noexcept {
+ auto& f=*static_cast<LIVE_FIXTURE*>(p);++f.calls;
+ if(!f.available||q!=f.assertion.queue)return false;
+ a=f.assertion;receipt=f.receipt;floor=f.floor;return true;
+}
 bool signed_floor(){
  R::WITNESS::KEY key{};key.bytes[0]=0x41;
  H::ASSERTION a{};a.queue=23;a.receipt=8;a.trust.floor.sequence=1;a.trust.floor.seal.value[0]=1;
@@ -26,7 +32,13 @@ bool signed_floor(){
  auto changed=a;changed.trust.current.seal.value[1]=1;
  if(H::verify(key,changed,23,8,changed.trust.floor,changed.trust))return false;
  H::CONTEXT context{&key,&a,8,a.trust.floor};
- return H::verify_trust(23,a.trust,&context)&&!H::verify_trust(24,a.trust,&context);
+ if(!H::verify_trust(23,a.trust,&context)||H::verify_trust(24,a.trust,&context))return false;
+ LIVE_FIXTURE live{a,8,a.trust.floor};H::LIVE_CONTEXT fresh{&key,fetch_live,&live};
+ if(!H::verify_live(23,a.trust,&fresh)||live.calls!=1)return false;
+ live.receipt=9;
+ if(H::verify_live(23,a.trust,&fresh)||live.calls!=2)return false;
+ live.receipt=8;live.available=false;
+ return !H::verify_live(23,a.trust,&fresh)&&live.calls==3;
 }
 int main(){
  if(!signed_floor())return 20;
