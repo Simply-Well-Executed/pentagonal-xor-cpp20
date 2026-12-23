@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 #include "../native/PRINTEXAS_MEMORY_JOB.hpp"
 namespace M=PRINTEXAS::MEMORY_ADMISSION;
-// Test-only children. Scaled 64 MiB rejection probe; no 4 GiB allocation.
+// Test-only children. Scaled 64 MiB rejection probe and positive control; no 4 GiB allocation.
 inline constexpr M::U SMALL=64ULL*1024*1024;
 int wmain(int argc,wchar_t** argv){
  if(argc==2&&(lstrcmpW(argv[1],L"--worker")==0||lstrcmpW(argv[1],L"--pressure")==0)){
@@ -11,13 +11,15 @@ int wmain(int argc,wchar_t** argv){
   if(!p)return 2;
   static_cast<volatile unsigned char*>(p)[4095]=0x5a;
   if(!VirtualFree(p,0,MEM_RELEASE))return 3;
+  // Positive control in the 4 GiB job; scaled job has a 128 MiB
+  // per-process cap, so the 64 MiB request isolates the lower job cap.
+  void* probe=VirtualAlloc(nullptr,static_cast<SIZE_T>(SMALL),MEM_COMMIT|MEM_RESERVE,PAGE_READWRITE);
   if(lstrcmpW(argv[1],L"--pressure")==0){
-   void* too_much=VirtualAlloc(nullptr,static_cast<SIZE_T>(SMALL),MEM_COMMIT|MEM_RESERVE,PAGE_READWRITE);
-   if(too_much){VirtualFree(too_much,0,MEM_RELEASE);return 9;}
+   if(probe){VirtualFree(probe,0,MEM_RELEASE);return 9;}
    p=VirtualAlloc(nullptr,4096,MEM_COMMIT|MEM_RESERVE,PAGE_READWRITE);
    if(!p)return 10;return VirtualFree(p,0,MEM_RELEASE)?0:11;
   }
-  return 0;
+  return probe&&VirtualFree(probe,0,MEM_RELEASE)?0:16;
  }
  if(argc!=1)return 4;
  // Independent arithmetic ledger fixture: three component reservations and
@@ -30,7 +32,7 @@ int wmain(int argc,wchar_t** argv){
  }
  M::JOB_LIMIT invalid;if(invalid.create_bounded(0)||invalid.create_bounded(M::LIMIT+M::PAGE)||invalid.create_bounded(4097))return 12;
  for(unsigned mode=0;mode<2;++mode){
- M::JOB_LIMIT job;if(!(mode?job.create_bounded(SMALL):job.create())||!job.configured())return 5;
+ M::JOB_LIMIT job;if(!(mode?job.create_bounded(SMALL,2*SMALL):job.create())||!job.configured())return 5;
  wchar_t exe[32768]{};DWORD n=GetModuleFileNameW(nullptr,exe,32768);
  if(!n||n>=32768)return 6;
  wchar_t worker[]=L"job-fixture --worker",pressure[]=L"job-fixture --pressure";
