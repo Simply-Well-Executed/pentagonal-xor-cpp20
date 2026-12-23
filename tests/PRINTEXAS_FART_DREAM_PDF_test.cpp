@@ -114,5 +114,24 @@ int main(){
  HANDLE h=CreateFileW(pdf_path,GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,FILE_FLAG_OPEN_REPARSE_POINT,nullptr);
  if(h==INVALID_HANDLE_VALUE)return 24;
  unsigned char data[8192]{};DWORD got=0;ok=ReadFile(h,data,sizeof(data),&got,nullptr)&&got==pdf.pdf.length;
- if(!CloseHandle(h))ok=false;return ok&&check_pdf(data,got)?0:25;
+ if(!CloseHandle(h))ok=false;if(!ok||!check_pdf(data,got))return 25;
+ // Direct parser tests use new files only, with actual valid spool held open.
+ HANDLE rgb=CreateFileW(rgb_path,GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,FILE_FLAG_OPEN_REPARSE_POINT,nullptr);
+ if(rgb==INVALID_HANDLE_VALUE)return 26;
+ unsigned xref=find(data,got,0,"startxref\n"),image=find(data,got,0," /Length 6 >>\nstream\n");
+ if(xref==got||image==got){CloseHandle(rgb);return 27;}
+ // Mutate independent copies: xref target, raw RGB, and declared image length.
+ unsigned positions[]={xref+10,image+21,image+9};
+ for(unsigned i=0;i<3;++i){
+  wchar_t mutated[F::ID_CAP]{};unsigned k=0;while(pdf_path[k]){mutated[k]=pdf_path[k];++k;}
+  mutated[k++]=L'.';mutated[k++]=wchar_t(L'0'+i);
+  unsigned pos=positions[i];if(pos>=got){CloseHandle(rgb);return 28;}
+  unsigned char prior=data[pos];data[pos]^=1;
+  F::BOUNDED_STREAM* changed=nullptr;
+  if(F::BOUNDED_STREAM::create(mutated,got,&changed)!=S_OK||!changed){CloseHandle(rgb);return 29;}
+  ULONG written=0;F::FILE_WITNESS sealed{};
+  bool saved=changed->Write(data,got,&written)==S_OK&&written==got&&changed->seal_original(sealed)==S_OK;changed->Release();data[pos]=prior;
+  if(!saved||PRINTEXAS::FART_PDF_VERIFY::observe(mutated,8192,sealed,rgb,page)){CloseHandle(rgb);return 30;}
+ }
+ return CloseHandle(rgb)?0:31;
 }
