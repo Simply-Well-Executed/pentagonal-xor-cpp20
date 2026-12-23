@@ -14,13 +14,31 @@ inline bool same_page(const X::PAGE& a,const X::PAGE& b) noexcept {
 }
 // Own the actual inherited destination. Append only, bounded extent.
 // No external access to STORAGE, no synthesized reservation or credit.
+// One page of volatile staging; acceptance is not durable completion.
+// Failure revokes the spool, never retries a partially written block.
+inline constexpr unsigned SPOOL_BLOCK=4096;
+template<class SINK>struct BLOCK_BUFFER {
+ unsigned char bytes[SPOOL_BLOCK]{};unsigned used{};U count{},persisted{};bool failed{};
+ bool flush(SINK& sink) noexcept {
+  if(failed)return false;
+  if(!used)return true;
+  if(!sink.write(bytes,used)){failed=true;return false;}
+  persisted+=used;used=0;return true;
+ }
+ bool accept(SINK& sink,U offset,unsigned char value) noexcept {
+  if(failed||offset!=count||count==~U{0})return false;
+  if(used==SPOOL_BLOCK&&!flush(sink))return false;
+  bytes[used++]=value;++count;return true;
+ }
+};
 class OUTPUT {
  struct STORAGE {
-  F::BOUNDED_STREAM* stream{};U count{};bool failed{};
+  F::BOUNDED_STREAM* stream{};BLOCK_BUFFER<STORAGE> block{};
+  bool write(const unsigned char* bytes,unsigned count) noexcept {
+   ULONG n=0;return stream&&stream->Write(bytes,count,&n)==S_OK&&n==count;
+  }
   bool WRITE_BYTE(U offset,unsigned char value) noexcept {
-   if(failed||!stream||offset!=count)return false;
-   ULONG n=0;if(stream->Write(&value,1,&n)!=S_OK||n!=1){failed=true;return false;}
-   ++count;return true;
+   return stream&&block.accept(*this,offset,value);
   }
  };
  M::BUDGET::LEASE lease_{};STORAGE storage_{};
@@ -48,7 +66,7 @@ public:
  D::STATE transmit(D::SESSION<N>& session,const D::R::POOL<K>& pool,const D::CREDIT& credit) noexcept {
   if(!ready_)return D::STATE::HOLD;
   const auto state=D::TRANSMIT(session,pool,credit,destination_);
-  if(storage_.failed||destination_.contradiction||session.state==D::STATE::IO_FAILURE){
+  if(storage_.block.failed||destination_.contradiction||session.state==D::STATE::IO_FAILURE){
    close();return D::STATE::IO_FAILURE;
   }
   return state;
@@ -58,14 +76,15 @@ public:
  VERIFY_COMPLETE verify,void* context,RECEIPT& out) noexcept {
   C::COUNTER expected{};const auto& page=destination_.original;const auto& signal=session.original;
   if(!ready_||!verify||!completion||session.state!=D::STATE::COMPLETE||!D::INTEGRITY(session)||
-   !destination_.COMPLETE()||storage_.count!=X::BYTES(page)||!expected.ADD(storage_.count)||
+   !destination_.COMPLETE()||storage_.block.count!=X::BYTES(page)||!expected.ADD(storage_.block.count)||
    !C::SAME(expected,session.accepted)||signal.source_receipt!=page.acquisition||
    signal.revision!=page.revision||signal.protocol!=page.protocol)return false;
   const auto* entry=D::ENTRY(pool,session.current,D::R::PHASE::RELEASED);
   if(!entry||entry->completion_receipt!=completion||!session.photon||!session.ordinal)return false;
   RECEIPT candidate{page,{},session.photon,session.ordinal,completion};
   ready_=false;
-  const bool ok=storage_.stream->seal_original(candidate.rgb)==S_OK&&candidate.rgb.length==storage_.count;
+  const bool ok=storage_.block.flush(storage_)&&storage_.block.persisted==storage_.block.count&&
+   storage_.stream->seal_original(candidate.rgb)==S_OK&&candidate.rgb.length==storage_.block.count;
   if(!ok)storage_.stream->abandon();
   storage_.stream->Release();storage_.stream=nullptr;
   const bool observed=ok&&F::observe_original(path_,F::STREAM_LIMIT,candidate.rgb)&&verify(candidate,context);
