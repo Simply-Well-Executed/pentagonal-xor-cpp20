@@ -90,7 +90,11 @@ inline STATE repair_missing(const wchar_t* journal,const wchar_t* authority,U qu
  if(state!=STATE::MISSING_LOCAL_CHECKPOINT)return STATE::HOLD;
  TRUST copy=trust;
  if(!persist(journal,queue,trust.current,already_authorized,&copy)||!inventory(journal,queue,trust.current.sequence,budget))return STATE::HOLD;
- return STATE::REPAIRED;
+ // No repaired receipt until fresh authority and complete post-write replay agree.
+ replay=nullptr;try{replay=new D::JOURNAL;}catch(...){return STATE::HOLD;}
+ state=inspect(journal,authority,queue,key,trust,budget,*replay,verify,terminal,context);
+ delete replay;
+ return state==STATE::CONSISTENT&&verify(queue,trust,context)?STATE::REPAIRED:STATE::HOLD;
 }
 inline constexpr bool RELEASE_HOLD=true;
 }
