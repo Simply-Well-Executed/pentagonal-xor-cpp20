@@ -246,3 +246,8 @@ add_test(NAME milletstoned_silverhand_dobj_r30 COMMAND milletstoned_silverhand_d
 add_executable(milletstoned_civics_r01 CIVICS_R01.cpp)
 target_compile_options(milletstoned_civics_r01 PRIVATE /W4 /permissive- /O2)
 add_test(NAME milletstoned_civics_r01 COMMAND milletstoned_civics_r01)
+
+# VARIANCE EYE supplemental independent native fixture; release gates unchanged.
+add_executable(milletstoned_variance_eye_r01 VARIANCE_EYE_R01.cpp)
+target_compile_options(milletstoned_variance_eye_r01 PRIVATE /W4 /permissive- /O2 /utf-8)
+add_test(NAME milletstoned_variance_eye_r01 COMMAND milletstoned_variance_eye_r01)
