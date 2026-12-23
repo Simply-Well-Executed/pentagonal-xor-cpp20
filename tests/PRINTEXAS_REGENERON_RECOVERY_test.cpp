@@ -42,5 +42,21 @@ int main(){
  HANDLE h=CreateFileW(file,GENERIC_WRITE,0,nullptr,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,nullptr);
  if(h==INVALID_HANDLE_VALUE||!CloseHandle(h))return 11;
  if(repair(f.expected)!=C::STATE::HOLD||memory.used())return 12;
- return 0;
+ if(C::distinct_directories(journal,journal)||!C::distinct_directories(journal,authority))return 13;
+ // Separate crash fixture: existing torn local checkpoint is never repaired in place.
+ wchar_t j2[F::ID_CAP]{},a2[F::ID_CAP]{};
+ if(!child(dir,L"\\torn-journal",j2)||!child(dir,L"\\torn-authority",a2)||
+ !CreateDirectoryW(j2,nullptr)||!CreateDirectoryW(a2,nullptr)||
+ !D::name(j2,23,1,file)||!D::publish(file,w)||!A::publish(a2,23,f.expected.current,key)||
+ !R::checkpoint_path(j2,23,1,file))return 14;
+ h=CreateFileW(file,GENERIC_WRITE,0,nullptr,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,nullptr);
+ if(h==INVALID_HANDLE_VALUE)return 15;
+ unsigned char marker=0x5a;DWORD wrote=0;bool ok=WriteFile(h,&marker,1,&wrote,nullptr)&&wrote==1&&FlushFileBuffers(h);
+ if(!CloseHandle(h))ok=false;if(!ok)return 16;
+ if(C::repair_missing(j2,a2,23,key,f.expected,8,memory,trust,terminal,approve,&f)!=C::STATE::HOLD)return 17;
+ h=CreateFileW(file,GENERIC_READ,0,nullptr,OPEN_EXISTING,FILE_FLAG_OPEN_REPARSE_POINT,nullptr);
+ if(h==INVALID_HANDLE_VALUE)return 18;
+ LARGE_INTEGER length{};unsigned char back=0;DWORD got=0;
+ ok=GetFileSizeEx(h,&length)&&length.QuadPart==1&&ReadFile(h,&back,1,&got,nullptr)&&got==1&&back==marker;
+ if(!CloseHandle(h))ok=false;return ok&&!memory.used()?0:19;
 }
