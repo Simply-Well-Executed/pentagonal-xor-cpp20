@@ -5,7 +5,10 @@ namespace D=G::DURABLE;
 namespace F=PRINTEXAS::FART_RX;
 // Avoid aggregate large stack allocations; keep evidence files after fixture.
 // No scanner/printer invocation or delivery replay.
-static D::JOURNAL initial,restarted,stale,wrong,budget,torn;
+static D::JOURNAL initial,restarted,stale,wrong,budget,torn,strict,strict_replay;
+bool verify_strict(const D::EVENT& e,const G::BLOB<D::PAYLOAD>& b,void*) noexcept {
+ return e.queue==2&&e.sequence==2&&e.terminal.value[0]==0x73&&b.address.serial==1&&b.bytes[0]==0x61;
+}
 int main(){
  wchar_t dir[F::ID_CAP]{},root[MAX_PATH]{};
  DWORD n=GetTempPathW(MAX_PATH,root);if(!n||n>=MAX_PATH||n>MAX_PATH-80)return 1;
@@ -43,5 +46,12 @@ int main(){
  if(!CloseHandle(h))ok=false;if(!ok)return 19;
  if(torn.recover(dir,1,head,130)||torn.peek(out)!=G::STATUS::HOLD)return 20;
  if(restarted.retire(2,1,2,4,witness,sentinel)||restarted.ready()||restarted.peek(out)!=G::STATUS::HOLD)return 21;
+ // Strict recovery must not fall back to the legacy retirement method.
+ D::ANCHOR verified{};in.bytes[0]=0x61;
+ if(!strict.recover_verified(dir,2,genesis,2,verify_strict,nullptr)||!strict.append(in,verified))return 22;
+ witness.value[0]=0x73;
+ if(strict.retire(1,1,2,4,witness,sentinel)||sentinel.sequence||strict.peek(out)!=G::STATUS::ACCEPTED)return 23;
+ if(!strict.retire_verified(1,1,2,4,witness,verified,verify_strict,nullptr)||verified.sequence!=2)return 24;
+ if(!strict_replay.recover_verified(dir,2,verified,2,verify_strict,nullptr)||strict_replay.peek(out)!=G::STATUS::EMPTY)return 25;
  return 0;
 }
