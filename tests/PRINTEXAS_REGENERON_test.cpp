@@ -51,5 +51,7 @@ int main(){
  if(h==INVALID_HANDLE_VALUE)return 16;
  if(!CloseHandle(h))return 17;
  if(R::inventory(dir,9,2,8)||gap.recover(dir,9,head,8,current,terminal,&auth)||gap.ready())return 18;
+ // Live writer must also refuse a gap introduced after successful recovery.
+ if(live.append(in,sentinel,advance,&auth)||live.ready()||sentinel.sequence||auth.current.sequence!=2)return 19;
  return 0;
 }
