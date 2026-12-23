@@ -184,3 +184,9 @@ add_executable(standards_slice_of_pie_test ../../tests/PRINTEXAS_STANDARDS_SLICE
 set_target_properties(standards_slice_of_pie_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
 target_compile_options(standards_slice_of_pie_test PRIVATE /W4 /permissive-)
 add_test(NAME STANDARDS_slice_of_pie_fastpi COMMAND standards_slice_of_pie_test)
+
+# Isolated BUILT ENGINEERING FATHOMS geometry and custody projection.
+add_executable(built_engineering_fathoms_test ../../tests/PRINTEXAS_BUILT_ENGINEERING_FATHOMS_test.cpp)
+set_target_properties(built_engineering_fathoms_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(built_engineering_fathoms_test PRIVATE /W4 /permissive-)
+add_test(NAME FATHOMS_garden_quadrant_custody COMMAND built_engineering_fathoms_test)
