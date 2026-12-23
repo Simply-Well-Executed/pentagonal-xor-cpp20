@@ -184,6 +184,7 @@ constexpr bool locate(FRAME f,G::LEVEL level,const G::Vec9a& source,E::S s,CELL&
  if(level!=G::LEVEL::HOUSE&&level!=G::LEVEL::MANSION)return false;
  E::CELL c{};SLOT t{};
  if(!E::locate(f,level,source,s,c)||!slot(unsigned(source.floor),t))return false;
+ QUAD boundary{};if(!square_boundary(t.square_x,t.square_y,boundary))return false;
  // Inverse rhombus basis, then positive-determinant affine placement:
  // u=(x+y+s)/(2s), v=(y-x+s)/(2s).
  // Local destination ( (half+u)/2, v ) in macro-square side units.
