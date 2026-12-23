@@ -35,7 +35,8 @@ constexpr bool manifest(const Evidence& e,Digest& out){
   end=t.time.end;
  }
  M::B bytes[BODY]{};unsigned off=0;
- auto word=[&](U v){M::put(bytes+off,v);off+=8;};
+ // V02 explicitly chooses big-endian words, independent of V01's opaque digest.
+ auto word=[&](U v){for(unsigned i=0;i<8;++i)bytes[off++]=static_cast<M::B>(v>>(56-8*i));};
  auto digest=[&](const Digest& x){for(unsigned i=0;i<32;++i)bytes[off++]=x.bytes[i];};
  word(0x4741535155413032ULL);digest(parent);
  word(e.ps_major);word(e.ps_minor);word(e.ps_patch);

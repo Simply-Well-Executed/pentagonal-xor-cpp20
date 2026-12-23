@@ -13,7 +13,7 @@ bool accept_v02_fixture(const V::Evidence&,const Q::Digest& d,void* ctx) noexcep
 bool reject_v02(const V::Evidence&,const Q::Digest&,void*) noexcept{return false;}
 // Independent explicit byte-layout oracle: use literal offsets and
 // individual byte shifts, not V02's cursor or word writer.
-// M::put is the existing canonical big-endian 64-bit encoding.
+// V02 explicitly specifies big-endian 64-bit words.
 bool v02_checks(const Q::Run& run,const Q::Digest& parent,const P::Record& record,const P::Wire& old_wire){
  V::Evidence e{};e.original=run;e.ps_major=7;e.ps_minor=7;
  e.sdk_manifest.bytes[0]=21;e.powershell_binary.bytes[0]=22;e.configure_log.bytes[0]=23;
@@ -31,11 +31,11 @@ bool v02_checks(const Q::Run& run,const Q::Digest& parent,const P::Record& recor
  for(unsigned i=0;i<4;++i){unsigned o=208+64*i;put(o,3000+100*i);put(o+8,3100+100*i);put(o+16,1);put(o+24,1);raw[o+32]=24+i;}
  if(!Q::C::dual(raw,464,oracle)||!Q::M::H::equal(oracle,digest))return false;
  if(V::bound(e,run.head,digest,old_wire,accept_v02_fixture,&digest))return false;
- auto newer=record;newer.tests=digest;P::Wire w{};
+ auto newer=record;newer.tests=digest;P::Wire w{};auto parent_context=parent;
  if(!P::encode(newer,w)||!V::bound(e,run.head,digest,w,accept_v02_fixture,&digest)||
     V::bound(e,run.head,digest,w,reject_v02,nullptr)||
     V::bound(e,run.head,digest,w,nullptr,nullptr)||
-    Q::bound(run,run.head,parent,w,accept_fixture_only,&oracle))return false;
+    Q::bound(run,run.head,parent,w,accept_fixture_only,&parent_context))return false;
  auto invalid=[&](const V::Evidence& bad){auto keep=digest;return !V::manifest(bad,keep)&&Q::M::H::equal(keep,digest);};
  auto bad=e;bad.ps_patch=1;if(!invalid(bad))return false;
  bad=e;bad.sdk_manifest={};if(!invalid(bad))return false;
