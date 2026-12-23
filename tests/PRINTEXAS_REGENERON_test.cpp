@@ -23,7 +23,7 @@ bool terminal(const D::EVENT& e,const G::BLOB<D::PAYLOAD>& b,void*) noexcept {
  F::equal_digest(e.terminal,expected);
 }
 bool reject_terminal(const D::EVENT&,const G::BLOB<D::PAYLOAD>&,void*) noexcept{return false;}
-static R::JOURNAL live,replay,stale,rejected,gap;
+static R::JOURNAL live,replay,stale,rejected,gap,before_denial,after_denial;
 namespace W=R::WITNESS;
 // Synthetic keys only. Independent field-change and rejection cases.
 bool binding(){
@@ -69,6 +69,29 @@ bool authority_fixture(const wchar_t* root){
  if(wrong.recover(authority,17,key,head,8))return false;key.bytes[0]^=1;
  return !stale.recover(authority,17,key,first,8);
 }
+struct REVOCATION {AUTH auth{};unsigned checks{},deny_at{};};
+bool verify_current(G::U q,const D::ANCHOR& a,void* p) noexcept {
+ auto& v=*static_cast<REVOCATION*>(p);return ++v.checks<v.deny_at&&current(q,a,&v.auth);
+}
+bool authorize_advance(G::U q,const D::ANCHOR& a,void* p) noexcept {
+ return advance(q,a,&static_cast<REVOCATION*>(p)->auth);
+}
+bool revocation_fixture(const wchar_t* root){
+ for(unsigned i=0;i<2;++i){
+  wchar_t dir[F::ID_CAP]{},path[F::ID_CAP]{};unsigned n=0;
+  while(root[n]){if(n>=F::ID_CAP-12)return false;dir[n]=root[n];++n;}
+  const wchar_t suffix[]=L"\\revoke-";for(unsigned j=0;suffix[j];++j)dir[n++]=suffix[j];dir[n]=wchar_t(L'0'+i);
+  if(!CreateDirectoryW(dir,nullptr))return false;
+  REVOCATION v{};v.deny_at=i?3:2;auto& writer=i?after_denial:before_denial;
+  D::ANCHOR genesis{},out{};
+  if(!writer.recover(dir,9,genesis,8,verify_current,terminal,&v))return false;
+  G::BLOB<D::PAYLOAD> in{};in.address.source=11;in.address.revision=12;in.address.kind=13;in.address.length=1;in.address.seal=14;in.bytes[0]=0x61;
+  if(writer.append_authenticated(in,out,verify_current,authorize_advance,&v)||writer.ready()||out.sequence)return false;
+  if(i){if(v.auth.current.sequence!=1||!R::observe(dir,9,v.auth.current))return false;}
+  else{if(v.auth.current.sequence||!D::name(dir,9,1,path)||GetFileAttributesW(path)!=INVALID_FILE_ATTRIBUTES||GetLastError()!=ERROR_FILE_NOT_FOUND)return false;}
+ }
+ return true;
+}
 int main(){
  if(!binding())return 20;
  // Empty job only: inspect limits without assigning or launching a process.
@@ -104,6 +127,6 @@ int main(){
  if(R::inventory(dir,9,2,8)||gap.recover(dir,9,head,8,current,terminal,&auth)||gap.ready())return 18;
  // Live writer must also refuse a gap introduced after successful recovery.
  if(live.append(in,sentinel,advance,&auth)||live.ready()||sentinel.sequence||auth.current.sequence!=2)return 19;
- if(!authority_fixture(dir))return 22;
+ if(!authority_fixture(dir)||!revocation_fixture(dir))return 22;
  return 0;
 }
