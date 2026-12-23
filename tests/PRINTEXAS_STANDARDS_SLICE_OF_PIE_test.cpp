@@ -38,7 +38,13 @@ constexpr bool cell_oracle(){
  }
  return true;
 }
-static_assert(mapping()&&cell_oracle());
+// Keep exhaustive fixtures at runtime to avoid depending on a modified
+// MSVC constexpr evaluation budget. Small exact witness at compile time.
+static_assert([]() constexpr {
+ P::FOLD f{};P::SOURCE back{};P::CERTIFICATE a{};
+ return P::fold(8,{0,5,5},f)&&P::unfold(8,f,back)&&
+ back.quadrant==0&&back.x==5&&back.y==5&&P::enclose(4,a)&&a.denominator==16;
+}());
 int main(){
  if(!mapping()||!cell_oracle())return 1;
  P::RESULT r{};
