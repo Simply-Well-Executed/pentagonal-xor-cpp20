@@ -178,3 +178,9 @@ add_executable(standards_test ../../tests/PRINTEXAS_STANDARDS_test.cpp)
 set_target_properties(standards_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
 target_compile_options(standards_test PRIVATE /W4 /permissive-)
 add_test(NAME STANDARDS_hydromaster_precision COMMAND standards_test)
+
+# Independent geometric KERNING / SLICE OF PIE certificate.
+add_executable(standards_slice_of_pie_test ../../tests/PRINTEXAS_STANDARDS_SLICE_OF_PIE_test.cpp)
+set_target_properties(standards_slice_of_pie_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(standards_slice_of_pie_test PRIVATE /W4 /permissive-)
+add_test(NAME STANDARDS_slice_of_pie_fastpi COMMAND standards_slice_of_pie_test)
