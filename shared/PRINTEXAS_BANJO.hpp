@@ -67,5 +67,64 @@ constexpr bool validate(const INPUT& in,const RESULT& v) noexcept {
  v.longpi.lo==w.longpi.lo&&v.longpi.hi==w.longpi.hi&&
  equal(v.x,w.x)&&equal(v.y,w.y)&&equal(v.z,w.z)&&v.z2_lo==w.z2_lo&&v.z2_hi==w.z2_hi;
 }
+// Signed elevation register, distinct from the nonnegative Euclidean norm.
+// R(h) = datum_norm + h / millimetres_per_tick in model grid ticks.
+// This is an explicit caller-selected affine calibration, NOT geodesy.
+// Every signed 64-bit millimetre elevation is representable, including
+// subterra. Mapping/solvability is conditional on the calibration.
+namespace ELEVATION {
+struct INPUT {
+ A::ZED_FRAME frame{};U datum_id{},datum_norm_grid{},millimetres_per_tick{};
+ S height_mm{};BRANCH branch{};
+};
+enum class LAYER:unsigned {SUBTERRA,DATUM,ABOVE_DATUM};
+constexpr LAYER layer(S h) noexcept {
+ return h<0?LAYER::SUBTERRA:h>0?LAYER::ABOVE_DATUM:LAYER::DATUM;
+}
+constexpr U magnitude(S h) noexcept {
+ return h<0?U(-(h+1))+1:U(h);
+}
+constexpr bool radius(const INPUT& in,RANGE& out) noexcept {
+ if(!in.datum_id||!in.datum_norm_grid||in.datum_norm_grid>MAX_RADIUS||
+    !in.millimetres_per_tick)return false;
+ const U h=magnitude(in.height_mm),d=in.millimetres_per_tick;
+ const U lo=h/d,hi=ceil_div(h,d),base=in.datum_norm_grid;
+ // Outward integer enclosure; no implicit saturation or sign erasure.
+ if(in.height_mm<0){
+  if(hi>=base)return false;
+  out={S(base-hi),S(base-lo)};
+ }else{
+  if(hi>MAX_RADIUS-base)return false;
+  out={S(base+lo),S(base+hi)};
+ }
+ return true;
+}
+struct RESULT {
+ INPUT input{};LAYER height_layer{};RANGE radius_grid{},z{};
+ BANJO::RESULT lower{},upper{};
+};
+// Z is monotone in positive R for the positive branch; reversed for
+// negative branch. Keep both endpoint certificates and full datum.
+constexpr bool solve(const INPUT& in,RESULT& out) noexcept {
+ RESULT v{};v.input=in;v.height_layer=layer(in.height_mm);
+ if(!radius(in,v.radius_grid)||
+ !BANJO::solve({in.frame,U(v.radius_grid.lo),in.branch},v.lower)||
+ !BANJO::solve({in.frame,U(v.radius_grid.hi),in.branch},v.upper))return false;
+ v.z=in.branch==BRANCH::POSITIVE?RANGE{v.lower.z.lo,v.upper.z.hi}:
+ RANGE{v.upper.z.lo,v.lower.z.hi};
+ out=v;return true;
+}
+constexpr bool validate(const INPUT& in,const RESULT& v) noexcept {
+ RESULT w{};if(!solve(in,w))return false;
+ const auto& a=in.frame;const auto& b=v.input.frame;
+ return a.i==b.i&&a.source==b.source&&a.revision==b.revision&&a.protocol==b.protocol&&
+ a.n==b.n&&a.d==b.d&&in.datum_id==v.input.datum_id&&
+ in.datum_norm_grid==v.input.datum_norm_grid&&
+ in.millimetres_per_tick==v.input.millimetres_per_tick&&
+ in.height_mm==v.input.height_mm&&in.branch==v.input.branch&&
+ v.height_layer==w.height_layer&&equal(v.radius_grid,w.radius_grid)&&equal(v.z,w.z)&&
+ BANJO::validate(w.lower.input,v.lower)&&BANJO::validate(w.upper.input,v.upper);
+}
+}
 inline constexpr bool FLIGHT_AUTHORIZED=false,RELEASE_HOLD=true;
 }
