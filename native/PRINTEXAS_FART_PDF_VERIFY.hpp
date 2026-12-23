@@ -33,11 +33,17 @@ struct CURSOR {
  }
  bool number(U expected,unsigned fixed=0) noexcept {U v=0;return decimal(v,fixed)&&v==expected;}
 };
+inline bool exact_plain_extent(HANDLE h,U bytes) noexcept {
+ BY_HANDLE_FILE_INFORMATION info{};LARGE_INTEGER length{};
+ return GetFileType(h)==FILE_TYPE_DISK&&GetFileInformationByHandle(h,&info)&&
+ !(info.dwFileAttributes&(FILE_ATTRIBUTE_DIRECTORY|FILE_ATTRIBUTE_REPARSE_POINT))&&
+ GetFileSizeEx(h,&length)&&length.QuadPart>0&&U(length.QuadPart)==bytes;
+}
 // Caller holds both handles denying writers. Compare exact raw image payload
 // with the completed RGB spool. No full-page allocation or marker scanning.
 inline bool verify(HANDLE pdf,U length,HANDLE rgb,const RX_DREAM::PAGE& page) noexcept {
  const U total=RX_DREAM::BYTES(page);
- if(!total||page.width>14400||page.height>14400||!length||length>F::STREAM_LIMIT||total>=length)return false;
+ if(!total||page.width>14400||page.height>14400||!length||length>F::STREAM_LIMIT||total>=length||!exact_plain_extent(pdf,length)||!exact_plain_extent(rgb,total))return false;
  CURSOR p{pdf,length},raw{rgb,total};U object[6]{},declared=0;
  if(!p.literal("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n"))return false;
  object[1]=p.pos;
