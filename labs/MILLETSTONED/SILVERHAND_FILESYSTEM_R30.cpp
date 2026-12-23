@@ -36,5 +36,28 @@ int main(){
  DWORD written=0;bool ok=WriteFile(h,w.bytes,C::BODY,&written,nullptr)&&written==C::BODY&&FlushFileBuffers(h);
  if(!CloseHandle(h))ok=false;if(!ok)return 11;
  if(C::observe(partial,w)==M::Publication::observed||C::persist(partial,w,nullptr,nullptr,nullptr)!=M::Publication::conflict)return 12;
+ // Independent Windows share-mode probes against the authenticated prior.
+ // No write or deletion is performed even if a probe unexpectedly opens.
+ {
+  C::PredecessorGuard guard;
+  if(guard.hold(first,next)||!guard.hold(first,w)||!guard.matches(w)||guard.matches(next))return 15;
+  HANDLE writer=CreateFileW(first,GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,
+   nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
+  if(writer!=INVALID_HANDLE_VALUE){CloseHandle(writer);return 16;}
+  if(GetLastError()!=ERROR_SHARING_VIOLATION)return 17;
+  HANDLE deleter=CreateFileW(first,DELETE,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,
+   nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
+  if(deleter!=INVALID_HANDLE_VALUE){CloseHandle(deleter);return 18;}
+  if(GetLastError()!=ERROR_SHARING_VIOLATION)return 19;
+  // A separate read-sharing guard may coexist with persist's own guard.
+  wchar_t guarded[MAX_PATH]{};
+  if(!name(guarded,L"guarded.bin"))return 20;
+  if(C::persist(guarded,next,first,&w,&b.previous)!=M::Publication::observed||
+     !guard.matches(w)||C::observe(guarded,next)!=M::Publication::observed)return 21;
+ }
+ HANDLE probe=CreateFileW(first,GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,
+  nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
+ if(probe==INVALID_HANDLE_VALUE)return 22;
+ if(!CloseHandle(probe))return 23;
  return C::observe(first,w)==M::Publication::observed?0:13;
 }
