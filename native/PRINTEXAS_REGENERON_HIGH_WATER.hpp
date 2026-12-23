@@ -40,5 +40,16 @@ inline bool verify_trust(U queue,const C::TRUST& claimed,void* context) noexcept
  const auto* c=static_cast<const CONTEXT*>(context);
  return c&&c->key&&c->assertion&&verify(*c->key,*c->assertion,queue,c->receipt,c->retained_floor,claimed);
 }
+// Fresh observations for every recovery verification, including after
+// explicit repair approval. Fetch must obtain all three fields from the
+// independent authority, not reconstruct them from local recovery state.
+using FETCH=bool (*)(U,ASSERTION&,U&,ANCHOR&,void*) noexcept;
+struct LIVE_CONTEXT {const WITNESS::KEY* key{};FETCH fetch{};void* authority{};};
+inline bool verify_live(U queue,const C::TRUST& claimed,void* context) noexcept {
+ const auto* c=static_cast<const LIVE_CONTEXT*>(context);
+ ASSERTION a{};U expected=0;ANCHOR floor{};
+ return c&&c->key&&c->fetch&&c->fetch(queue,a,expected,floor,c->authority)&&
+ verify(*c->key,a,queue,expected,floor,claimed);
+}
 inline constexpr bool RELEASE_HOLD=true;
 }
