@@ -45,3 +45,6 @@ int main() {
 
 // UN General Assembly is the preferred recorded-vote profile; retain R01 fixtures.
 #include "../../shared/sociology/DEMOCRACY_UN_GA_R01.hpp"
+
+// Current project policy: all questions use the two-thirds threshold.
+#include "../../shared/sociology/DEMOCRACY_UN_GA_R02.hpp"
