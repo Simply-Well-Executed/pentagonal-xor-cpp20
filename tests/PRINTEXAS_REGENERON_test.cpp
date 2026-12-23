@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 #include "../native/PRINTEXAS_MEMORY_ADMISSION.hpp"
+#include "../native/PRINTEXAS_REGENERON_WITNESS.hpp"
 namespace G=PRINTEXAS::GOLDILOCKS;namespace R=G::REGENERON;
 namespace D=G::DURABLE;namespace F=PRINTEXAS::FART_RX;namespace M=PRINTEXAS::MEMORY_ADMISSION;
 // Synthetic independent authority for fixtures only; not an authenticated service.
@@ -21,7 +22,27 @@ bool terminal(const D::EVENT& e,const G::BLOB<D::PAYLOAD>& b,void*) noexcept {
 }
 bool reject_terminal(const D::EVENT&,const G::BLOB<D::PAYLOAD>&,void*) noexcept{return false;}
 static R::JOURNAL live,replay,stale,rejected,gap;
+namespace W=R::WITNESS;
+// Synthetic keys only. Independent field-change and rejection cases.
+bool binding(){
+ W::KEY key{};key.bytes[0]=0x42;
+ D::EVENT e{};e.queue=9;e.sequence=2;e.op=D::OP::retire;e.previous.value[0]=0x37;
+ e.blob.address.serial=1;e.blob.address.source=11;e.blob.address.revision=12;e.blob.address.seal=14;
+ G::BLOB<D::PAYLOAD> b{};b.address=e.blob.address;b.address.kind=13;b.address.length=1;b.bytes[0]=0x61;
+ if(!W::tag(key,e,b,e.terminal)||!W::verify(e,b,&key))return false;
+ auto wrong=key;wrong.bytes[0]^=1;if(W::verify(e,b,&wrong)||W::verify(e,b,nullptr))return false;
+ auto changed=e;changed.queue++;if(W::verify(changed,b,&key))return false;
+ changed=e;changed.sequence++;if(W::verify(changed,b,&key))return false;
+ changed=e;changed.previous.value[0]^=1;if(W::verify(changed,b,&key))return false;
+ changed=e;changed.terminal.value[0]^=1;if(W::verify(changed,b,&key))return false;
+ auto payload=b;payload.bytes[0]^=1;if(W::verify(e,payload,&key))return false;
+ payload=b;payload.address.kind++;if(W::verify(e,payload,&key))return false;
+ payload=b;payload.address.revision++;if(W::verify(e,payload,&key))return false;
+ payload=b;payload.bytes[1]=1;if(W::verify(e,payload,&key))return false;
+ return true;
+}
 int main(){
+ if(!binding())return 20;
  M::BUDGET budget;M::BUDGET::LEASE a,b;
  if(!budget.reserve(M::LIMIT-1,a)||a.charged()!=M::LIMIT||budget.reserve(1,b))return 1;
  a.release();if(budget.used()||!budget.reserve(4097,b)||b.charged()!=8192)return 2;
