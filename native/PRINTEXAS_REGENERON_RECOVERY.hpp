@@ -80,9 +80,14 @@ inline STATE repair_missing(const wchar_t* journal,const wchar_t* authority,U qu
  if(!memory.reserve(sizeof(D::JOURNAL)+65536,lease))return STATE::HOLD;
  D::JOURNAL* replay=nullptr;try{replay=new D::JOURNAL;}catch(...){return STATE::HOLD;}
  STATE state=inspect(journal,authority,queue,key,trust,budget,*replay,verify,terminal,context);
- delete replay;
+ delete replay;replay=nullptr;
  if(state!=STATE::MISSING_LOCAL_CHECKPOINT)return state;
  if(!approve(queue,trust,context)||!verify(queue,trust,context))return STATE::HOLD;
+ // Approval may take time: replay the same authenticated state again after it.
+ try{replay=new D::JOURNAL;}catch(...){return STATE::HOLD;}
+ state=inspect(journal,authority,queue,key,trust,budget,*replay,verify,terminal,context);
+ delete replay;
+ if(state!=STATE::MISSING_LOCAL_CHECKPOINT)return STATE::HOLD;
  TRUST copy=trust;
  if(!persist(journal,queue,trust.current,already_authorized,&copy)||!inventory(journal,queue,trust.current.sequence,budget))return STATE::HOLD;
  return STATE::REPAIRED;
