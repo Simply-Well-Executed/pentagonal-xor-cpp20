@@ -117,6 +117,29 @@ public:
  }
  bool ready()const noexcept{return ready_&&inner_.ready();}
  STATUS peek(BLOB<D::PAYLOAD>& out)const noexcept{return ready()?inner_.peek(out):STATUS::HOLD;}
+ // Separate fresh-current check from authority advancement. A denied
+ // post-commit check preserves written evidence and freezes the writer.
+ bool confirm_current(VERIFY_ANCHOR verify,void* context) noexcept {
+  if(!ready()||!verify||!verify(queue_,current_,context)){ready_=false;return false;}
+  return true;
+ }
+ bool append_authenticated(const BLOB<D::PAYLOAD>& in,ANCHOR& out,VERIFY_ANCHOR verify,
+ VERIFY_ANCHOR authorize_advance,void* context) noexcept {
+  if(!authorize_advance||!confirm_current(verify,context))return false;
+  ANCHOR candidate{};
+  if(!append(in,candidate,authorize_advance,context)||!confirm_current(verify,context))return false;
+  out=candidate;return true;
+ }
+ bool retire_authenticated(U serial,U source,U revision,U identity,const DIGEST& evidence,ANCHOR& out,
+ VERIFY_ANCHOR verify,VERIFY_ANCHOR authorize_advance,D::VERIFY_TERMINAL terminal,void* context) noexcept {
+  if(!authorize_advance||!terminal||!confirm_current(verify,context))return false;
+  ANCHOR candidate{};
+  if(!retire(serial,source,revision,identity,evidence,candidate,authorize_advance,terminal,context)||
+     !confirm_current(verify,context))return false;
+  out=candidate;return true;
+ }
+ // Existing compatibility entry points retained. New authenticated paths
+ // require the additional fresh-current checks above.
  bool append(const BLOB<D::PAYLOAD>& in,ANCHOR& out,VERIFY_ANCHOR authority,void* context) noexcept {
   if(!authority||!preflight())return false;
   ANCHOR a{};if(!inner_.append(in,a))return false;
