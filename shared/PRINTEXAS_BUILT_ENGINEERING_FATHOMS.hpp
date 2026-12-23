@@ -131,5 +131,65 @@ constexpr bool validate(FRAME f,G::LEVEL level,const G::Vec9a& source,S s,const 
  c.denominator==w.denominator&&c.half==w.half;
 }
 }
+// Successor: exact equal-area square presentation of a complete HOUSE.
+// Two source rhombi per square; 8x8 macro squares = 128 complete FLATs.
+// Source equilateral geometry stays authoritative. Destination is an
+// area-preserving affine deformation, NOT an isometric rhombus tiling.
+// One macro-square side L=2*s*3^(1/4); lengths below are fractions of L.
+namespace SQUARE_HOUSE {
+namespace E=FLAT_GEOMETRY;
+inline constexpr unsigned SIDE=8,DEN=512;
+static_assert(2*SIDE*SIDE==G::ROOMS);
+struct AREA {U triangle{},flat{},square{},house{};};
+// Coefficients of sqrt(3); no irrational evaluation or rounding.
+constexpr bool area(E::S s,AREA& out) noexcept {
+ if(s<=0||s>E::LIMIT)return false;
+ const U q=U(s)*U(s);
+ out={q,2*q,4*q,256*q};return true;
+}
+struct SLOT {unsigned flat{},square_x{},square_y{},half{};};
+constexpr bool slot(unsigned flat,SLOT& out) noexcept {
+ if(flat>=G::ROOMS)return false;
+ out={flat,(flat/2)%SIDE,SIDE-1-flat/(2*SIDE),flat%2};return true;
+}
+constexpr bool inverse_slot(unsigned x,unsigned y,unsigned half,unsigned& out) noexcept {
+ if(x>=SIDE||y>=SIDE||half>=2)return false;
+ out=2*((SIDE-1-y)*SIDE+x)+half;return true;
+}
+struct CELL {E::CELL source{};SLOT slot{};unsigned x_num{},y_num{};};
+constexpr bool locate(FRAME f,G::LEVEL level,const G::Vec9a& source,E::S s,CELL& out) noexcept {
+ if(level!=G::LEVEL::HOUSE&&level!=G::LEVEL::MANSION)return false;
+ E::CELL c{};SLOT t{};
+ if(!E::locate(f,level,source,s,c)||!slot(unsigned(source.floor),t))return false;
+ // Inverse rhombus basis, then positive-determinant affine placement:
+ // u=(x+y+s)/(2s), v=(y-x+s)/(2s).
+ // Local destination ( (half+u)/2, v ) in macro-square side units.
+ const E::S u=(c.x_numerator+c.y_numerator+s*c.denominator)/(2*s);
+ const E::S v=(c.y_numerator-c.x_numerator+s*c.denominator)/(2*s);
+ if(c.denominator!=256||u<=0||u>=256||v<=0||v>=256)return false;
+ out={c,t,(2*t.square_x+t.half)*256+unsigned(u),t.square_y*DEN+2*unsigned(v)};
+ return true;
+}
+// Recover source floor/room from exact destination cell centre.
+// Wing and other provenance are not encoded in XY; retained separately.
+constexpr bool inverse(FRAME f,unsigned x,unsigned y,unsigned& floor,unsigned& room) noexcept {
+ if(!valid(f)||x>=SIDE*DEN||y>=SIDE*DEN)return false;
+ const unsigned hx=x/256,u=x%256,vy=y%DEN;
+ if(!u||!vy||vy%2)return false;
+ const unsigned w=256-vy/2;
+ if(u%f.shape.rows||w%f.shape.columns)return false;
+ const unsigned col=u/f.shape.rows,row=w/f.shape.columns;
+ if(!(col%2)||!(row%2)||col>=2*f.shape.columns||row>=2*f.shape.rows)return false;
+ unsigned fl=0;if(!inverse_slot(hx/2,y/DEN,hx%2,fl))return false;
+ floor=fl;room=(row/2)*f.shape.columns+col/2;return true;
+}
+constexpr bool validate(FRAME f,G::LEVEL level,const G::Vec9a& expected,E::S s,const CELL& c) noexcept {
+ CELL w{};unsigned floor=0,room=0;
+ return locate(f,level,expected,s,w)&&E::validate(f,level,expected,s,c.source)&&
+ c.slot.flat==w.slot.flat&&c.slot.square_x==w.slot.square_x&&c.slot.square_y==w.slot.square_y&&
+ c.slot.half==w.slot.half&&c.x_num==w.x_num&&c.y_num==w.y_num&&
+ inverse(f,c.x_num,c.y_num,floor,room)&&floor==expected.floor&&room==expected.room;
+}
+}
 inline constexpr bool RELEASE_HOLD=true;
 }
