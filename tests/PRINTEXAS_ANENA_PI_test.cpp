@@ -13,6 +13,12 @@ int main(){
  if(!P::qualify(supplied,r)||r.state!=P::STATE::ROUNDED_MISMATCH||
  r.candidate.numerator!=31789||r.candidate.denominator!=10000||
  r.candidate_rounded!=317890||r.reference.rounded!=314159)return 1;
+ if(r.error.lo!=3730734641020588LL||r.error.hi!=3730734641020780LL)return 6;
+ P::M::INTERVAL error{};
+ if(!P::reference_error(REDUX::fraction(1,3),{0,0},error)||
+ error.lo!=33333333333333333LL||error.hi!=33333333333333334LL)return 7;
+ if(P::reference_error(REDUX::fraction(1,0),{0,0},error)||
+ error.lo!=33333333333333333LL)return 8;
  const auto& a=r.reference.area;
  if(a.denominator!=17592186044416ULL||a.pi_lo!=55267465652424ULL||
  a.pi_hi!=55267499206852ULL)return 2;
