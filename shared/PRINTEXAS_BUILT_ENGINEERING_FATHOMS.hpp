@@ -2,6 +2,7 @@
 #pragma once
 #include "PRINTEXAS_GOLDILOCKS_GRIDMAP.hpp"
 #include "PRINTEXAS_VEC9A_TYPED.hpp"
+#include "PRINTEXAS_GARDEN_POLICY.hpp"
 namespace PRINTEXAS::BUILT_ENGINEERING_FATHOMS {
 namespace G=GOLDILOCKS;namespace M=G::GRIDMAP;namespace T=G::TYPED;
 using U=G::U;
@@ -11,23 +12,11 @@ struct FRAME {U i{};M::SHAPE shape{};};
 constexpr bool valid(FRAME f) noexcept {
  return f.i&&M::valid(f.shape)&&f.shape.rows%2==0&&f.shape.columns%2==0;
 }
-struct HOUSE {U built{},garden{};};
-struct MANSION {U house{},garden{};};
-struct NESTED {HOUSE inside{};U outer_garden{};};
-// Discrete exact allocation: reject indivisible totals rather than round.
-constexpr bool house(U total,HOUSE& out) noexcept {
- if(!total||total%4)return false;
- const U q=total/4;out={3*q,q};return true;
-}
-constexpr bool mansion(U total,MANSION& out) noexcept {
- if(!total||total%4)return false;
- const U q=total/4;out={q,3*q};return true;
-}
-constexpr bool nested(U total,NESTED& out) noexcept {
- MANSION m{};HOUSE h{};
- if(!mansion(total,m)||!house(m.house,h))return false;
- out={h,m.garden};return true;
-}
+// Shared outdoor-only allocation. Historic nested "inside" field retired;
+// house_parcel is land, not an interior or enclosed garden.
+namespace P=PRINTEXAS::GARDEN_POLICY;
+using P::HOUSE;using P::MANSION;using P::NESTED;
+using P::house;using P::mansion;using P::nested;
 // Explicit row-major XY frame: x right, y up; doubled cell-centre
 // coordinates avoid half-integers. Four quadrants are NOT X sectors.
 // X diagonals use aspect-normalized coordinates, with ties retained.
@@ -155,6 +144,40 @@ constexpr bool slot(unsigned flat,SLOT& out) noexcept {
 constexpr bool inverse_slot(unsigned x,unsigned y,unsigned half,unsigned& out) noexcept {
  if(x>=SIDE||y>=SIDE||half>=2)return false;
  out=2*((SIDE-1-y)*SIDE+x)+half;return true;
+}
+// Explicit four-corner geometry in common isotropic square units.
+// No trigonometric evaluation, inverse angles, or tolerances.
+struct POINT {int x{},y{};};
+struct QUAD {POINT p[4]{};};
+constexpr bool same_point(POINT a,POINT b) noexcept {return a.x==b.x&&a.y==b.y;}
+constexpr bool right_square(const QUAD& q) noexcept {
+ for(auto p:q.p)if(p.x<0||p.y<0||p.x>int(SIDE*DEN)||p.y>int(SIDE*DEN))return false;
+ int dx[4]{},dy[4]{};
+ for(unsigned i=0;i<4;++i){unsigned j=(i+1)%4;dx[i]=q.p[j].x-q.p[i].x;dy[i]=q.p[j].y-q.p[i].y;}
+ const E::S len=E::S(dx[0])*dx[0]+E::S(dy[0])*dy[0];
+ if(!len)return false;
+ for(unsigned i=0;i<4;++i){
+  unsigned j=(i+1)%4;
+  if(E::S(dx[i])*dx[i]+E::S(dy[i])*dy[i]!=len||
+     E::S(dx[i])*dx[j]+E::S(dy[i])*dy[j]!=0||
+     E::S(dx[i])*dy[j]-E::S(dy[i])*dx[j]<=0)return false;
+ }
+ return true;
+}
+constexpr bool square_boundary(unsigned x,unsigned y,QUAD& out) noexcept {
+ if(x>=SIDE||y>=SIDE)return false;
+ const int a=int(x*DEN),b=int(y*DEN),d=int(DEN);
+ const QUAD q{{{a,b},{a+d,b},{a+d,b+d},{a,b+d}}};
+ if(!right_square(q))return false;out=q;return true;
+}
+constexpr bool house_boundary(QUAD& out) noexcept {
+ const int d=int(SIDE*DEN);const QUAD q{{{0,0},{d,0},{d,d},{0,d}}};
+ if(!right_square(q))return false;out=q;return true;
+}
+constexpr bool validate_square(unsigned x,unsigned y,const QUAD& q) noexcept {
+ QUAD expected{};if(!square_boundary(x,y,expected)||!right_square(q))return false;
+ for(unsigned i=0;i<4;++i)if(!same_point(q.p[i],expected.p[i]))return false;
+ return true;
 }
 struct CELL {E::CELL source{};SLOT slot{};unsigned x_num{},y_num{};};
 constexpr bool locate(FRAME f,G::LEVEL level,const G::Vec9a& source,E::S s,CELL& out) noexcept {
