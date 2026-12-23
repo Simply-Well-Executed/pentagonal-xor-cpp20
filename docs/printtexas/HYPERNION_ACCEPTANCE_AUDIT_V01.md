@@ -150,3 +150,8 @@ Source baseline c5ab7218f580b5246919ec702ad7bf93ad82ec58. Original 81-row audit 
 | 09.02–03 | Three supplemental CTest registrations | Actual receipts from pinned native MSVC host |
 
 LOT41's four original native receipts remain missing. LOT42_AUTHORIZED=false. LOT43 and proposed LOT44 preserved. No hardware activity, release or scientific qualification. RELEASE HOLD.
+
+## Successor evidence delta: KERNING / SLICE OF PIE (2026-12-23 UTC)
+Source checkpoint 2b78c1213226870a540316e27d6b28bce7e29f31. Original 81-row ledger retained without reclassification or new planning IDs.
+- 07.08, 08.08, 09.03: independent monotone integer cell enclosure for the disk minus the diamond; reversible four-crescent placement with explicit quadrant and area metric; five-place ties-to-odd rounding requires agreement of both interval endpoints. Analytical integers at grid 4194304: denominator 17592186044416, pi lower numerator 55267465652424, upper numerator 55267499206852. Both round to 314159/100000. Candidate 314789/100000 is not validated as ordinary pi. Separate direct arithmetic oracle enumerated 1156 quadrant-grid points (252 residual, 252 unique folded points) and 15 small grid cell-count comparisons, zero discrepancies; not native C++ execution.
+- 09.02: supplemental CTest registered, native execution outstanding. Four independent curved patches, not a biological simulation or unique connected reconstruction; inverse-factorial KERNING encoding unresolved. No navigation authorization. LOT41 receipts missing; LOT42 remains blocked, LOT43 and proposed LOT44 intact. Accepted 0/81. RELEASE HOLD.
