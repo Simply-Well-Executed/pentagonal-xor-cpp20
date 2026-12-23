@@ -89,11 +89,29 @@ public:
  }
  bool matches(HANDLE other) const noexcept{return same_live_file(h_,other);}
 };
+// Optional stronger contract for auxiliary records whose declared source
+// specifically denotes a gas custody wire seal. Other source namespaces
+// retain the existing digest-only API and are not silently reinterpreted.
+inline bool gas_bound(const Wire& next,const P::Wire& gas,const C::Digest& trusted_source) noexcept {
+ Record aux{};P::Record source{};
+ return decode(next,aux)&&P::decode(gas,source)&&
+  M::H::equal(P::seal(gas),trusted_source)&&M::H::equal(aux.source,trusted_source);
+}
+// Low-level helpers can also be called directly. Validate the declared
+// gas seal and the live retained source BEFORE any destination operation.
+// This checks integrity, not independent authentication: callers of the
+// public gas-bound entry points must supply the trusted source digest.
+inline M::Publication preflight_pair(P::PredecessorGuard& source,const P::Wire& gas,
+ const wchar_t* path,const Wire& aux) noexcept {
+ if(!path||!*path||!gas_bound(aux,gas,P::seal(gas)))return M::Publication::invalid;
+ return source.matches(gas)?M::Publication::observed:M::Publication::conflict;
+}
 // Stronger publication only for the explicit gas-bound API. Retain a
 // live identity bridge across writer close and the guarded reopen.
 inline M::Publication publish_paired(P::PredecessorGuard& source,const P::Wire& gas,
  const wchar_t* path,const Wire& next) noexcept {
- Record r{};if(!path||!*path||!decode(next,r))return M::Publication::invalid;
+ const auto preflight=preflight_pair(source,gas,path,next);
+ if(preflight!=M::Publication::observed)return preflight;
  HANDLE h=CreateFileW(path,GENERIC_READ|GENERIC_WRITE,FILE_SHARE_READ,nullptr,CREATE_NEW,
   FILE_ATTRIBUTE_NORMAL|FILE_FLAG_WRITE_THROUGH|FILE_FLAG_OPEN_REPARSE_POINT,nullptr);
  if(h==INVALID_HANDLE_VALUE){const auto e=GetLastError();return e==ERROR_FILE_EXISTS||e==ERROR_ALREADY_EXISTS?M::Publication::conflict:M::Publication::io_uncertain;}
@@ -115,19 +133,13 @@ inline M::Publication publish_paired(P::PredecessorGuard& source,const P::Wire& 
 // Ordinary Win32 write/delete exclusion only; no cross-store transaction.
 inline M::Publication paired_observation(P::PredecessorGuard& source,const P::Wire& gas,
  const wchar_t* path,const Wire& aux) noexcept {
+ const auto preflight=preflight_pair(source,gas,path,aux);
+ if(preflight!=M::Publication::observed)return preflight;
  AuxiliaryGuard guard;
  const auto held=guard.hold(path,aux);
  if(held!=M::Publication::observed)return held;
  if(!source.matches(gas))return M::Publication::io_uncertain;
  return guard.verify(aux);
-}
-// Optional stronger contract for auxiliary records whose declared source
-// specifically denotes a gas custody wire seal. Other source namespaces
-// retain the existing digest-only API and are not silently reinterpreted.
-inline bool gas_bound(const Wire& next,const P::Wire& gas,const C::Digest& trusted_source) noexcept {
- Record aux{};P::Record source{};
- return decode(next,aux)&&P::decode(gas,source)&&
-  M::H::equal(P::seal(gas),trusted_source)&&M::H::equal(aux.source,trusted_source);
 }
 inline M::Publication persist_gas_bound(const wchar_t* path,const Wire& next,
  const wchar_t* gas_path,const P::Wire& gas,const C::Digest& trusted_source){

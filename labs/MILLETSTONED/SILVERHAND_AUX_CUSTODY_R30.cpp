@@ -155,5 +155,34 @@ int main(){
  // Both canonical byte copies remain preserved; the bridge still pins
  // ordinary deletion of the original until scope exit.
  if(!denied(bridge_path,DELETE)||A::observe(copy_path,linked_wire)!=M::Publication::observed)return 47;
+ // Direct helper calls must not bypass the outer gas-bound admission.
+ // All negative publication probes target a fresh, absent path.
+ wchar_t direct_path[MAX_PATH]{};
+ if(!name(direct_path,L"direct.bin"))return 48;
+ auto absent=[&](){return GetFileAttributesW(direct_path)==INVALID_FILE_ATTRIBUTES&&
+  GetLastError()==ERROR_FILE_NOT_FOUND;};
+ P::PredecessorGuard empty_source;
+ if(A::publish_paired(empty_source,gas_wire,direct_path,linked_wire)!=M::Publication::conflict||
+    !absent()||A::paired_observation(empty_source,gas_wire,bound,linked_wire)!=M::Publication::conflict)return 49;
+ P::PredecessorGuard held_source;
+ if(!held_source.hold(gas_path,gas_wire))return 50;
+ if(A::publish_paired(held_source,gas_wire,direct_path,w)!=M::Publication::invalid||
+    !absent()||A::paired_observation(held_source,gas_wire,bound,w)!=M::Publication::invalid)return 51;
+ if(A::publish_paired(held_source,tampered,direct_path,linked_wire)!=M::Publication::invalid||
+    !absent()||A::paired_observation(held_source,tampered,bound,linked_wire)!=M::Publication::invalid)return 52;
+ // Valid alternative gas wire and correctly linked auxiliary, but
+ // the retained source handle still points to the original wire.
+ auto alternate=gas;alternate.tests.bytes[1]=7;P::Wire alternate_wire{};
+ if(!P::encode(alternate,alternate_wire)||P::same(gas_wire,alternate_wire))return 53;
+ auto alternate_aux=linked_aux;alternate_aux.source=P::seal(alternate_wire);
+ A::Wire alternate_aux_wire{};
+ if(!A::encode(alternate_aux,alternate_aux_wire))return 54;
+ if(A::publish_paired(held_source,alternate_wire,direct_path,alternate_aux_wire)!=M::Publication::conflict||
+    !absent()||A::paired_observation(held_source,alternate_wire,bound,alternate_aux_wire)!=M::Publication::conflict)return 55;
+ if(A::publish_paired(held_source,gas_wire,direct_path,linked_wire)!=M::Publication::observed||
+    A::paired_observation(held_source,gas_wire,direct_path,linked_wire)!=M::Publication::observed||
+    A::publish_paired(held_source,gas_wire,direct_path,linked_wire)!=M::Publication::conflict||
+    A::observe(direct_path,linked_wire)!=M::Publication::observed||
+    !held_source.matches(gas_wire))return 56;
  return 0;
 }
