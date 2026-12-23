@@ -76,6 +76,12 @@ int main(){
  if(repair(rollback)!=C::STATE::HOLD)return 7;
  if(repair(f.expected)!=C::STATE::REPAIRED||!R::observe(journal,23,f.expected.current)||memory.used())return 8;
  if(repair(f.expected)!=C::STATE::CONSISTENT)return 9;
+ // A consistent local replay is not a current-authority receipt.
+ // Revoke after the initial trust check; no repair approval or mutation.
+ REVOCATION consistent_revoked{f.expected,0,2,false};
+ if(C::repair_missing(journal,authority,23,key,f.expected,8,memory,changing_trust,terminal,changing_approval,&consistent_revoked)!=C::STATE::HOLD||
+    consistent_revoked.checks!=2||consistent_revoked.approved||memory.used()||
+    !R::observe(journal,23,f.expected.current))return 26;
  // New nonconsecutive record: do not overwrite or repair around it.
  if(!D::name(journal,23,3,file))return 10;
  HANDLE h=CreateFileW(file,GENERIC_WRITE,0,nullptr,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,nullptr);
@@ -106,9 +112,10 @@ int main(){
   js[9]=as[9]=wchar_t(L'0'+i);
   if(!child(dir,js,j)||!child(dir,as,a)||!CreateDirectoryW(j,nullptr)||!CreateDirectoryW(a,nullptr)||
    !D::name(j,23,1,file)||!D::publish(file,w)||!A::publish(a,23,f.expected.current,key))return 21;
-  // Verify calls: initial inspect, post-approval, second inspect,
-  // pre-publication, post-write inspect, final receipt.
-  REVOCATION v{f.expected,0,i==0?2u:i==1?4u:5u,false};
+  // Verify calls: initial inspect entry/exit, post-approval,
+  // second inspect entry/exit, pre-publication, post-write inspect
+  // entry/exit, final receipt.
+  REVOCATION v{f.expected,0,i==0?3u:i==1?6u:7u,false};
   if(C::repair_missing(j,a,23,key,v.expected,8,memory,changing_trust,terminal,changing_approval,&v)!=C::STATE::HOLD||
    !v.approved||memory.used()||v.checks!=v.deny_at)return 22;
   if(!R::checkpoint_path(j,23,1,file))return 23;

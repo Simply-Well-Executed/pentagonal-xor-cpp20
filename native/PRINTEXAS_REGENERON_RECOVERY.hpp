@@ -64,6 +64,10 @@ inline STATE inspect(const wchar_t* journal,const wchar_t* authority,U queue,
   prior=remote;
  }
  if(!same_anchor(prior,trust.current)||!replay.recover_verified(journal,queue,trust.current,budget,terminal,context))return STATE::HOLD;
+ // A replay or terminal witness check may have taken time. Revalidate
+ // the exact external authority before returning either eligible state.
+ // A HOLD invalidates the caller's use of replay as qualified evidence.
+ if(!verify(queue,trust,context))return STATE::HOLD;
  return missing?STATE::MISSING_LOCAL_CHECKPOINT:STATE::CONSISTENT;
 }
 struct REPAIR_AUTHORIZATION {U queue;TRUST trust;VERIFY_TRUST verify;void* context;};
