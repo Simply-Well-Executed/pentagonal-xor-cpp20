@@ -40,6 +40,17 @@ bool signed_floor(){
  live.receipt=8;live.available=false;
  return !H::verify_live(23,a.trust,&fresh)&&live.calls==3;
 }
+struct REVOCATION {
+ C::TRUST expected{};unsigned checks{},deny_at{};bool approved{};
+};
+bool changing_trust(G::U q,const C::TRUST& t,void* context) noexcept {
+ auto& v=*static_cast<REVOCATION*>(context);++v.checks;
+ return q==23&&v.checks<v.deny_at&&R::same_anchor(t.floor,v.expected.floor)&&R::same_anchor(t.current,v.expected.current);
+}
+bool changing_approval(G::U q,const C::TRUST& t,void* context) noexcept {
+ auto& v=*static_cast<REVOCATION*>(context);
+ v.approved=q==23&&R::same_anchor(t.current,v.expected.current);return v.approved;
+}
 int main(){
  if(!signed_floor())return 20;
  wchar_t root[MAX_PATH]{},dir[F::ID_CAP]{},journal[F::ID_CAP]{},authority[F::ID_CAP]{},file[F::ID_CAP]{};
@@ -86,5 +97,23 @@ int main(){
  if(h==INVALID_HANDLE_VALUE)return 18;
  LARGE_INTEGER length{};unsigned char back=0;DWORD got=0;
  ok=GetFileSizeEx(h,&length)&&length.QuadPart==1&&ReadFile(h,&back,1,&got,nullptr)&&got==1&&back==marker;
- if(!CloseHandle(h))ok=false;return ok&&!memory.used()?0:19;
+ if(!CloseHandle(h))ok=false;if(!ok||memory.used())return 19;
+ // Three independent crash windows, each on fresh files. Trust may be
+ // revoked after approval, immediately before CREATE_NEW or after creation.
+ for(unsigned i=0;i<3;++i){
+  wchar_t j[F::ID_CAP]{},a[F::ID_CAP]{};
+  wchar_t js[]=L"\\revoke-j0",as[]=L"\\revoke-a0";
+  js[9]=as[9]=wchar_t(L'0'+i);
+  if(!child(dir,js,j)||!child(dir,as,a)||!CreateDirectoryW(j,nullptr)||!CreateDirectoryW(a,nullptr)||
+   !D::name(j,23,1,file)||!D::publish(file,w)||!A::publish(a,23,f.expected.current,key))return 21;
+  // Verify calls: initial inspect, post-approval, second inspect,
+  // pre-publication, post-write inspect, final receipt.
+  REVOCATION v{f.expected,0,i==0?2u:i==1?4u:5u,false};
+  if(C::repair_missing(j,a,23,key,v.expected,8,memory,changing_trust,terminal,changing_approval,&v)!=C::STATE::HOLD||
+   !v.approved||memory.used()||v.checks!=v.deny_at)return 22;
+  if(!R::checkpoint_path(j,23,1,file))return 23;
+  if(i<2){if(GetFileAttributesW(file)!=INVALID_FILE_ATTRIBUTES||GetLastError()!=ERROR_FILE_NOT_FOUND)return 24;}
+  else if(!R::observe(j,23,f.expected.current))return 25;
+ }
+ return 0;
 }
