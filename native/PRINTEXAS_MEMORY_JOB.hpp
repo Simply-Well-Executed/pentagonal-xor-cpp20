@@ -6,7 +6,7 @@ namespace PRINTEXAS::MEMORY_ADMISSION {
 // assigned processes, not resident RAM or memory in external WIA services.
 // No process creation, automatic assignment, breakaway or kill-on-close.
 class JOB_LIMIT {
- HANDLE job_{};
+ HANDLE job_{};U limit_{};
  bool configuration() const noexcept {
   if(!job_)return false;
   JOBOBJECT_EXTENDED_LIMIT_INFORMATION v{};
@@ -14,21 +14,23 @@ class JOB_LIMIT {
   constexpr DWORD flags=JOB_OBJECT_LIMIT_JOB_MEMORY|JOB_OBJECT_LIMIT_PROCESS_MEMORY;
   return (v.BasicLimitInformation.LimitFlags&flags)==flags&&
    !(v.BasicLimitInformation.LimitFlags&(JOB_OBJECT_LIMIT_BREAKAWAY_OK|JOB_OBJECT_LIMIT_SILENT_BREAKAWAY_OK))&&
-   v.JobMemoryLimit==LIMIT&&v.ProcessMemoryLimit==LIMIT;
+   limit_&&limit_<=LIMIT&&v.JobMemoryLimit==limit_&&v.ProcessMemoryLimit==limit_;
  }
 public:
  JOB_LIMIT()=default;JOB_LIMIT(const JOB_LIMIT&)=delete;JOB_LIMIT& operator=(const JOB_LIMIT&)=delete;
  ~JOB_LIMIT(){if(job_)CloseHandle(job_);}
- bool create() noexcept {
-  if(job_||sizeof(SIZE_T)<8)return false;
+ bool create() noexcept {return create_bounded(LIMIT);}
+ // Smaller explicit caps are allowed for qualification; never enlarge LIMIT.
+ bool create_bounded(U bytes) noexcept {
+  if(job_||sizeof(SIZE_T)<8||!bytes||bytes>LIMIT||bytes%PAGE)return false;
   SYSTEM_INFO info{};GetSystemInfo(&info);if(info.dwPageSize!=PAGE)return false;
   HANDLE h=CreateJobObjectW(nullptr,nullptr);if(!h)return false;
   JOBOBJECT_EXTENDED_LIMIT_INFORMATION v{};
   v.BasicLimitInformation.LimitFlags=JOB_OBJECT_LIMIT_JOB_MEMORY|JOB_OBJECT_LIMIT_PROCESS_MEMORY;
-  v.JobMemoryLimit=static_cast<SIZE_T>(LIMIT);v.ProcessMemoryLimit=static_cast<SIZE_T>(LIMIT);
+  v.JobMemoryLimit=static_cast<SIZE_T>(bytes);v.ProcessMemoryLimit=static_cast<SIZE_T>(bytes);
   if(!SetInformationJobObject(h,JobObjectExtendedLimitInformation,&v,sizeof(v))){CloseHandle(h);return false;}
-  job_=h;
-  if(!configuration()){CloseHandle(job_);job_=nullptr;return false;}
+  job_=h;limit_=bytes;
+  if(!configuration()){CloseHandle(job_);job_=nullptr;limit_=0;return false;}
   return true;
  }
  bool configured() const noexcept{return configuration();}
