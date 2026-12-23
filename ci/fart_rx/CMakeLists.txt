@@ -118,3 +118,10 @@ set_target_properties(fart_dream_pdf_test PROPERTIES CXX_STANDARD 20 CXX_STANDAR
 target_compile_options(fart_dream_pdf_test PRIVATE /W4 /permissive- /EHsc)
 target_link_libraries(fart_dream_pdf_test PRIVATE ole32 uuid bcrypt)
 add_test(NAME FART_RX_dream_destination_pdf COMMAND fart_dream_pdf_test)
+
+# Page-buffered destination spool: synthetic sink only.
+add_executable(fart_spool_test ../../tests/PRINTEXAS_FART_SPOOL_test.cpp)
+set_target_properties(fart_spool_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(fart_spool_test PRIVATE /W4 /permissive- /EHsc)
+target_link_libraries(fart_spool_test PRIVATE ole32 uuid bcrypt)
+add_test(NAME FART_RX_spool_blocks COMMAND fart_spool_test)
