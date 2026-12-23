@@ -65,5 +65,58 @@ int main(){
   nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
  if(probe==INVALID_HANDLE_VALUE)return 22;
  if(!CloseHandle(probe))return 23;
+ // Independent bridge oracle: exact same-byte copies remain different
+ // live file identities. Probe access only; never modify existing evidence.
+ wchar_t bridge_path[MAX_PATH]{},copy_path[MAX_PATH]{};
+ if(!name(bridge_path,L"bridge.bin")||!name(copy_path,L"copy.bin"))return 25;
+ if(C::persist(copy_path,next,first,&w,&b.previous)!=M::Publication::observed)return 26;
+ auto denied=[](const wchar_t* path,DWORD access){
+  HANDLE x=CreateFileW(path,access,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,
+   nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
+  if(x!=INVALID_HANDLE_VALUE){CloseHandle(x);return false;}
+  return GetLastError()==ERROR_SHARING_VIOLATION;
+ };
+ auto opened=[](const wchar_t* path,DWORD access){
+  HANDLE x=CreateFileW(path,access,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,
+   nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
+  return x!=INVALID_HANDLE_VALUE&&CloseHandle(x)!=0;
+ };
+ {
+  C::PredecessorGuard prior_guard;
+  if(!prior_guard.hold(first,w))return 27;
+  HANDLE writer=CreateFileW(bridge_path,GENERIC_READ|GENERIC_WRITE,FILE_SHARE_READ,
+   nullptr,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,nullptr);
+  if(writer==INVALID_HANDLE_VALUE)return 28;
+  C::GasPublicationBridge bridge,wrong_bridge;
+  DWORD count=0;
+  bool ready=WriteFile(writer,next.bytes,C::SIZE,&count,nullptr)&&count==C::SIZE&&
+   FlushFileBuffers(writer)&&!wrong_bridge.hold(copy_path,writer)&&
+   bridge.hold(bridge_path,writer)&&bridge.matches(writer)&&
+   !bridge.hold(bridge_path,writer)&&denied(bridge_path,GENERIC_WRITE)&&denied(bridge_path,DELETE);
+  const bool writer_closed=CloseHandle(writer)!=0;
+  if(!ready||!writer_closed)return 29;
+  if(!denied(bridge_path,DELETE)||!opened(bridge_path,GENERIC_WRITE))return 30;
+  // While a competing writer is present, final read-guard admission fails.
+  HANDLE competing_writer=CreateFileW(bridge_path,GENERIC_WRITE,
+   FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
+  if(competing_writer==INVALID_HANDLE_VALUE)return 31;
+  C::PredecessorGuard blocked_final;
+  const bool rejected=!blocked_final.hold(bridge_path,next);
+  const bool closed_competing=CloseHandle(competing_writer)!=0;
+  if(!rejected||!closed_competing)return 32;
+  {
+   C::PredecessorGuard final_guard,copy_guard;
+   if(!final_guard.hold(bridge_path,next)||!copy_guard.hold(copy_path,next)||
+      !final_guard.matches_bridge(bridge)||copy_guard.matches_bridge(bridge)||
+      !denied(bridge_path,GENERIC_WRITE)||!denied(bridge_path,DELETE)||
+      !denied(first,GENERIC_WRITE)||!denied(first,DELETE)||
+      !prior_guard.matches(w)||!final_guard.matches(next))return 33;
+  }
+  if(!denied(bridge_path,DELETE))return 34;
+ }
+ if(!opened(bridge_path,GENERIC_WRITE|DELETE)||
+    C::observe(bridge_path,next)!=M::Publication::observed||
+    C::observe(copy_path,next)!=M::Publication::observed||
+    C::observe(second,next)!=M::Publication::observed)return 35;
  return C::observe(first,w)==M::Publication::observed?0:13;
 }
