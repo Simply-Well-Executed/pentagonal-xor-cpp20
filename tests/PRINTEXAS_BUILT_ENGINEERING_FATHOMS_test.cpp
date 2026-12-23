@@ -7,7 +7,7 @@ constexpr bool small() noexcept {
  F::HOUSE h{};F::MANSION m{};F::NESTED n{};
  return F::house(4,h)&&h.built==3&&h.garden==1&&
  F::mansion(4,m)&&m.house==1&&m.garden==3&&
- F::nested(16,n)&&n.inside.built==3&&n.inside.garden==1&&n.outer_garden==12;
+ F::nested(16,n)&&n.house_parcel.built==3&&n.house_parcel.garden==1&&n.outer_garden==12;
 }
 static_assert(small());
 static_assert(G::capacity(G::LEVEL::FLAT)==128&&G::capacity(G::LEVEL::HOUSE)==16384&&G::capacity(G::LEVEL::MANSION)==2097152);
@@ -22,11 +22,11 @@ bool accounting() noexcept {
   else if(h.built!=99||m.house!=99)return false;
   if(t&&t%16==0){U built=0,inner=0,outer=0;
    for(U j=0;j<t;++j){if(j%16<3)++built;else if(j%16==3)++inner;else ++outer;}
-   if(n.inside.built!=built||n.inside.garden!=inner||n.outer_garden!=outer)return false;
+   if(n.house_parcel.built!=built||n.house_parcel.garden!=inner||n.outer_garden!=outer)return false;
   }else if(n.outer_garden!=99)return false;
  }
  F::NESTED n{};const U max=~U{0}-15;
- return F::nested(max,n)&&n.inside.built+n.inside.garden+n.outer_garden==max&&!F::nested(~U{0},n);
+ return F::nested(max,n)&&n.house_parcel.built+n.house_parcel.garden+n.outer_garden==max&&!F::nested(~U{0},n);
 }
 bool coordinates() noexcept {
  const G::LEVEL levels[]={G::LEVEL::FLAT,G::LEVEL::HOUSE,G::LEVEL::MANSION};
@@ -181,4 +181,46 @@ bool square_house() noexcept {
  !Q::inverse(frame,4096,1,f,r)&&
  !Q::locate(frame,G::LEVEL::FLAT,v,1,c)&&c.x_num==99;
 }
-int main(){return !accounting()?1:!coordinates()?2:!typed()?3:!flat_geometry()?4:!square_house()?5:0;}
+constexpr bool outdoor_policy() noexcept {
+ namespace P=PRINTEXAS::GARDEN_POLICY;
+ const P::WITNESS open{P::SITE::OUTDOOR_OPEN_AIR,true,true};
+ const P::WITNESS greenhouse{P::SITE::GREENHOUSE,true,true};
+ const P::WITNESS indoor{P::SITE::INDOOR,true,true};
+ const P::WITNESS enclosed{P::SITE::OUTDOOR_OPEN_AIR,false,true};
+ const P::WITNESS covered{P::SITE::OUTDOOR_OPEN_AIR,true,false};
+ P::HOUSE h{};P::MANSION m{};P::NESTED n{};
+ if(!P::house(4,h)||!P::mansion(4,m)||!P::nested(16,n))return false;
+ if(!P::verify_house(4,h,open)||!P::verify_mansion(4,m,open)||
+    !P::verify_nested(16,n,open,open))return false;
+ if(P::verify_house(4,h,greenhouse)||P::verify_house(4,h,indoor)||
+    P::verify_house(4,h,enclosed)||P::verify_house(4,h,covered)||
+    P::verify_house(4,h,{})||P::verify_mansion(4,m,greenhouse)||
+    P::verify_nested(16,n,greenhouse,open)||P::verify_nested(16,n,open,indoor)||
+    P::verify_house(4,{2,2},open))return false;
+ return n.house_parcel.built==3&&n.house_parcel.garden+n.outer_garden==13;
+}
+static_assert(outdoor_policy());
+bool four_corners() noexcept {
+ Q::QUAD house{};if(!Q::house_boundary(house)||!Q::right_square(house))return false;
+ if(house.p[2].x!=4096||house.p[2].y!=4096)return false;
+ U area=0;
+ for(unsigned y=0;y<8;++y)for(unsigned x=0;x<8;++x){
+  Q::QUAD q{};if(!Q::square_boundary(x,y,q)||!Q::validate_square(x,y,q))return false;
+  // Independent corner/area witness uses exact axis-aligned bounds.
+  const int l=int(x)*512,b=int(y)*512;
+  if(q.p[0].x!=l||q.p[0].y!=b||q.p[1].x!=l+512||q.p[1].y!=b||
+     q.p[2].x!=l+512||q.p[2].y!=b+512||q.p[3].x!=l||q.p[3].y!=b+512)return false;
+  area+=512ULL*512;
+  for(unsigned i=0;i<4;++i){auto bad=q;bad.p[i].x++;if(Q::validate_square(x,y,bad)||Q::right_square(bad))return false;}
+  if(x<7){Q::QUAD next{};if(!Q::square_boundary(x+1,y,next)||
+    !Q::same_point(q.p[1],next.p[0])||!Q::same_point(q.p[2],next.p[3]))return false;}
+  if(y<7){Q::QUAD next{};if(!Q::square_boundary(x,y+1,next)||
+    !Q::same_point(q.p[3],next.p[0])||!Q::same_point(q.p[2],next.p[1]))return false;}
+ }
+ Q::QUAD skew{{{0,0},{512,0},{768,512},{256,512}}};
+ Q::QUAD rect{{{0,0},{512,0},{512,256},{0,256}}};
+ Q::QUAD bow{{{0,0},{512,512},{512,0},{0,512}}};
+ return area==4096ULL*4096&&!Q::right_square(skew)&&!Q::right_square(rect)&&
+ !Q::right_square(bow)&&!Q::square_boundary(8,0,house);
+}
+int main(){return !accounting()?1:!coordinates()?2:!typed()?3:!flat_geometry()?4:!square_house()?5:!outdoor_policy()?6:!four_corners()?7:0;}
