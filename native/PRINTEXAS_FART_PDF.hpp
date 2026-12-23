@@ -30,7 +30,8 @@ struct WRITER {
 inline bool same_page(const RX_DREAM::PAGE& a,const RX_DREAM::PAGE& b) noexcept {
  return a.acquisition==b.acquisition&&a.revision==b.revision&&a.protocol==b.protocol&&a.calibration==b.calibration&&a.width==b.width&&a.height==b.height;
 }
-inline bool encode(WRITER& w,A::SOURCE& source,const RX_DREAM::PAGE& page) noexcept {
+template<class READER>
+inline bool encode_pixels(WRITER& w,READER& reader,const RX_DREAM::PAGE& page) noexcept {
  U total=RX_DREAM::BYTES(page);
  if(!total||page.width>MAX_POINTS||page.height>MAX_POINTS||w.cap<OVERHEAD||total>w.cap-OVERHEAD)return false;
  U offsets[6]{};
@@ -44,10 +45,8 @@ inline bool encode(WRITER& w,A::SOURCE& source,const RX_DREAM::PAGE& page) noexc
  U pixels=total/3;
  for(U first=0;first<pixels;){
   unsigned count=pixels-first>FART_WIDTHS::MAX_BATCH?FART_WIDTHS::MAX_BATCH:unsigned(pixels-first);
-  R::BATCH b{};B rgb[3*FART_WIDTHS::MAX_BATCH]{};
-  if(!source.prepare(first,count,b)||!same_page(b.page,page))return false;
-  for(unsigned i=0;i<count;++i){FART_PIXELS::PIXEL p{};if(!R::reverse(b.records[i],p))return false;
-   rgb[3*i]=p.red;rgb[3*i+1]=p.green;rgb[3*i+2]=p.blue;}
+  B rgb[3*FART_WIDTHS::MAX_BATCH]{};
+  if(!reader(first,count,rgb))return false;
   if(!w.bytes(rgb,3*count))return false;first+=count;
  }
  if(!w.text("\nendstream\nendobj\n"))return false;
@@ -62,6 +61,17 @@ inline bool encode(WRITER& w,A::SOURCE& source,const RX_DREAM::PAGE& page) noexc
  U xref=w.position;if(!w.text("xref\n0 6\n0000000000 65535 f \n"))return false;
  for(unsigned i=1;i<6;++i)if(!w.number(offsets[i],10)||!w.text(" 00000 n \n"))return false;
  return w.text("trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n")&&w.number(xref)&&w.text("\n%%EOF\n");
+}
+inline bool read_original_rgb(A::SOURCE& source,const RX_DREAM::PAGE& page,U first,unsigned count,B* rgb) noexcept {
+ if(!rgb||!count||count>FART_WIDTHS::MAX_BATCH)return false;
+ R::BATCH b{};if(!source.prepare(first,count,b)||!same_page(b.page,page))return false;
+ for(unsigned i=0;i<count;++i){FART_PIXELS::PIXEL p{};if(!R::reverse(b.records[i],p))return false;
+  rgb[3*i]=p.red;rgb[3*i+1]=p.green;rgb[3*i+2]=p.blue;}
+ return true;
+}
+inline bool encode(WRITER& w,A::SOURCE& source,const RX_DREAM::PAGE& page) noexcept {
+ auto reader=[&](U first,unsigned count,B* rgb) noexcept{return read_original_rgb(source,page,first,count,rgb);};
+ return encode_pixels(w,reader,page);
 }
 // Explicit local candidate publication only. Failure preserves any partial
 // file as evidence; no overwrite, deletion, printing or retry. Caller must
