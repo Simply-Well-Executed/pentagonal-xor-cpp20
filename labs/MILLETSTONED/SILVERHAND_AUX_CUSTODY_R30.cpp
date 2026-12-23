@@ -80,5 +80,50 @@ int main(){
  if(A::observe_gas_bound(bound,linked_wire,missing,gas_wire,trusted)!=M::Publication::conflict||
     A::observe_gas_bound(bound,linked_wire,gas_path,tampered,trusted)!=M::Publication::invalid||
     P::observe(gas_path,gas_wire)!=M::Publication::observed)return 28;
+ // Independent ordinary Win32 share-mode probes on both retained handles.
+ // Request access only: do not write, rename, delete or truncate evidence.
+ auto denied=[](const wchar_t* path,DWORD access){
+  HANDLE h=CreateFileW(path,access,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,
+   nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
+  if(h!=INVALID_HANDLE_VALUE){CloseHandle(h);return false;}
+  return GetLastError()==ERROR_SHARING_VIOLATION;
+ };
+ auto opened=[](const wchar_t* path,DWORD access){
+  HANDLE h=CreateFileW(path,access,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,
+   nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
+  return h!=INVALID_HANDLE_VALUE&&CloseHandle(h)!=0;
+ };
+ auto other=linked_aux;other.identity=4;A::Wire other_wire{};
+ if(!A::encode(other,other_wire))return 29;
+ {
+  A::AuxiliaryGuard mismatch;
+  if(mismatch.hold(bound,other_wire)!=M::Publication::conflict||
+     mismatch.verify(linked_wire)!=M::Publication::io_uncertain||
+     mismatch.hold(bound,linked_wire)!=M::Publication::observed)return 30;
+ }
+ {
+  P::PredecessorGuard source;
+  A::AuxiliaryGuard aux;
+  if(!source.hold(gas_path,gas_wire)||aux.hold(bound,linked_wire)!=M::Publication::observed||
+     aux.hold(bound,linked_wire)!=M::Publication::invalid)return 31;
+  if(!denied(gas_path,GENERIC_WRITE)||!denied(gas_path,DELETE)||
+     !denied(bound,GENERIC_WRITE)||!denied(bound,DELETE))return 32;
+  if(!opened(gas_path,GENERIC_READ)||!opened(bound,GENERIC_READ)||
+     !source.matches(gas_wire)||aux.verify(other_wire)!=M::Publication::conflict||
+     aux.verify(linked_wire)!=M::Publication::observed)return 33;
+  // Shared readback can coexist with both already-retained readers.
+  if(A::observe_gas_bound(bound,linked_wire,gas_path,gas_wire,trusted)!=M::Publication::observed||
+     A::observe_gas_bound(bound,other_wire,gas_path,gas_wire,trusted)!=M::Publication::conflict)return 34;
+ }
+ // Release of the scoped handles permits access again, not permanent sealing.
+ if(!opened(gas_path,GENERIC_WRITE|DELETE)||!opened(bound,GENERIC_WRITE|DELETE))return 35;
+ HANDLE aux_writer=CreateFileW(bound,GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,
+  nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
+ if(aux_writer==INVALID_HANDLE_VALUE)return 36;
+ const auto uncertain=A::observe_gas_bound(bound,linked_wire,gas_path,gas_wire,trusted);
+ if(!CloseHandle(aux_writer)||uncertain!=M::Publication::io_uncertain)return 37;
+ if(A::observe_gas_bound(bound,linked_wire,gas_path,gas_wire,trusted)!=M::Publication::observed||
+    A::observe(bound,linked_wire)!=M::Publication::observed||
+    P::observe(gas_path,gas_wire)!=M::Publication::observed)return 38;
  return 0;
 }

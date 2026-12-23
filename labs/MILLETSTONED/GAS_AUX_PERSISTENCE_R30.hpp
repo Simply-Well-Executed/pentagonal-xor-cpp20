@@ -27,6 +27,47 @@ inline M::Publication persist(const wchar_t* path,const Wire& next,const C::Dige
  // Separate reopened observation after closing the exclusive writer.
  return ok?observe(path,next):M::Publication::io_uncertain;
 }
+// Retained readback for the explicit gas-bound path. No change to the
+// namespace-neutral digest-only observe/persist APIs or wire format.
+class AuxiliaryGuard {
+ HANDLE h_=INVALID_HANDLE_VALUE;
+public:
+ AuxiliaryGuard()=default;
+ AuxiliaryGuard(const AuxiliaryGuard&)=delete;
+ AuxiliaryGuard& operator=(const AuxiliaryGuard&)=delete;
+ ~AuxiliaryGuard(){if(h_!=INVALID_HANDLE_VALUE)CloseHandle(h_);}
+ M::Publication verify(const Wire& expected) const noexcept {
+  Record r{};if(!decode(expected,r))return M::Publication::invalid;
+  if(h_==INVALID_HANDLE_VALUE)return M::Publication::io_uncertain;
+  Wire back{};DWORD n=0;LARGE_INTEGER zero{},size{};
+  if(!M::plain(h_)||!GetFileSizeEx(h_,&size)||size.QuadPart!=SIZE||
+     !SetFilePointerEx(h_,zero,nullptr,FILE_BEGIN)||
+     !ReadFile(h_,back.bytes,SIZE,&n,nullptr)||n!=SIZE)return M::Publication::io_uncertain;
+  return same(expected,back)?M::Publication::observed:M::Publication::conflict;
+ }
+ M::Publication hold(const wchar_t* path,const Wire& expected) noexcept {
+  Record r{};
+  if(h_!=INVALID_HANDLE_VALUE||!path||!*path||!decode(expected,r))return M::Publication::invalid;
+  h_=CreateFileW(path,GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,FILE_FLAG_OPEN_REPARSE_POINT,nullptr);
+  if(h_==INVALID_HANDLE_VALUE)return M::Publication::io_uncertain;
+  const auto status=verify(expected);
+  if(status!=M::Publication::observed){
+   const bool closed=CloseHandle(h_)!=0;h_=INVALID_HANDLE_VALUE;
+   return closed?status:M::Publication::io_uncertain;
+  }
+  return status;
+ }
+};
+// Both handles remain live through both final same-handle readbacks.
+// Ordinary Win32 write/delete exclusion only; no cross-store transaction.
+inline M::Publication paired_observation(P::PredecessorGuard& source,const P::Wire& gas,
+ const wchar_t* path,const Wire& aux) noexcept {
+ AuxiliaryGuard guard;
+ const auto held=guard.hold(path,aux);
+ if(held!=M::Publication::observed)return held;
+ if(!source.matches(gas))return M::Publication::io_uncertain;
+ return guard.verify(aux);
+}
 // Optional stronger contract for auxiliary records whose declared source
 // specifically denotes a gas custody wire seal. Other source namespaces
 // retain the existing digest-only API and are not silently reinterpreted.
@@ -42,16 +83,14 @@ inline M::Publication persist_gas_bound(const wchar_t* path,const Wire& next,
  if(!guard.hold(gas_path,gas))return M::Publication::conflict;
  const auto result=persist(path,next,trusted_source);
  if(result!=M::Publication::observed)return result;
- return guard.matches(gas)?M::Publication::observed:M::Publication::io_uncertain;
+ return paired_observation(guard,gas,path,next);
 }
 inline M::Publication observe_gas_bound(const wchar_t* path,const Wire& expected,
  const wchar_t* gas_path,const P::Wire& gas,const C::Digest& trusted_source){
  if(!path||!*path||!gas_path||!*gas_path||!gas_bound(expected,gas,trusted_source))return M::Publication::invalid;
  P::PredecessorGuard guard;
  if(!guard.hold(gas_path,gas))return M::Publication::conflict;
- const auto result=observe(path,expected);
- if(result!=M::Publication::observed)return result;
- return guard.matches(gas)?M::Publication::observed:M::Publication::io_uncertain;
+ return paired_observation(guard,gas,path,expected);
 }
 inline constexpr bool DURABILITY_QUALIFIED=false;
 }
