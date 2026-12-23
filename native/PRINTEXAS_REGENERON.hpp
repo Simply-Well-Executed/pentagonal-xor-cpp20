@@ -53,8 +53,8 @@ inline bool persist(const wchar_t* dir,U queue,const ANCHOR& a,VERIFY_ANCHOR aut
 // Enumerate every queue-specific candidate, not just the immediate successor.
 // Strict canonical filenames, exact count and bounded enumeration; unknown
 // suffix, zero sequence, reparse, directory, or future record fails closed.
-inline bool inventory(const wchar_t* dir,U queue,U last,U budget) noexcept {
- if(!queue||last>budget||!F::local_path(dir))return false;
+inline bool inventory_counts(const wchar_t* dir,U queue,U last,U anchors_expected,U budget) noexcept {
+ if(!queue||last>budget||anchors_expected>last||!F::local_path(dir))return false;
  wchar_t pattern[F::ID_CAP]{};if(!D::name(dir,queue,1,pattern))return false;
  unsigned len=0;while(pattern[len])++len;unsigned at=len-20;
  pattern[at]=L'*';pattern[at+1]=0;
@@ -77,7 +77,10 @@ inline bool inventory(const wchar_t* dir,U queue,U last,U budget) noexcept {
  }while(FindNextFileW(h,&data));
  if(ok&&GetLastError()!=ERROR_NO_MORE_FILES)ok=false;
  if(!FindClose(h))ok=false;
- return ok&&events==last&&anchors==last;
+ return ok&&events==last&&anchors==anchors_expected;
+}
+inline bool inventory(const wchar_t* dir,U queue,U last,U budget) noexcept {
+ return inventory_counts(dir,queue,last,last,budget);
 }
 class JOURNAL {
  D::JOURNAL inner_{};wchar_t dir_[F::ID_CAP]{};U queue_{};ANCHOR current_{};U budget_{};bool attempted_{},ready_{};
