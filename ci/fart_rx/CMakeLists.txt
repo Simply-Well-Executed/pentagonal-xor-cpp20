@@ -208,3 +208,9 @@ add_executable(norp_test ../../tests/PRINTEXAS_NORP_test.cpp)
 set_target_properties(norp_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
 target_compile_options(norp_test PRIVATE /W4 /permissive-)
 add_test(NAME NORP_banjo_fiction_custody COMMAND norp_test)
+
+# Logical HOPSCOTCH completion and canonical handoff; no hardware or dispatch.
+add_executable(goldilocks_preparation_test ../../tests/PRINTEXAS_GOLDILOCKS_PREPARATION_test.cpp)
+set_target_properties(goldilocks_preparation_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(goldilocks_preparation_test PRIVATE /W4 /permissive-)
+add_test(NAME GOLDILOCKS_preparation_order COMMAND goldilocks_preparation_test)
