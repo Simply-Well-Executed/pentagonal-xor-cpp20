@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/PRINTEXAS_STANDARDS.hpp"
+#include "../shared/PRINTEXAS_STANDARDS_GEOMETRIC_PI.hpp"
 namespace T=PRINTEXAS::STANDARDS;
 // Independent pi identity: pi/4=atan(1/2)+atan(1/3).
 // Even partial sums are lower bounds; next positive term bounds error.
@@ -24,7 +24,16 @@ constexpr bool topology(){
  return incidence[5]==5;
 }
 constexpr bool checks(){
+ namespace G=T::GEOMETRIC_PI;
  if(!topology())return false;
+ G::RANGE g{},prior{0,4*G::GRID};
+ for(unsigned i=0;i<=10;++i){
+  if(!G::enclosure(i,g)||g.lo<prior.lo||g.hi>prior.hi||g.lo>g.hi)return false;
+  prior=g;
+ }
+ if(g.lo!=3141588992ULL||g.hi!=3141597184ULL||G::enclosure(11,g))return false;
+ T::INTERVAL reconciled{};
+ if(!G::reconcile(10,192,reconciled)||G::reconcile(10,191,reconciled))return false;
  T::ALLOCATION a{};
  if(!T::garden(2097152,a)||a.built!=393216||a.inner_garden!=131072||a.outer_garden!=1572864)return false;
  if(T::garden(15,a)||a.built!=393216)return false;
