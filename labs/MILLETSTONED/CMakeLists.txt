@@ -241,3 +241,8 @@ add_executable(milletstoned_silverhand_dobj_r30 SILVERHAND_DOBJ_R30.cpp)
 target_compile_options(milletstoned_silverhand_dobj_r30 PRIVATE /W4 /permissive- /O2 /fp:strict)
 target_link_libraries(milletstoned_silverhand_dobj_r30 PRIVATE kernel32 bcrypt)
 add_test(NAME milletstoned_silverhand_dobj_r30 COMMAND milletstoned_silverhand_dobj_r30)
+
+# CIVICS R01 supplemental educational regression; no LOT41/42 gate changes.
+add_executable(milletstoned_civics_r01 CIVICS_R01.cpp)
+target_compile_options(milletstoned_civics_r01 PRIVATE /W4 /permissive- /O2)
+add_test(NAME milletstoned_civics_r01 COMMAND milletstoned_civics_r01)
