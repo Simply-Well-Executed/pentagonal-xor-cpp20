@@ -132,3 +132,18 @@ set_target_properties(fart_native_link_test PROPERTIES CXX_STANDARD 20 CXX_STAND
 target_compile_options(fart_native_link_test PRIVATE /W4 /permissive- /EHsc)
 target_link_libraries(fart_native_link_test PRIVATE fart_wia ole32 oleaut32 wiaguid uuid bcrypt)
 add_test(NAME FART_RX_native_link COMMAND fart_native_link_test)
+
+# Bounded traversal, independent mathematical oracles and concurrent ledger.
+add_executable(goldilocks_traversal_test ../../tests/PRINTEXAS_GOLDILOCKS_TRAVERSAL_test.cpp)
+add_executable(faecalculator_oracle_test ../../tests/PRINTEXAS_FAECALCULATOR_ORACLE_test.cpp)
+add_executable(memory_concurrent_test ../../tests/PRINTEXAS_MEMORY_CONCURRENT_test.cpp)
+foreach(t IN ITEMS goldilocks_traversal_test faecalculator_oracle_test memory_concurrent_test)
+  set_target_properties(${t} PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+  target_compile_options(${t} PRIVATE /W4 /permissive-)
+endforeach()
+target_compile_options(memory_concurrent_test PRIVATE /EHsc)
+target_link_libraries(memory_concurrent_test PRIVATE ole32 uuid bcrypt)
+add_test(NAME GOLDILOCKS_nested_traversal COMMAND goldilocks_traversal_test)
+add_test(NAME FAECALCULATOR_independent_oracle COMMAND faecalculator_oracle_test)
+add_test(NAME HYPERNION_concurrent_admission COMMAND memory_concurrent_test)
+set_tests_properties(HYPERNION_concurrent_admission PROPERTIES TIMEOUT 30)
