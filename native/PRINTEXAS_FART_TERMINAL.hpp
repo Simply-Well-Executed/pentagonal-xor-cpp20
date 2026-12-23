@@ -59,6 +59,26 @@ inline bool terminal_decode(const INTENT_WIRE& intent,const TERMINAL_WIRE& wire,
  TERMINAL_WIRE canonical{};if(!terminal_encode(intent,t,canonical)||!terminal_equal(canonical,wire))return false;
  out=t;return true;
 }
+// Keep the observed original open with read-only sharing across terminal
+// publication and its separate readback. This prevents ordinary competing
+// Win32 writers/deleters during the critical section, not permanent
+// immutability, protected-directory enforcement or privileged mutation.
+class TERMINAL_ORIGINAL_GUARD {
+ HANDLE h_=INVALID_HANDLE_VALUE;
+public:
+ TERMINAL_ORIGINAL_GUARD()=default;
+ TERMINAL_ORIGINAL_GUARD(const TERMINAL_ORIGINAL_GUARD&)=delete;
+ TERMINAL_ORIGINAL_GUARD& operator=(const TERMINAL_ORIGINAL_GUARD&)=delete;
+ ~TERMINAL_ORIGINAL_GUARD(){if(h_!=INVALID_HANDLE_VALUE)CloseHandle(h_);}
+ bool hold(const wchar_t* path,U64 cap,const FILE_WITNESS& expected) noexcept {
+  if(h_!=INVALID_HANDLE_VALUE||!valid_id(path))return false;
+  HANDLE h=CreateFileW(path,GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,FILE_FLAG_OPEN_REPARSE_POINT,nullptr);
+  if(h==INVALID_HANDLE_VALUE)return false;
+  FILE_WITNESS observed{};
+  if(!capture_witness(h,cap,observed)||!same_file_witness(expected,observed)){CloseHandle(h);return false;}
+  h_=h;return true;
+ }
+};
 inline INTENT_STATUS recover_terminal(const wchar_t* dir,const INVENTORY& v,const REQUEST& r,const wchar_t* item,const wchar_t* output,U64 cap,TERMINAL& out,CAPTURE_MODE mode=CAPTURE_MODE::BMP) noexcept {
  INTENT_WIRE intent{};wchar_t name[ID_CAP]{};
  if(!make_intent(v,r,item,output,cap,intent,mode)||!terminal_name(dir,r.acquisition,name))return INTENT_STATUS::invalid;
@@ -70,14 +90,16 @@ inline INTENT_STATUS recover_terminal(const wchar_t* dir,const INVENTORY& v,cons
  if(!CloseHandle(h))ok=false;
  if(!ok)return INTENT_STATUS::uncertain;
  TERMINAL t{};if(!terminal_decode(intent,wire,t))return INTENT_STATUS::conflict;
- if(t.receipt.state==TRANSFER::COMPLETE&&!observe_original(output,cap,t.original))return INTENT_STATUS::conflict;
+ TERMINAL_ORIGINAL_GUARD original_guard;
+ if(t.receipt.state==TRANSFER::COMPLETE&&!original_guard.hold(output,cap,t.original))return INTENT_STATUS::conflict;
  out=t;return INTENT_STATUS::observed;
 }
 inline INTENT_STATUS publish_terminal(const wchar_t* dir,const INVENTORY& v,const REQUEST& r,const wchar_t* item,const wchar_t* output,U64 cap,const TERMINAL& t,CAPTURE_MODE mode=CAPTURE_MODE::BMP) noexcept {
  INTENT_WIRE intent{};TERMINAL_WIRE w{};wchar_t name[ID_CAP]{};
  if(!make_intent(v,r,item,output,cap,intent,mode)||!terminal_name(dir,r.acquisition,name)||!terminal_encode(intent,t,w))return INTENT_STATUS::invalid;
  if(observe_intent(dir,v,r,item,output,cap,mode)!=INTENT_STATUS::observed)return INTENT_STATUS::uncertain;
- if(t.receipt.state==TRANSFER::COMPLETE&&!observe_original(output,cap,t.original))return INTENT_STATUS::conflict;
+ TERMINAL_ORIGINAL_GUARD original_guard;
+ if(t.receipt.state==TRANSFER::COMPLETE&&!original_guard.hold(output,cap,t.original))return INTENT_STATUS::conflict;
  HANDLE h=CreateFileW(name,GENERIC_WRITE,0,nullptr,CREATE_NEW,FILE_ATTRIBUTE_NORMAL|FILE_FLAG_WRITE_THROUGH|FILE_FLAG_OPEN_REPARSE_POINT,nullptr);
  if(h==INVALID_HANDLE_VALUE){DWORD e=GetLastError();return e==ERROR_FILE_EXISTS||e==ERROR_ALREADY_EXISTS?INTENT_STATUS::conflict:INTENT_STATUS::uncertain;}
  DWORD n=0;bool ok=intent_plain(h)&&WriteFile(h,w.bytes,TERMINAL_BODY,&n,nullptr)&&n==TERMINAL_BODY&&FlushFileBuffers(h);
