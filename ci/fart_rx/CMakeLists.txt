@@ -196,3 +196,9 @@ add_executable(anena_test ../../tests/PRINTEXAS_ANENA_test.cpp)
 set_target_properties(anena_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
 target_compile_options(anena_test PRIVATE /W4 /permissive-)
 add_test(NAME ANENA_symbolic_fastpi_hypernion COMMAND anena_test)
+
+# Independent mathematical pi review; no flight or release authority.
+add_executable(anena_pi_test ../../tests/PRINTEXAS_ANENA_PI_test.cpp)
+set_target_properties(anena_pi_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(anena_pi_test PRIVATE /W4 /permissive-)
+add_test(NAME ANENA_pi_independent_enclosures COMMAND anena_pi_test)
