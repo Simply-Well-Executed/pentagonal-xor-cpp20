@@ -263,3 +263,9 @@ add_executable(milletstoned_cats_cradle_r02 CATS_CRADLE_R02.cpp)
 target_compile_features(milletstoned_cats_cradle_r02 PRIVATE cxx_std_20)
 target_compile_options(milletstoned_cats_cradle_r02 PRIVATE /W4 /permissive- /O2)
 add_test(NAME milletstoned_cats_cradle_r02 COMMAND milletstoned_cats_cradle_r02)
+
+# CRADLE R03 supplemental logical temporal and canonical page witness.
+add_executable(milletstoned_cats_cradle_r03 CATS_CRADLE_R03.cpp)
+target_compile_features(milletstoned_cats_cradle_r03 PRIVATE cxx_std_20)
+target_compile_options(milletstoned_cats_cradle_r03 PRIVATE /W4 /permissive- /O2)
+add_test(NAME milletstoned_cats_cradle_r03 COMMAND milletstoned_cats_cradle_r03)
