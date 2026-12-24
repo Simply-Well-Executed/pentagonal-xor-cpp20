@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head><title>CRADLE R02 integer witness</title>
+<meta http-equiv="Content-Type" content="application/xhtml+xml; charset=UTF-8" />
+<style type="text/css">
+body { font-family: sans-serif; margin: 2em; max-width: 50em; }
+pre { white-space: pre-wrap; border: 1px solid #777; padding: 1em; }
+input { width: 6em; } button { margin: .3em; }
+</style>
+<script type="text/javascript">
+//<![CDATA[
+// SPDX-License-Identifier: 0BSD
+// Offline presentation only. Independent integer witness, not a native receipt.
+var c=0,a=0;
+function by(id){return document.getElementById(id);}
+function read(id,lo,hi){
+ var s=by(id).value;
+ if(!/^-?[0-9]+$/.test(s))return null;
+ var n=Number(s);
+ return n>=lo && n<=hi && Math.floor(n)===n?n:null;
+}
+function orient(n){return ((n%360000)+360000)%360000;}
+function show(){
+ var b=read("bpm",1,120), k=read("correction",-1,1),
+ n=read("nub",0,100), f=read("fold",0,100), z=read("zcline",-360,360),
+ h=read("horizon",-12,12);
+ if(b===null||k===null||n===null||f===null||z===null||h===null){
+  by("output").textContent="Invalid controls; phase unchanged.";return;
+ }
+ by("output").textContent="CROCODILE="+c+" mdeg; orientation="+orient(c)+
+ "\nALIGATOR="+a+" mdeg; orientation="+orient(a)+
+ "\nRadius fraction="+(100-n)+"/100; fold="+f+
+ "\nZCLINE="+z+"; horizon="+h+
+ "\nPassage="+(z<=180?(z+540)+"/720":z+"/180")+
+ "\nARGON="+(z===-200||z===200?"high_reference":"unknown");
+}
+function step(direction){
+ var b=read("bpm",1,120),k=read("correction",-1,1),m=read("ms",0,1000);
+ if(b===null||k===null||m===null||read("nub",0,100)===null||
+ read("fold",0,100)===null||read("zcline",-360,360)===null||
+ read("horizon",-12,12)===null){by("output").textContent="Invalid controls; phase unchanged.";return;}
+ // Alternative derivation: directly integrate per-clock rate.
+ var nc=c+direction*m*b*(6+4*k),na=a+direction*m*b*12;
+ if(Math.abs(nc)>1000000000||Math.abs(na)>1000000000){
+  by("output").textContent="Rejected phase boundary; phase unchanged.";return;
+ }
+ c=nc;a=na;show();
+}
+function reset(){c=0;a=0;by("bpm").value="60";by("correction").value="1";
+ by("ms").value="1000";by("nub").value="0";by("fold").value="0";
+ by("zcline").value="180";by("horizon").value="0";show();}
+//]]>
+</script></head>
+<body onload="reset()">
+<h1>CRADLE R02 cross-witness candidate</h1>
+<p>Local browser only. No structural, clinical or native qualification claim.</p>
+<div>
+<p><label for="bpm">Base BPM</label> <input id="bpm" type="text" value="60" />
+<label for="correction">Correction (-1, 0, 1)</label> <input id="correction" type="text" value="1" />
+<label for="ms">Tick milliseconds</label> <input id="ms" type="text" value="1000" /></p>
+<p><label for="nub">Nub percent</label> <input id="nub" type="text" value="0" />
+<label for="fold">Fold percent</label> <input id="fold" type="text" value="0" />
+<label for="zcline">Signed ZCLINE</label> <input id="zcline" type="text" value="180" />
+<label for="horizon">Horizon</label> <input id="horizon" type="text" value="0" /></p>
+<p><button type="button" onclick="step(1)">Forward</button>
+<button type="button" onclick="step(-1)">Backward</button>
+<button type="button" onclick="show()">Inspect</button>
+<button type="button" onclick="reset()">Reset</button></p>
+</div>
+<pre id="output">Enable local scripting to display candidate witness.</pre>
+<h2>Expected vectors (analytical, not executed)</h2>
+<p>Reset, forward: 600000 / 720000 mdeg. Backward: 0 / 0.
+Reset, forward, set correction 0 and nub/fold 100, forward:
+960000 / 1440000. Changing geometry or correction alone must not alter accumulated phase.
+Keep the R01 eye visual separately. No external assets or network calls in script.</p>
+</body></html>
