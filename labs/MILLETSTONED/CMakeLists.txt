@@ -301,3 +301,9 @@ add_executable(milletstoned_cats_cradle_r07_export CATS_CRADLE_R07_EXPORT.cpp)
 target_compile_features(milletstoned_cats_cradle_r07_export PRIVATE cxx_std_20)
 target_compile_options(milletstoned_cats_cradle_r07_export PRIVATE /W4 /permissive- /O2)
 target_link_libraries(milletstoned_cats_cradle_r07_export PRIVATE kernel32)
+
+# CRADLE R10 supplemental public research metadata regression.
+add_executable(milletstoned_cradle_public_research_r10 CRADLE_PUBLIC_RESEARCH_R10.cpp)
+target_compile_features(milletstoned_cradle_public_research_r10 PRIVATE cxx_std_20)
+target_compile_options(milletstoned_cradle_public_research_r10 PRIVATE /W4 /permissive- /O2)
+add_test(NAME milletstoned_cradle_public_research_r10 COMMAND milletstoned_cradle_public_research_r10)
