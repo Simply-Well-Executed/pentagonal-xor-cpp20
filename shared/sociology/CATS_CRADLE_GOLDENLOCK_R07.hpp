@@ -16,10 +16,10 @@ constexpr bool valid(const C::State& s) noexcept {
  return C::valid(s)&&G::glonass(s).percent==GLONASS_PEG;
 }
 constexpr bool admit(const H::PAGE& p,C::State& out) noexcept {
- C::State s{};if(!C::unpack(p,s)||!valid(s))return false;out=s;return true;
+ C::State s{};if(!C::unpack(p,s)||!CRADLE_R07::valid(s))return false;out=s;return true;
 }
 constexpr bool pack(const C::State& s,H::PAGE& out) noexcept {
- return valid(s)&&C::pack(s,out);
+ return CRADLE_R07::valid(s)&&C::pack(s,out);
 }
 constexpr bool reset(C::State& out) noexcept {
  C::State s{};if(!G::set_glonass(s,{GLONASS_PEG}))return false;out=s;return true;
@@ -30,26 +30,26 @@ constexpr bool project(const H::PAGE& source,H::PAGE& candidate) noexcept {
  return G::glonass_page(source,{GLONASS_PEG},candidate);
 }
 constexpr bool set_glonass(C::State& s,G::GLONASS g) noexcept {
- return valid(s)&&g.percent==GLONASS_PEG;
+ return CRADLE_R07::valid(s)&&g.percent==GLONASS_PEG;
 }
 constexpr C::R::Rational radius() noexcept {return {32,100};}
 constexpr bool tick(const C::State& s,int ms,C::State& out) noexcept {
- if(!valid(s))return false;
- const auto n=C::tick(s,ms);if(!n.valid||!valid(n.state))return false;
+ if(!CRADLE_R07::valid(s))return false;
+ const auto n=C::tick(s,ms);if(!n.valid||!CRADLE_R07::valid(n.state))return false;
  out=n.state;return true;
 }
 constexpr T::Status advance(const C::State& s,const T::X::RECORD& a,
  const T::X::RECORD& b,C::State& out) noexcept {
- if(!valid(s))return T::Status::rejected;
+ if(!CRADLE_R07::valid(s))return T::Status::rejected;
  C::State candidate{};const auto status=T::advance(s,a,b,candidate);
  if(status!=T::Status::exact)return status;
- if(!valid(candidate))return T::Status::rejected;
+ if(!CRADLE_R07::valid(candidate))return T::Status::rejected;
  out=candidate;return T::Status::exact;
 }
 constexpr bool tinystar(H::PAGE& out) noexcept {
  C::State s{},n{};if(!reset(s))return false;
  s.rhythm.base_bpm=120;s.rhythm.correction=1;s.fold=100;
- return tick(s,1000,n)&&pack(n,out);
+ return tick(s,1000,n)&&CRADLE_R07::pack(n,out);
 }
 constexpr bool airspeeddragon(const H::PAGE& p,G::A::PageMirror& out) noexcept {
  C::State s{};return admit(p,s)&&G::airspeeddragon(p,out);
