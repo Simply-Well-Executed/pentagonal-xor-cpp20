@@ -35,7 +35,7 @@ constexpr bool valid(Datum d) noexcept {
 }
 enum Reason:unsigned { OUTSIDE_WINDOW=1u, MISSING=2u, DISPUTED=4u,
  NOT_COMPARABLE=8u, INDEPENDENT_REVIEW_MISSING=16u, INVALID_METADATA=32u };
-struct Flag final {unsigned reasons;Assessment time;};
+struct Flag final {unsigned reasons;Assessment time;Datum subject;};
 constexpr Flag annotate(Datum d,R::Value v,bool independent_review) noexcept {
  const auto time=assess(d.dates);unsigned reasons=0;
  if(!valid(d)||!R::valid(v))reasons|=INVALID_METADATA;
@@ -44,7 +44,7 @@ constexpr Flag annotate(Datum d,R::Value v,bool independent_review) noexcept {
  if(v.status==R::Finding::DISPUTED)reasons|=DISPUTED;
  if(v.status==R::Finding::NOT_COMPARABLE)reasons|=NOT_COMPARABLE;
  if(!independent_review)reasons|=INDEPENDENT_REVIEW_MISSING;
- return {reasons,time};
+ return {reasons,time,d};
 }
 constexpr bool yellow(Flag f) noexcept {return f.reasons!=0||f.time.yellow;}
 // A dated source match is not evidence of independent named verification.
