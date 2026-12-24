@@ -34,9 +34,9 @@ function integrity(){
  TT.concat([guard.triple]).sort().join(",")==="XYZ,XZY,YXZ,YZX,ZXY,ZYX";
 }
 function project(p){
- if(mode==="2D")return [320+68*p[0],240-68*p[2],p[1]];
+ if(mode==="2D")return [320+65*p[0],225-65*p[2],p[1]];
  var a=yaw*Math.PI/180,c=Math.cos(a),s=Math.sin(a),h=c*p[0]-s*p[1],d=s*p[0]+c*p[1];
- return [320+68*h,220+34*d-58.889727*p[2],.8660254*d+.5*p[2]];
+ return [320+45*h,210+22.5*d-38.971143*p[2],.8660254*d+.5*p[2]];
 }
 function line(s,a,b,color,width,opacity){
  var p=project(a),q=project(b);
@@ -58,9 +58,9 @@ function tree(s,x,y){
  var h=[.25,.55,.9,1.3,1.75][stage],r=[.17,.28,.42,.56,.7][stage];
  line(s,[x,y,0],[x,y,h],"#795b49",5,1);
  var p=project([x,y,h]);
- add(s,"circle",{cx:p[0],cy:p[1],r:r*43,fill:"#40865d"});
- if(stage>=2){add(s,"circle",{cx:p[0]-r*23,cy:p[1]-r*12,r:r*27,fill:"#6bb17d"});
- add(s,"circle",{cx:p[0]+r*20,cy:p[1]+r*7,r:r*25,fill:"#31724f"});}
+ add(s,"circle",{cx:p[0],cy:p[1],r:r*(mode==="2D"?43:30),fill:"#40865d"});
+ if(stage>=2){add(s,"circle",{cx:p[0]-r*(mode==="2D"?23:16),cy:p[1]-r*(mode==="2D"?12:8),r:r*(mode==="2D"?27:19),fill:"#6bb17d"});
+ add(s,"circle",{cx:p[0]+r*(mode==="2D"?20:14),cy:p[1]+r*(mode==="2D"?7:5),r:r*(mode==="2D"?25:17),fill:"#31724f"});}
 }
 function flower(s,x,y,i){
  line(s,[x,y,0],[x,y,.14],"#32704c",1.4,1);
@@ -74,7 +74,7 @@ function draw(){
  if(sky)add(s,"path",{id:"star",d:"M320 22 L327 39 L346 39 L331 51 L337 69 L320 58 L303 69 L309 51 L294 39 L313 39Z",fill:"#d3a237",stroke:"#fff4ba","stroke-width":2});
  if(mode==="2D")add(s,"path",{d:"M0 250 Q160 216 320 250 T640 250 V430 H0Z",fill:"#83b894"});
  else polygon(s,[[-3,-3,0],[3,-3,0],[3,3,0],[-3,3,0]],"#83b894","#637e71");
- if(grid)for(var a=0;a<3;a++)plane(s,a);
+ if(grid)for(var a=0;a<3;a++){var g=add(s,"g",{id:"grid"+a});plane(g,a);}
  // Same canonical garden points in both modes. Stable painter sort; trees are
  // projected billboard illustrations, not solid meshes.
  var plants=[{x:-2,y:.4,i:-1},{x:0,y:0,i:-1},{x:2,y:.65,i:-1},{x:-1.8,y:-1.6,i:-1},{x:1.4,y:-1.7,i:-1}];
@@ -108,6 +108,7 @@ function check(){
    var flag=by("hazardFlag");
    if(!flag||flag.getAttribute("fill")!=="#f2cd38"||!by("sun")||!!by("star")!==sky||
       caption!==by("hazardCaption").textContent||!integrity())throw new Error("view");
+   for(var axis=0;axis<3;axis++){var g=by("grid"+axis);if(!!g!==grid||(g&&g.childNodes.length!==2*(N+1)))throw new Error("grid");}
    count++;
   }
   by("checkStatus").textContent="Local self-check "+count+"/40; independent review pending.";
