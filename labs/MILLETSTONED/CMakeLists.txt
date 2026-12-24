@@ -379,3 +379,9 @@ add_executable(milletstoned_cradle_crown_fold_r24 CRADLE_CROWN_FOLD_R24.cpp)
 target_compile_features(milletstoned_cradle_crown_fold_r24 PRIVATE cxx_std_20)
 target_compile_options(milletstoned_cradle_crown_fold_r24 PRIVATE /W4 /permissive- /O2)
 add_test(NAME milletstoned_cradle_crown_fold_r24 COMMAND milletstoned_cradle_crown_fold_r24)
+
+# CRADLE R25 unified COREAO and bounded logical operation fixture.
+add_executable(milletstoned_cradle_coreao_r25 CRADLE_COREAO_R25.cpp)
+target_compile_features(milletstoned_cradle_coreao_r25 PRIVATE cxx_std_20)
+target_compile_options(milletstoned_cradle_coreao_r25 PRIVATE /W4 /permissive- /O2)
+add_test(NAME milletstoned_cradle_coreao_r25 COMMAND milletstoned_cradle_coreao_r25)
