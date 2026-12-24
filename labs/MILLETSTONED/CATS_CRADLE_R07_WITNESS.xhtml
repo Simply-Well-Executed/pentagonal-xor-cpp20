@@ -14,7 +14,7 @@ var names=["X","Y","Z","ZCLINE","Q","Y9","muscle","convergence","upper","lower",
 var lo=[-100,-100,-3600,-360,-360,0,-25,0,0,0,20,18,-1000000000,-1000000000,1,-1,-12,0,0,0,0,0];
 var hi=[100,100,3600,360,360,100,995382,100,100,100,80,120,1000000000,1000000000,120,1,12,100,100,100,100,100];
 var defaults=[0,0,0,180,-15,90,100,0,0,0,40,60,0,0,60,1,0,0,0,0,68,0];
-function active(v){return valid(v)&&v[20]===68;}
+function active(v){return v!==null&&valid(v)&&v[20]===68;}
 var ns="http://www.w3.org/2000/svg",xh="http://www.w3.org/1999/xhtml";
 function by(id){return document.getElementById(id);}
 function status(s){by("status").textContent=s;}
