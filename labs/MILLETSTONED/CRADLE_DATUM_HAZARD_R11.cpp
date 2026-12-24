@@ -35,6 +35,7 @@ int main(){
  auto bad=within;bad.revision=0;
  if(!(H::annotate(bad,known,true).reasons&H::INVALID_METADATA))return 13;
  if(!(H::annotate(within,{F::REPORTED,1,0},true).reasons&H::INVALID_METADATA))return 14;
+ if(q.subject.source!=d.source||q.subject.revision!=d.revision||q.subject.id!=d.id||q.subject.dates.first!=d.dates.first||q.subject.dates.last!=d.dates.last||q.subject.dates.target!=d.dates.target)return 17;
  if(d.source!=1||d.revision!=2||d.id!=3||d.dates.target!=20261216||
  known.numerator!=1||known.denominator!=1)return 15;
  if(R::compare_aggregate(R::prior,19461211,R::dataset_end)!=R::SourceMatch::OUTSIDE_COVERAGE||
