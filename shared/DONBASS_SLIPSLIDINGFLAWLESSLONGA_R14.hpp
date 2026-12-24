@@ -45,7 +45,7 @@ constexpr bool pack_nat(const NAT& n,S::u32 tag,S::Register& out) noexcept {
 constexpr bool seal(const Q& q,SLIPSLIDINGFLAWLESSLONGA& out) noexcept {
  if(!R::accounting(q))return false;
  SLIPSLIDINGFLAWLESSLONGA b{};b.exact=q;
- if(!pack_nat(q.numerator,1,b.numerator)||!pack_nat(q.denominator,2,b.denominator))return false;
+ if(!pack_nat(q.numerator,q.negative?3u:1u,b.numerator)||!pack_nat(q.denominator,2,b.denominator))return false;
  out=b;return true;
 }
 constexpr bool consistent(const SLIPSLIDINGFLAWLESSLONGA& b) noexcept {
