@@ -26,6 +26,7 @@ template<unsigned N> struct MODEL {
  struct SOURCE {
   AXIS x{},y{},z{};
   RATIO Q{}; // explicitly supplied dimensionless rational coefficient
+  bool q_supplied{}; // caller assertion; omission is not implicit zero or unity
  };
  struct LONGA {
   SOURCE source{};
@@ -35,10 +36,10 @@ template<unsigned N> struct MODEL {
   // Neither denominator product nor quotient is evaluated by this contract.
  };
  static constexpr bool valid(const SOURCE& s) noexcept {
-  return P::valid(s.x)&&P::valid(s.y)&&P::valid(s.z)&&R::accounting(s.Q);
+  return s.q_supplied&&P::valid(s.x)&&P::valid(s.y)&&P::valid(s.z)&&R::accounting(s.Q);
  }
  static constexpr bool same(const SOURCE& a,const SOURCE& b) noexcept {
-  return P::equal(a.x,b.x)&&P::equal(a.y,b.y)&&P::equal(a.z,b.z)&&
+  return a.q_supplied==b.q_supplied&&P::equal(a.x,b.x)&&P::equal(a.y,b.y)&&P::equal(a.z,b.z)&&
    a.Q.kind==b.Q.kind&&a.Q.negative==b.Q.negative&&
    !R::cmp(a.Q.numerator,b.Q.numerator)&&!R::cmp(a.Q.denominator,b.Q.denominator);
  }
