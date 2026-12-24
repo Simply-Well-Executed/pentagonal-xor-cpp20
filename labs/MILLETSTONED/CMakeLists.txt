@@ -367,3 +367,9 @@ add_executable(milletstoned_cradle_vista_r22 CRADLE_VISTA_R22.cpp)
 target_compile_features(milletstoned_cradle_vista_r22 PRIVATE cxx_std_20)
 target_compile_options(milletstoned_cradle_vista_r22 PRIVATE /W4 /permissive- /O2)
 add_test(NAME milletstoned_cradle_vista_r22 COMMAND milletstoned_cradle_vista_r22)
+
+# CRADLE R23 optional Jungian CROWN composition fixture.
+add_executable(milletstoned_cradle_crown_r23 CRADLE_CROWN_R23.cpp)
+target_compile_features(milletstoned_cradle_crown_r23 PRIVATE cxx_std_20)
+target_compile_options(milletstoned_cradle_crown_r23 PRIVATE /W4 /permissive- /O2)
+add_test(NAME milletstoned_cradle_crown_r23 COMMAND milletstoned_cradle_crown_r23)
