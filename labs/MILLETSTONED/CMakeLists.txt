@@ -257,3 +257,9 @@ add_executable(milletstoned_cats_cradle_r01 CATS_CRADLE_R01.cpp)
 target_compile_features(milletstoned_cats_cradle_r01 PRIVATE cxx_std_20)
 target_compile_options(milletstoned_cats_cradle_r01 PRIVATE /W4 /permissive- /O2)
 add_test(NAME milletstoned_cats_cradle_r01 COMMAND milletstoned_cats_cradle_r01)
+
+# CRADLE R02 supplemental reversible phase and HAODA regression.
+add_executable(milletstoned_cats_cradle_r02 CATS_CRADLE_R02.cpp)
+target_compile_features(milletstoned_cats_cradle_r02 PRIVATE cxx_std_20)
+target_compile_options(milletstoned_cats_cradle_r02 PRIVATE /W4 /permissive- /O2)
+add_test(NAME milletstoned_cats_cradle_r02 COMMAND milletstoned_cats_cradle_r02)
