@@ -215,10 +215,9 @@ function draw(){
  if(!frame)tile(s,0,0,W,H,0,"#c6ceba","#637e71");
  landscape(s);
  if(grid)for(var a=0;a<3;a++){var g=add(s,"g",{id:"grid"+a});plane(g,a);}
- // Same canonical garden points in both modes. Stable painter sort; trees are
- // projected billboard illustrations, not solid meshes.
+ // Same canonical garden points in both modes; 3D uses opaque meshes.
  var cells=[],plants=[];
- for(var i=0;i<parcels.length;i++)cells.push([parcels[i].x+4,parcels[i].y+4]);
+ for(var i=0;i<parcels.length;i++)cells.push([parcels[i].x+(parcels[i].k===0?4:0),parcels[i].y+4]);
  for(var i=2;i<60;i+=5){cells.push([i,1]);cells.push([i,41]);}
  for(var i=0;i<cells.length;i++){var q=cells[i];if(garden(q[0],q[1])){var a=ground(q[0]+.5,q[1]+.5,0);plants.push({x:a[0],y:a[1],i:-1});}}
  for(var i=0;i<2*stage;i++){var a=ground(3+i*7+.5,15.5,0);plants.push({x:a[0],y:a[1],i:i});}
@@ -249,13 +248,13 @@ function toggleGrid(){grid=!grid;draw();}
 function turn(d){yaw=(yaw+d+360)%360;draw();}
 function selectRoute(){route=by("route").selectedIndex;draw();}
 function check(){
- var saved=[stage,mode,sky,grid,yaw,route],count=0;
+ var saved=[stage,mode,sky,grid,yaw,route,phase],count=0;
  var caption=by("hazardCaption").textContent;
  try{
   if(!integrity()||!zoned()||!depthFixture())throw new Error("schema/depth");
   var save=T[0];try{T[0]="YX";if(integrity())throw new Error("guard");}finally{T[0]=save;}
-  for(var angle=0;angle<4;angle++)for(var a=0;a<5;a++)for(var b=0;b<2;b++)for(var c=0;c<2;c++)for(var d=0;d<2;d++){
-   yaw=angle*90;
+  for(var build=0;build<=4;build++)for(var angle=0;angle<4;angle++)for(var a=0;a<5;a++)for(var b=0;b<2;b++)for(var c=0;c<2;c++)for(var d=0;d<2;d++){
+   phase=build;yaw=angle*90;
    stage=a;mode=b?"3D":"2D";sky=!!c;grid=!!d;draw();
    var flag=by("hazardFlag");
    if(!flag||flag.getAttribute("fill")!=="#f2cd38"||!by("sun")||!!by("star")!==sky||
@@ -263,11 +262,13 @@ function check(){
    for(var axis=0;axis<3;axis++){var g=by("grid"+axis);if(!!g!==grid||gridSegments[axis]!== (grid?2*(N+1):0)||(g&&mode==="2D"&&g.childNodes.length!==2*(N+1)))throw new Error("grid");}
    if(!zoned()||by("gardenDeadzone").childNodes.length!==1024||!by("publicAccess")||by("publicAccess").childNodes.length!==1616||!by("zonedObjects"))throw new Error("zoning");
    if(!!by("depthLayer")!==(mode==="3D"))throw new Error("depth layer");
+   var actual=by("zonedObjects").childNodes,buildings=0;for(var j=0;j<actual.length;j++)if(actual[j].getAttribute("data-district"))buildings++;
+   if(buildings!==[0,16,20,24,27][phase])throw new Error("construction");
    count++;
   }
-  by("checkStatus").textContent="Local self-check "+count+"/160; independent review pending.";
- }catch(e){by("checkStatus").textContent="Local check stopped at "+count+"/160.";}
- finally{stage=saved[0];mode=saved[1];sky=saved[2];grid=saved[3];yaw=saved[4];route=saved[5];draw();}
+  by("checkStatus").textContent="Local self-check "+count+"/800; independent review pending.";
+ }catch(e){by("checkStatus").textContent="Local check stopped at "+count+"/800.";}
+ finally{stage=saved[0];mode=saved[1];sky=saved[2];grid=saved[3];yaw=saved[4];route=saved[5];phase=saved[6];draw();}
 }
 //]]>
 </script></head>
@@ -275,7 +276,7 @@ function check(){
 <h1>Aereath town: SLING engine2d3d</h1>
 <p>WHAT IS THE GOOD LIFE? One canonical decorative town, two views. Twelve residential parcels, 24 residential building footprints and three civic buildings. Planned land use stays fixed while construction phases reveal architecture. Gardens, parks, sidewalks, roads and civic plaza remain distinct. These are illustrative game design choices, not California zoning limits. X-GRID = FLATS; Y-GRID = HOUSES; Z-GRID = MANSIONS. Gardens are non-buildable deadzones, not dead plants. Neighboring building cells darken adjacent garden cells as a stylized ambient occlusion effect. 2D is a ground plan; 3D uses bounded orthographic per-pixel depth testing (Z-CLIP) with opaque triangle meshes, near/far depth rejection and a single raster layer. Trees no longer use billboard trunks in 3D. T and TT preserve ordered coordinate labels; route selection is a display witness, not an inferred transformation. All three grids use the same 12 by 12 generator; in the flat view the edge-on faces collapse by projection. Sun and star remain sky ornaments.</p>
 <div id="scene"></div>
-<p><button type="button" onclick="grow()">Grow plants</button><button type="button" onclick="toggleMode()">2D / 3D</button><button type="button" onclick="toggleSky()">Star</button><button type="button" onclick="toggleGrid()">XYZ grids</button><button type="button" onclick="turn(-15)">Turn left</button><button type="button" onclick="turn(15)">Turn right</button><button type="button" onclick="reset()">Completed town</button><button type="button" onclick="clearConstruction()">Start with land</button><button type="button" onclick="buildNext()">Build next district</button><button type="button" onclick="check()">Check 160 views</button></p>
+<p><button type="button" onclick="grow()">Grow plants</button><button type="button" onclick="toggleMode()">2D / 3D</button><button type="button" onclick="toggleSky()">Star</button><button type="button" onclick="toggleGrid()">XYZ grids</button><button type="button" onclick="turn(-15)">Turn left</button><button type="button" onclick="turn(15)">Turn right</button><button type="button" onclick="reset()">Completed town</button><button type="button" onclick="clearConstruction()">Start with land</button><button type="button" onclick="buildNext()">Build next district</button><button type="button" onclick="check()">Check 800 views</button></p>
 <p><label for="route">Ordered witness</label><select id="route" onchange="selectRoute()"><option>T1 XY</option><option>T2 YX</option><option>T3 ZY</option><option>T4 ZX</option><option>T5 XZ</option><option>TT1 XYZ</option><option>TT2 YXZ</option><option>TT3 ZXY</option><option>TT4 YZX</option><option>TT5 ZYX</option></select></p>
 <p id="guard">CALCI Y/XZ: awaiting check.</p><p id="status">Awaiting script.</p><p id="checkStatus">Local self-check not run.</p>
 <p id="hazardCaption"><strong>HAZARD &#x2691; YELLOW</strong>: consolidated UN dataset ends 2026-09-17; target 2026-12-16; 90 calendar days outside coverage. Independent named review remains outstanding. This annotation neither predicts an outcome nor changes a datum or garden state.</p>
