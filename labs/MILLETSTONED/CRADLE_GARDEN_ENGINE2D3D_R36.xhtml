@@ -71,9 +71,9 @@ function meshBox(s,x,y,z,w,d,h,col){
  var faces=[[0,1,2,3],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]];
  for(var i=0;i<faces.length;i++)polygon(s,faces[i].map(function(k){return p[k];}),col);
 }
-function crownMesh(s,x,y,z,r){
+function crownMesh(s,x,y,z,r,flowerColor){
  var p=[[x+r,y,z],[x,y+r,z],[x-r,y,z],[x,y-r,z]],top=[x,y,z+r],bottom=[x,y,z-r];
- for(var i=0;i<4;i++){var j=(i+1)%4;polygon(s,[p[i],p[j],top],i%2?"#40865d":"#6bb17d");polygon(s,[p[i],p[j],bottom],"#31724f");}
+ for(var i=0;i<4;i++){var j=(i+1)%4;polygon(s,[p[i],p[j],top],flowerColor||(i%2?"#40865d":"#6bb17d"));polygon(s,[p[i],p[j],bottom],flowerColor||"#31724f");}
 }
 function publishFrame(s,f){
  var c=document.createElementNS("http://www.w3.org/1999/xhtml","canvas");c.width=f.w;c.height=f.h;
@@ -192,7 +192,7 @@ function tree(s,x,y){
  add(s,"circle",{cx:p[0]+r*(mode==="2D"?20:14),cy:p[1]+r*(mode==="2D"?7:5),r:r*(mode==="2D"?25:17),fill:"#31724f"});}
 }
 function flower(s,x,y,i){
- if(frame){meshBox(s,x-.008,y-.008,0,.016,.016,.14,"#32704c");crownMesh(s,x,y,.14,.055);return;}
+ if(frame){meshBox(s,x-.008,y-.008,0,.016,.016,.14,"#32704c");crownMesh(s,x,y,.14,.055,i%2?"#a86c99":"#f7df9b");return;}
  line(s,[x,y,0],[x,y,.14],"#32704c",1.4,1);
  var p=project([x,y,.14]);add(s,"circle",{cx:p[0],cy:p[1],r:4,fill:i%2?"#a86c99":"#f7df9b"});
 }
