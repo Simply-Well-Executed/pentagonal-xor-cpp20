@@ -319,3 +319,9 @@ add_executable(milletstoned_cradle_datum_custody_r12 CRADLE_DATUM_CUSTODY_R12.cp
 target_compile_features(milletstoned_cradle_datum_custody_r12 PRIVATE cxx_std_20)
 target_compile_options(milletstoned_cradle_datum_custody_r12 PRIVATE /W4 /permissive- /O2)
 add_test(NAME milletstoned_cradle_datum_custody_r12 COMMAND milletstoned_cradle_datum_custody_r12)
+
+# CRADLE R13 DONBASS Buf33 supplemental exact quartic fixture.
+add_executable(milletstoned_cradle_buf33_r13 CRADLE_BUF33_R13.cpp)
+target_compile_features(milletstoned_cradle_buf33_r13 PRIVATE cxx_std_20)
+target_compile_options(milletstoned_cradle_buf33_r13 PRIVATE /W4 /permissive- /O2)
+add_test(NAME milletstoned_cradle_buf33_r13 COMMAND milletstoned_cradle_buf33_r13)
