@@ -349,3 +349,9 @@ add_executable(milletstoned_cradle_sphere_r18 CRADLE_SPHERE_R18.cpp)
 target_compile_features(milletstoned_cradle_sphere_r18 PRIVATE cxx_std_20)
 target_compile_options(milletstoned_cradle_sphere_r18 PRIVATE /W4 /permissive- /O2)
 add_test(NAME milletstoned_cradle_sphere_r18 COMMAND milletstoned_cradle_sphere_r18)
+
+# CRADLE R19 logical Z-cline cable route and fixed anchor-role regression.
+add_executable(milletstoned_cradle_zcline_r19 CRADLE_ZCLINE_R19.cpp)
+target_compile_features(milletstoned_cradle_zcline_r19 PRIVATE cxx_std_20)
+target_compile_options(milletstoned_cradle_zcline_r19 PRIVATE /W4 /permissive- /O2)
+add_test(NAME milletstoned_cradle_zcline_r19 COMMAND milletstoned_cradle_zcline_r19)
