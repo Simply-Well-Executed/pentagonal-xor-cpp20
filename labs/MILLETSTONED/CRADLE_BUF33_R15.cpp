@@ -79,6 +79,25 @@ int main(){
  // Negative zero source invalid; caller result must survive intact.
  auto invalid=full;invalid.input[0]={};invalid.input[0].negative=true;
  if(E::construct(invalid,edge)||!E::audit(full,edge).complete())return 15;
+ // Direct coordinate (not just numerator) 3^64: both source operands equal.
+ if(!same_axis<4>(src,3,64))return 17;
+ for(unsigned i=0;i<3;++i)src.hypothetical[i]=src.input[i];
+ if(!A::construct(src,b)||!A::audit(src,b).complete())return 18;
+ const A::NAT direct5{{0xcf626060u,0x6202ac86u,0x6a49c4d0u,0xe1f4372u,0xd4e81347u,0x7afee171u,0xc36c6df2u,0xeac37930u,0x130c2c7au,0x8a660745u,0x4320ce24u,0xeb8c59b9u,0xfebe3dc5u,0xe8de169fu,0xd8e552cfu,0x6ae499ebu,0x3u}};
+ if(R::cmp(direct5,b.Pwhole5.exact.numerator)||
+    b.Pwhole5.numerator.block[1].limb[0]!=3u)return 19;
+ // Original R13 source fixture and signed fifth-power reversal.
+ A::Vec9a original{};
+ const R::U first[3]={5,3,4},second[3]={4,2,3};
+ for(unsigned i=0;i<3;++i){
+  if(!R::import(first[i],original.input[i].magnitude)||
+     !R::import(second[i],original.hypothetical[i].magnitude))return 20;
+ }
+ if(!A::construct(original,b)||!number(b.buffer.Pwhole4.exact.numerator,9587)||
+    !number(b.Pwhole5.exact.numerator,78981)||!A::audit(original,b).complete())return 21;
+ for(unsigned i=0;i<3;++i){original.input[i].negative=true;original.hypothetical[i].negative=true;}
+ if(!A::construct(original,b)||!b.Pwhole5.exact.negative||
+    !number(b.Pwhole5.exact.numerator,78981)||b.buffer.Pwhole4.exact.negative)return 22;
  if(!parity32()||C::NATIVE_QUALIFIED||C::FASTPI_DEFINED||!C::RELEASE_HOLD)return 16;
  return 0;
 }
