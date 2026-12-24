@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<!--
+Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+-->
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head><title>Aereath garden | SLING engine2d3d R37</title>
+<style type="text/css">
+body{font-family:sans-serif;margin:1em;max-width:54em;background:#f5f8f3;color:#223830}
+#scene{border:1px solid #637e71}button,select{margin:.25em;padding:.4em}
+#guard{font-weight:bold}label{margin:.3em}
+</style>
+<script type="text/javascript">
+//<![CDATA[
+// SPDX-License-Identifier: 0BSD
+// Offline decorative garden; no force, vehicle, dynamics or physical solver.
+var T=["XY","YX","ZY","ZX","XZ"],TT=["XYZ","YXZ","ZXY","YZX","ZYX"];
+var guard={pair:"YZ",triple:"XZY",label:"Y/XZ"};
+var stage=4,mode="3D",sky=true,grid=false,yaw=35,route=0,N=12;
+var ns="http://www.w3.org/2000/svg";
+function by(id){return document.getElementById(id);}
+function add(host,name,attrs){var n=document.createElementNS(ns,name);
+ for(var k in attrs)if(Object.prototype.hasOwnProperty.call(attrs,k))n.setAttribute(k,String(attrs[k]));
+ host.appendChild(n);return n;}
+function integrity(){
+ // Exact ordered schema check and full permutation partition. Not a signature.
+ if(T.join(",")!=="XY,YX,ZY,ZX,XZ"||TT.join(",")!=="XYZ,YXZ,ZXY,YZX,ZYX"||
+ guard.pair!=="YZ"||guard.triple!=="XZY"||guard.label!=="Y/XZ")return false;
+ return T.concat([guard.pair]).sort().join(",")==="XY,XZ,YX,YZ,ZX,ZY"&&
+ TT.concat([guard.triple]).sort().join(",")==="XYZ,XZY,YXZ,YZX,ZXY,ZYX";
+}
+function project(p){
+ if(mode==="2D")return [320+85*p[0],220-76*p[1],p[2]];
+ var a=yaw*Math.PI/180,c=Math.cos(a),s=Math.sin(a),h=c*p[0]-s*p[1],d=s*p[0]+c*p[1];
+ return [320+72*h,230+36*d-62.353829*p[2],.8660254*d+.5*p[2]];
+}
+// Z-CLIP: bounded orthographic software rasterizer. Larger camera depth
+// is nearer. Per-fragment clipping and depth comparison, not object sorting.
+var RW=640,RH=430,FAR=-5,NEAR=5,frame=null,gridSegments=[0,0,0];
+function surface(w,h){
+ var z=new Float64Array(w*h),rgb=new Uint32Array(w*h);
+ z.fill(-Infinity);return {w:w,h:h,z:z,rgb:rgb};
+}
+function ink(c){return parseInt(c.slice(1),16)+1;}
+function pixel(f,x,y,z,c){
+ if(x<0||y<0||x>=f.w||y>=f.h||!isFinite(z)||z<FAR||z>NEAR)return;
+ var i=y*f.w+x;
+ // Exact equal-depth tie is deterministic by encoded color, not draw order.
+ if(z>f.z[i]||(z===f.z[i]&&c>f.rgb[i])){f.z[i]=z;f.rgb[i]=c;}
+}
+function edge(a,b,x,y){return (b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0]);}
+function triangle(f,a,b,c,color){
+ var area=edge(a,b,c[0],c[1]);if(!isFinite(area)||Math.abs(area)<1e-12)return;
+ var xmin=Math.max(0,Math.floor(Math.min(a[0],b[0],c[0]))),xmax=Math.min(f.w-1,Math.ceil(Math.max(a[0],b[0],c[0])));
+ var ymin=Math.max(0,Math.floor(Math.min(a[1],b[1],c[1]))),ymax=Math.min(f.h-1,Math.ceil(Math.max(a[1],b[1],c[1])));
+ for(var y=ymin;y<=ymax;y++)for(var x=xmin;x<=xmax;x++){
+  var u=edge(b,c,x+.5,y+.5)/area,v=edge(c,a,x+.5,y+.5)/area,w=edge(a,b,x+.5,y+.5)/area;
+  if(u>=-1e-10&&v>=-1e-10&&w>=-1e-10)pixel(f,x,y,u*a[2]+v*b[2]+w*c[2],color);
+ }
+}
+function rasterLine(f,a,b,c){
+ var steps=Math.max(1,Math.ceil(Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]))));
+ for(var i=0;i<=steps;i++){var t=i/steps;pixel(f,Math.floor(a[0]+t*(b[0]-a[0])),Math.floor(a[1]+t*(b[1]-a[1])),a[2]+t*(b[2]-a[2]),c);}
+}
+function meshBox(s,x,y,z,w,d,h,col){
+ var p=[[x,y,z],[x+w,y,z],[x+w,y+d,z],[x,y+d,z],[x,y,z+h],[x+w,y,z+h],[x+w,y+d,z+h],[x,y+d,z+h]];
+ var faces=[[0,1,2,3],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]];
+ for(var i=0;i<faces.length;i++)polygon(s,faces[i].map(function(k){return p[k];}),col);
+}
+function crownMesh(s,x,y,z,r,flowerColor){
+ var p=[[x+r,y,z],[x,y+r,z],[x-r,y,z],[x,y-r,z]],top=[x,y,z+r],bottom=[x,y,z-r];
+ for(var i=0;i<4;i++){var j=(i+1)%4;polygon(s,[p[i],p[j],top],flowerColor||(i%2?"#40865d":"#6bb17d"));polygon(s,[p[i],p[j],bottom],flowerColor||"#31724f");}
+}
+function publishFrame(s,f){
+ var c=document.createElementNS("http://www.w3.org/1999/xhtml","canvas");c.width=f.w;c.height=f.h;
+ var ctx=c.getContext("2d");if(!ctx)throw new Error("canvas unavailable");
+ var im=ctx.createImageData(f.w,f.h);
+ for(var i=0;i<f.rgb.length;i++)if(f.rgb[i]){
+  var v=f.rgb[i]-1,j=i*4;im.data[j]=(v>>>16)&255;im.data[j+1]=(v>>>8)&255;im.data[j+2]=v&255;im.data[j+3]=255;
+ }
+ ctx.putImageData(im,0,0);
+ var img=add(s,"image",{id:"depthLayer",x:0,y:0,width:f.w,height:f.h});
+ img.setAttributeNS("http://www.w3.org/1999/xlink","xlink:href",c.toDataURL("image/png"));
+}
+function depthFixture(){
+ var a=[0,0,1],b=[6,0,1],c=[0,6,1],d=[0,0,-1],e=[6,0,-1],g=[0,6,-1];
+ var f=surface(8,8),r=surface(8,8);triangle(f,d,e,g,2);triangle(f,a,b,c,3);triangle(r,a,b,c,3);triangle(r,d,e,g,2);
+ for(var i=0;i<64;i++)if(f.rgb[i]!==r.rgb[i]||f.z[i]!==r.z[i])return false;
+ if(f.rgb[1+8]!==3||f.rgb[7+7*8]!==0)return false;
+ pixel(f,1,1,NEAR+1,5);pixel(f,1,1,FAR-1,5);if(f.rgb[9]!==3)return false;
+ var q=surface(8,8);triangle(q,[0,0,0],[6,0,12],[0,6,0],4);
+ if(q.rgb[1+8]!==4||q.rgb[3+8]!==0)return false;
+ // Crossing triangles: near on different sides, not sortable as whole objects.
+ var t=surface(8,8);triangle(t,[0,0,0],[6,0,0],[0,6,0],2);
+ triangle(t,[0,0,2],[6,0,-2],[0,6,2],3);
+ return t.rgb[1+8]===3&&t.rgb[4+8]===2;
+}
+function line(s,a,b,color,width,opacity){
+ var p=project(a),q=project(b);
+ if(frame){rasterLine(frame,p,q,ink(color));return;}
+ add(s,"line",{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:color,"stroke-width":width,opacity:opacity});
+}
+function polygon(s,ps,color,stroke){
+ if(frame){var p=ps.map(project);for(var i=1;i+1<p.length;i++)triangle(frame,p[0],p[i],p[i+1],ink(color));return;}
+ var pts=[];for(var i=0;i<ps.length;i++){var p=project(ps[i]);pts.push(p[0]+","+p[1]);}
+ add(s,"polygon",{points:pts.join(" "),fill:color,stroke:stroke||color});
+}
+function point(axis,u,v){var p=[0,0,0],a=(axis+1)%3,b=(axis+2)%3;
+ p[axis]=-3;p[a]=u;p[b]=v;return p;}
+function plane(s,axis){
+ var colors=["#b85d61","#40865d","#538dd5"];
+ for(var i=0;i<=N;i++){var t=-3+6*i/N,w=i%3===0?1.1:.5;
+ line(s,point(axis,t,-3),point(axis,t,3),colors[axis],w,.36);
+ line(s,point(axis,-3,t),point(axis,3,t),colors[axis],w,.36);gridSegments[axis]+=2;}
+}
+// R37 town: planned parcels remain invariant while building visibility advances.
+var districts=["X-GRID: FLATS","Y-GRID: HOUSES","Z-GRID: MANSIONS","CIVIC"];
+var W=60,H=44,phase=4,lots=[],parcels=[];
+for(var row=0;row<2;row++)for(var k=0;k<3;k++)for(var col=0;col<2;col++){
+ var x=20*k+2+8*col,y=row?28:6,id=parcels.length;
+ parcels.push({x:x,y:y,k:k});
+ function lot(dx,dy,w,d,h){lots.push({x:x+dx,y:y+dy,w:w,d:d,h:h,k:k,parcel:id});}
+ if(k===0){lot(1,1,2,2,.33);lot(5,1,2,2,.33);lot(1,5,2,2,.33);lot(5,5,2,2,.33);}
+ else if(k===1)lot(2,1,4,6,.48);
+ else lot(2,2,4,4,.65);
+}
+var civicNames=["LIBRARY","MARKET","COMMUNITY HALL"];
+for(var k=0;k<3;k++)lots.push({x:8+20*k,y:18,w:4,d:4,h:.48,k:3,parcel:-1,name:civicNames[k]});
+function owner(x,y){
+ for(var i=0;i<lots.length;i++){var b=lots[i];if(x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.d)return i;}
+ return -1;
+}
+function parcel(x,y){
+ for(var i=0;i<parcels.length;i++){var b=parcels[i];if(x>=b.x&&x<b.x+8&&y>=b.y&&y<b.y+8)return i;}
+ return -1;
+}
+function use(x,y){
+ if(x<0||x>=W||y<0||y>=H)return "outside";
+ if(owner(x,y)>=0)return "building";
+ if(parcel(x,y)>=0)return "garden";
+ if(y===3||y===4||y===24||y===25||y===38||y===39)return "street";
+ if(y===5||y===14||y===26||y===27||y===36||y===37||(y>=6&&y<14)||(y>=28&&y<36))return "walk";
+ if(y>=16&&y<24)return "plaza";
+ return "park";
+}
+function garden(x,y){var u=use(x,y);return u==="garden"||u==="park";}
+function zoned(){
+ var count={building:0,garden:0,street:0,walk:0,park:0,plaza:0},bc=Array(12).fill(0),pc=Array(12).fill(0);
+ if(districts.join("|")!=="X-GRID: FLATS|Y-GRID: HOUSES|Z-GRID: MANSIONS|CIVIC"||lots.length!==27||parcels.length!==12)return false;
+ for(var i=0;i<lots.length;i++){
+  var b=lots[i];if(b.x<0||b.y<0||b.x+b.w>W||b.y+b.d>H)return false;
+  if(b.k===3){if(b.parcel!==-1||b.y<16||b.y+b.d>24)return false;}
+  else {var a=parcels[b.parcel];if(!a||a.k!==b.k||b.x<a.x+1||b.x+b.w>a.x+7||b.y<a.y+1||b.y+b.d>a.y+7)return false;}
+  for(var j=0;j<i;j++){var a=lots[j];if(b.x<a.x+a.w&&a.x<b.x+b.w&&b.y<a.y+a.d&&a.y<b.y+b.d)return false;}
+ }
+ for(var x=0;x<W;x++)for(var y=0;y<H;y++){var u=use(x,y),k=parcel(x,y);count[u]++;if(k>=0){pc[k]++;if(u==="building")bc[k]++;}}
+ for(var i=0;i<12;i++)if(pc[i]!==64||bc[i]!== (parcels[i].k===1?24:16))return false;
+ return count.building===272&&count.garden===544&&count.street===360&&count.walk===552&&count.park===480&&count.plaza===432;
+}
+function ground(x,y,z){return [(x-30)/10,(y-22)/10,z];}
+function tile(s,x,y,w,d,z,fill,stroke){
+ polygon(s,[ground(x,y,z),ground(x+w,y,z),ground(x+w,y+d,z),ground(x,y+d,z)],fill,stroke);
+}
+function active(b){return b.k<phase;}
+function shaded(x,y){
+ return [[1,0],[-1,0],[0,1],[0,-1]].some(function(q){var i=owner(x+q[0],y+q[1]);return i>=0&&active(lots[i]);});
+}
+function landscape(s){
+ var g=add(s,"g",{id:"gardenDeadzone"}),p=add(s,"g",{id:"publicAccess"});
+ for(var x=0;x<W;x++)for(var y=0;y<H;y++){
+  var u=use(x,y);
+  var green=garden(x,y),c=add(green?g:p,"g",{"data-cell":x+","+y,"data-use":u});
+  var color=green?(shaded(x,y)?"#52765c":u==="park"?"#a3c9a0":"#83b894"):u==="street"?"#89979c":u==="plaza"?"#d6c3a0":u==="building"?"#b7b6a6":"#e5d7b9";
+  tile(c,x,y,1,1,0,color,color);
+ }
+}
+function building(s,b){
+ var x=b.x,y=b.y,w=b.w,d=b.d,h=b.h,col=["#b85d61","#beab85","#819bbd","#c5a66b"][b.k];
+ if(mode==="3D"){
+  polygon(s,[ground(x,y,0),ground(x+w,y,0),ground(x+w,y,h),ground(x,y,h)],"#a08c77");
+  polygon(s,[ground(x+w,y,0),ground(x+w,y+d,0),ground(x+w,y+d,h),ground(x+w,y,h)],"#75665c");
+  polygon(s,[ground(x,y+d,0),ground(x+w,y+d,0),ground(x+w,y+d,h),ground(x,y+d,h)],"#a08c77");
+  polygon(s,[ground(x,y,0),ground(x,y+d,0),ground(x,y+d,h),ground(x,y,h)],"#75665c");
+ }
+ tile(s,x,y,w,d,h,col,"#534d49");
+ // Small raised roof cap distinguishes civic buildings without billboards.
+ if(frame&&b.k===3){var p=ground(x+.5,y+.5,h);meshBox(s,p[0],p[1],p[2],(w-1)/10,(d-1)/10,.08,"#e4d3a1");}
+}
+function tree(s,x,y){
+ var h=[.12,.22,.34,.48,.65][stage],r=[.06,.10,.14,.18,.23][stage];
+ if(frame){meshBox(s,x-.015,y-.015,0,.03,.03,h,"#795b49");crownMesh(s,x,y,h,r);return;}
+ line(s,[x,y,0],[x,y,h],"#795b49",5,1);
+ var p=project([x,y,h]);
+ add(s,"circle",{cx:p[0],cy:p[1],r:r*65,fill:"#40865d"});
+ if(stage>=2){add(s,"circle",{cx:p[0]-r*(mode==="2D"?23:16),cy:p[1]-r*(mode==="2D"?12:8),r:r*(mode==="2D"?27:19),fill:"#6bb17d"});
+ add(s,"circle",{cx:p[0]+r*(mode==="2D"?20:14),cy:p[1]+r*(mode==="2D"?7:5),r:r*(mode==="2D"?25:17),fill:"#31724f"});}
+}
+function flower(s,x,y,i){
+ if(frame){meshBox(s,x-.008,y-.008,0,.016,.016,.14,"#32704c");crownMesh(s,x,y,.14,.055,i%2?"#a86c99":"#f7df9b");return;}
+ line(s,[x,y,0],[x,y,.14],"#32704c",1.4,1);
+ var p=project([x,y,.14]);add(s,"circle",{cx:p[0],cy:p[1],r:4,fill:i%2?"#a86c99":"#f7df9b"});
+}
+function draw(){
+ var host=by("scene");while(host.firstChild)host.removeChild(host.firstChild);
+ var s=add(host,"svg",{viewBox:"0 0 640 430",width:"100%",role:"img","aria-label":"Aereath decorative garden in "+mode});
+ add(s,"rect",{width:640,height:430,fill:"#dcefe8"});
+ add(s,"circle",{id:"sun",cx:546,cy:58,r:25,fill:"#e8c874"});
+ if(sky)add(s,"path",{id:"star",d:"M320 22 L327 39 L346 39 L331 51 L337 69 L320 58 L303 69 L309 51 L294 39 L313 39Z",fill:"#d3a237",stroke:"#fff4ba","stroke-width":2});
+ frame=mode==="3D"?surface(RW,RH):null;gridSegments=[0,0,0];
+ try{
+ if(!frame)tile(s,0,0,W,H,0,"#c6ceba","#637e71");
+ landscape(s);
+ if(grid)for(var a=0;a<3;a++){var g=add(s,"g",{id:"grid"+a});plane(g,a);}
+ // Same canonical garden points in both modes. Stable painter sort; trees are
+ // projected billboard illustrations, not solid meshes.
+ var cells=[],plants=[];
+ for(var i=0;i<parcels.length;i++)cells.push([parcels[i].x+4,parcels[i].y+4]);
+ for(var i=2;i<60;i+=5){cells.push([i,1]);cells.push([i,41]);}
+ for(var i=0;i<cells.length;i++){var q=cells[i];if(garden(q[0],q[1])){var a=ground(q[0]+.5,q[1]+.5,0);plants.push({x:a[0],y:a[1],i:-1});}}
+ for(var i=0;i<2*stage;i++){var a=ground(3+i*7+.5,15.5,0);plants.push({x:a[0],y:a[1],i:i});}
+ var objects=plants.slice();
+ for(var i=0;i<lots.length;i++){var b=lots[i];if(!active(b))continue;var a=ground(b.x+b.w/2,b.y+b.d/2,0);objects.push({x:a[0],y:a[1],b:b});}
+ if(!frame)objects.sort(function(a,b){return project([a.x,a.y,0])[2]-project([b.x,b.y,0])[2];});
+ var built=add(s,"g",{id:"zonedObjects"});
+ for(var j=0;j<objects.length;j++){var p=objects[j];if(p.b){var g=add(built,"g",{"data-district":districts[p.b.k]});building(g,p.b);}
+ else if(p.i<0)tree(built,p.x,p.y);else flower(built,p.x,p.y,p.i);}
+ if(frame)publishFrame(s,frame);
+ }finally{frame=null;}
+ // Fixed HUD annotation, not a world object or a guard result.
+ add(s,"path",{d:"M590 347 V399",stroke:"#705d28","stroke-width":2});
+ add(s,"path",{id:"hazardFlag",d:"M591 348 H624 L612 357 L624 366 H591Z",fill:"#f2cd38",stroke:"#705d28"});
+ var seq=route<5?T[route]:TT[route-5];
+ var text=add(s,"text",{x:16,y:410,fill:"#223830","font-size":12});
+ text.textContent=(route<5?"T":"TT")+(route%5+1)+" = "+seq+" | "+mode+" | CALCI "+guard.label;
+ by("guard").textContent=(integrity()&&zoned())?"CALCI Y/XZ: schema PASS (not cryptographic integrity)":"CALCI Y/XZ: schema FAIL";
+ by("status").textContent="Stage "+(stage+1)+"/5; "+mode+"; grid "+(grid?"on":"off")+"; star "+(sky?"visible":"hidden")+"; built "+lots.filter(active).length+"/27; construction phase "+phase+"/4";
+}
+function grow(){if(stage<4)stage++;draw();}
+function reset(){stage=4;phase=4;mode="3D";sky=true;grid=false;yaw=35;route=0;by("route").selectedIndex=0;draw();}
+function buildNext(){phase=Math.min(4,phase+1);draw();}
+function clearConstruction(){phase=0;draw();}
+function toggleMode(){mode=mode==="2D"?"3D":"2D";draw();}
+function toggleSky(){sky=!sky;draw();}
+function toggleGrid(){grid=!grid;draw();}
+function turn(d){yaw=(yaw+d+360)%360;draw();}
+function selectRoute(){route=by("route").selectedIndex;draw();}
+function check(){
+ var saved=[stage,mode,sky,grid,yaw,route],count=0;
+ var caption=by("hazardCaption").textContent;
+ try{
+  if(!integrity()||!zoned()||!depthFixture())throw new Error("schema/depth");
+  var save=T[0];try{T[0]="YX";if(integrity())throw new Error("guard");}finally{T[0]=save;}
+  for(var angle=0;angle<4;angle++)for(var a=0;a<5;a++)for(var b=0;b<2;b++)for(var c=0;c<2;c++)for(var d=0;d<2;d++){
+   yaw=angle*90;
+   stage=a;mode=b?"3D":"2D";sky=!!c;grid=!!d;draw();
+   var flag=by("hazardFlag");
+   if(!flag||flag.getAttribute("fill")!=="#f2cd38"||!by("sun")||!!by("star")!==sky||
+      caption!==by("hazardCaption").textContent||!integrity())throw new Error("view");
+   for(var axis=0;axis<3;axis++){var g=by("grid"+axis);if(!!g!==grid||gridSegments[axis]!== (grid?2*(N+1):0)||(g&&mode==="2D"&&g.childNodes.length!==2*(N+1)))throw new Error("grid");}
+   if(!zoned()||by("gardenDeadzone").childNodes.length!==1024||!by("publicAccess")||by("publicAccess").childNodes.length!==1616||!by("zonedObjects"))throw new Error("zoning");
+   if(!!by("depthLayer")!==(mode==="3D"))throw new Error("depth layer");
+   count++;
+  }
+  by("checkStatus").textContent="Local self-check "+count+"/160; independent review pending.";
+ }catch(e){by("checkStatus").textContent="Local check stopped at "+count+"/160.";}
+ finally{stage=saved[0];mode=saved[1];sky=saved[2];grid=saved[3];yaw=saved[4];route=saved[5];draw();}
+}
+//]]>
+</script></head>
+<body onload="reset()">
+<h1>Aereath town: SLING engine2d3d</h1>
+<p>WHAT IS THE GOOD LIFE? One canonical decorative town, two views. Twelve residential parcels, 24 residential building footprints and three civic buildings. Planned land use stays fixed while construction phases reveal architecture. Gardens, parks, sidewalks, roads and civic plaza remain distinct. These are illustrative game design choices, not California zoning limits. X-GRID = FLATS; Y-GRID = HOUSES; Z-GRID = MANSIONS. Gardens are non-buildable deadzones, not dead plants. Neighboring building cells darken adjacent garden cells as a stylized ambient occlusion effect. 2D is a ground plan; 3D uses bounded orthographic per-pixel depth testing (Z-CLIP) with opaque triangle meshes, near/far depth rejection and a single raster layer. Trees no longer use billboard trunks in 3D. T and TT preserve ordered coordinate labels; route selection is a display witness, not an inferred transformation. All three grids use the same 12 by 12 generator; in the flat view the edge-on faces collapse by projection. Sun and star remain sky ornaments.</p>
+<div id="scene"></div>
+<p><button type="button" onclick="grow()">Grow plants</button><button type="button" onclick="toggleMode()">2D / 3D</button><button type="button" onclick="toggleSky()">Star</button><button type="button" onclick="toggleGrid()">XYZ grids</button><button type="button" onclick="turn(-15)">Turn left</button><button type="button" onclick="turn(15)">Turn right</button><button type="button" onclick="reset()">Completed town</button><button type="button" onclick="clearConstruction()">Start with land</button><button type="button" onclick="buildNext()">Build next district</button><button type="button" onclick="check()">Check 160 views</button></p>
+<p><label for="route">Ordered witness</label><select id="route" onchange="selectRoute()"><option>T1 XY</option><option>T2 YX</option><option>T3 ZY</option><option>T4 ZX</option><option>T5 XZ</option><option>TT1 XYZ</option><option>TT2 YXZ</option><option>TT3 ZXY</option><option>TT4 YZX</option><option>TT5 ZYX</option></select></p>
+<p id="guard">CALCI Y/XZ: awaiting check.</p><p id="status">Awaiting script.</p><p id="checkStatus">Local self-check not run.</p>
+<p id="hazardCaption"><strong>HAZARD &#x2691; YELLOW</strong>: consolidated UN dataset ends 2026-09-17; target 2026-12-16; 90 calendar days outside coverage. Independent named review remains outstanding. This annotation neither predicts an outcome nor changes a datum or garden state.</p>
+<p>R12, R33, R34, R35 and R36 remain frozen. No external scripts, assets, networking or physical calculations. Raster output uses a local canvas and inline PNG data URL. Native and browser qualification pending. RELEASE HOLD.</p>
+</body></html>
