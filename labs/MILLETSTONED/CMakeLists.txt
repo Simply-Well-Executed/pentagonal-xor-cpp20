@@ -385,3 +385,9 @@ add_executable(milletstoned_cradle_coreao_r25 CRADLE_COREAO_R25.cpp)
 target_compile_features(milletstoned_cradle_coreao_r25 PRIVATE cxx_std_20)
 target_compile_options(milletstoned_cradle_coreao_r25 PRIVATE /W4 /permissive- /O2)
 add_test(NAME milletstoned_cradle_coreao_r25 COMMAND milletstoned_cradle_coreao_r25)
+
+# CRADLE R26 processor LONELY_Y and symbolic CERVIX phase fixture.
+add_executable(milletstoned_cradle_cervix_r26 CRADLE_CERVIX_R26.cpp)
+target_compile_features(milletstoned_cradle_cervix_r26 PRIVATE cxx_std_20)
+target_compile_options(milletstoned_cradle_cervix_r26 PRIVATE /W4 /permissive- /O2)
+add_test(NAME milletstoned_cradle_cervix_r26 COMMAND milletstoned_cradle_cervix_r26)
