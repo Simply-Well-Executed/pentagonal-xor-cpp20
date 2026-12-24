@@ -313,3 +313,9 @@ add_executable(milletstoned_cradle_datum_hazard_r11 CRADLE_DATUM_HAZARD_R11.cpp)
 target_compile_features(milletstoned_cradle_datum_hazard_r11 PRIVATE cxx_std_20)
 target_compile_options(milletstoned_cradle_datum_hazard_r11 PRIVATE /W4 /permissive- /O2)
 add_test(NAME milletstoned_cradle_datum_hazard_r11 COMMAND milletstoned_cradle_datum_hazard_r11)
+
+# CRADLE R12 supplemental exact raw observation custody; prior fixtures unchanged.
+add_executable(milletstoned_cradle_datum_custody_r12 CRADLE_DATUM_CUSTODY_R12.cpp)
+target_compile_features(milletstoned_cradle_datum_custody_r12 PRIVATE cxx_std_20)
+target_compile_options(milletstoned_cradle_datum_custody_r12 PRIVATE /W4 /permissive- /O2)
+add_test(NAME milletstoned_cradle_datum_custody_r12 COMMAND milletstoned_cradle_datum_custody_r12)
