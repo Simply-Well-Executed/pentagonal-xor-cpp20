@@ -291,3 +291,13 @@ add_executable(milletstoned_cats_cradle_r06 CATS_CRADLE_R06.cpp)
 target_compile_features(milletstoned_cats_cradle_r06 PRIVATE cxx_std_20)
 target_compile_options(milletstoned_cats_cradle_r06 PRIVATE /W4 /permissive- /O2)
 add_test(NAME milletstoned_cats_cradle_r06 COMMAND milletstoned_cats_cradle_r06)
+
+# CRADLE R07 GOLDENLOCK supplemental regression and explicit manual export.
+add_executable(milletstoned_cats_cradle_r07 CATS_CRADLE_R07.cpp)
+target_compile_features(milletstoned_cats_cradle_r07 PRIVATE cxx_std_20)
+target_compile_options(milletstoned_cats_cradle_r07 PRIVATE /W4 /permissive- /O2)
+add_test(NAME milletstoned_cats_cradle_r07 COMMAND milletstoned_cats_cradle_r07)
+add_executable(milletstoned_cats_cradle_r07_export CATS_CRADLE_R07_EXPORT.cpp)
+target_compile_features(milletstoned_cats_cradle_r07_export PRIVATE cxx_std_20)
+target_compile_options(milletstoned_cats_cradle_r07_export PRIVATE /W4 /permissive- /O2)
+target_link_libraries(milletstoned_cats_cradle_r07_export PRIVATE kernel32)
