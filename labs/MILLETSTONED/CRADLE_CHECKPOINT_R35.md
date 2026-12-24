@@ -1,0 +1,20 @@
+<!--
+Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+-->
+# R35: WHAT IS THE GOOD LIFE? Municipal planning research and spacious Aereath
+SPDX-License-Identifier: 0BSD
+RELEASE HOLD. PR454 draft milletstoned/application-r01; initial HEAD 52189d66ad92d01a98e4438aa7f200114a48a4cb, metadata 2026-12-24T11:58:42+00:00. Parent metadata 2026-12-24T12:04:54+00:00 UTC ZULU, not execution receipt.
+## Public research reviewed 2026-12-24
+- https://planning.lacounty.gov/land-use-zoning/ and https://planning.lacounty.gov/planning-permits/ : county Title 22 applies to unincorporated land; land-use permissions and design standards, ministerial and discretionary reviews, separate building/grading approvals.
+- https://planning.lacity.gov/zoning/new-code : Los Angeles city Chapter 1A uses Form, Frontage, Development Standards, Use, Density districts; implementation by community plan. https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-113040 : original code open-space objectives include outdoor recreation, child play, daylight, ventilation and circulation. Applicability depends on parcel and code chapter.
+- https://www.diamondbarca.gov/1255/Objective-Design-Standards and https://library.municode.com/ca/diamond_bar/codes/code_of_ordinances?nodeId=CICO_TIT22DECO_ARTIIZODIALLAUS_CH22.08REZODI : objective residential design standards for qualifying projects, separate residential zoning rules; no universal lot allocation inferred.
+- https://www.cityofpasadena.net/planning/planning-division/current-planning-and-zoning/ and https://www.cityofpasadena.net/planning/permit-center/apply-for-permit/ : local densities, zoning and permit process.
+- https://www.hcd.ca.gov/hau/enforcement-authority and https://www.hcd.ca.gov/housing-element/building-blocks/projected-rhna : state limits on restrictive local action and housing needs; spaciousness must not be confused with exclusion or mandatory low density.
+- https://planning.lacity.gov/health-element and https://planning.lacity.gov/cwd/framwk/chapters/01/01.htm : health, greenways, neighborhood parks, public services.
+No evidence GTA V caused zoning reform. No real parcel compliance, permit or legal determination. Sources are design inspiration; no legal numeric setback imported.
+## R35 game assumptions
+Expanded logical plan from 144 to 600 normalized cells with 3 parcels of 64 cells, each surrounded by access or park. X FLATS 4 footprints of 4 cells with central cross garden; Y HOUSES 24 cells; Z MANSIONS 16 cells preserving 1/4 parcel and 3/4 garden. One-cell minimum internal setback. 56 building, 136 private garden, 240 public park, 60 street, 108 walking corridor. No real units, housing capacity, accessibility or emergency access certified; no actual permit engine. Separate reference lattice 432 cells preserved. Sun/star and fixed HAZARD retained; garden shading adjacency only. Decorative game proposal, no motion or physical solver. 40-view checks updated for expected land classification counts; browser NOT_TESTED. Separate inline JS integer enumeration of 600 candidate cells confirmed counts (not independent reviewer or native/browser receipt). R35 source commit ad50867ed34dcc905f3a0b7eaba42a09f4c0ae03, exact blob 23097394e6086dd507ad0c21c0d262661c37c91d. R12/R33/R34 frozen; no production schema changes. Preserve 0BSD, CRADLE 0/6, HYPERNION 81, LOT41–44 and PR453 history; native/browser/PENCE/aggregate admission outstanding.
