@@ -1,0 +1,70 @@
+<!doctype html>
+<!--
+Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+-->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'"><title>CRADLE R19 | SLIPSLIDINGLONGA</title>
+<style>body{font:16px system-ui,sans-serif;margin:2rem auto;padding:0 1rem;max-width:850px;color:#18352e;background:#f6faf8}textarea{box-sizing:border-box;width:100%;font:14px monospace;padding:.6rem}button,input{font:inherit;margin:.4rem 0}button{padding:.5rem 1rem}section{border:1px solid #9dbcb0;padding:1rem;margin:1rem 0;border-radius:10px;background:white}label{display:block;font-weight:600}svg{width:100%;max-height:260px}pre{white-space:pre-wrap;overflow-wrap:anywhere}small{display:block}</style></head>
+<body><h1>SLIPSLIDINGLONGA · Z-CLINE</h1><p>CRADLE R19 offline presentation prototype. Exact 16-bit limbs, guarded 512-bit blocks, symbolic π. No BigInt conversion of the input and no floating-point representation of the whole value.</p>
+<section><h2>ThetaGammaSigma</h2><label for="radius">Signed integer or fraction</label><textarea id="radius" rows="6">-6941239812391239102309128390182391028319082490128490128419280419082419208412904812904812904812904812094812409812490812490812409812490812490182401928419028412098412908412098412098412908412094812094812940812490812490812409182410928412908412908475467430269324896248390652409762752</textarea><label for="clip">Z clip (%)</label><input id="clip" type="number" min="-100" max="100" step="1" value="100"><div><button id="run">Calculate</button> <button id="reset">Restore regression</button></div><p id="status" role="status" aria-live="polite"></p><label for="area">Complete exact sphere area</label><textarea id="area" readonly rows="8"></textarea><pre id="detail"></pre></section>
+<section><h2>Z-CLINE cable topology</h2><svg viewBox="0 0 600 220" role="img" aria-label="BASE 1 and 4 join a twist at 1; 2 and 5 define Z-cline; self-pair 3 anchors one end. Mirrored partners 7 and 10, 8 and 6, self-pair 9 anchor the other."><g fill="none" stroke="#26856a" stroke-width="4"><path d="M60 100 C85 30 145 160 180 85 S245 25 275 85"/><path d="M540 100 C515 30 455 160 420 85 S355 25 325 85"/><path d="M150 145 H450 L150 185 H450"/></g><g fill="#18352e" font-size="17" text-anchor="middle"><text x="65" y="85">3 ↻</text><text x="535" y="85">↺ 9</text><text x="180" y="48">1, 4 → 1</text><text x="420" y="48">7, 10 → 7</text><text x="150" y="139">2</text><text x="450" y="139">8</text><text x="150" y="209">5</text><text x="450" y="209">6</text></g></svg><p>Logical routing only; all BASE identities remain. Twist outputs are route labels, not merged source records. Mirror and placement are proposed; no physical cable force is calculated.</p></section>
+<p>RELEASE HOLD. Native MSVC qualification, actual browser DOM qualification and independent review remain pending. Browser allocation and guard-index limits still apply.</p>
+<script>
+function calculate(raw,p) {
+ const B=65536, widths=[32,64,128,192,224,256,384,448,480,512];
+ const trim=a=>{while(a.length>1&&a[a.length-1]===0)a.pop();return a;};
+ const eq=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+ const scale=(a,k)=>{let c=0,r=[];for(const x of a){const v=x*k+c;r.push(v%B);c=Math.floor(v/B);}while(c){r.push(c%B);c=Math.floor(c/B);}return trim(r);};
+ const add=(a,b)=>{let c=0,r=[];for(let i=0;i<Math.max(a.length,b.length);i++){const v=(a[i]||0)+(b[i]||0)+c;r.push(v%B);c=Math.floor(v/B);}if(c)r.push(c);return trim(r);};
+ const mul=(a,b)=>{const r=Array(a.length+b.length).fill(0);for(let i=0;i<a.length;i++){let c=0;for(let j=0;j<b.length;j++){const v=a[i]*b[j]+r[i+j]+c;r[i+j]=v%B;c=Math.floor(v/B);}r[i+b.length]=c;}return trim(r);};
+ const fromDecimal=s=>{let a=[0];for(let i=0;i<s.length;i+=4){const t=s.slice(i,i+4);a=add(scale(a,10**t.length),[Number(t)]);}return a;};
+ const decimal=a=>{let v=a.slice(),parts=[];do{let c=0;for(let i=v.length-1;i>=0;i--){const x=c*B+v[i];v[i]=Math.floor(x/10000);c=x%10000;}parts.push(String(c));trim(v);}while(v.length!==1||v[0]!==0);let s=parts.pop();while(parts.length)s+=parts.pop().padStart(4,"0");return s;};
+ const bits=a=>{let x=a[a.length-1],n=0;while(x){n++;x=Math.floor(x/2);}return 16*(a.length-1)+n;};
+ const digest=r=>{let h=2166136261;for(const v of [r.bits,r.tag,...r.limb])h=Math.imul(h^v,16777619)>>>0;return h;};
+ const pack=(a,domain)=>{
+  const count=Math.ceil(a.length/32);if(count>65536)throw new Error("Guard format block-index capacity");
+  const blocks=[],back=[];
+  for(let k=0;k<count;k++){
+   const chunk=trim(a.slice(k*32,k*32+32)),used=bits(chunk),w=widths.find(x=>x>=used);
+   const limb=Array.from({length:16},(_,j)=>(chunk[2*j]||0)+B*(chunk[2*j+1]||0));
+   const r={head:0xA12C76E9,tail:0x75D3B42E,bits:w,tag:domain*65536+k,limb};
+   r.digest=digest(r);blocks.push(r);
+   if(r.head!==0xA12C76E9||r.tail!==0x75D3B42E||!widths.includes(r.bits)||r.tag!==domain*65536+k||digest(r)!==r.digest||r.limb.slice(r.bits/32).some(x=>x!==0))throw new Error("Guard mismatch");
+   for(const v of r.limb)back.push(v%B,Math.floor(v/B));
+  }
+  if(!eq(trim(back),a))throw new Error("Lossless block reconstruction failed");
+  return blocks;
+ };
+ if(!Number.isInteger(p)||p<-100||p>100)return {kind:"invalid",message:"Clip must be an integer from −100 to 100."};
+ const s=raw.trim();
+ if(/^[+-]?(?:infinity|∞)$/i.test(s))return {kind:"limit",negative:s.startsWith("-")};
+ if(!/^[+-]?[0-9]+(?:\/[0-9]+)?$/.test(s))return {kind:"invalid",message:"Use a signed integer, integer fraction, or infinity."};
+ const parts=s.replace(/^[+-]/,"").split("/"),n=fromDecimal(parts[0]),d=fromDecimal(parts[1]||"1");
+ if(bits(d)===0)return {kind:"invalid",message:"Denominator must be positive."};
+ const negative=s.startsWith("-")&&bits(n)>0,n2=mul(n,n),d2=mul(d,d),whole=scale(n2,4),upper=scale(n2,2*(100-p)),lower=scale(n2,2*(100+p)),capden=scale(d2,100),arc=scale(n2,10000-p*p),arcden=scale(d2,10000);
+ if(!eq(add(upper,lower),scale(whole,100)))throw new Error("Cap conservation mismatch");
+ pack(n,negative?5:4);pack(d,6);pack(n,8);pack(d,10);
+ const wholeBlocks=pack(whole,12);pack(d2,14);pack(upper,16);pack(capden,18);pack(lower,20);pack(capden,22);pack(arc,24);pack(arcden,26);
+ return {kind:"exact",negative,sourceBits:bits(n),areaBits:bits(whole),whole:decimal(whole),den:decimal(d2),upper:decimal(upper),lower:decimal(lower),capden:decimal(capden),arc:decimal(arc),arcden:decimal(arcden),widths:wholeBlocks.map(x=>x.bits)};
+}
+const original="-6941239812391239102309128390182391028319082490128490128419280419082419208412904812904812904812904812094812409812490812490812409812490812490182401928419028412098412908412098412098412908412094812094812940812490812490812409182410928412908412908475467430269324896248390652409762752";
+const expected="192723240532500656840286377044330470903563834261862122981488414686734511130628455698090652187953807186411670329707017389182494501375594400845746836735243019395106057243227782386799295474134199428801307687255001171867219895009356733721449452988129400793763467226799251242224135756669533850958222943947899488161773590632390998295940250289169096006045565945346639461023357989508175329146146844813343103372059154379251975511883573238105593113587006284831785235863565268765325662514464755117835082704265233137492065130393706093182565354780649748376483706454016";
+const by=id=>document.getElementById(id);
+function render(){
+ const status=by("status"),area=by("area"),detail=by("detail");area.value="";detail.textContent="";
+ try{
+  const p=Number(by("clip").value),v=calculate(by("radius").value,p);
+  if(v.kind==="invalid"){status.textContent=v.message;return;}
+  if(v.kind==="limit"){status.textContent="LIMIT: infinite area; no finite ARC";area.value="+∞";return;}
+  status.textContent="EXACT · "+v.sourceBits+" source bits · "+v.areaBits+" area bits · "+v.widths.length+" guarded blocks";
+  area.value=v.whole+(v.den==="1"?"":" / "+v.den)+" × π";
+  detail.textContent="Guard widths: "+v.widths.join(", ")+" bits\nUpper cap: "+v.upper+"/"+v.capden+" × π\nLower cap: "+v.lower+"/"+v.capden+" × π\nARC radius squared: "+v.arc+"/"+v.arcden;
+ }catch(e){status.textContent="HOLD: "+String(e.message||e);}
+}
+by("run").addEventListener("click",render);by("reset").addEventListener("click",()=>{by("radius").value=original;by("clip").value="100";render();});
+const witness=calculate(original,100);
+if(witness.whole!==expected||witness.areaBits!==1842||witness.widths.join(",")!=="512,512,512,384")by("status").textContent="HOLD: regression mismatch";else render();
+</script></body></html>
