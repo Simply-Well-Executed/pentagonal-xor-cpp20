@@ -74,7 +74,7 @@ constexpr C::COREAO baseline() noexcept {
 constexpr bool fixture() noexcept {
  auto c=baseline();long long y[25]{};
  for(unsigned i=0;i<25;++i)y[i]=(T::x(i)+1)*(T::x(i)+1)+i%5;
- // Two affected VISTAs, including interpolation and extrapolation targets.
+ // Two affected VISTAs, with extrapolation targets.
  c.witness[0].state=V::STATUS::FAIL;c.witness[5].state=V::STATUS::FAIL;
  c.witness[1].state=V::STATUS::UNKNOWN;y[0]=-999;y[5]=-998;y[1]=-997;
  C::BUDGET b{};T::DISPLAY d{};
@@ -88,6 +88,12 @@ constexpr bool fixture() noexcept {
  // A third affected VISTA remains a hard classification stop.
  c.witness[10].state=V::STATUS::UNKNOWN;
  if(T::display(c,y,b,d)||d.recovered)return false;
+ // Independent toy interpolation case with anchors at 1 and 3.
+ c=baseline();--y[20];y[0]=4;y[5]=9;y[1]=5;
+ c.witness[5].state=V::STATUS::FAIL;y[5]=-998;
+ if(!T::display(c,y,b,d)||d.recovered!=1||
+ d.cell[5].anchor_a!=0||d.cell[5].anchor_c!=10||
+ d.cell[5].numerator!=9LL*d.cell[5].denominator)return false;
  return true;
 }
 static_assert(fixture());
