@@ -391,3 +391,9 @@ add_executable(milletstoned_cradle_cervix_r26 CRADLE_CERVIX_R26.cpp)
 target_compile_features(milletstoned_cradle_cervix_r26 PRIVATE cxx_std_20)
 target_compile_options(milletstoned_cradle_cervix_r26 PRIVATE /W4 /permissive- /O2)
 add_test(NAME milletstoned_cradle_cervix_r26 COMMAND milletstoned_cradle_cervix_r26)
+
+# CRADLE R27 PERFECT LONGA guarded exact field and phase fixture.
+add_executable(milletstoned_cradle_perfect_longa_r27 CRADLE_PERFECT_LONGA_R27.cpp)
+target_compile_features(milletstoned_cradle_perfect_longa_r27 PRIVATE cxx_std_20)
+target_compile_options(milletstoned_cradle_perfect_longa_r27 PRIVATE /W4 /permissive- /O2)
+add_test(NAME milletstoned_cradle_perfect_longa_r27 COMMAND milletstoned_cradle_perfect_longa_r27)
