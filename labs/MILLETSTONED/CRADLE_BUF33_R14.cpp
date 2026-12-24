@@ -64,5 +64,8 @@ int main(){
  W::NAT one=R::one<W::LIMBS>(),output=one;
  if(R::add(maximum,one,output)||R::cmp(output,one))return 14;
  if(W::NATIVE_QUALIFIED||W::FASTPI_DEFINED||!W::RELEASE_HOLD)return 15;
+ if(!W::construct({{-5,3,4},{-4,2,3}},b))return 16;
+ changed=b.cell[0][B::COORDINATE];changed.exact.negative=false;
+ if(W::consistent(changed))return 17;
  return 0;
 }
