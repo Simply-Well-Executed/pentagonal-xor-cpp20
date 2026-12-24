@@ -15,10 +15,15 @@ struct TWIST { unsigned first{},second{},route_label{}; };
 struct SIDE { TWIST twist{};unsigned z_first{},z_second{},anchor{}; };
 struct BRIDGE { SIDE first{},mirrored{}; };
 inline constexpr SIDE FIRST{{1,4,1},2,5,3};
+// Side reflection exchanges the two anchor roles; the partner map still
+// fixes each anchor independently. Never replace self-pairing with 3<->9.
+constexpr unsigned other_anchor(unsigned a) noexcept {
+ return a==3?9:a==9?3:0;
+}
 constexpr SIDE mirror(SIDE s) noexcept {
  return {{P::partner(s.twist.first),P::partner(s.twist.second),
  P::partner(s.twist.route_label)},P::partner(s.z_first),P::partner(s.z_second),
- P::partner(s.anchor)};
+ other_anchor(s.anchor)};
 }
 constexpr bool same(SIDE a,SIDE b) noexcept {
  return a.twist.first==b.twist.first&&a.twist.second==b.twist.second&&
