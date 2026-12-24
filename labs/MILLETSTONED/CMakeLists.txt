@@ -403,3 +403,9 @@ add_executable(milletstoned_cradle_perfect_longa_q_r28 CRADLE_PERFECT_LONGA_Q_R2
 target_compile_features(milletstoned_cradle_perfect_longa_q_r28 PRIVATE cxx_std_20)
 target_compile_options(milletstoned_cradle_perfect_longa_q_r28 PRIVATE /W4 /permissive- /O2)
 add_test(NAME milletstoned_cradle_perfect_longa_q_r28 COMMAND milletstoned_cradle_perfect_longa_q_r28)
+
+# CRADLE R29 denominator Q, ruler and staged JMP CPY fixture.
+add_executable(milletstoned_cradle_tandem_r29 CRADLE_TANDEM_R29.cpp)
+target_compile_features(milletstoned_cradle_tandem_r29 PRIVATE cxx_std_20)
+target_compile_options(milletstoned_cradle_tandem_r29 PRIVATE /W4 /permissive- /O2)
+add_test(NAME milletstoned_cradle_tandem_r29 COMMAND milletstoned_cradle_tandem_r29)
