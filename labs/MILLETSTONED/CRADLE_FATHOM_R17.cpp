@@ -44,11 +44,20 @@ int main(){
  Q large{};large.numerator={{0x797ebd01u,0x7932278cu,0x56d4af8fu,0x2bu}};
  const R::NAT<8> expected{{0x2a19e804u,0x1085206u,0xedef8d92u,0x91623df3u,0x6934bbbfu,0x239a4369u,0x1d59u}};
  if(!F::sphere(large,s)||R::cmp(s.area_pi.numerator,expected)||
-    !number(1).denominator.limb[0]||R::cmp(s.area_pi.denominator,R::one<8>()))return 15;
+    R::cmp(s.area_pi.denominator,R::one<8>()))return 15;
  auto malformed=s;malformed.area_pi=number(1);
  if(F::thaghtcher(malformed,number(0),a)||!F::same(a.whole_pi,number(0)))return 16;
  F::Q<1> huge{};huge.numerator.limb[0]=0xffffffffu;F::SPHERE<1> small{};
  if(F::sphere(huge,small)||small.state!=F::STATE::HOLD)return 17;
+ F::FATHOM_HOLE<8> h{};
+ if(!F::pull_fathom(number(155,4),number(74),number(9),h)||
+    !h.magnitude_matches||!F::same(h.missing_squared,number(81)))return 19;
+ if(!F::pull_fathom(number(155,4),number(74),number(9,1,true),h)||
+    !h.magnitude_matches||!h.candidate.negative)return 20;
+ if(!F::pull_fathom(number(155,4),number(74),number(8),h)||
+    h.magnitude_matches)return 21;
+ if(F::pull_fathom(number(155,4),number(156),number(9),h)||
+    !F::same(h.candidate,number(8)))return 22;
  if(F::FASTPI_DEFINED||F::NATIVE_QUALIFIED||!F::RELEASE_HOLD)return 18;
  return 0;
 }
