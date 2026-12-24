@@ -325,3 +325,9 @@ add_executable(milletstoned_cradle_buf33_r13 CRADLE_BUF33_R13.cpp)
 target_compile_features(milletstoned_cradle_buf33_r13 PRIVATE cxx_std_20)
 target_compile_options(milletstoned_cradle_buf33_r13 PRIVATE /W4 /permissive- /O2)
 add_test(NAME milletstoned_cradle_buf33_r13 COMMAND milletstoned_cradle_buf33_r13)
+
+# CRADLE R14 guarded SLIPSLIDINGFLAWLESSLONGA exact wide Buf33 fixture.
+add_executable(milletstoned_cradle_buf33_r14 CRADLE_BUF33_R14.cpp)
+target_compile_features(milletstoned_cradle_buf33_r14 PRIVATE cxx_std_20)
+target_compile_options(milletstoned_cradle_buf33_r14 PRIVATE /W4 /permissive- /O2)
+add_test(NAME milletstoned_cradle_buf33_r14 COMMAND milletstoned_cradle_buf33_r14)
