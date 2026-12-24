@@ -279,3 +279,9 @@ add_executable(milletstoned_cats_cradle_r04_export CATS_CRADLE_R04_EXPORT.cpp)
 target_compile_features(milletstoned_cats_cradle_r04_export PRIVATE cxx_std_20)
 target_compile_options(milletstoned_cats_cradle_r04_export PRIVATE /W4 /permissive- /O2)
 target_link_libraries(milletstoned_cats_cradle_r04_export PRIVATE kernel32)
+
+# CRADLE R05 supplemental identity-preserving five-face mirror.
+add_executable(milletstoned_cats_cradle_r05 CATS_CRADLE_R05.cpp)
+target_compile_features(milletstoned_cats_cradle_r05 PRIVATE cxx_std_20)
+target_compile_options(milletstoned_cats_cradle_r05 PRIVATE /W4 /permissive- /O2)
+add_test(NAME milletstoned_cats_cradle_r05 COMMAND milletstoned_cats_cradle_r05)
