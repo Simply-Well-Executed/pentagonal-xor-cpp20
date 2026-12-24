@@ -397,3 +397,9 @@ add_executable(milletstoned_cradle_perfect_longa_r27 CRADLE_PERFECT_LONGA_R27.cp
 target_compile_features(milletstoned_cradle_perfect_longa_r27 PRIVATE cxx_std_20)
 target_compile_options(milletstoned_cradle_perfect_longa_r27 PRIVATE /W4 /permissive- /O2)
 add_test(NAME milletstoned_cradle_perfect_longa_r27 COMMAND milletstoned_cradle_perfect_longa_r27)
+
+# CRADLE R28 explicit Q and full-width LONGA stream candidate.
+add_executable(milletstoned_cradle_perfect_longa_q_r28 CRADLE_PERFECT_LONGA_Q_R28.cpp)
+target_compile_features(milletstoned_cradle_perfect_longa_q_r28 PRIVATE cxx_std_20)
+target_compile_options(milletstoned_cradle_perfect_longa_q_r28 PRIVATE /W4 /permissive- /O2)
+add_test(NAME milletstoned_cradle_perfect_longa_q_r28 COMMAND milletstoned_cradle_perfect_longa_q_r28)
