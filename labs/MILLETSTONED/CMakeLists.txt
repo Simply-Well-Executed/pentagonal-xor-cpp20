@@ -361,3 +361,9 @@ add_executable(milletstoned_cradle_reasonable_r20 CRADLE_REASONABLE_R20.cpp)
 target_compile_features(milletstoned_cradle_reasonable_r20 PRIVATE cxx_std_20)
 target_compile_options(milletstoned_cradle_reasonable_r20 PRIVATE /W4 /permissive- /O2)
 add_test(NAME milletstoned_cradle_reasonable_r20 COMMAND milletstoned_cradle_reasonable_r20)
+
+# CRADLE R22 nested VISTA presence-aware parity fixture.
+add_executable(milletstoned_cradle_vista_r22 CRADLE_VISTA_R22.cpp)
+target_compile_features(milletstoned_cradle_vista_r22 PRIVATE cxx_std_20)
+target_compile_options(milletstoned_cradle_vista_r22 PRIVATE /W4 /permissive- /O2)
+add_test(NAME milletstoned_cradle_vista_r22 COMMAND milletstoned_cradle_vista_r22)
