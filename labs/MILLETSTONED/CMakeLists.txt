@@ -331,3 +331,9 @@ add_executable(milletstoned_cradle_buf33_r14 CRADLE_BUF33_R14.cpp)
 target_compile_features(milletstoned_cradle_buf33_r14 PRIVATE cxx_std_20)
 target_compile_options(milletstoned_cradle_buf33_r14 PRIVATE /W4 /permissive- /O2)
 add_test(NAME milletstoned_cradle_buf33_r14 COMMAND milletstoned_cradle_buf33_r14)
+
+# CRADLE R15 supplemental pentagonal Centrix wide exact arithmetic fixture.
+add_executable(milletstoned_cradle_buf33_r15 CRADLE_BUF33_R15.cpp)
+target_compile_features(milletstoned_cradle_buf33_r15 PRIVATE cxx_std_20)
+target_compile_options(milletstoned_cradle_buf33_r15 PRIVATE /W4 /permissive- /O2)
+add_test(NAME milletstoned_cradle_buf33_r15 COMMAND milletstoned_cradle_buf33_r15)
