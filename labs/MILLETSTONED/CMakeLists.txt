@@ -307,3 +307,9 @@ add_executable(milletstoned_cradle_public_research_r10 CRADLE_PUBLIC_RESEARCH_R1
 target_compile_features(milletstoned_cradle_public_research_r10 PRIVATE cxx_std_20)
 target_compile_options(milletstoned_cradle_public_research_r10 PRIVATE /W4 /permissive- /O2)
 add_test(NAME milletstoned_cradle_public_research_r10 COMMAND milletstoned_cradle_public_research_r10)
+
+# CRADLE R11 public datum coverage and evidence annotation regression.
+add_executable(milletstoned_cradle_datum_hazard_r11 CRADLE_DATUM_HAZARD_R11.cpp)
+target_compile_features(milletstoned_cradle_datum_hazard_r11 PRIVATE cxx_std_20)
+target_compile_options(milletstoned_cradle_datum_hazard_r11 PRIVATE /W4 /permissive- /O2)
+add_test(NAME milletstoned_cradle_datum_hazard_r11 COMMAND milletstoned_cradle_datum_hazard_r11)
