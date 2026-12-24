@@ -421,3 +421,9 @@ add_executable(milletstoned_cradle_resiliency_ternary_r31 CRADLE_RESILIENCY_TERN
 target_compile_features(milletstoned_cradle_resiliency_ternary_r31 PRIVATE cxx_std_20)
 target_compile_options(milletstoned_cradle_resiliency_ternary_r31 PRIVATE /W4 /permissive- /O2)
 add_test(NAME milletstoned_cradle_resiliency_ternary_r31 COMMAND milletstoned_cradle_resiliency_ternary_r31)
+
+# CRADLE R32 synthetic quadratic display exercise only.
+add_executable(milletstoned_cradle_charlie_iv_r32 CRADLE_CHARLIE_IV_R32.cpp)
+target_compile_features(milletstoned_cradle_charlie_iv_r32 PRIVATE cxx_std_20)
+target_compile_options(milletstoned_cradle_charlie_iv_r32 PRIVATE /W4 /permissive- /O2)
+add_test(NAME milletstoned_cradle_charlie_iv_r32 COMMAND milletstoned_cradle_charlie_iv_r32)
