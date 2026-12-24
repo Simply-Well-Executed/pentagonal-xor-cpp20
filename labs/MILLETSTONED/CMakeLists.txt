@@ -373,3 +373,9 @@ add_executable(milletstoned_cradle_crown_r23 CRADLE_CROWN_R23.cpp)
 target_compile_features(milletstoned_cradle_crown_r23 PRIVATE cxx_std_20)
 target_compile_options(milletstoned_cradle_crown_r23 PRIVATE /W4 /permissive- /O2)
 add_test(NAME milletstoned_cradle_crown_r23 COMMAND milletstoned_cradle_crown_r23)
+
+# CRADLE R24 ordered planes and common-Y reversible grid join fixture.
+add_executable(milletstoned_cradle_crown_fold_r24 CRADLE_CROWN_FOLD_R24.cpp)
+target_compile_features(milletstoned_cradle_crown_fold_r24 PRIVATE cxx_std_20)
+target_compile_options(milletstoned_cradle_crown_fold_r24 PRIVATE /W4 /permissive- /O2)
+add_test(NAME milletstoned_cradle_crown_fold_r24 COMMAND milletstoned_cradle_crown_fold_r24)
