@@ -355,3 +355,9 @@ add_executable(milletstoned_cradle_zcline_r19 CRADLE_ZCLINE_R19.cpp)
 target_compile_features(milletstoned_cradle_zcline_r19 PRIVATE cxx_std_20)
 target_compile_options(milletstoned_cradle_zcline_r19 PRIVATE /W4 /permissive- /O2)
 add_test(NAME milletstoned_cradle_zcline_r19 COMMAND milletstoned_cradle_zcline_r19)
+
+# CRADLE R20 ordered REASONABLE JEWLA route fixture.
+add_executable(milletstoned_cradle_reasonable_r20 CRADLE_REASONABLE_R20.cpp)
+target_compile_features(milletstoned_cradle_reasonable_r20 PRIVATE cxx_std_20)
+target_compile_options(milletstoned_cradle_reasonable_r20 PRIVATE /W4 /permissive- /O2)
+add_test(NAME milletstoned_cradle_reasonable_r20 COMMAND milletstoned_cradle_reasonable_r20)
