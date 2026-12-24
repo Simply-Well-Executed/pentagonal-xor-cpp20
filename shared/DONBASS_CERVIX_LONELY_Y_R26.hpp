@@ -82,6 +82,14 @@ constexpr bool same(const LONELY_Y& a,const LONELY_Y& b) noexcept {
  return V::same(a.context,b.context)&&a.view==b.view&&a.point==b.point&&
  equal(a.coordinate,b.coordinate)&&a.profile==b.profile;
 }
+// One COREAO with a symbolic placement of the R/REASONABLE record.
+struct CERVIX {
+ C::COREAO coreao{};
+ unsigned reasonable_depth_milliinch{R_DEPTH_MILLIINCH};
+};
+constexpr bool placement(const CERVIX& c) noexcept {
+ return c.reasonable_depth_milliinch==R_DEPTH_MILLIINCH&&V::J::consistent(c.coreao.reasonable);
+}
 struct PHASE {
  LONELY_Y key{};U phase{},generation{},last_record{};
 };
@@ -91,10 +99,11 @@ struct JOURNAL_RECEIPT {
 struct TRANSITION { PHASE before{},after{};JOURNAL_RECEIPT receipt{};FIELD field{}; };
 // Abstract PostgreSQL-facing contract, no DB connection or authentication.
 // Receipt is a caller assertion. Do not use as actual durable authority.
-constexpr STATUS advance(const C::COREAO& core,C::BUDGET& budget,
+constexpr STATUS advance(const CERVIX& model,C::BUDGET& budget,
  PHASE& current,const JOURNAL_RECEIPT& receipt,TRANSITION& out) noexcept {
+ const auto& core=model.coreao;
  C::REPORT report{};
- if(!C::evaluate(core,budget,report)||!valid(current.key)||!current.phase||
+ if(!placement(model)||!C::evaluate(core,budget,report)||!valid(current.key)||!current.phase||
     !current.generation||!current.last_record||!V::same(core.context,current.key.context))
   return STATUS::INVALID;
  if(report.state==C::STATE::O_LIMIT)return STATUS::O_LIMIT;
