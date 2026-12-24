@@ -251,3 +251,9 @@ add_test(NAME milletstoned_civics_r01 COMMAND milletstoned_civics_r01)
 add_executable(milletstoned_variance_eye_r01 VARIANCE_EYE_R01.cpp)
 target_compile_options(milletstoned_variance_eye_r01 PRIVATE /W4 /permissive- /O2 /utf-8)
 add_test(NAME milletstoned_variance_eye_r01 COMMAND milletstoned_variance_eye_r01)
+
+# CRADLE R01 supplemental model regression, not release qualification.
+add_executable(milletstoned_cats_cradle_r01 CATS_CRADLE_R01.cpp)
+target_compile_features(milletstoned_cats_cradle_r01 PRIVATE cxx_std_20)
+target_compile_options(milletstoned_cats_cradle_r01 PRIVATE /W4 /permissive- /O2)
+add_test(NAME milletstoned_cats_cradle_r01 COMMAND milletstoned_cats_cradle_r01)
