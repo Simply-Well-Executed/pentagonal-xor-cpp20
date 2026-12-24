@@ -85,8 +85,15 @@ template<unsigned N> struct MODEL {
  // Preserve raw R28 field tags only; interpretation is separately versioned R29.
  static constexpr bool read_block(const LONGA& v,H::FIELD f,unsigned i,H::S::Register& out) noexcept {
   if(!shaped(v))return false;
-  typename OLD::LONGA raw{v.source,v.radius_squared,true};
-  return OLD::read_block(raw,f,i,out);
+  switch(f){
+   case H::FIELD::X:return OLD::block(v.source.x.magnitude,f,v.source.x.negative,i,out);
+   case H::FIELD::Y:return OLD::block(v.source.y.magnitude,f,v.source.y.negative,i,out);
+   case H::FIELD::Z:return OLD::block(v.source.z.magnitude,f,v.source.z.negative,i,out);
+   case H::FIELD::Q_NUMERATOR:return OLD::block(v.source.Q.numerator,f,v.source.Q.negative,i,out);
+   case H::FIELD::Q_DENOMINATOR:return OLD::block(v.source.Q.denominator,f,false,i,out);
+   case H::FIELD::RADIUS_SQUARED:return OLD::block(v.radius_squared,f,false,i,out);
+  }
+  return false;
  }
 };
 enum class UNIT:unsigned { INCH,MILLIMETRE };
@@ -141,9 +148,12 @@ template<unsigned K> requires(K>0) class BUFFER {
 public:
  BUFFER() noexcept=default;
  BUFFER(const BUFFER&)=delete;BUFFER& operator=(const BUFFER&)=delete;
- bool JMP(const PLAN& p) noexcept {
-  if(admitted_||!p.base||!p.reserved||p.reserved>K||p.reserved>CAP_BYTES)return false;
-  reserved_=static_cast<unsigned>(p.reserved);admitted_=true;return true;
+ STATUS JMP(C::BUDGET& budget,const PLAN& p) noexcept {
+  if(admitted_||!p.base||!p.reserved||p.reserved>K||p.reserved>CAP_BYTES)return STATUS::INVALID;
+  PLAN expected{};auto s=plan(budget,p.base,p.Q,expected);
+  if(s!=STATUS::EXACT)return s;
+  if(expected.reserved!=p.reserved)return STATUS::MISMATCH;
+  reserved_=static_cast<unsigned>(p.reserved);admitted_=true;return STATUS::EXACT;
  }
  template<unsigned L> bool CPY(const unsigned char (&src)[L]) noexcept {
   if(!admitted_||copied_||L>reserved_)return false;
