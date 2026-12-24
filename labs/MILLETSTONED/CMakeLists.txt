@@ -409,3 +409,9 @@ add_executable(milletstoned_cradle_tandem_r29 CRADLE_TANDEM_R29.cpp)
 target_compile_features(milletstoned_cradle_tandem_r29 PRIVATE cxx_std_20)
 target_compile_options(milletstoned_cradle_tandem_r29 PRIVATE /W4 /permissive- /O2)
 add_test(NAME milletstoned_cradle_tandem_r29 COMMAND milletstoned_cradle_tandem_r29)
+
+# CRADLE R30 educational record locality classifier; no physical system.
+add_executable(milletstoned_cradle_maximum_resiliency_r30 CRADLE_MAXIMUM_RESILIENCY_R30.cpp)
+target_compile_features(milletstoned_cradle_maximum_resiliency_r30 PRIVATE cxx_std_20)
+target_compile_options(milletstoned_cradle_maximum_resiliency_r30 PRIVATE /W4 /permissive- /O2)
+add_test(NAME milletstoned_cradle_maximum_resiliency_r30 COMMAND milletstoned_cradle_maximum_resiliency_r30)
