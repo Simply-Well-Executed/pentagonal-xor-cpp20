@@ -343,3 +343,9 @@ add_executable(milletstoned_cradle_fathom_r17 CRADLE_FATHOM_R17.cpp)
 target_compile_features(milletstoned_cradle_fathom_r17 PRIVATE cxx_std_20)
 target_compile_options(milletstoned_cradle_fathom_r17 PRIVATE /W4 /permissive- /O2)
 add_test(NAME milletstoned_cradle_fathom_r17 COMMAND milletstoned_cradle_fathom_r17)
+
+# CRADLE R18 guarded wide sphere and explicit partner involution regression.
+add_executable(milletstoned_cradle_sphere_r18 CRADLE_SPHERE_R18.cpp)
+target_compile_features(milletstoned_cradle_sphere_r18 PRIVATE cxx_std_20)
+target_compile_options(milletstoned_cradle_sphere_r18 PRIVATE /W4 /permissive- /O2)
+add_test(NAME milletstoned_cradle_sphere_r18 COMMAND milletstoned_cradle_sphere_r18)
