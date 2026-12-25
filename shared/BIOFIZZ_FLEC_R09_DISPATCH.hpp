@@ -28,7 +28,7 @@ inline constexpr unsigned MAX_N=8192;
 inline constexpr DWORD START_WAIT_MS=10000;
 struct JOB {M::TOKEN token{};unsigned n{};};
 enum class PHASE:unsigned {EMPTY,ADMITTED,ALLOCATED,STARTED,JOINED,RECLAIMED,RELEASED};
-enum class FAULT:unsigned {NONE,GATE_CREATE,CANCEL_CREATE,ADMIT,ALLOCATE,QUERY,THREAD_CREATE,CANCEL_SIGNAL,START_SIGNAL,WAIT,EXIT_CODE,THREAD_CLOSE,FREE,RELEASE,GATE_CLOSE,CANCEL_CLOSE};
+enum class FAULT:unsigned {NONE,GATE_CREATE,CANCEL_CREATE,ADMIT,ALLOCATE,QUERY,THREAD_CREATE,CANCEL_SIGNAL,START_SIGNAL,WAIT,EXIT_CODE,WORKER_TERMINAL,THREAD_CLOSE,FREE,RELEASE,GATE_CLOSE,CANCEL_CLOSE};
 struct FAULT_RECORD {FAULT kind{};DWORD error{},observation{};unsigned slot{};};
 struct WITNESS {M::TOKEN token{};U sum{};LONGLONG begin{},end{};DWORD thread{},exit_code{},start_wait{},worker_error{};bool result{},cancelled{};PHASE phase{};};
 struct SLOT {
@@ -145,6 +145,8 @@ class OWNER {
     if(waited!=WAIT_OBJECT_0){fault(FAULT::WAIT,waited==WAIT_FAILED?GetLastError():0,waited,i);return false;}
     DWORD code=0;if(!GetExitCodeThread(s.thread,&code)){fault(FAULT::EXIT_CODE,GetLastError(),0,i);return false;}
     s.witness.exit_code=code;s.witness.phase=PHASE::JOINED;
+    if(!((code==0&&s.witness.result&&!s.witness.cancelled)||(code==2&&s.witness.cancelled&&!s.witness.result)))
+      fault(FAULT::WORKER_TERMINAL,s.witness.worker_error,code,i);
     if(!CloseHandle(s.thread)){fault(FAULT::THREAD_CLOSE,GetLastError(),0,i);return false;}s.thread=nullptr;
    }
    if(s.work){if(!VirtualFree(s.work,0,MEM_RELEASE)){fault(FAULT::FREE,GetLastError(),0,i);return false;}s.work=nullptr;}
