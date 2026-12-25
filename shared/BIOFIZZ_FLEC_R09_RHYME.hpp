@@ -28,10 +28,9 @@ constexpr L signed_break(unsigned ordinal,unsigned amount) noexcept {
  return ordinal%2?L(amount):-L(amount);
 }
 constexpr L phase(L angle) noexcept {const L r=angle%TURN;return r<0?r+TURN:r;}
-constexpr L nearest_odd(L n,L d) noexcept {
- // Internal bounded positive denominator only.
- const L q=n/d,r=n%d,m=r<0?-r:r;
- return m*2>d||(m*2==d&&q%2==0)?q+(n<0?-1:1):q;
+constexpr L nearest_eighth(L n) noexcept {
+ const L q=n/8,r=n%8,m=r<0?-r:r;
+ return m*2>8||(m*2==8&&q%2==0)?q+(n<0?-1:1):q;
 }
 struct CLOCK {unsigned bpm{},rate{};U beat{};H::Q sample_coordinate{};};
 constexpr bool clock(unsigned bpm,unsigned rate,U beat,CLOCK& out) noexcept {
@@ -86,10 +85,14 @@ constexpr bool start(const M::A::MODEL& model,const INPUT& in,STATE& out) noexce
    if(j==0)s.child_sum+=v;else s.adult_sum+=v;
   }
  }
- s.da_offset=nearest_odd(s.child_sum+s.adult_sum,8);
+ s.da_offset=nearest_eighth(s.child_sum+s.adult_sum);
  s.da_phase=phase(s.reference+s.da_offset);out=s;return true;
 }
+constexpr bool equal(POINT a,POINT b) noexcept {return a.x==b.x&&a.y==b.y;}
 constexpr bool bounded(const STATE& s) noexcept {
+ CLOCK t{};
+ if(!clock(s.timing.bpm,s.timing.rate,s.timing.beat,t)||!H::same(t.sample_coordinate,s.timing.sample_coordinate)||!H::valid(s.kern)||H::cmp(s.kern,{3896,7395})>0)return false;
+ for(unsigned i=0;i<DOTS;++i){VERTEX v{};if(!vertex(i+1,v)||s.dot[i].ordinal!=v.ordinal||!equal(s.dot[i].square,v.square)||!equal(s.dot[i].child,v.child)||!equal(s.dot[i].adult,v.adult)||!equal(s.dot[i].da,v.da))return false;}
  if(!B::valid(s.key)||s.reference<0||s.reference>=TURN||s.da_offset<-LIMIT||s.da_offset>LIMIT||
     s.da_phase!=phase(s.reference+s.da_offset))return false;
  L sums[2]{};
@@ -98,7 +101,7 @@ constexpr bool bounded(const STATE& s) noexcept {
    (i%2?v>0:v<0)||s.residual[j][i]<-LIMIT||s.residual[j][i]>LIMIT)return false;
   sums[j]+=v;
  }
- return sums[0]==s.child_sum&&sums[1]==s.adult_sum&&nearest_odd(sums[0]+sums[1],8)==s.da_offset;
+ return sums[0]==s.child_sum&&sums[1]==s.adult_sum&&nearest_eighth(sums[0]+sums[1])==s.da_offset;
 }
 constexpr bool coupled(const STATE& s) noexcept {
  if(!bounded(s))return false;
@@ -126,16 +129,24 @@ constexpr bool compensate(const STATE& s,COMPENSATION& out) noexcept {
  }
  out=w;return true;
 }
-constexpr void encode_lane(FRAME& f,unsigned i,L angle,Byte family,Byte ordinal) noexcept {
+constexpr bool encode_lane(FRAME& f,unsigned i,L angle,Byte family,Byte ordinal) noexcept {
+ if(i>=LANES||angle<0||angle>=TURN)return false;
  const U a=U(angle);
  for(unsigned k=0;k<4;++k)f.cell[i][k]=static_cast<Byte>((a>>(8*k))&255);
- f.cell[i][4]=family;f.cell[i][5]=ordinal;
+ f.cell[i][4]=family;f.cell[i][5]=ordinal;return true;
 }
 constexpr bool full_ping(const STATE& s,NINZA& n,PING& p) noexcept {
  if(!bounded(s))return false;
- FRAME f{};encode_lane(f,0,s.da_phase,2,0);
+ FRAME f{};if(!encode_lane(f,0,s.da_phase,2,0))return false;
  for(unsigned j=0;j<FAMILIES;++j)for(unsigned i=0;i<DOTS;++i)
-  encode_lane(f,1+j*DOTS+i,phase(s.reference+s.residual[j][i]),static_cast<Byte>(j),static_cast<Byte>(i+1));
+  if(!encode_lane(f,1+j*DOTS+i,phase(s.reference+s.residual[j][i]),static_cast<Byte>(j),static_cast<Byte>(i+1)))return false;
+ n={f,f};p=tx(f);return true;
+}
+constexpr bool compensated_ping(const STATE& s,NINZA& n,PING& p) noexcept {
+ COMPENSATION w{};if(!compensate(s,w))return false;
+ FRAME f{};if(!encode_lane(f,0,w.final_phase,2,0))return false;
+ for(unsigned j=0;j<FAMILIES;++j)for(unsigned i=0;i<DOTS;++i)
+  if(!encode_lane(f,1+j*DOTS+i,w.final_phase,static_cast<Byte>(j),static_cast<Byte>(i+1)))return false;
  n={f,f};p=tx(f);return true;
 }
 constexpr bool fixture() noexcept {
@@ -148,7 +159,10 @@ constexpr bool fixture() noexcept {
  for(unsigned i=0;i<16&&!coupled(s);++i)if(!step(s,3000))return false;
  if(!compensate(s,w)||w.final_phase!=350000||w.common_shift!=-4500||w.local_shift[1][0]!=-19500||
     !full_ping(s,n,p)||!pipi(n.primary,n,p))return false;
- auto bad=p;bad.braid[53]^=1;return !pipi(n.primary,n,bad);
+ NINZA final{};PING fp{};
+ if(!compensated_ping(s,final,fp)||same(n.primary,final.primary)||!pipi(final.primary,final,fp))return false;
+ for(unsigned i=0;i<BYTES;++i){auto bad=fp;bad.braid[i]^=1;if(pipi(final.primary,final,bad))return false;}
+ return true;
 }
 static_assert(sizeof(STATE)<4096&&sizeof(FRAME)==BYTES&&fixture());
 } // GLONASS::BIOFIZZ::FLEC_R09::RHYME
