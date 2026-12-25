@@ -48,6 +48,7 @@ inline DWORD WINAPI worker(void* arg) noexcept {
 }
 // Keep alive until all handles and reservations drain. No external mutation or copy.
 class OWNER {
+ inline static volatile LONG claimed_=0; // one authority in this linked image, never reset
  M::STATE state_{};SLOT slot_[M::CAP]{};
  HANDLE gate_{},cancel_{};LONGLONG frequency_{};
  bool opened_{},poisoned_{};unsigned wave_count_{};
@@ -59,7 +60,9 @@ class OWNER {
   SYSTEM_INFO info{};GetSystemInfo(&info);
   LARGE_INTEGER q{};
   if(info.dwPageSize!=M::PAGE||info.dwAllocationGranularity!=65536||
-    !QueryPerformanceFrequency(&q)||q.QuadPart<=0||!M::initialize(baseline,state_))return false;
+    !QueryPerformanceFrequency(&q)||q.QuadPart<=0)return false;
+  if(InterlockedCompareExchange(&claimed_,1,0)!=0)return false;
+  if(!M::initialize(baseline,state_)){poisoned_=true;return false;}
   frequency_=q.QuadPart;opened_=true;return true;
  }
  bool start(const JOB* jobs,unsigned n,bool cancelled_before_gate=false) noexcept {
@@ -81,7 +84,12 @@ class OWNER {
    s.witness.phase=PHASE::ADMITTED;
    s.work=static_cast<U*>(VirtualAlloc(nullptr,static_cast<SIZE_T>(WORKSPACE),MEM_RESERVE|MEM_COMMIT,PAGE_READWRITE));
    if(!s.work){poisoned_=true;break;}
-   s.witness.phase=PHASE::ALLOCATED;s.gate=gate_;s.cancel=cancel_;
+   s.witness.phase=PHASE::ALLOCATED;
+   MEMORY_BASIC_INFORMATION region{};
+   if(VirtualQuery(s.work,&region,sizeof(region))!=sizeof(region)||region.AllocationBase!=s.work||
+      region.BaseAddress!=s.work||region.RegionSize!=WORKSPACE||region.State!=MEM_COMMIT||
+      region.Protect!=PAGE_READWRITE){poisoned_=true;break;}
+   s.gate=gate_;s.cancel=cancel_;
    s.thread=CreateThread(nullptr,static_cast<SIZE_T>(STACK),worker,&s,STACK_SIZE_PARAM_IS_A_RESERVATION,&s.witness.thread);
    if(!s.thread){poisoned_=true;break;}
    // Main writes phase only; worker writes separate result fields after gate opens.
