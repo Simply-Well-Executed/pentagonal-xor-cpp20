@@ -29,6 +29,8 @@ static bool sample() noexcept {
 int main(){
  constexpr M::U base=268435456;constexpr unsigned jobs=5;
  if(!owner.open(base)||!line("qpc_frequency",static_cast<M::U>(owner.counter_frequency()))||!sample())return 1;
+ static D::OWNER competing;
+ if(competing.open(base))return 18;
  S::INPUT in{};in.base_bytes=base;in.count=jobs;in.worker_limit=3;
  for(unsigned i=0;i<jobs;++i)in.job[i]={{i+1,i+1},D::WORKSPACE,D::STACK,D::OUTPUT,D::OVERHEAD};
  S::PLAN g{},v{};
