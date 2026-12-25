@@ -20,6 +20,8 @@ constexpr bool fixture() noexcept {
  R::SAMPLE s{};s.reserved_pages=M::MAX_PAGES;s.private_commit=M::CEILING;
  if(!R::within_sample(s))return false;
  s.private_commit++;
+ if(R::within_sample(s))return false;
+ s.reserved_pages=1;s.private_commit=M::PAGE+1;
  return !R::within_sample(s);
 }
 static_assert(fixture());
