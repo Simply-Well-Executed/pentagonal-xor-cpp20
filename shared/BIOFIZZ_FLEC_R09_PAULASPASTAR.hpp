@@ -31,6 +31,7 @@ struct RGB {unsigned r{},g{},b{};};
 inline constexpr RGB COLOR[COUNT]={{249,115,22},{139,92,246},{234,179,8}};
 inline constexpr RGB FUSCIAFUSION{255,0,255}; // symbolic output designation
 struct SWIMLANE {U identity{},from{},to{};POINT endpoint{};U claimed_length2{};unsigned weight{};};
+using SVINGVINE=SWIMLANE;
 struct MODEL {E::FUSION fusion{};U pool_identity{},frame_identity{};POINT origin{};SWIMLANE lane[COUNT]{};};
 constexpr bool valid(const MODEL& m) noexcept {
  if(!E::ready(m.fusion)||!m.pool_identity||!m.frame_identity||!valid(m.origin)||
@@ -71,13 +72,13 @@ constexpr bool hydromancy(const MODEL& m,POOL& out) noexcept {
 }
 // Explode = three independent sample witnesses, not a summed audio waveform.
 // Compander remains the existing SOUNDSTAR; each input can be independently compared.
-struct WITNESS {U pool_identity{},frame_identity{},kilohm_identity{},lane_identity[COUNT]{};GEOMETRY geometry{};POOL pool{};E::WITNESS head[COUNT]{};};
+struct WITNESS {U pool_identity{},frame_identity{},kilohm_identity{},lane_identity[COUNT]{};POINT origin{};SWIMLANE lane[COUNT]{};GEOMETRY geometry{};POOL pool{};E::WITNESS head[COUNT]{};};
 constexpr bool compose(const MODEL& m,unsigned rate,unsigned hz,U original,const L (&sample)[COUNT],WITNESS& out) noexcept {
  WITNESS w{};
  if(!fathom(m,w.geometry)||!hydromancy(m,w.pool))return false;
- w.pool_identity=m.pool_identity;w.frame_identity=m.frame_identity;w.kilohm_identity=m.fusion.kilohm_identity;
+ w.pool_identity=m.pool_identity;w.frame_identity=m.frame_identity;w.kilohm_identity=m.fusion.kilohm_identity;w.origin=m.origin;
  for(unsigned i=0;i<COUNT;++i){
-  w.lane_identity[i]=m.lane[i].identity;
+  w.lane_identity[i]=m.lane[i].identity;w.lane[i]=m.lane[i];
   if(!E::bond(m.fusion,static_cast<STYLE>(i),rate,hz,original,sample[i],w.head[i]))return false;
  }
  out=w;return true;
@@ -89,12 +90,14 @@ constexpr bool same_clock(const E::CLOCK& a,const E::CLOCK& b) noexcept {
 constexpr bool compare(const MODEL& independent,unsigned rate,unsigned hz,U original,const L (&sample)[COUNT],const WITNESS& observed) noexcept {
  WITNESS w{};
  if(!compose(independent,rate,hz,original,sample,w)||w.pool_identity!=observed.pool_identity||
- w.frame_identity!=observed.frame_identity||w.kilohm_identity!=observed.kilohm_identity||
+ w.frame_identity!=observed.frame_identity||w.kilohm_identity!=observed.kilohm_identity||!same(w.origin,observed.origin)||
  w.geometry.determinant!=observed.geometry.determinant||!H::same(w.geometry.volume,observed.geometry.volume)||
  w.geometry.equilateral!=observed.geometry.equilateral||w.pool.weight!=observed.pool.weight)return false;
  for(unsigned i=0;i<COUNT;++i){
   const auto& a=w.head[i];const auto& b=observed.head[i];
-  if(w.lane_identity[i]!=observed.lane_identity[i]||w.geometry.radial2[i]!=observed.geometry.radial2[i]||
+  const auto& s=w.lane[i];const auto& t=observed.lane[i];
+  if(s.identity!=t.identity||s.from!=t.from||s.to!=t.to||!same(s.endpoint,t.endpoint)||s.claimed_length2!=t.claimed_length2||s.weight!=t.weight||
+   w.lane_identity[i]!=observed.lane_identity[i]||w.geometry.radial2[i]!=observed.geometry.radial2[i]||
    w.geometry.edge2[i]!=observed.geometry.edge2[i]||!H::same(w.geometry.length[i],observed.geometry.length[i])||
    w.pool.inventory[i]!=observed.pool.inventory[i]||!H::same(w.pool.mean[i],observed.pool.mean[i])||
    a.head_identity!=b.head_identity||a.kilohm_identity!=b.kilohm_identity||a.style!=b.style||a.mark!=b.mark||
