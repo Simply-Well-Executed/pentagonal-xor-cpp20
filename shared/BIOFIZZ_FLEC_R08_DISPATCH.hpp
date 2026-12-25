@@ -50,7 +50,7 @@ inline DWORD WINAPI worker(void* arg) noexcept {
 class OWNER {
  M::STATE state_{};SLOT slot_[M::CAP]{};
  HANDLE gate_{},cancel_{};LONGLONG frequency_{};
- bool opened_{},poisoned_{};
+ bool opened_{},poisoned_{};unsigned wave_count_{};
  public:
  OWNER() noexcept=default;
  OWNER(const OWNER&)=delete;OWNER& operator=(const OWNER&)=delete;
@@ -63,13 +63,15 @@ class OWNER {
   frequency_=q.QuadPart;opened_=true;return true;
  }
  bool start(const JOB* jobs,unsigned n,bool cancelled_before_gate=false) noexcept {
-  if(!opened_||poisoned_||gate_||cancel_||!jobs||!n||n>M::CAP)return false;
+  if(!opened_||poisoned_||wave_count_||gate_||cancel_||!jobs||!n||n>M::CAP)return false;
   // Transactional dry-run before native calls. The real owner remains serial.
   M::STATE check=state_;
   for(unsigned i=0;i<n;++i){
    if(!jobs[i].n||jobs[i].n>MAX_N||(i&&jobs[i].token.job<=jobs[i-1].token.job)||
      !M::admit(check,{jobs[i].token,WORKSPACE,STACK,OUTPUT,OVERHEAD}))return false;
   }
+  wave_count_=n;
+  for(unsigned i=0;i<n;++i){slot_[i].job=jobs[i];slot_[i].witness.token=jobs[i].token;}
   gate_=CreateEventW(nullptr,TRUE,FALSE,nullptr);
   cancel_=CreateEventW(nullptr,TRUE,FALSE,nullptr);
   if(!gate_||!cancel_){poisoned_=true;return false;}
@@ -115,8 +117,18 @@ class OWNER {
   return true;
  }
  bool read(unsigned i,WITNESS& out) const noexcept {
-  if(i>=M::CAP||slot_[i].witness.phase!=PHASE::RELEASED)return false;
+  if(i>=wave_count_||slot_[i].witness.phase!=PHASE::RELEASED)return false;
   out=slot_[i].witness;return true;
+ }
+ // Explicit caller-owned archival handoff before reuse. Missing jobs retain tokens.
+ bool archive(WITNESS (&out)[M::CAP],unsigned& count) noexcept {
+  if(!wave_count_||gate_||cancel_)return false;
+  for(unsigned i=0;i<wave_count_;++i){
+   const auto& s=slot_[i];
+   if(s.thread||s.work||(s.witness.phase!=PHASE::EMPTY&&s.witness.phase!=PHASE::RELEASED))return false;
+  }
+  for(unsigned i=0;i<M::CAP;++i){out[i]=slot_[i].witness;slot_[i]=SLOT{};}
+  count=wave_count_;wave_count_=0;return true;
  }
  bool pages(U& out) const noexcept {return M::used(state_,out);}
  LONGLONG counter_frequency() const noexcept {return frequency_;}
