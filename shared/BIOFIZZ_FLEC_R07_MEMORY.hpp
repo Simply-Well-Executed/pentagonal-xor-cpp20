@@ -45,6 +45,10 @@ constexpr bool used(const STATE& s,U& out) noexcept {
  out=n;return true;
 }
 constexpr bool initialize(U base,STATE& out) noexcept {
+ // Initialization is only for a pristine authority; never erase live reservations
+ // or generation high-water state by reinitializing an existing authority.
+ if(out.base_pages||out.last_generation)return false;
+ for(const auto& s:out.slot)if(s.pages||s.token.job||s.token.generation)return false;
  STATE t{};if(!base||!pages(base,t.base_pages))return false;out=t;return true;
 }
 constexpr bool admit(STATE& s,const REQUEST& r) noexcept {
