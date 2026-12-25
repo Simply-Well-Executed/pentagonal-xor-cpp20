@@ -28,7 +28,9 @@ int main(){
  }
  for(unsigned i=0;i<M::CAP;++i)if(!M::release(state,{{i+1,i+1},true,true,true}))return 6;
  if(!M::used(state,n)||n!=1||!M::admit(state,extra))return 7;
- if(!M::initialize(M::CEILING-2*M::PAGE,state)||!M::admit(state,extra)||!M::used(state,n)||n!=M::MAX_PAGES)return 8;
+ if(M::initialize(M::CEILING-2*M::PAGE,state)||!M::used(state,n)||n!=3)return 8;
+ M::STATE full{};
+ if(!M::initialize(M::CEILING-2*M::PAGE,full)||!M::admit(full,extra)||!M::used(full,n)||n!=M::MAX_PAGES)return 8;
  M::U unchanged=17;
  if(M::pages(M::CEILING+1,unchanged)||unchanged!=17||M::add_pages(M::MAX_PAGES,1,unchanged))return 9;
  return M::fixture()&&M::RELEASE_HOLD?0:10;
