@@ -7,6 +7,8 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 */
 // SPDX-License-Identifier: 0BSD
 #include "../../../shared/BIOFIZZ_AXYZY_G_R01.hpp"
+#include "../../../shared/BIOFIZZ_JOINT_R01.hpp"
+namespace J=GLONASS::BIOFIZZ::JOINT_R01;
 namespace B=GLONASS::BIOFIZZ::AXYZY_G_R01;
 namespace {
 struct POLY { B::L a,b,c; };
@@ -76,5 +78,13 @@ int main(){
   if(g.G.residual)++residuals;
   ++cases;
  }
+ unsigned joints=0;
+ for(B::L height=-256;height<=256;++height)for(B::L slope=1;slope<=16;++slope){
+  J::TRIANGLE t{};
+  if(!J::triangle(height,2*slope*slope,t)||
+   !J::same(t,{height,2*slope,2*slope*slope,slope,-height,slope}))return 6;
+  ++joints;
+ }
+ if(joints!=8208||!J::fixture())return 7;
  return cases==4104&&ties==384&&residuals==1152&&invalid()&&B::RELEASE_HOLD?0:5;
 }
