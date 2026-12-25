@@ -42,9 +42,11 @@ constexpr bool clocks(const NOTE_FRAME& n,H::Q& time_seconds,H::Q& pitch_period_
 inline constexpr unsigned DATA=3,COUNT=5,WIDTH=24,BYTES=72,ALL=31;
 struct PAYLOAD {Byte byte[BYTES]{};};
 constexpr void put(PAYLOAD& p,unsigned offset,unsigned width,U value) noexcept {
+ if(width>8||offset>BYTES||width>BYTES-offset)return;
  for(unsigned j=0;j<width;++j)p.byte[offset+j]=static_cast<Byte>((value>>(8*j))&255);
 }
 constexpr U get(const PAYLOAD& p,unsigned offset,unsigned width) noexcept {
+ if(width>8||offset>BYTES||width>BYTES-offset)return 0;
  U v=0;for(unsigned j=0;j<width;++j)v|=U(p.byte[offset+j])<<(8*j);return v;
 }
 constexpr bool same(const PAYLOAD& a,const PAYLOAD& b) noexcept {
@@ -160,6 +162,7 @@ constexpr bool fixture() noexcept {
  }
  return true;
 }
-static_assert(sizeof(SET)<4096&&sizeof(REPORT)<4096);
+static_assert(sizeof(unsigned)==4&&sizeof(SET)<4096&&sizeof(REPORT)<4096);
+static_assert(mul(0x80,2)==0x1d&&mul(0xff,0)==0&&mul(0xff,1)==0xff);
 // Fixture separately authored; no native compile or runtime receipt.
 } // GLONASS::BIOFIZZ::FLEC_R09::SAVON
