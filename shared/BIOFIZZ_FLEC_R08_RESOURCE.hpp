@@ -22,8 +22,8 @@ inline bool sample(const D::OWNER& owner,SAMPLE& out) noexcept {
  out=t;return true;
 }
 constexpr bool within_sample(const SAMPLE& s) noexcept {
- return s.reserved_pages&&s.reserved_pages<=M::MAX_PAGES&&s.private_commit<=M::CEILING&&
- s.working_set<=M::CEILING&&s.peak_working_set<=M::CEILING&&s.peak_pagefile<=M::CEILING;
+ return s.reserved_pages&&s.reserved_pages<=M::MAX_PAGES&&s.private_commit<=s.reserved_pages*M::PAGE&&
+ s.working_set<=s.reserved_pages*M::PAGE&&s.peak_working_set<=M::CEILING&&s.peak_pagefile<=M::CEILING;
 }
 struct OVERLAP {unsigned comparable_pairs{},positive_pairs{};};
 constexpr bool overlap(const D::WITNESS* w,unsigned n,OVERLAP& out) noexcept {
