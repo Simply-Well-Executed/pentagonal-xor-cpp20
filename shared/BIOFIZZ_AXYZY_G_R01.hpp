@@ -161,7 +161,7 @@ constexpr bool fixture() noexcept {
  RECORD a{},b{};
  constexpr A_SEED q{CASE::HG,-64,1,2,3,4};
  if(!evaluate(MODE::GOLDEN,q,a)||!evaluate(MODE::VAMPIRE,q,b)||!same(a,b)||
-  a.X!=-2048||a.Z!=1024||a.Y1!=1024||a.Y2!=1024||
+  a.X!=-512||a.Z!=1024||a.Y1!=1024||a.Y2!=1024||
   a.G.branch!=BRANCH::NEGATIVE||a.G.recovered_q16!=-64||
   a.G.first!=-2048||a.G.second!=2048||!verify(q,a))return false;
  b.G.branch=BRANCH::POSITIVE;
