@@ -170,7 +170,7 @@ constexpr bool pack(P::A_SEED a,VALUE v,P::FRAME& out) noexcept {
  if(s!=STATUS::PASS&&s!=STATUS::POLE)return false;
  P::FRAME f{a,P::TAG::MINZA_GROUPED,{}};
  if(!P::valid(f))return false;
- const L fields[9]={1,L(v.form),L(v.slot),L(v.type),v.v.n,v.v.d,L(v.branch),v.winding,0};
+ const L fields[9]={2,L(v.form),L(v.slot),L(v.type),v.v.n,v.v.d,L(v.branch),v.winding,0};
  for(unsigned i=0;i<9;++i)put(f,i,fields[i]);
  out=f;return true;
 }
@@ -178,7 +178,7 @@ constexpr bool unpack(const P::FRAME& f,VALUE& out) noexcept {
  if(!P::valid(f)||f.tag!=P::TAG::MINZA_GROUPED)return false;
  L x[9]{};
  for(unsigned i=0;i<9;++i)if(!get(f,i,x[i]))return false;
- if(x[0]!=1||x[8]!=0||x[1]<0||x[1]>12||x[2]<0||x[2]>1||
+ if(x[0]!=2||x[8]!=0||x[1]<0||x[1]>12||x[2]<0||x[2]>1||
     x[3]<0||x[3]>2||x[6]<-1||x[6]>2)return false;
  const VALUE v{static_cast<FORM>(x[1]),static_cast<SLOT>(x[2]),
   static_cast<TYPE>(x[3]),{x[4],x[5]},static_cast<B::BRANCH>(x[6]),x[7]};
@@ -209,6 +209,41 @@ constexpr STATUS ping(SOURCE a,const P::FRAME& observed,L& recovered) noexcept {
  if(s!=STATUS::PASS||q!=a.q)return STATUS::CONTRADICTED;
  recovered=q;return STATUS::PASS;
 }
+// FGH worksheet chain: z=2x^2+6, y=4z-3. Integrate 4*x*y dx.
+// Substituting Z gives 2z^2-3z; substituting Y gives y^2/8.
+// Their difference is 9/8, a constant, not a lost branch.
+// Both primitives have common denominator 8*SCALE^2; both derivatives
+// have denominator 4*SCALE^2. Retain full numerators and both stages.
+struct SUBSTITUTION {
+ P::A_SEED A{}; VALUE Y{},Z{};
+ L primitive_y{},primitive_z{},derivative_y{},derivative_z{};
+};
+inline constexpr L PRIMITIVE_DEN=8*B::SCALE*B::SCALE;
+inline constexpr L DERIVATIVE_DEN=4*B::SCALE*B::SCALE;
+constexpr bool substitute(B::MODE mode,SOURCE s,SUBSTITUTION& out) noexcept {
+ if(!valid(s)||s.form!=FORM::FGH||unsigned(mode)>1)return false;
+ B::RECORD r{};
+ if(!B::evaluate(mode,{B::CASE::FGH,s.q,s.A.source,s.A.route,s.A.generation,s.A.protocol},r))
+  return false;
+ SUBSTITUTION t{};t.A=s.A;
+ s.slot=SLOT::Y;if(!forward(mode,s,t.Y))return false;
+ s.slot=SLOT::Z;if(!forward(mode,s,t.Z))return false;
+ L yq=0,zq=0;
+ if(inverse(t.Y,yq)!=STATUS::PASS||inverse(t.Z,zq)!=STATUS::PASS||
+    yq!=s.q||zq!=s.q)return false;
+ const L y=r.Y1,z=r.Z,S=B::SCALE,dz=64*s.q,dy=r.G.first;
+ if(y!=4*z-3*S||dy!=4*dz)return false;
+ t.primitive_y=y*y;t.primitive_z=8*(2*z*z-3*z*S);
+ t.derivative_y=y*dy;t.derivative_z=4*(4*z-3*S)*dz;
+ if(t.primitive_y-t.primitive_z!=9*S*S||
+    t.derivative_y!=t.derivative_z)return false;
+ out=t;return true;
+}
+constexpr bool same(const SUBSTITUTION& a,const SUBSTITUTION& b) noexcept {
+ return P::same(a.A,b.A)&&same(a.Y,b.Y)&&same(a.Z,b.Z)&&
+ a.primitive_y==b.primitive_y&&a.primitive_z==b.primitive_z&&
+ a.derivative_y==b.derivative_y&&a.derivative_z==b.derivative_z;
+}
 constexpr bool fixture() noexcept {
  SOURCE a{{1,2,3,4,5},FORM::SQUARE,SLOT::Y,-48};
  P::FRAME f{};L q=99;
@@ -229,6 +264,13 @@ constexpr bool fixture() noexcept {
  }
  a.q=1440;
  if(!emit(B::MODE::GOLDEN,a,f)||ping(a,f,q)!=STATUS::PASS||q!=1440)return false;
+ a.form=FORM::FGH;a.q=0;
+ SUBSTITUTION lower{},upper{},serial{};
+ if(!substitute(B::MODE::GOLDEN,a,lower))return false;
+ a.q=16;
+ if(!substitute(B::MODE::GOLDEN,a,upper)||!substitute(B::MODE::VAMPIRE,a,serial)||
+    !same(upper,serial)||upper.primitive_y-lower.primitive_y!=50*PRIMITIVE_DEN||
+    upper.primitive_z-lower.primitive_z!=50*PRIMITIVE_DEN)return false;
  return true;
 }
 static_assert(fixture());
