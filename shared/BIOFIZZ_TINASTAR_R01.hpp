@@ -1,0 +1,198 @@
+/*
+Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+*/
+// SPDX-License-Identifier: 0BSD
+#pragma once
+#include "BIOFIZZ_AXYZY_G_R01.hpp"
+#include "CISTIRN_BIDI_PIPI_PING_R01.hpp"
+// Local educational TINASTAR contract. A true inverse needs injectivity;
+// symmetry can create collisions, but an involution itself is invertible.
+// TIN stores a symbolic principal tangent argument and winding, not an
+// approximation of tan. PiPi is a tagged data roundtrip, not mathematical pi.
+namespace GLONASS::BIOFIZZ::TINASTAR_R01 {
+namespace B=AXYZY_G_R01;
+namespace P=SWE::CISTIRN::BIDI_PIPI_PING_R01;
+using L=B::L;
+using U=B::U;
+enum class FORM:unsigned {Q13A,Q13B,Q13C,Q13D,Q13E,Q13F,Q14,IDENTITY,NEGATION,SQUARE,FGH,HGF,TAN};
+enum class SLOT:unsigned {Y,Z};
+enum class TYPE:unsigned {RATIONAL,TAN_SYMBOL,POLE};
+enum class STATUS:unsigned {HOLD,CONTRADICTED,PASS,POLE};
+struct RATIO { L n{},d=1; };
+struct VALUE {
+ FORM form{}; SLOT slot{}; TYPE type{}; RATIO v{};
+ B::BRANCH branch=B::BRANCH::NONE; L winding{};
+};
+struct SOURCE { P::A_SEED A{}; FORM form{}; SLOT slot{}; L q{}; };
+// q is numerator on the 1/16 input grid, except TAN where q is integer degrees.
+inline constexpr L LIMIT=4194304;
+constexpr L mag(L x) noexcept {return x<0?-x:x;} // bounded caller
+constexpr bool ratio(L n,L d,RATIO& out) noexcept {
+ if(n<-LIMIT||n>LIMIT||d<1||d>256)return false;
+ L a=mag(n),b=d;
+ while(b){const L t=a%b;a=b;b=t;}
+ out={n/a,d/a};return true;
+}
+constexpr bool canonical(RATIO x) noexcept {
+ RATIO y{};return ratio(x.n,x.d,y)&&x.n==y.n&&x.d==y.d;
+}
+constexpr bool same(VALUE a,VALUE b) noexcept {
+ return a.form==b.form&&a.slot==b.slot&&a.type==b.type&&
+ a.v.n==b.v.n&&a.v.d==b.v.d&&a.branch==b.branch&&a.winding==b.winding;
+}
+constexpr bool allowed(FORM f,SLOT s) noexcept {
+ return unsigned(f)<=unsigned(FORM::TAN)&&unsigned(s)<=1&&
+ (s==SLOT::Y||f==FORM::FGH||f==FORM::HGF);
+}
+constexpr bool valid(SOURCE s) noexcept {
+ return s.A.source&&s.A.session&&s.A.generation&&s.A.route&&s.A.protocol&&
+ allowed(s.form,s.slot)&&(s.form==FORM::TAN?(s.q>=0&&s.q<=359):(s.q>=-256&&s.q<=256));
+}
+// y=(a*x+b)/d or y=a*x^2+b. Every selected stage has explicit semantics.
+struct PLAN {L a,b,d;bool square;};
+constexpr bool plan(FORM f,SLOT s,PLAN& out) noexcept {
+ if(!allowed(f,s)||f==FORM::TAN)return false;
+ constexpr PLAN affine[9]={{2,0,1,false},{1,-6,1,false},{1,0,3,false},
+ {5,1,1,false},{2,0,7,false},{1,-2,6,false},{1,0,4,false},{1,0,1,false},{-1,0,1,false}};
+ if(unsigned(f)<9){out=affine[unsigned(f)];return true;}
+ if(f==FORM::SQUARE)out={1,0,1,true};
+ else if(f==FORM::FGH)out=s==SLOT::Z?PLAN{2,6,1,true}:PLAN{8,21,1,true};
+ else if(f==FORM::HGF)out=s==SLOT::Z?PLAN{8,0,1,false}:PLAN{64,0,1,true};
+ else return false;
+ return true;
+}
+constexpr bool forward(B::MODE mode,SOURCE s,VALUE& out) noexcept {
+ if(!valid(s)||unsigned(mode)>1)return false;
+ VALUE v{};v.form=s.form;v.slot=s.slot;
+ if(s.form==FORM::TAN){
+  const L alpha=(s.q+90)%180-90;
+  v.type=alpha==-90?TYPE::POLE:TYPE::TAN_SYMBOL;
+  v.v={alpha,1};v.winding=(s.q-alpha)/180;
+ }else{
+  PLAN p{};if(!plan(s.form,s.slot,p))return false;
+  if(s.form==FORM::FGH||s.form==FORM::HGF){
+   B::RECORD a{};
+   const B::CASE c=s.form==FORM::FGH?B::CASE::FGH:B::CASE::HGF;
+   if(!B::evaluate(mode,{c,s.q,s.A.source,s.A.route,s.A.generation,s.A.protocol},a)||
+    !ratio(s.slot==SLOT::Y?a.Y1:a.Z,256,v.v))return false;
+  }else if(p.square){
+   if(!ratio(p.a*s.q*s.q+256*p.b,256,v.v))return false;
+  }else if(!ratio(p.a*s.q+16*p.b,16*p.d,v.v))return false;
+  if(p.square)v.branch=B::sign(s.q);
+ }
+ out=v;return true;
+}
+// No original input is passed to inverse. At poles there is no real tangent
+// output; a symbolic pole is preserved but not admitted as an inverse value.
+constexpr STATUS inverse(VALUE v,L& q) noexcept {
+ if(!allowed(v.form,v.slot)||!canonical(v.v))return STATUS::HOLD;
+ L t=0;
+ if(v.form==FORM::TAN){
+  if(v.v.d!=1||v.winding<0||v.winding>2||v.branch!=B::BRANCH::NONE||
+    v.v.n<-90||v.v.n>89)return STATUS::HOLD;
+  t=v.v.n+180*v.winding;
+  if(t<0||t>359)return STATUS::HOLD;
+  if(v.v.n==-90)return v.type==TYPE::POLE?STATUS::POLE:STATUS::HOLD;
+  if(v.type!=TYPE::TAN_SYMBOL)return STATUS::HOLD;
+ }else{
+  if(v.type!=TYPE::RATIONAL||v.winding!=0)return STATUS::HOLD;
+  PLAN p{};if(!plan(v.form,v.slot,p))return STATUS::HOLD;
+  if(p.square){
+   const L n=256*(v.v.n-p.b*v.v.d),d=p.a*v.v.d;
+   if(n<0||n%d)return STATUS::HOLD;
+   const L k=n/d;
+   if(k>65536)return STATUS::HOLD;
+   L lo=0,hi=256;
+   while(lo<hi){const L m=(lo+hi+1)/2;if(m*m<=k)lo=m;else hi=m-1;}
+   if(lo*lo!=k)return STATUS::HOLD;
+   if(lo==0){if(v.branch!=B::BRANCH::ZERO)return STATUS::HOLD;}
+   else if(v.branch==B::BRANCH::POSITIVE)t=lo;
+   else if(v.branch==B::BRANCH::NEGATIVE)t=-lo;
+   else return STATUS::HOLD;
+  }else{
+   if(v.branch!=B::BRANCH::NONE)return STATUS::HOLD;
+   const L n=16*(p.d*v.v.n-p.b*v.v.d),d=p.a*v.v.d;
+   if(n%d)return STATUS::HOLD;
+   t=n/d;if(t<-256||t>256)return STATUS::HOLD;
+  }
+ }
+ q=t;return STATUS::PASS;
+}
+// 9 x 6-byte fixed canonical record, using the existing BiDi transport.
+// Each field: one sign byte, five magnitude bytes, little endian; no -0.
+// Canonical fields: format, form, slot, type, numerator, denominator,
+// square-branch, winding, reserved. Original input is NOT in this payload.
+constexpr void put(P::FRAME& f,unsigned lane,L x) noexcept {
+ U n=U(mag(x));const unsigned i=6*lane;
+ f.data[i]=static_cast<unsigned char>(x<0?1:0);
+ for(unsigned j=1;j<6;++j){f.data[i+j]=static_cast<unsigned char>(n&255u);n>>=8;}
+}
+constexpr bool get(const P::FRAME& f,unsigned lane,L& x) noexcept {
+ const unsigned i=6*lane;U n=0;
+ if(f.data[i]>1)return false;
+ for(unsigned j=5;j>0;--j)n=(n<<8)|f.data[i+j];
+ if(n>U(LIMIT)||(n==0&&f.data[i]))return false;
+ x=f.data[i]?-L(n):L(n);return true;
+}
+constexpr bool pack(P::A_SEED a,VALUE v,P::FRAME& out) noexcept {
+ L q=0;const auto s=inverse(v,q);
+ if(s!=STATUS::PASS&&s!=STATUS::POLE)return false;
+ P::FRAME f{a,P::TAG::MINZA_GROUPED,{}};
+ if(!P::valid(f))return false;
+ const L fields[9]={1,L(v.form),L(v.slot),L(v.type),v.v.n,v.v.d,L(v.branch),v.winding,0};
+ for(unsigned i=0;i<9;++i)put(f,i,fields[i]);
+ out=f;return true;
+}
+constexpr bool unpack(const P::FRAME& f,VALUE& out) noexcept {
+ if(!P::valid(f)||f.tag!=P::TAG::MINZA_GROUPED)return false;
+ L x[9]{};
+ for(unsigned i=0;i<9;++i)if(!get(f,i,x[i]))return false;
+ if(x[0]!=1||x[8]!=0||x[1]<0||x[1]>12||x[2]<0||x[2]>1||
+    x[3]<0||x[3]>2||x[6]<-1||x[6]>2)return false;
+ const VALUE v{static_cast<FORM>(x[1]),static_cast<SLOT>(x[2]),
+  static_cast<TYPE>(x[3]),{x[4],x[5]},static_cast<B::BRANCH>(x[6]),x[7]};
+ L q=0;const auto s=inverse(v,q);
+ if(s!=STATUS::PASS&&s!=STATUS::POLE)return false;
+ out=v;return true;
+}
+constexpr bool emit(B::MODE m,SOURCE a,P::FRAME& out) noexcept {
+ VALUE v{};P::FRAME f{};
+ return forward(m,a,v)&&pack(a.A,v,f)&&P::transform(f,out);
+}
+// PiPi requires separately supplied observed opposite-tag frame and expected A.
+// Does not trust a copied result or authenticate source/session identifiers.
+constexpr STATUS ping(SOURCE a,const P::FRAME& observed,L& recovered) noexcept {
+ VALUE g{},v{},actual{};P::FRAME original{},restored{};
+ if(!forward(B::MODE::GOLDEN,a,g)||!forward(B::MODE::VAMPIRE,a,v)||
+    !same(g,v)||!pack(a.A,g,original)||!P::valid(observed))return STATUS::HOLD;
+ const auto proof=P::ping(original,observed);
+ if(proof.status==P::STATUS::HOLD)return STATUS::HOLD;
+ if(proof.status!=P::STATUS::PASS)return STATUS::CONTRADICTED;
+ if(!P::transform(observed,restored)||!unpack(restored,actual)||!same(g,actual))
+  return STATUS::CONTRADICTED;
+ L q=0;const auto s=inverse(actual,q);
+ if(s==STATUS::POLE)return s;
+ if(s!=STATUS::PASS||q!=a.q)return STATUS::CONTRADICTED;
+ recovered=q;return STATUS::PASS;
+}
+constexpr bool fixture() noexcept {
+ SOURCE a{{1,2,3,4,5},FORM::SQUARE,SLOT::Y,-48};
+ P::FRAME f{};L q=99;
+ if(!emit(B::MODE::GOLDEN,a,f)||ping(a,f,q)!=STATUS::PASS||q!=-48)return false;
+ auto other=a;other.q=48;q=99;
+ if(ping(other,f,q)!=STATUS::CONTRADICTED||q!=99)return false;
+ a.form=FORM::HGF;a.slot=SLOT::Z;
+ if(!emit(B::MODE::VAMPIRE,a,f)||ping(a,f,q)!=STATUS::PASS||q!=-48)return false;
+ a.form=FORM::TAN;a.slot=SLOT::Y;a.q=297;
+ if(!emit(B::MODE::GOLDEN,a,f)||ping(a,f,q)!=STATUS::PASS||q!=297)return false;
+ a.q=90;q=99;
+ if(!emit(B::MODE::GOLDEN,a,f)||ping(a,f,q)!=STATUS::POLE||q!=99)return false;
+ return true;
+}
+static_assert(fixture());
+inline constexpr bool NETWORK=false,AUTHENTICATED=false,NATIVE_QUALIFIED=false,RELEASE_HOLD=true;
+} // GLONASS::BIOFIZZ::TINASTAR_R01
