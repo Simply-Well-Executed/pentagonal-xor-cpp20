@@ -40,7 +40,9 @@ constexpr bool valid(POINT p) noexcept {
  return p.x>=-MAX_COORD_MM&&p.x<=MAX_COORD_MM&&p.y>=-MAX_COORD_MM&&p.y<=MAX_COORD_MM&&p.z>=-MAX_COORD_MM&&p.z<=MAX_COORD_MM;
 }
 constexpr U squared_distance(POINT a,POINT b) noexcept {
- // Caller: both points validated, each component difference <=2e9.
+ // Reject invalid points before signed subtraction; sentinel exceeds any valid square.
+ if(!valid(a)||!valid(b))return ~U(0);
+ // Each component difference <=2e9.
  const L x=a.x-b.x,y=a.y-b.y,z=a.z-b.z;
  return U(x*x)+U(y*y)+U(z*z);
 }
