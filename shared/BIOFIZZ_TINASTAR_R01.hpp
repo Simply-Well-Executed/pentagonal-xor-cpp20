@@ -21,7 +21,7 @@ using U=B::U;
 enum class FORM:unsigned {Q13A,Q13B,Q13C,Q13D,Q13E,Q13F,Q14,IDENTITY,NEGATION,SQUARE,FGH,HGF,TAN};
 enum class SLOT:unsigned {Y,Z};
 enum class TYPE:unsigned {RATIONAL,TAN_SYMBOL,POLE};
-enum class STATUS:unsigned {HOLD,CONTRADICTED,PASS,POLE};
+enum class STATUS:unsigned {HOLD,CONTRADICTED,PASS,POLE,ANGLE_ONLY};
 struct RATIO { L n{},d=1; };
 struct VALUE {
  FORM form{}; SLOT slot{}; TYPE type{}; RATIO v{};
@@ -29,7 +29,8 @@ struct VALUE {
 };
 struct SOURCE { P::A_SEED A{}; FORM form{}; SLOT slot{}; L q{}; };
 // q is numerator on the 1/16 input grid, except TAN where q is integer degrees.
-inline constexpr L LIMIT=4194304;
+// Local extended profile: four unwrapped turns in either direction.
+inline constexpr L LIMIT=4194304,ANGLE_LIMIT=1440;
 constexpr L mag(L x) noexcept {return x<0?-x:x;} // bounded caller
 constexpr bool ratio(L n,L d,RATIO& out) noexcept {
  if(n<-LIMIT||n>LIMIT||d<1||d>256)return false;
@@ -50,7 +51,7 @@ constexpr bool allowed(FORM f,SLOT s) noexcept {
 }
 constexpr bool valid(SOURCE s) noexcept {
  return s.A.source&&s.A.session&&s.A.generation&&s.A.route&&s.A.protocol&&
- allowed(s.form,s.slot)&&(s.form==FORM::TAN?(s.q>=0&&s.q<=359):(s.q>=-256&&s.q<=256));
+ allowed(s.form,s.slot)&&(s.form==FORM::TAN?(s.q>=-ANGLE_LIMIT&&s.q<=ANGLE_LIMIT):(s.q>=-256&&s.q<=256));
 }
 // y=(a*x+b)/d or y=a*x^2+b. Every selected stage has explicit semantics.
 struct PLAN {L a,b,d;bool square;};
@@ -69,9 +70,18 @@ constexpr bool forward(B::MODE mode,SOURCE s,VALUE& out) noexcept {
  if(!valid(s)||unsigned(mode)>1)return false;
  VALUE v{};v.form=s.form;v.slot=s.slot;
  if(s.form==FORM::TAN){
-  const L alpha=(s.q+90)%180-90;
-  v.type=alpha==-90?TYPE::POLE:TYPE::TAN_SYMBOL;
-  v.v={alpha,1};v.winding=(s.q-alpha)/180;
+  const L r=(s.q%360+360)%360;
+  if(r==90||r==270){
+   // acos(0)=90 degrees exactly; sign of sine selects the upper/lower ray.
+   // This is cosine-based angle recovery, NOT a finite tangent at a pole.
+   v.type=TYPE::POLE;v.v={0,1};
+   v.branch=r==90?B::BRANCH::POSITIVE:B::BRANCH::NEGATIVE;
+   v.winding=(s.q-r)/360; // full turns at poles
+  }else{
+   const L alpha=(r+90)%180-90;
+   v.type=TYPE::TAN_SYMBOL;v.v={alpha,1};
+   v.winding=(s.q-alpha)/180; // half turns for finite tangent
+  }
  }else{
   PLAN p{};if(!plan(s.form,s.slot,p))return false;
   if(s.form==FORM::FGH||s.form==FORM::HGF){
@@ -86,18 +96,35 @@ constexpr bool forward(B::MODE mode,SOURCE s,VALUE& out) noexcept {
  }
  out=v;return true;
 }
+// Symbolic ARCTAN for finite tan(alpha), exact ARCCOS(0) plus sine sign at poles.
+// Full-turn and half-turn witnesses have distinct TYPE tags.
+constexpr STATUS recover_angle(VALUE v,L& q) noexcept {
+ if(v.form!=FORM::TAN||v.slot!=SLOT::Y||!canonical(v.v)||v.v.d!=1)
+  return STATUS::HOLD;
+ L t=0;STATUS s=STATUS::HOLD;
+ if(v.type==TYPE::POLE){
+  if(v.v.n!=0||v.winding<-4||v.winding>4)return s;
+  if(v.branch==B::BRANCH::POSITIVE)t=90;
+  else if(v.branch==B::BRANCH::NEGATIVE)t=360-90;
+  else return s;
+  t+=360*v.winding;s=STATUS::ANGLE_ONLY;
+ }else if(v.type==TYPE::TAN_SYMBOL){
+  if(v.branch!=B::BRANCH::NONE||v.v.n<-89||v.v.n>89||
+     v.winding<-8||v.winding>8)return s;
+  t=v.v.n+180*v.winding;s=STATUS::PASS;
+ }else return s;
+ if(t<-ANGLE_LIMIT||t>ANGLE_LIMIT)return STATUS::HOLD;
+ q=t;return s;
+}
 // No original input is passed to inverse. At poles there is no real tangent
-// output; a symbolic pole is preserved but not admitted as an inverse value.
+// output; angle-only recovery is separate and does not alter this destination.
 constexpr STATUS inverse(VALUE v,L& q) noexcept {
  if(!allowed(v.form,v.slot)||!canonical(v.v))return STATUS::HOLD;
  L t=0;
  if(v.form==FORM::TAN){
-  if(v.v.d!=1||v.winding<0||v.winding>2||v.branch!=B::BRANCH::NONE||
-    v.v.n<-90||v.v.n>89)return STATUS::HOLD;
-  t=v.v.n+180*v.winding;
-  if(t<0||t>359)return STATUS::HOLD;
-  if(v.v.n==-90)return v.type==TYPE::POLE?STATUS::POLE:STATUS::HOLD;
-  if(v.type!=TYPE::TAN_SYMBOL)return STATUS::HOLD;
+  const auto s=recover_angle(v,t);
+  if(s==STATUS::ANGLE_ONLY)return STATUS::POLE;
+  if(s!=STATUS::PASS)return STATUS::HOLD;
  }else{
   if(v.type!=TYPE::RATIONAL||v.winding!=0)return STATUS::HOLD;
   PLAN p{};if(!plan(v.form,v.slot,p))return STATUS::HOLD;
@@ -175,7 +202,10 @@ constexpr STATUS ping(SOURCE a,const P::FRAME& observed,L& recovered) noexcept {
  if(!P::transform(observed,restored)||!unpack(restored,actual)||!same(g,actual))
   return STATUS::CONTRADICTED;
  L q=0;const auto s=inverse(actual,q);
- if(s==STATUS::POLE)return s;
+ if(s==STATUS::POLE){
+  if(recover_angle(actual,q)!=STATUS::ANGLE_ONLY||q!=a.q)return STATUS::CONTRADICTED;
+  recovered=q;return STATUS::ANGLE_ONLY;
+ }
  if(s!=STATUS::PASS||q!=a.q)return STATUS::CONTRADICTED;
  recovered=q;return STATUS::PASS;
 }
@@ -189,8 +219,16 @@ constexpr bool fixture() noexcept {
  if(!emit(B::MODE::VAMPIRE,a,f)||ping(a,f,q)!=STATUS::PASS||q!=-48)return false;
  a.form=FORM::TAN;a.slot=SLOT::Y;a.q=297;
  if(!emit(B::MODE::GOLDEN,a,f)||ping(a,f,q)!=STATUS::PASS||q!=297)return false;
- a.q=90;q=99;
- if(!emit(B::MODE::GOLDEN,a,f)||ping(a,f,q)!=STATUS::POLE||q!=99)return false;
+ constexpr L poles[]={90,270,-90,-270,450,630,1170,-1170};
+ for(L d:poles){
+  a.q=d;q=99;
+  VALUE v{};
+  if(!forward(B::MODE::GOLDEN,a,v)||inverse(v,q)!=STATUS::POLE||q!=99||
+     recover_angle(v,q)!=STATUS::ANGLE_ONLY||q!=d||
+     !emit(B::MODE::VAMPIRE,a,f)||ping(a,f,q)!=STATUS::ANGLE_ONLY||q!=d)return false;
+ }
+ a.q=1440;
+ if(!emit(B::MODE::GOLDEN,a,f)||ping(a,f,q)!=STATUS::PASS||q!=1440)return false;
  return true;
 }
 static_assert(fixture());
