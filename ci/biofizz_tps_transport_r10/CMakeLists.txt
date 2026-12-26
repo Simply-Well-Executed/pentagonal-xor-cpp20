@@ -18,3 +18,7 @@ add_executable(biofizz_tps_transport_r10 ../../tests/BIOFIZZ_TPS_TRANSPORT_R10_t
 set_target_properties(biofizz_tps_transport_r10 PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
 target_compile_options(biofizz_tps_transport_r10 PRIVATE /W4 /WX /permissive- /Zc:__cplusplus /GS /utf-8 /constexpr:steps4000000)
 add_test(NAME BIOFIZZ_tps_transport_r10 COMMAND biofizz_tps_transport_r10)
+add_executable(biofizz_neighborhood_r10 ../../tests/BIOFIZZ_NEIGHBORHOOD_R10_test.cpp)
+set_target_properties(biofizz_neighborhood_r10 PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(biofizz_neighborhood_r10 PRIVATE /W4 /WX /permissive- /Zc:__cplusplus /GS /utf-8 /constexpr:steps4000000)
+add_test(NAME BIOFIZZ_neighborhood_r10 COMMAND biofizz_neighborhood_r10)
