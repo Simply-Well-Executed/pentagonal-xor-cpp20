@@ -109,4 +109,106 @@ static_assert(fixture(2560));
 static_assert(fixture(2561));
 static_assert(observe(nullptr,0,0).valid && !observe(nullptr,1,0).valid);
 } // namespace pxor::chester::fastpi
+
+// R03 FLYWHEEL: stable spindle coordinates, movable ternary digit.
+// Labels are project conventions, not physical attitude or evidence.
+namespace pxor::chester::flywheel {
+enum class Digit : u8 { YOKED=0, BACHED=1, YAWED=2 };
+inline constexpr unsigned invalid=255u, full=121u;
+constexpr unsigned weight(unsigned s) noexcept {
+    return s==0?1u:s==1?3u:s==2?9u:s==3?27u:s==4?81u:0u;
+}
+constexpr unsigned digit(unsigned p,unsigned s) noexcept {
+    const unsigned w=weight(s);
+    return p<243u && w ? (p/w)%3u : invalid;
+}
+constexpr unsigned move(unsigned p,unsigned s,Digit candidate) noexcept {
+    const unsigned old=digit(p,s), next=static_cast<unsigned>(candidate);
+    if(old==invalid || next>2u) return invalid;
+    const unsigned w=weight(s);
+    return p-old*w+next*w;
+}
+constexpr bool fixture(unsigned start,unsigned end) noexcept {
+    for(unsigned p=start;p<end;++p) {
+        unsigned restored=0;
+        for(unsigned s=0;s<5;++s) {
+            const unsigned d=digit(p,s);
+            if(p>=243u) {
+                if(d!=invalid || move(p,s,Digit::BACHED)!=invalid) return false;
+                continue;
+            }
+            restored+=d*weight(s);
+            for(unsigned k=0;k<3;++k) {
+                const unsigned q=move(p,s,static_cast<Digit>(k));
+                if(digit(q,s)!=k || move(q,s,static_cast<Digit>(d))!=p) return false;
+                for(unsigned t=0;t<5;++t)
+                    if(t!=s && digit(q,t)!=digit(p,t)) return false;
+            }
+        }
+        if(p<243u && restored!=p) return false;
+    }
+    return true;
+}
+static_assert(fixture(0,64));
+static_assert(fixture(64,128));
+static_assert(fixture(128,192));
+static_assert(fixture(192,256));
+static_assert(digit(full,5)==invalid && move(full,0,static_cast<Digit>(3))==invalid);
+} // namespace pxor::chester::flywheel
+
+namespace pxor::chester::fastpi::r03 {
+// Four interleaved polynomial accumulators, one contiguous scan.
+// Each lane advances by 131^4; merge in canonical order, modulo 2^64.
+// No alignment assumptions, type punning, allocation or OS calls.
+// R02 transform stays unchanged to isolate observer comparison.
+constexpr Observation observe(const u8* p,usize n,u8 fill) noexcept {
+    if(!p && n) return {0,false};
+    constexpr u64 radix=131u, stride=radix*radix*radix*radix;
+    u64 a=0,b=0,c=0,d=0;
+    unsigned mismatch=0;
+    usize i=0;
+    for(;n-i>=4u;i+=4u) {
+        const u8 x=p[i], y=p[i+1u], z=p[i+2u], w=p[i+3u];
+        mismatch|=static_cast<unsigned>(x^fill^key[i&255u]);
+        mismatch|=static_cast<unsigned>(y^fill^key[(i+1u)&255u]);
+        mismatch|=static_cast<unsigned>(z^fill^key[(i+2u)&255u]);
+        mismatch|=static_cast<unsigned>(w^fill^key[(i+3u)&255u]);
+        a=a*stride+x; b=b*stride+y; c=c*stride+z; d=d*stride+w;
+    }
+    u64 witness=((a*radix+b)*radix+c)*radix+d;
+    for(;i<n;++i) {
+        const u8 x=p[i];
+        mismatch|=static_cast<unsigned>(x^fill^key[i&255u]);
+        witness=witness*radix+x;
+    }
+    return {witness,mismatch==0};
+}
+constexpr bool fixture(usize n) noexcept {
+    u8 data[2565]{};
+    if(n>2565u) return false;
+    for(usize i=0;i<n;++i) {
+        const u64 k=static_cast<u64>(i%256u)+1u;
+        const u64 q=k*(3u*k-1u)/2u;
+        data[i]=static_cast<u8>(0xA5u^((q^(q>>8u)^(q>>16u))&255u));
+    }
+    u64 witness=0;
+    for(usize i=0;i<n;++i) witness=witness*131u+data[i];
+    const auto v=observe(data,n,0xA5u);
+    if(!v.valid || v.witness!=witness) return false;
+    if(n) {data[n/2u]^=1u; if(observe(data,n,0xA5u).valid) return false;}
+    return true;
+}
+static_assert(fixture(0)&&fixture(1)&&fixture(2)&&fixture(3)&&fixture(4)&&fixture(5));
+static_assert(fixture(255)&&fixture(256)&&fixture(257));
+static_assert(fixture(1279));
+static_assert(fixture(1280));
+static_assert(fixture(1281));
+static_assert(fixture(2559));
+static_assert(fixture(2560));
+static_assert(fixture(2561));
+static_assert(fixture(2562));
+static_assert(fixture(2563));
+static_assert(observe(nullptr,0,0).valid && !observe(nullptr,1,0).valid);
+} // namespace pxor::chester::fastpi::r03
+
 #endif
