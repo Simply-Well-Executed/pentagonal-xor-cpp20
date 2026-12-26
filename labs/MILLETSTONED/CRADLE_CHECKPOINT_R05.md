@@ -1,0 +1,28 @@
+# CRADLE R05 additive checkpoint: TINYSTAR / AIRSPEEDRAGON
+SPDX-License-Identifier: 0BSD
+RELEASE HOLD. PR #454 milletstoned/application-r01, open draft unmerged.
+Initial HEAD 16bd04a37cb88bf55a11ae0a9b10cff6d1c082f9 matched request; retrieved charter, R01–R04 checkpoints, source audit, R04 sources and R03 adapter at immutable ref. Base main a9f88a370855546d3d9bd7b6e83a7b1bcc345392 unchanged at preflight. Parent PR updated_at 2026-12-24T02:31:39+00:00 UTC ZULU metadata only.
+
+| Artifact | Commit | Exact readback blob |
+|---|---|---|
+| shared/sociology/CATS_CRADLE_AIRSPEEDRAGON_R05.hpp | a7b8257d9d2f88fe94a61914a4d789e3acf92f45 | ecf422f32ff1b892eb201af79f712771cdba3d94 |
+| CATS_CRADLE_R05.cpp | 924d99a9ea50e886f483f364781b08fca4ae3308 | daf5b21cfb79701c0bb9b904202223f664aa8e6e |
+| CATS_CRADLE_R05_WITNESS.xhtml | b638c2b5c03c7920cd853deabc343ff26d165b02 | 61d6099c418e3fb6d4ce4162a191f09448a64404 |
+| CMakeLists.txt additive registration | a548453eab2d60d46ef703f6e7f8b83914bd8ed0 | fdd12f701d486bdd9423e4bbbb23d483b4c1c954 |
+
+All four submitted artifacts matched connector readback. No native compiler/CTest/browser/DTD execution; no accepted lots.
+
+## .01/.05 naming and mirrored HYPERNION
+User expressly supersedes STARSCREAM with TINYSTAR. Historical designation and frozen source identifiers remain immutable, not current alias. R05 current tinystar wrapper delegates to historical R04 and preserves exact 120 BPM, +1 compensation, 1000 ms, NUB/FOLD=100, phases 1200000/1440000 mdeg, unchanged 22-field page schema. ROCKET fixed-point display unchanged; conversion undefined. No actual propulsion model.
+Inspected docs/printtexas/HYPERNION_GRAND_CHARTER_V01.md blob 2b1813691647f329762dfe42b760982939817a33, HYPERNION_ACCEPTANCE_AUDIT_V01.md blob 36cdbf87272d3daba4181fc58dc6e460d9385a23 and shared/PRINTEXAS_HYPERNION.hpp blob 105fc59867e606600441852d497ffbe1c04616d6. Existing five stations, four families QS/PS/PQS/QQPPS and six witnesses per station are preserved. Proposed AIRSPEEDRAGON reflection reverses display positions [1,2,3,4,5] to [5,4,3,2,1], retains each station id and all six witness source/revision/state values plus model generation. Recover validates order and returns canonical model; invalid structure rejected before output mutation. Does not call compose or promote readiness; UNKNOWN and FAIL retained. This interpretation is provisional; no geometric/aerodynamic meaning or authentic reviewer independence is established.
+Separate derived five-word TINYSTAR page view: canonical positions [14,15,16,22,23] = CROCODILE, ALIGATOR, base BPM, NUB, FOLD; mirrored positions [23,22,16,15,14]. These are five changed words relative to default R02 state, not the actual HYPERNION station witness data or a replacement page. The biased words are checked against independent constants. Page mirror can be verified against retained canonical page, cannot reconstruct omitted fields alone. Preserve signed winding, exact incremental 3:9, CONCERTO/SLACKLINE, all original eye fields and landmarks. No IPD/front prism.
+
+## .02/.03 evidence
+Further search for matched adult Nordic data yielded nonqualifying or general cohorts (https://pubmed.ncbi.nlm.nih.gov/16228051/ is Turkish cohort); no new calibration. Latvian primary publication remains subject to R03 table-label discrepancy. Earlier Latin, Asian, South Indian research retained, no invented values.
+Official UN indexed record https://digitallibrary.un.org/record/4136237 reconfirms aggregate 123/52/8/10, and prior R02 named 193/193 remains intact. Direct record open failed again. Additional aggregate corroboration: https://transcripts.un.org/en/ga/81/53 lines 499–523 distinguishes paragraph 4 vote (65/46/51) and whole draft 14 (123/52/8, adopted). UN site explicitly labels this automatic speech recognition, not official record or named export; no independent reviewer or qualifying machine export obtained. Do not treat this as a second named reconciliation. Prior October CSV coverage blocker remains. No roster mutations, no 114 projection, Article18/19/91 distinctions unchanged.
+
+## .04/.06 qualification
+R05 XHTML is additive and uses current name TINYSTAR, adds mirrored five-word projection, separate pasted external canonical hex compare without mutating current state, and synthetic compensating parity error case. Does not render or authenticate actual HYPERNION reviewer records. R04 local exclusive exporter remains exact same 8192-byte synthetic preset; no actual native file generated or browser run. Run existing R04 exporter on explicit authorized local volume, then paste exact file into R05 external comparison, preserve both witnesses and actual logs. R05 CTest fixture tests station identity, generation, UNKNOWN/FAIL, rejected invalid ordering/state, five changed page words and unchanged canonical page. Native fixture authored only. Need actual MSVC/pinned CMake/CTest 3.30.0, offline Strict DTD and runtime browser qualification, exact HEAD/UTC/exit/logs, independent reviewer, authenticated custody and aggregate 4 GiB admission. No new workflows, no alternate toolchains, no physical acquisition or engineering performance claims. Preserve LOT41–44, PR453, original 81-lot denominator and every release gate.
+
+## Handoff
+Resume exact live PR454 HEAD after this checkpoint (parent a548453eab2d60d46ef703f6e7f8b83914bd8ed0). Read frozen R01 charter and R01–R05 checkpoints/source audit; inspect R05 header/fixture/XHTML plus frozen HYPERNION, R04 exporter and temporal contracts. Use TINYSTAR as current name; AIRSPEEDRAGON mirror is provisional five-station reversal with identities retained. Preserve ROCKET display and undefined conversion. Continue .01–.06 with actual evidence, never fabricate receipts. RELEASE HOLD.

@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<title>CAT'S CRADLE | NORD and PRISMA R01</title>
+<meta http-equiv="Content-Type" content="application/xhtml+xml; charset=UTF-8" />
+<style type="text/css">
+body{margin:0;background:#101b26;color:#e6edf1;font:16px Arial,sans-serif}
+#page{max-width:1000px;margin:auto;padding:20px} h1{font-size:26px;margin:0}
+h2{font-size:18px;color:#9edfd2} p{line-height:1.5} .muted{color:#a7b8c3}
+.panel{background:#172737;border:1px solid #41576b;padding:16px;margin:16px 0}
+#stage svg{display:block;width:100%;height:auto;max-height:340px}
+.control{display:grid;grid-template-columns:minmax(105px,1fr) minmax(90px,2fr) 100px;gap:10px;align-items:center;margin:12px 0}
+.track{height:18px;background:#41576b;position:relative;cursor:pointer;touch-action:none;border-radius:10px}
+.knob{display:block;width:16px;height:16px;border-radius:50%;background:#9edfd2;position:absolute;top:1px;transform:translateX(-50%);pointer-events:none}
+.track:focus{outline:2px solid #fff} input,select,button{font:inherit;color:#e6edf1;background:#223d50;border:1px solid #73909e;padding:6px}
+input{width:84px;box-sizing:border-box} input.check{width:auto} button{cursor:pointer;margin:3px}
+#status{font:14px monospace;white-space:pre-wrap;color:#9edfd2}
+table{border-collapse:collapse;width:100%} td,th{padding:8px;border-bottom:1px solid #41576b;text-align:left}
+small{color:#a7b8c3} .legend{color:#e7c38e}
+@media(max-width:520px){#page{padding:10px}.control{gap:6px;grid-template-columns:100px 1fr 76px}input{width:74px}}
+</style>
+<script type="text/javascript">
+//<![CDATA[
+// SPDX-License-Identifier: 0BSD
+// Local presentation only. No requests, external assets, storage or telemetry.
+// Canonical integer contract: shared/sociology/CATS_CRADLE_R01.hpp.
+(function(){
+"use strict";
+var H="http://www.w3.org/1999/xhtml", S="http://www.w3.org/2000/svg";
+var defs=[["x","X gaze",-100,100,0],["y","Y gaze",-100,100,0],
+["z","Z CROCODILE",-3600,3600,0],["zc","ZCLINE",-360,360,180],
+["q","Q",-360,360,-15],["y9","Y9",0,100,90],
+["muscle","Muscle command %",-25,995382,100],["focus","Convergence",0,100,0],
+["upper","Upper lid",0,100,0],["lower","Lower lid",0,100,0],
+["pupil","Pupil (0.1 mm)",20,80,40],["age","Reference age",18,120,60],
+["width","Opening width (display)",80,140,108],["height","Opening height (display)",24,50,32],
+["puff","Lower lid fullness",0,100,20],["bpm","Rhythm BPM",1,240,60]];
+var state={},ui={},phase=0;
+var landmarks={"-360":["Maximum anger","#bd4148"],"-117":["Magenta zone / moderate anger","#ce268e"],"133":["Pink Crest / symbolic label","#ed89ba"],"180":["Resting","#708b91"],"200":["Happy","#42ad79"],"360":["Peak pleasure / symbolic label","#d6a43c"]};
+function el(name){return document.createElementNS(H,name);}
+function by(id){return document.getElementById(id);}
+function mod(n,d){return ((n%d)+d)%d;}
+function svg(name,a,parent){var n=document.createElementNS(S,name);Object.keys(a).forEach(function(k){n.setAttribute(k,String(a[k]));});if(parent)parent.appendChild(n);return n;}
+function text(n,x,y,t){var e=svg("text",{x:x,y:y,"text-anchor":"middle",fill:"#cbdde5","font-size":12},n);e.textContent=t;return e;}
+function path(n,d,stroke,fill,w){return svg("path",{d:d,stroke:stroke,fill:fill||"none","stroke-width":w||1},n);}
+function gain(m){return m<0?m/100:(m*996382)/(995382*(m+1000));}
+function set(k,v){var d=defs.find(function(a){return a[0]===k;});if(!d||!Number.isFinite(v))return false;v=Math.round(v);if(v<d[2]||v>d[3])return false;state[k]=v;draw();return true;}
+function reset(){defs.forEach(function(d){state[d[0]]=d[4];});phase=0;draw();}
+function tick(ms){var p=phase+6*state.bpm*ms;if(Math.abs(p)<=1000000000){phase=p;draw();}}
+function build(){
+ defs.forEach(function(d){
+  state[d[0]]=d[4];var row=el("div");row.className="control";
+  var lab=el("label");lab.setAttribute("for","v-"+d[0]);lab.textContent=d[1];
+  var track=el("span");track.className="track";track.tabIndex=0;track.title=d[1]+"; arrow keys, Home, End";
+  var knob=el("span");knob.className="knob";track.appendChild(knob);
+  var field=el("input");field.setAttribute("type","text");field.id="v-"+d[0];
+  field.setAttribute("size","8");field.onchange=function(){if(!/^[+-]?[0-9]+$/.test(field.value)||!set(d[0],Number(field.value)))field.value=state[d[0]];};
+  function pointer(e){var r=track.getBoundingClientRect(),f=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));set(d[0],d[2]+f*(d[3]-d[2]));}
+  track.onpointerdown=function(e){track.setPointerCapture(e.pointerId);pointer(e);};
+  track.onpointermove=function(e){if(track.hasPointerCapture(e.pointerId))pointer(e);};
+  track.onkeydown=function(e){var v=state[d[0]],step=e.shiftKey?Math.max(1,Math.round((d[3]-d[2])/100)):1;
+   if(e.key==="ArrowLeft"||e.key==="ArrowDown")v-=step;else if(e.key==="ArrowRight"||e.key==="ArrowUp")v+=step;else if(e.key==="Home")v=d[2];else if(e.key==="End")v=d[3];else return;
+   e.preventDefault();set(d[0],Math.max(d[2],Math.min(d[3],v)));};
+  row.appendChild(lab);row.appendChild(track);row.appendChild(field);by("controls").appendChild(row);ui[d[0]]={field:field,knob:knob};
+ });
+ by("reset").onclick=reset;by("back").onclick=function(){set("z",state.z-360);};
+ by("forward").onclick=function(){set("z",state.z+360);};
+ by("rest").onclick=function(){set("zc",180);};
+ by("blink").onclick=function(){var v=state.upper===100&&state.lower===100?0:100;state.upper=v;state.lower=v;draw();};
+ by("prevbeat").onclick=function(){tick(-100);};by("nextbeat").onclick=function(){tick(100);};
+ ["view","tendons","ligaments","musclelayer","profile","sex","mirrorvote"].forEach(function(id){by(id).onchange=draw;});
+ by("marks").onchange=function(){set("zc",Number(by("marks").value));};
+ draw();
+}
+function draw(){
+ defs.forEach(function(d){var u=ui[d[0]];u.field.value=state[d[0]];u.knob.style.left=(100*(state[d[0]]-d[2])/(d[3]-d[2]))+"%";});
+ var host=by("stage");while(host.firstChild)host.removeChild(host.firstChild);
+ var root=svg("svg",{viewBox:"0 0 480 260",role:"img","aria-label":"Exploratory bilateral eye geometry"},host);
+ var d=state,g=gain(d.muscle),a=(d.z+d.q)*Math.PI/180,h=d.height*(1-.25*g);
+ var mark=landmarks[String(d.zc)]||["Unclassified","#168c98"];
+ if(by("view").value==="internal"){
+  [110,370].forEach(function(cx,i){
+   svg("circle",{cx:cx,cy:55,r:33,fill:"#d9c9b8",stroke:"#876859"},root);
+   svg("ellipse",{cx:cx+d.x*.1,cy:28,rx:15,ry:6,fill:"#168c98"},root);
+   var color=i?"#9e82d4":"#66cfc2";
+   path(root,"M"+(cx-6)+" 88 C"+cx+" 115 215 120 "+(i?160:320)+" 195",color,"none",4);
+   path(root,"M"+(cx+6)+" 88 Q"+cx+" 145 "+(i?320:160)+" 195",color,"none",4);
+  });
+  svg("ellipse",{cx:240,cy:142,rx:40,ry:19,fill:"#243f50",stroke:"#87b8cf"},root);
+  text(root,240,146,"PRISMA");text(root,240,177,"Posterior pathway analogy");
+  [160,320].forEach(function(cx){svg("ellipse",{cx:cx,cy:216,rx:41,ry:16,fill:"#423b32",stroke:"#d6a43c"},root);});
+  text(root,240,250,"Visual cortex / schematic only");
+ }else{
+  [120,360].forEach(function(cx,i){
+   var eye=svg("g",{transform:"translate("+cx+" 115)"},root),w=d.width/2;
+   var tilt=d.zc-180+(i?8.8:-8.8),px=d.x*.18+(i?-1:1)*d.focus*.055,py=d.y*.09;
+   if(by("musclelayer").checked)svg("ellipse",{rx:85,ry:64-15*g,fill:"#663a4b","fill-opacity":.5,stroke:"#a76b7c"},eye);
+   var anchors=[];
+   for(var j=0;j<9;j++){var ang=a+j*2*Math.PI/9;anchors.push([80*Math.cos(ang),(59-15*g)*Math.sin(ang)]);}
+   anchors.forEach(function(v,j){
+    var dx=px-v[0],dy=py-v[1],len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,b=6+d.y9*.05;
+    if(by("tendons").checked)path(eye,"M"+v.join(" ")+" Q"+((v[0]+px)/2+nx*b)+" "+((v[1]+py)/2+ny*b)+" "+px+" "+py+" Q"+((v[0]+px)/2-nx*b)+" "+((v[1]+py)/2-ny*b)+" "+v.join(" ")+"Z","#986b43","#c49862",1);
+    if(by("ligaments").checked){var other=anchors[(j+2)%9],points=[],ex=other[0]-v[0],ey=other[1]-v[1],l=Math.hypot(ex,ey)||1;
+     for(var k=0;k<=48;k++){var u=k/48,r=3*Math.sin(Math.PI*u)*Math.sin(18*Math.PI*u);points.push((v[0]+ex*u-ey/l*r)+","+(v[1]+ey*u+ex/l*r));}
+     svg("polyline",{points:points.join(" "),fill:"none",stroke:"#a991e0","stroke-width":1.1},eye);}
+   });
+   var lid=svg("g",{transform:"rotate("+tilt+")"},eye);
+   var top=-h*.53*(1-d.upper/100),bot=h*.47*(1-d.lower/100);
+   var ap="M"+(-w)+" 0 Q0 "+(2*top)+" "+w+" 0 Q0 "+(2*bot)+" "+(-w)+" 0Z";
+   path(lid,"M"+(-w)+" 0 Q0 "+(-h*2)+" "+w+" 0 Q0 "+(2*top)+" "+(-w)+" 0Z","#9d7061","#d1a08a");
+   path(lid,"M"+(-w)+" 0 Q0 "+(2*bot)+" "+w+" 0 Q0 "+(h*(1.5+d.puff*.007))+" "+(-w)+" 0Z","#9d7061","#d5aa98");
+   var cp=svg("clipPath",{id:"eyeclip"+i},svg("defs",{},lid));path(cp,ap,"none","#fff");
+   var inner=svg("g",{"clip-path":"url(#eyeclip"+i+")"},lid);svg("rect",{x:-100,y:-100,width:200,height:200,fill:"#faf3eb"},inner);
+   var iris=svg("g",{transform:"rotate("+(-tilt)+") translate("+px+" "+py+")"},inner);
+   svg("circle",{r:23.6,fill:"#438c8d",stroke:"#245457"},iris);
+   for(var j=0;j<48;j++){var aa=a+j*Math.PI/24,rr=d.pupil*.2+1;svg("line",{x1:rr*Math.cos(aa),y1:rr*Math.sin(aa),x2:22*Math.cos(aa),y2:22*Math.sin(aa),stroke:j%2?"#a9cebb":"#305963","stroke-width":.8},iris);}
+   svg("circle",{r:d.pupil*.2,fill:"#121820"},iris);svg("circle",{cx:-5,cy:-6,r:3,fill:"#fff"},iris);
+   path(lid,"M"+(-w)+" 0 Q0 "+(2*top)+" "+w+" 0 M"+(-w)+" 0 Q0 "+(2*bot)+" "+w+" 0","#67483d","none",1.7);
+  });
+  text(root,120,24,"NORD");text(root,360,24,"MIRROR EYE");
+  text(root,240,238,"PRISMA posterior only");
+ }
+ var angle=mod(phase,360000)*Math.PI/180000;
+ svg("circle",{cx:240,cy:65,r:14,fill:"none",stroke:"#7f9daa"},root);
+ svg("line",{x1:240,y1:65,x2:240+12*Math.sin(angle),y2:65-12*Math.cos(angle),stroke:"#d6a43c","stroke-width":2},root);
+ var turns=Math.trunc(d.z/360),rem=d.z%360;
+ by("status").textContent="Z = "+d.z+" = 360 × "+turns+" + "+rem+"; orientation "+mod(d.z,360)+"°\nZCLINE "+d.zc+"° | relative rest "+(d.zc-180)+"° | "+mark[0]+"\nGain "+g.toFixed(6)+" (display only) | rhythm "+phase+" mdeg | phase "+mod(phase,360000)+" mdeg\nProfile "+by("profile").value+" / "+by("sex").value+" (unvalidated metadata)";
+ by("status").style.borderLeft="4px solid "+mark[1];by("status").style.paddingLeft="8px";
+ var mirrored=by("mirrorvote").checked,yes=mirrored?52:123,no=mirrored?123:52;
+ by("votes").textContent=(mirrored?"Hypothetical complement":"Official aggregate")+" | YES "+yes+" | NO "+no+" | ABSTAIN 8 | NON-VOTING 10 | expressed 175 | membership 193 | variance 6396/30625 | hypothetical 2/3: "+(3*yes>=2*(yes+no)?"passes":"fails");
+}
+window.addEventListener("load",build,false);
+}());
+//]]>
+</script>
+</head>
+<body>
+<div id="page">
+<h1>CAT'S CRADLE / NORD / PRISMA</h1>
+<p class="muted">R01 exploratory laboratory. RELEASE HOLD. No identity, emotion or clinical inference. Offline controls; no front prism or anatomical distance parameter.</p>
+<div class="panel">
+<p><label for="view">View </label><select id="view"><option value="front">Frontal</option><option value="internal">Internal pathways</option></select>
+<label><input class="check" id="tendons" type="checkbox" checked="checked" /> YAMS</label>
+<label><input class="check" id="ligaments" type="checkbox" checked="checked" /> YARNSTRINGSPRINGS</label>
+<label><input class="check" id="musclelayer" type="checkbox" checked="checked" /> Muscle</label></p>
+<div id="stage"><p>Enable local browser scripting for the interactive view.</p></div>
+<p id="status">Resting reference: ZCLINE 180 degrees.</p>
+<p><button id="back" type="button">-360 CROCODILE</button><button id="forward" type="button">+360 CROCODILE</button><button id="rest" type="button">Rest ZCLINE</button><button id="blink" type="button">Open / close lids</button><button id="reset" type="button">Reset</button></p>
+<p><label for="marks">Expression landmark </label><select id="marks"><option value="-360">-360 fury</option><option value="-117">-117 magenta</option><option value="133">+133 Pink Crest (symbolic)</option><option selected="selected" value="180">+180 resting</option><option value="200">+200 happy</option><option value="360">+360 peak pleasure (symbolic)</option></select></p>
+<div id="controls"></div>
+<p><button id="prevbeat" type="button">Rhythm -100 ms</button><button id="nextbeat" type="button">Rhythm +100 ms</button> Deterministic nominal ticks, not physiological measurements.</p>
+<p><label for="profile">Research profile (metadata only) </label><select id="profile"><option>Asian study</option><option>South Indian</option><option>Nordic</option><option>Baltic</option><option>Latin</option></select>
+<label for="sex"> Sample </label><select id="sex"><option>Unspecified</option><option>Male</option><option>Female</option></select></p>
+<small>All profile calibrations remain pending source audit; width/height are display units. Age is fictional reference metadata. Drag tracks, use keyboard arrows/Home/End or enter exact integers. Shift-arrow steps are coarse. Runtime SVG is browser presentation, not part of the Strict document source.</small>
+</div>
+<div class="panel">
+<h2>DOUBT / HYPERNOVA / HAODA</h2>
+<p><label><input class="check" type="checkbox" id="mirrorvote" /> Inspect hypothetical YES/NO complement</label></p>
+<p id="votes">Official aggregate: 123 yes, 52 no, 8 abstain, 10 non-voting.</p>
+<p>UN A/RES/81/129, 16 December 2026. The official outcome is adopted. The complement is not a second vote. Article 18 distinguishes ordinary and important questions. A vote does not establish ideology or consent to another proposition. Named rows require independent custody review.</p>
+<h2>Mathematics and anatomy</h2>
+<p>Canonical winding uses signed truncation and remainder; orientation is a separate modulo. ZCLINE relative rest is signed angle minus 180. Positive display gain is m*996382 / (995382*(m+1000)); negative is m/100. This is a new bounded rational mapping, not actual muscle contraction. Rhythm delta is 6*bpm*milliseconds in millidegrees. YAMS and YARNSTRINGSPRINGS are tendon and connective-tissue analogies. Upper XX/YX/ZCLINED and lower YX/YX are exploratory folds. PRISMA is a posterior visual-pathway analogy, not a literal biological prism.</p>
+<p>Source references (identifiers only; no automatic network requests): UN Digital Library record 4136237; UN Charter Article 18; W3C XHTML 1.0 and 1.1; PubMed 10798641 and 12202511; PMC6486368. See CRADLE_CHARTER_V01.md. DTD validation, browser testing and MSVC qualification pending.</p>
+</div>
+</div>
+</body>
+</html>

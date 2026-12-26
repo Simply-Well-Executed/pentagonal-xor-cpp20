@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head><title>CRADLE R11 Aereath garden</title>
+<style type="text/css">
+body{font-family:sans-serif;margin:1em;max-width:48em;background:#f5f8f3;color:#223830}
+#scene{max-width:640px;border:1px solid #637e71}button{margin:.25em;padding:.4em}
+</style>
+<script type="text/javascript">
+//<![CDATA[
+// SPDX-License-Identifier: 0BSD
+// Purely decorative garden scene. No world physics, gravity, motion model,
+// vehicle dynamics, missile geometry, performance, or connection to HAODA.
+var stage=0,depth=false,sky=false;
+// Historical dataset endpoint and target; no live-data inference.
+var gap=90;
+var ns="http://www.w3.org/2000/svg";
+function by(id){return document.getElementById(id);}
+function add(host,name,attrs){
+ var n=document.createElementNS(ns,name);
+ for(var k in attrs)if(Object.prototype.hasOwnProperty.call(attrs,k))n.setAttribute(k,String(attrs[k]));
+ host.appendChild(n);return n;
+}
+function tree(host,x,y,s,opacity){
+ var h=[8,18,31,45,60][s],r=[5,9,15,21,27][s];
+ add(host,"rect",{x:x-3,y:y-h,width:6,height:h,fill:"#795b49",opacity:opacity});
+ add(host,"circle",{cx:x,cy:y-h,r:r,fill:"#40865d",opacity:opacity});
+ if(s>=2){add(host,"circle",{cx:x-r/2,cy:y-h-5,r:r*2/3,fill:"#6bb17d",opacity:opacity});
+ add(host,"circle",{cx:x+r/2,cy:y-h+3,r:r*2/3,fill:"#31724f",opacity:opacity});}
+}
+function draw(){
+ var host=by("scene");while(host.firstChild)host.removeChild(host.firstChild);
+ var s=add(host,"svg",{viewBox:"0 0 360 220",width:"100%",role:"img","aria-label":"Decorative Aereath garden"});
+ add(s,"rect",{width:360,height:220,fill:"#dcefe8"});
+ add(s,"circle",{cx:300,cy:35,r:18,fill:"#e8c874"});
+ if(depth){add(s,"path",{d:"M0 135 Q90 65 180 135 T360 135 V220 H0Z",fill:"#b1d6ba"});
+ tree(s,58,154,stage,.65);tree(s,245,158,stage,.65);}
+ add(s,"path",{d:"M0 174 Q90 150 180 174 T360 174 V220 H0Z",fill:"#83b894"});
+ tree(s,85,197,stage,1);tree(s,180,194,stage,1);tree(s,278,200,stage,1);
+ if(sky){add(s,"path",{d:"M179 20 L184 33 L198 33 L187 41 L191 55 L179 47 L167 55 L171 41 L160 33 L174 33Z",fill:"#d3a237",stroke:"#fff4ba","stroke-width":2});}
+ // Fixed yellow datum marker independent of garden controls.
+ add(s,"path",{d:"M326 147 V193",stroke:"#705d28","stroke-width":2});
+ add(s,"path",{d:"M327 148 H352 L343 155 L352 162 H327Z",fill:"#f2cd38",stroke:"#705d28"});
+ by("status").textContent="Garden stage "+(stage+1)+" of 5; "+(depth?"layered view":"flat view")+"; sky ornament "+(sky?"visible":"hidden")+".";
+}
+function restoreView(){stage=4;depth=false;sky=false;draw();}
+function grow(){if(stage<4)stage++;draw();}
+function reset(){stage=0;depth=false;sky=false;draw();}
+function toggleDepth(){depth=!depth;draw();}
+function toggleSky(){sky=!sky;draw();}
+//]]>
+</script></head>
+<body onload="reset()">
+<h1>Aereath garden · local educational art</h1>
+<p>Five manually selected stylized growth stages. Flat and layered illustration views are not a physical 3D engine. The optional TINYSTAR sky ornament is a decorative star, not a moving or functional vehicle. No gravity constant, SI units, acceleration, targeting or propulsion.</p>
+<div id="scene"></div>
+<p><button type="button" onclick="grow()">Grow trees</button><button type="button" onclick="toggleDepth()">Flat / layered view</button><button type="button" onclick="toggleSky()">Show / hide sky star</button><button type="button" onclick="reset()">Reset garden</button><button type="button" onclick="restoreView()">Restore observed garden view</button></p>
+<p id="status">Awaiting local scripting.</p>
+<p><strong>HAZARD &#x2691; YELLOW</strong>: consolidated UN dataset ends 2026-09-17; target 2026-12-16; 90 calendar days outside coverage. Independent named review remains outstanding. This annotation neither predicts an outcome nor changes a datum or garden state.</p>
+<p>No external assets or network calls in script. Static XHTML Strict validation, browser execution and runtime SVG review remain separate and pending. No changes to CRADLE's frozen serialized state. The restore button reproduces the observed chat view (stage index 4, flat, sky hidden), not an executed browser receipt.</p>
+</body></html>

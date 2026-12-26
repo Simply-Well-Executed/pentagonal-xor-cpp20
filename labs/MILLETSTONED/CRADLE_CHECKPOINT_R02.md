@@ -1,0 +1,30 @@
+# CRADLE R02 additive checkpoint
+SPDX-License-Identifier: 0BSD
+RELEASE HOLD. PR #454 milletstoned/application-r01, open draft, unmerged.
+R01 charter and checkpoint read at exact initial HEAD 5698450425e676b739667257c7dd965087d763e4, matched requested HEAD. R01 charter/checkpoint remain immutable. PR metadata updated_at for R02 checkpoint parent: 2026-12-24T01:40:52+00:00 UTC ZULU. Not an execution timestamp or individual commit timestamp.
+Base main observed unchanged a9f88a370855546d3d9bd7b6e83a7b1bcc345392.
+
+| Artifact | Commit | Exact readback blob |
+|---|---|---|
+| shared/sociology/CATS_CRADLE_R02.hpp | a894d754835d716388066ebd0771b170c7e3a638 | d3dc09a38246316dac1c301bdff54d3eadc99f1e |
+| CATS_CRADLE_R02.cpp | b90c4dc852b97f1f5b385bb2c140b64d11afeb5e | 26775e75ed152e3e0b9b9ff5afd0bbe5a389dbad |
+| CMakeLists.txt additive target | c8a0fc488e017f361a6c69827893c74f0642bd54 | 6c4bbc83c9c6b5c8747160e56761c3a02f99afdf |
+| CATS_CRADLE_R02_WITNESS.xhtml | e7c6aeb224d27459884f5d1cdecbdddcece4f001 | d74d42bc85b57f05c9e43aa55345d908d5c3987b |
+| CRADLE_SOURCE_AUDIT_R02.md | 9622195c30a884059ff6f5b918bd2a521d024106 | e3ce704270fe6372d91bdc90e725e7f5ce3f55b6 |
+
+Each listed artifact matched the submitted UTF-8 readback. No compiler/browser/DTD run. No release or acceptance decision. No LOT41–44 or PR453 mutations.
+
+## Status by lot
+- .01 implemented R02 additive exact bounded state and reversible HAODA logical page (22 explicit words plus schema/count, remaining words zero). R01 gaze, signed landmarks, winding, mirror, gain unchanged. Full R02 state here means 22 serialized native scalar fields, not every R01 browser control or avatar metadata. Signed offset encoding, validation before output, 4096-byte page; no raw struct copy. HAODA route/revisions caller supplied, synthetic fixture IDs not production custody. XOR parity is not authentication or anti-rollback. Fixed-size local buffers only; no heap in new core; whole-program 4 GiB aggregate admission not verified.
+- .02 partial source audit; Asian/South Indian cohort means available; Latin subgroup extraction, matched adult Nordic and Baltic, age/sex harmonization unresolved. No IPD/front prism, no calibration claim. R01 anatomy retained.
+- .03 source-level named reconciliation 193/193, zero mismatches via indexed exact official record and connector-read R06 rows, including Papua New Guinea N and NAOERO Y. Direct official page inaccessible; machine export and independent reviewer validation outstanding. Aggregate 123/52/8/10. No 114 projection or ideology inference; preserve Article18/19/91 distinctions. Existing VARIANCE_EYE.hpp unchanged. Historical missing VARIANCE_EYE_R01.md path remains to locate.
+- .04 offline XHTML 1.0 Strict witness candidate supplements existing R01 eye lab; local script only. No DTD or interactive browser run. No R02 graphical XX/bridge rendering yet. Native/browser vectors compare a subset (phase, geometry, passage, horizon), not full page or visual state.
+- .05 exact incremental dual phase: ALIGATOR delta=12*b*ms, CROCODILE delta=(6+4*k)*b*ms, b=1..120, k=-1/0/+1. Default b=60, k=+1, nominal 60/120 BPM; corrected CROCODILE 100 BPM equivalent. Correction changes phase rate, not proof of synchronization. Tick bounds +/-1000 ms; phase bounds +/-1e9 mdeg. Changing compensation, fold, nub or tempo does not retroactively change phase. Inverse tick requires same command parameters. -200 perseverance / +200 happy-action, ARGON high references only; independent MOTUM, horizon +/-12; subjective rate illustrative rational, not measured physiology. CRADLE state values reset choices not user personality. Frozen CONCERTO/SLACKLINE contract inspection still required before integration; PiPiPiPeel DeltaSigmaDelta unresolved. Geometry zero does not zero phase. Biological and civil models separate.
+- .06 native fixture and additive CTest registration authored; browser witness authored. Actual native MSVC C++20 build, CTest, full page cross-witness, browser/DTD and aggregate admission evidence missing. Native static_asserts are source, not test receipts. No accepted lots.
+
+## Next actions and independent expected vectors
+Build milletstoned_cats_cradle_r01, milletstoned_cats_cradle_r02, milletstoned_variance_eye_r01 using existing offline MSVC and pinned CMake/CTest. Record versions, commands, exit codes, exact HEAD, logs and UTC ZULU. For R02, default forward 1000 ms -> (600000,720000) mdeg, reverse -> (0,0); after first forward set k=0, nub=fold=100 and forward again -> (960000,1440000). Verify bounds, malformed pages, signed endpoints, route mismatch and independent authentication prerequisites. Open R01 and R02 XHTML locally, validate static Strict DTD offline, exercise controls and compare integer vectors; require independent observer and no-network evidence. Extend R02 browser serialization only under new schema or separate revision, never overwrite frozen files. Native/browser cross-witness acceptance pending.
+Maintain 0BSD, native MSVC C++20 STD/CRT/POSIX-free core, no alternate compilers, prohibited tooling, workflows, network imports, physical scans or fabricated receipts. Browser JS exception isolated. Do not change release hold, LOT41 custody, LOT42–44 prerequisites or PR453 history.
+
+## Handoff
+Resume PR454 branch milletstoned/application-r01, reconcile actual HEAD and this checkpoint (parent 9622195c30a884059ff6f5b918bd2a521d024106). Read CRADLE_CHARTER_V01.md, CRADLE_CHECKPOINT_R01.md, CRADLE_CHECKPOINT_R02.md and CRADLE_SOURCE_AUDIT_R02.md. Preserve all historical implementations. Continue .01–.06 from earliest outstanding gates: matched adult population evidence, independent official export/reviewer, inspect CONCERTO/SLACKLINE, full state native/browser cross-witness, actual MSVC/CTest and offline browser DTD qualification, 4 GiB aggregate admission and prior release gates. Preserve signed ZCLINE, posterior-only PRISMA, YAMS, YARNSTRINGSPRINGS, upper/lower folds, no IPD, no front prism. Separate biological inspiration from civil engineering; no physical safety or clinical claim. Record actual UTC ZULU provenance and fresh handoff. RELEASE HOLD.

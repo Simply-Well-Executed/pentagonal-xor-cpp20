@@ -1,0 +1,17 @@
+<!--
+Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+-->
+# CRADLE R33: SLING engine2d3d decorative garden
+SPDX-License-Identifier: 0BSD
+RELEASE HOLD. PR454 branch milletstoned/application-r01, draft unmerged. Initial reconciled HEAD 89308999351eb1eac59ed992f0ebbe6caecbd15c, metadata 2026-12-24T11:29:21+00:00. Checkpoint parent metadata 2026-12-24T11:53:47+00:00 UTC ZULU, not execution receipt. Separate game repository not located: primary account repository enumeration returned only pentagonal-xor-cpp20; exact matching garden found in PR454. Additive successor in that verified location only; no separate repo or main modified.
+Frozen R12 garden blob 1737765a052134201e6fcac2785904da65bea6eb retained unchanged. New CRADLE_GARDEN_ENGINE2D3D_R33.xhtml starts with star, sun, five stylized trees, stage 1, flat view, grid on. Shared canonical plant locations and five growth stages, 0/2/4/6/8 flowers, 2D elevation or 3D orthographic projection with yaw control. Tree crowns are billboards; sun/star and HAZARD are fixed sky/HUD art, not projected world bodies. No physical, vehicle, force, or motion solver. No external scripts/assets/network calls. XHTML Strict declaration is not DTD validation; external DTD resolution must remain disabled or use approved local copy.
+Exact T=XY,YX,ZY,ZX,XZ; TT=XYZ,YXZ,ZXY,YZX,ZYX. CALCI Y/XZ guard retains YZ and XZY separately. Checks exact mapping and coverage of all 6 pairs and all 6 triples. Guard is a schema consistency check, not numeric division, sign bit, cryptographic signature or error correction. Ordered route labels are selectable display witnesses only; transformation semantics unspecified. Uniform axis-permuted lattice, 12 subdivisions each direction, 26 segments per plane, 144 cells per plane, 432 logical cells total. Edge-on collapse in 2D is projection only. Local self-check authored for 5 stages x 2 modes x 2 star states x 2 grid states = 40; checks sun, star, annotation, guard and each grid group's line count; negative schema probe restores temporary test value; saves/restores display state. Not executed. Yaw and route cross-product, visual bounds, painter ordering, DTD, browser offline isolation and independent review outstanding. No changes to native C++20 runtime, schema, R32, historical gates, HYPERNION 81 planning lots, LOT41–44, PR453, GOLDENLOCK 68%, CINCH 5/3, CRADLE 0/6.
+| Artifact | Commit | Blob |
+|---|---|---|
+| R33 starting garden | 0348150b001919050c9ce5ef07a5e90bc6c72d07 | 1e4e489baae1871574fceee25f135ec3fd641b8e |
+| R33 lattice refinement | a7fb890c0f5b115ddce24ba194c9ff92cd7a664b | cbce4141c4192f906958ae247b4f8af3348fff6e |
+Exact source readback only. Native NOT_TESTED, browser NOT_TESTED, PENCE and aggregate memory HOLD. Preserve R12 historical 90-day HAZARD caption and independent-review gap.

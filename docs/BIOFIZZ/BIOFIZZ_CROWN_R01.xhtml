@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+-->
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head><title>BIOFIZZ CROWN R01</title><meta http-equiv="Content-Type" content="application/xhtml+xml; charset=UTF-8" />
+<style type="text/css">body{font-family:sans-serif;max-width:65em;margin:2em auto;padding:1em;color:#252525;background:#fff}table{border-collapse:collapse;width:100%}th,td{padding:.4em;border:1px solid #888;text-align:right}th{background:#eee}caption{text-align:left;font-weight:bold}pre{white-space:pre-wrap}</style>
+</head><body><h1>BIOFIZZ CROWN R01</h1>
+<p>Educational electrical model. Fictional labels, no personal telemetry or clinical use. RELEASE HOLD.</p>
+<h2>Exact reference</h2><p>5 V supply, 1000 ohm, 1000 microfarad, one second time step, 16 steps. S=65536. GOLDEN is capacitor voltage, VAMPIRE is signed branch current, CROWN is feedback reference. Protective earth is separate and ideal zero. Wet bulb 20 C and dry bulb 25 C are independent synthetic inputs.</p>
+<pre>I=(Vs-Vc)/R; Q=C*Vc; C=Q/Vc when Vc is nonzero
+E=C*Vc^2/2; P=V*I; tau=R*C
+f=1/T; separate illustrative 300 Hz, T=1/300 s
+Fu=100*Vc/Vref; custom dimensionless scale, not SI
+error=3 V - Vc
+Vnext=(Vold+Vs)/2 (backward Euler, dt=tau)</pre>
+<h2>Passive and feedback traces</h2>
+<table summary="Exact integer numerators of voltage in mV and signed current in microampere. Divide all four numeric signal columns by 65536."><caption>Analytical fixtures; native export pending</caption><thead><tr><th scope="col">Second</th><th scope="col">Passive V numerator</th><th scope="col">Passive I numerator</th><th scope="col">Controlled V numerator</th><th scope="col">Controlled I numerator</th><th scope="col">Controlled source</th></tr></thead><tbody>
+<tr><th scope="row">1</th><td>163840000</td><td>163840000</td><td>163840000</td><td>163840000</td><td>5 V</td></tr>
+<tr><th scope="row">2</th><td>245760000</td><td>81920000</td><td>245760000</td><td>81920000</td><td>5 V</td></tr>
+<tr><th scope="row">3</th><td>286720000</td><td>40960000</td><td>122880000</td><td>-122880000</td><td>0 V</td></tr>
+<tr><th scope="row">4</th><td>307200000</td><td>20480000</td><td>225280000</td><td>102400000</td><td>5 V</td></tr>
+<tr><th scope="row">5</th><td>317440000</td><td>10240000</td><td>112640000</td><td>-112640000</td><td>0 V</td></tr>
+<tr><th scope="row">6</th><td>322560000</td><td>5120000</td><td>220160000</td><td>107520000</td><td>5 V</td></tr>
+<tr><th scope="row">7</th><td>325120000</td><td>2560000</td><td>110080000</td><td>-110080000</td><td>0 V</td></tr>
+<tr><th scope="row">8</th><td>326400000</td><td>1280000</td><td>218880000</td><td>108800000</td><td>5 V</td></tr>
+<tr><th scope="row">9</th><td>327040000</td><td>640000</td><td>109440000</td><td>-109440000</td><td>0 V</td></tr>
+<tr><th scope="row">10</th><td>327360000</td><td>320000</td><td>218560000</td><td>109120000</td><td>5 V</td></tr>
+<tr><th scope="row">11</th><td>327520000</td><td>160000</td><td>109280000</td><td>-109280000</td><td>0 V</td></tr>
+<tr><th scope="row">12</th><td>327600000</td><td>80000</td><td>218480000</td><td>109200000</td><td>5 V</td></tr>
+<tr><th scope="row">13</th><td>327640000</td><td>40000</td><td>109240000</td><td>-109240000</td><td>0 V</td></tr>
+<tr><th scope="row">14</th><td>327660000</td><td>20000</td><td>218460000</td><td>109220000</td><td>5 V</td></tr>
+<tr><th scope="row">15</th><td>327670000</td><td>10000</td><td>109230000</td><td>-109230000</td><td>0 V</td></tr>
+<tr><th scope="row">16</th><td>327675000</td><td>5000</td><td>218455000</td><td>109225000</td><td>5 V</td></tr>
+</tbody></table><p>Feedback uses a 2.9 to 3.1 V hysteresis decision band, not a guaranteed containment band. One-second sampling produces overshoot. Negative current means modeled discharge. The 0 V source is an ideal sink, not protective earth.</p>
+<p>No script, external asset or remote dependency. DTD and browser qualification pending. C++20 source is authority; table is a derived view.</p></body></html>
