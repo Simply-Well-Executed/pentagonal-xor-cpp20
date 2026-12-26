@@ -54,7 +54,8 @@ public:
   auto& b=banks_[t.bank];
   for(unsigned i=0;i<64;++i)if(!b.leases[i].serial){
    ++serial_;b.leases[i]={serial_,reader};++b.readers;out={t,serial_,reader,i};return true;
-  }return false;
+  }
+  return false;
  }
  constexpr bool readable(LEASE l) const noexcept {
   if(!live(l.binding)||l.slot>=64||!l.serial||!l.reader)return false;
