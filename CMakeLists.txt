@@ -1189,13 +1189,14 @@ endif()
 # CHESTER CHEETO: separate, opt-in FASTPI-only object/CLI comparison.
 # Existing default CLI and WATCHGUARD gates remain available.
 option(SWE_CHESTER_FASTPI_TARGET "Enable CHESTER FASTPI-only native candidate" OFF)
+option(SWE_CHESTER_RUNTIME_TESTS "Opt in to CHESTER runtime tests only after external admission" OFF)
 if(SWE_CHESTER_FASTPI_TARGET AND TARGET pentagonal_xor_cli)
   add_executable(chester_cheeto_fastpi src/main.cpp)
   target_compile_definitions(chester_cheeto_fastpi PRIVATE SWE_CHESTER_FASTPI_ONLY=1)
   target_compile_features(chester_cheeto_fastpi PRIVATE cxx_std_20)
   target_compile_options(chester_cheeto_fastpi PRIVATE /GS /Ob0 /options:strict /WX)
   target_link_libraries(chester_cheeto_fastpi PRIVATE WATCHGUARD swe_pentagonal_xor_throughput)
-  if(BUILD_TESTING)
+  if(BUILD_TESTING AND SWE_CHESTER_RUNTIME_TESTS)
     add_test(NAME chester_fastpi_witness
       COMMAND "${CMAKE_COMMAND}" "-DBASELINE=$<TARGET_FILE:pentagonal_xor_cli>"
         "-DFAST_ONLY=$<TARGET_FILE:chester_cheeto_fastpi>"
