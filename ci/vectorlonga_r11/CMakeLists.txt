@@ -18,3 +18,12 @@ add_executable(vectorlonga_r11 ../../tests/VECTORLONGA_R11_test.cpp)
 set_target_properties(vectorlonga_r11 PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
 target_compile_options(vectorlonga_r11 PRIVATE /W4 /WX /permissive- /Zc:__cplusplus /GS /utf-8 /constexpr:steps4000000)
 add_test(NAME VECTORLONGA_r11 COMMAND vectorlonga_r11)
+# Compatibility testing only; this does not admit legacy STD allocation
+# into the native fixed-storage kernel or establish aggregate admission.
+option(VECTORLONGA_LEGACY_COMPAT "Build inherited TOOLONG compatibility fixture" OFF)
+if(VECTORLONGA_LEGACY_COMPAT)
+ add_executable(vectorlonga_legacy_r11 ../../tests/VECTORLONGA_LEGACY_R11_test.cpp)
+ set_target_properties(vectorlonga_legacy_r11 PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+ target_compile_options(vectorlonga_legacy_r11 PRIVATE /W4 /WX /permissive- /Zc:__cplusplus /GS /utf-8 /EHsc /constexpr:steps4000000)
+ add_test(NAME VECTORLONGA_legacy_r11 COMMAND vectorlonga_legacy_r11)
+endif()

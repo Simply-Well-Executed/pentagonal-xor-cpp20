@@ -7,6 +7,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 */
 // SPDX-License-Identifier: 0BSD
 #include "../shared/longa_vectoring_r11.hpp"
+#include "../shared/BIOMIZZ_VECTORLONGA_R11.hpp"
 #include "../shared/GLONASS_VECTORSTAR_VECTORLONGA_R11.hpp"
 #include "../shared/BIOFIZZ_VECTORLONGA_XX_R11.hpp"
 #if !defined(_MSC_VER) || !defined(_M_X64) || defined(__clang__)
@@ -21,7 +22,7 @@ constexpr bool algebra() noexcept {
  M::Operand a{1,7,9,{{{1,2,3}},2}},b{2,7,9,{{{4,5,6}},3}},c{3,7,9,{{{7,8,9}},5}};
  M::Report r{};
  if(M::evaluate(a,b,c,-2,r)!=S::PASS||!M::audit(r)||
- !M::same(r.nested,{{{24,6,-12}},30})||
+ !M::same(r.nested,{{{-24,-6,12}},30})||
  !M::same(r.scalar_triple,{0,30})||r.associative_in_case||
  !M::same(r.dot_ab,{32,6})||!M::same(r.projection_coefficient,{96,154})||
  !M::same(r.cross_ab,{{{-3,6,-3}},6}))return false;
@@ -50,10 +51,30 @@ constexpr bool bridges() noexcept {
  return G::evaluate(star,0,1,2,axes,7,9,1,v)==S::PASS&&
  M::same(v.proof.scalar_triple,{1,1})&&v.a.source.channel[0].value.axis[3]==99;
 }
+constexpr bool jewels() noexcept {
+ namespace J=GLONASS::BIOMIZZ_VECTORLONGA_R11;
+ J::Input<2> a{},b{},c{};
+ a.source=1;b.source=2;c.source=3;a.frame=b.frame=c.frame=7;
+ for(unsigned i=0;i<3;++i){
+  a.axis[i].record=b.axis[i].record=c.axis[i].record=i+1;
+  a.axis[i].source=b.axis[i].source=c.axis[i].source=i+11;
+  a.axis[i].unit=b.axis[i].unit=c.axis[i].unit=9;
+ }
+ if(J::Q::make(false,1,2,a.axis[0].value)!=J::Q::STATE::EXACT||
+ J::Q::make(true,2,3,b.axis[1].value)!=J::Q::STATE::EXACT||
+ J::Q::make(false,3,5,c.axis[2].value)!=J::Q::STATE::EXACT)return false;
+ J::Receipt<2> r{};
+ if(J::evaluate(a,b,c,1,r)!=S::PASS||
+ !M::same(r.proof.scalar_triple,{-6,30})||r.a.source.axis[0].record!=1)return false;
+ c.axis[2].value=J::Q::infinity<2>(false);
+ if(J::evaluate(a,b,c,1,r)!=S::REJECTED||r.proof.scalar_triple.n!=-6)return false;
+ return true;
+}
+static_assert(jewels());
 static_assert(algebra());
 static_assert(bridges());
 int main(){
- if(!algebra()||!bridges())return 1;
+ if(!algebra()||!bridges()||!jewels())return 1;
  // Independent component expansion for the scalar triple; exhaustive
  // small signed inputs on three selected axes.
  for(M::I x=-3;x<=3;++x)for(M::I y=-3;y<=3;++y)for(M::I w=-3;w<=3;++w){
