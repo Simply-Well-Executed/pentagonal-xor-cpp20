@@ -12,6 +12,10 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 #include "main.h"
 #include "main.hpp"
 
+#if defined(SWE_CHESTER_R03) && defined(SWE_CHESTER_FASTPI_R01_CONTROL)
+#error Conflicting CHESTER qualification profiles
+#endif
+
 namespace {
 using namespace pxor::chester;
 // New FASTPI key must match every canonical periodic XOR key byte.
@@ -80,7 +84,11 @@ int watchguard_run(const Options& options) {
 #if defined(SWE_CHESTER_FASTPI_R01_CONTROL)
         const auto observation=observe(storage,bytes,0x5A);
 #else
+#if defined(SWE_CHESTER_R03)
+        const auto observation=fastpi::r03::observe(storage,bytes,0x5A);
+#else
         const auto observation=fastpi::observe(storage,bytes,0x5A);
+#endif
 #endif
         witness=observation.witness;
         bytes_valid=observation.valid;
@@ -114,7 +122,12 @@ int watchguard_run(const Options& options) {
         else report.literal("COREAO : R01 five-lane candidate; byte verification passed\n");
 #endif
     }
-    if constexpr (Fast) report.literal("Policy : FASTPI\n");
+    if constexpr (Fast) {
+        report.literal("Policy : FASTPI\n");
+#if defined(SWE_CHESTER_R03)
+        report.literal("Observer : R03 four-chain FLYWHEEL\n");
+#endif
+    }
     report.literal("Bytes  : ");
     report.number(static_cast<pxor::u64>(bytes));
     report.literal("\nStorage: ");
@@ -128,7 +141,7 @@ int watchguard_run(const Options& options) {
     report.literal("\n");
 
     // SHORTESTPI admission is defined only in the companion main.hpp.
-    const bool admit=!Fast || shortestpi::admit_report(true,storage!=nullptr && bytes<=max_payload,
+    const bool admit=!Fast || shortestpi::admit_current(true,storage!=nullptr && bytes<=max_payload,
                                             bytes_valid,counter_valid,report.good());
     pxor::release_pages(mapped,bytes);
     if(!admit) {
