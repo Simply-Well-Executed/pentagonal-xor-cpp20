@@ -149,10 +149,38 @@ constexpr bool fixture(unsigned start,unsigned end) noexcept {
     }
     return true;
 }
-static_assert(fixture(0,64));
-static_assert(fixture(64,128));
-static_assert(fixture(128,192));
-static_assert(fixture(192,256));
+static_assert(fixture(0,8));
+static_assert(fixture(8,16));
+static_assert(fixture(16,24));
+static_assert(fixture(24,32));
+static_assert(fixture(32,40));
+static_assert(fixture(40,48));
+static_assert(fixture(48,56));
+static_assert(fixture(56,64));
+static_assert(fixture(64,72));
+static_assert(fixture(72,80));
+static_assert(fixture(80,88));
+static_assert(fixture(88,96));
+static_assert(fixture(96,104));
+static_assert(fixture(104,112));
+static_assert(fixture(112,120));
+static_assert(fixture(120,128));
+static_assert(fixture(128,136));
+static_assert(fixture(136,144));
+static_assert(fixture(144,152));
+static_assert(fixture(152,160));
+static_assert(fixture(160,168));
+static_assert(fixture(168,176));
+static_assert(fixture(176,184));
+static_assert(fixture(184,192));
+static_assert(fixture(192,200));
+static_assert(fixture(200,208));
+static_assert(fixture(208,216));
+static_assert(fixture(216,224));
+static_assert(fixture(224,232));
+static_assert(fixture(232,240));
+static_assert(fixture(240,248));
+static_assert(fixture(248,256));
 static_assert(digit(full,5)==invalid && move(full,0,static_cast<Digit>(3))==invalid);
 } // namespace pxor::chester::flywheel
 
