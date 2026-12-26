@@ -137,15 +137,15 @@ extern "C" unsigned nutmeg_sapphire_prove(const pxor::u8* expected,pxor::usize e
     return static_cast<unsigned>(pxor::nutmeg::talon_sapphire::prove(expected,en,bus,n,budget).state);
 }
 
-extern "C" unsigned nutmeg_sapphire162_encode(const pxor::u8* gate,pxor::usize gn,
+extern "C" pxor::u64 nutmeg_sapphire162_encode(const pxor::u8* gate,pxor::usize gn,
         pxor::u8* dst,pxor::usize cap) noexcept {
-    return static_cast<unsigned>(pxor::nutmeg::talon162::encode(gate,gn,dst,cap));
+    return static_cast<pxor::u64>(pxor::nutmeg::talon162::encode(gate,gn,dst,cap));
 }
-extern "C" unsigned nutmeg_sapphire162_prove(const pxor::u8* gate,pxor::usize gn,
-        const pxor::u8* bus,pxor::usize n,unsigned budget) noexcept {
-    return static_cast<unsigned>(pxor::nutmeg::talon162::prove(gate,gn,bus,n,budget).state);
+extern "C" pxor::u64 nutmeg_sapphire162_prove(const pxor::u8* gate,pxor::usize gn,
+        const pxor::u8* bus,pxor::usize n,pxor::u64 budget) noexcept {
+    return static_cast<pxor::u64>(pxor::nutmeg::talon162::prove(gate,gn,bus,n,budget).state);
 }
-extern "C" unsigned nutmeg_sapphire162_step(const pxor::u8* gate,pxor::usize gn,
-        const pxor::u8* bus,pxor::usize n,unsigned permit,pxor::u8* dst,pxor::usize cap) noexcept {
-    return static_cast<unsigned>(pxor::nutmeg::talon162::step(gate,gn,bus,n,permit,dst,cap));
+extern "C" pxor::u64 nutmeg_sapphire162_step(const pxor::u8* gate,pxor::usize gn,
+        const pxor::u8* bus,pxor::usize n,pxor::u64 permit,pxor::u8* dst,pxor::usize cap) noexcept {
+    return static_cast<pxor::u64>(pxor::nutmeg::talon162::step(gate,gn,bus,n,permit,dst,cap));
 }
