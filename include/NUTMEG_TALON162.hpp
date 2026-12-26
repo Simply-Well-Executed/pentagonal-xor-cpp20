@@ -68,7 +68,7 @@ constexpr Status encode(const u8* gate,usize gn,u8* dst,usize cap) noexcept {
 constexpr Status step(const u8* gate,usize gn,const u8* bus,usize n,
                       unsigned permit,u8* dst,usize cap) noexcept {
     if(!dst||cap!=bytes) return Status::REJECTED;
-    const auto in=admission(prove(gate,gn,bus,n,bytes));
+    const auto in=::pxor::nutmeg::talon162::admission(prove(gate,gn,bus,n,bytes));
     if(in!=Status::PASS) return in;
     A::head::State h{};
     if(!L::decode_gate(gate,gn,h)) return Status::REJECTED;
@@ -80,7 +80,7 @@ constexpr Status step(const u8* gate,usize gn,const u8* bus,usize n,
     Bus staged{};
     if(!pack(tail.data(),32,staged)) return Status::REJECTED;
     for(unsigned i=0;i<32;++i) if(staged[i]!=next[i]) return Status::REJECTED;
-    if(admission(prove(tail.data(),32,staged.data(),bytes,bytes))!=Status::PASS)
+    if(::pxor::nutmeg::talon162::admission(prove(tail.data(),32,staged.data(),bytes,bytes))!=Status::PASS)
         return Status::REJECTED;
     for(unsigned i=0;i<bytes;++i) dst[i]=staged[i];
     return Status::PASS;
@@ -92,7 +92,8 @@ constexpr bool layout_fixture() noexcept {
     for(unsigned k=0;k<lanes;++k)
         if(b[k*32]!=0xef||b[k*32+7]!=1) return false;
     if(b[160]!=7||b[161]!=5) return false;
-    for(unsigned limit: FixedBuffer<unsigned,6>{{0,1,32,160,161,162}}.items) {
+    constexpr unsigned limits[]={0,1,32,160,161,162};
+    for(unsigned limit:limits) {
         const auto r=prove(g.data(),32,b.data(),bytes,limit);
         if(r.checked!=limit||r.state!=(limit==0?State::HOLD:limit==bytes?State::SAPPHIRE:State::TOPAZ))
             return false;
