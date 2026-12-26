@@ -163,3 +163,6 @@ R05 1857b1fc17e3c0619a47c4a228aea2860f47439a verified 2026-12-26T21:23:47+00:00.
 
 ## Supplemental terminal-energy forecast (phase 07)
 R06 88cc6efe7a8eb5173f90bfd278808fcaf58dc6ab, UTC 2026-12-26T21:41:57+00:00. R07 conditional uniform-braking forecast, distinct 1 nJ threshold and exact zero, 1000-digit FASTPI/STATPI prefix and separate radian token, RAINBONEJEWLA digit addresses, read-only XX and native fixture. See docs/BIOFIZZ/FLOMOTION_TERMINAL_R07.md. No original lot promotion or R30 change. RELEASE HOLD.
+
+## Supplemental 412 ms terminal reconciliation (phase 07)
+R07 f30f5f363f9ea56ba0b3ebe5eeb20b1ef2d7b11b UTC 2026-12-26T22:00:42+00:00. R08 user-declared relative 412 ms stopping horizon, independent SUPINE direct and ALPINE recurrence, original pi profile mismatch retained; 411 nonzero, 412 exact rest for moving scenario. See docs/BIOFIZZ/FLOMOTION_TERMINAL_R08.md. No original lot promotion or frozen R30 change. RELEASE HOLD.
