@@ -75,3 +75,14 @@ extern "C" unsigned nutmeg_talon_checkpoint(const pxor::u8* src,pxor::usize n,
         pxor::u64 stream,pxor::u8* dst,pxor::usize cap) noexcept {
     return static_cast<unsigned>(pxor::nutmeg::talon::checkpoint(src,n,stream,dst,cap));
 }
+
+extern "C" unsigned nutmeg_talon_verify(const pxor::u8* observed,pxor::usize n,
+        const pxor::u8* expected,pxor::usize en,pxor::u64 stream,unsigned packed) noexcept {
+    namespace J=GLONASS::J3W5LA;
+    if(packed>=243u) return static_cast<unsigned>(J::STATUS::REJECTED);
+    J::EVIDENCE e{};
+    for(unsigned i=0;i<5;++i) {
+        e.lane[i]=static_cast<J::WITNESS>(packed%3u);packed/=3u;
+    }
+    return static_cast<unsigned>(pxor::nutmeg::talon::verify(observed,n,expected,en,stream,e));
+}
