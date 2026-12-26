@@ -110,8 +110,11 @@ constexpr bool same(const Point& a,const Point& b) noexcept {
  N::equal(a.primitive_direction,b.primitive_direction)&&a.direction_defined==b.direction_defined&&a.zero_energy==b.zero_energy;
 }
 constexpr bool match(const Point& a,const T::Sample& b) noexcept {
- if(a.relative_ms!=b.elapsed_ms||a.zero_energy!=b.zero_energy||
- a.twice_initial_energy_nj!=b.base_twice_energy_nj||!P::O::equal(a.energy_scale,b.energy_scale))return false;
+ bool threshold=false;
+ if(a.relative_ms>H||!T::at_threshold(a.twice_initial_energy_nj,H,a.relative_ms,threshold)||
+ a.relative_ms!=b.elapsed_ms||a.zero_energy!=b.zero_energy||threshold!=b.at_or_below_nj||
+ a.twice_initial_energy_nj!=b.base_twice_energy_nj||!P::O::equal(a.energy_scale,b.energy_scale)||
+ !P::O::equal(b.speed_scale,{H-a.relative_ms,H}))return false;
  for(unsigned k=0;k<3;++k){
   if(!R::component(b.velocity_mm_s[k],a.velocity_mm_s.numerator.x[k],a.velocity_mm_s.denominator)||
    !R::component(b.displacement_um[k],a.displacement_um.numerator.x[k],a.displacement_um.denominator))return false;

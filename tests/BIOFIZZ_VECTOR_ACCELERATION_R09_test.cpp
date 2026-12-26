@@ -72,6 +72,14 @@ int main(){
  auto changed=full.vector;changed.query.position_um.numerator.x[0]++;
  if(A::audit(n,changed,full.terminal,full.acceleration)!=S::HOLD||
  full.acceleration.reference_ticks!=413)return 4;
+ auto corrupted_reference=full.terminal;
+ ++corrupted_reference.alpine.query_displacement_n[0];
+ if(A::audit(n,full.vector,corrupted_reference,full.acceleration)!=S::HOLD||
+ full.acceleration.reference_ticks!=413)return 14;
+ corrupted_reference=full.terminal;
+ corrupted_reference.supine.query.at_or_below_nj=!corrupted_reference.supine.query.at_or_below_nj;
+ if(A::audit(n,full.vector,corrupted_reference,full.acceleration)!=S::HOLD||
+ full.acceleration.reference_ticks!=413)return 15;
  auto bad=n;bad.final.momentum.x[0]++;
  if(A::evaluate(bad,{11,206,7},full)!=S::HOLD||full.vector.zero_ms!=412)return 5;
  if(A::evaluate(n,{0,206,7},full)!=S::REJECTED||full.vector.frame.cartesian!=11)return 6;

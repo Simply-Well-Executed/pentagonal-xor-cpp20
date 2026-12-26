@@ -68,7 +68,9 @@ struct Report {
 constexpr Status audit(const N::Report& prior,const V::Report& v,const R::Report& r,Report& out) noexcept {
  V::Report expected{};
  const auto s=V::build(prior,v.request,r.supine,expected);if(s!=Status::PASS)return s;
- if(!r.reconciled||r.origin_ms!=prior.final.elapsed_ms||
+ if(!r.reconciled||r.request.query_ms!=v.request.query_ms||
+ r.request.phase_digit!=v.request.phase_digit||!V::match(expected.before_zero,r.before_zero)||
+ r.origin_ms!=prior.final.elapsed_ms||
  r.absolute_zero_ms!=prior.final.elapsed_ms+expected.zero_ms||
  r.alpine.zero_ms!=expected.zero_ms||r.alpine.threshold_ms!=expected.threshold_ms||
  r.alpine.ticks!=H+1||!V::same(v.frame,expected.frame)||
@@ -88,10 +90,15 @@ constexpr Status audit(const N::Report& prior,const V::Report& v,const R::Report
  for(U t=0;t<=H;++t){
   V::Point p{};Dynamics a{};
   if(!V::point(f,m,t,p)||!dynamics(f,m,t,a))return Status::HOLD;
-  U norm=0;
+  U norm=0;I reference_power=0;
   for(unsigned k=0;k<3;++k){
    const I q=f.velocity_mm_s.x[k];
    norm+=static_cast<U>(vel[k]*vel[k]);
+   reference_power+=force[k]*vel[k];
+   if(t==v.request.query_ms&&(r.alpine.query_velocity_n[k]!=vel[k]||
+    r.alpine.query_displacement_n[k]!=disp[k]))return Status::HOLD;
+   if(t==H-1&&r.alpine.before_zero_velocity_n[k]!=vel[k])return Status::HOLD;
+   if(t==v.zero_ms&&r.alpine.terminal_displacement_n[k]!=disp[k])return Status::HOLD;
    if(p.velocity_mm_s.numerator.x[k]!=vel[k]||
     p.displacement_um.numerator.x[k]!=disp[k]||
     p.position_um.numerator.x[k]!=f.position_um.x[k]*2*h+disp[k]||
@@ -102,7 +109,14 @@ constexpr Status audit(const N::Report& prior,const V::Report& v,const R::Report
     a.force_right_mn.numerator.x[k]!=(t<H?force[k]:0)||
     a.force_left_mn.numerator.x[k]!=(t?force[k]:0))return Status::HOLD;
   }
-  if(!P::O::equal(p.speed_squared,{norm,H*H})||
+  V::T::Signed left{},right{};
+  if(!V::signed_ratio(t?reference_power:0,H*H,left)||
+   !V::signed_ratio(t<H?reference_power:0,H*H,right)||
+   !V::same(left,a.power_left_uw)||!V::same(right,a.power_right_uw)||
+   a.has_left!=(t!=0)||
+   (t==v.request.query_ms&&r.alpine.query_squared!=norm)||
+   (t==H-1&&r.alpine.before_zero_squared!=norm)||
+   !P::O::equal(p.speed_squared,{norm,H*H})||
    !P::O::equal(a.work_factor,{weight,H*H})||
    a.work_negative!=(e!=0&&weight!=0)||
    (norm0&&norm+norm0*weight!=norm0*H*H))return Status::HOLD;
