@@ -209,5 +209,49 @@ constexpr bool observation_fixture() noexcept {
 }
 static_assert(grid_fixture());
 static_assert(observation_fixture());
+// Tile witnesses are calculated from actual reversible interleave coordinates.
+// Remainder cells stay separate; no observations silently dropped.
+struct Mosaic {PiPiPi::Layout layout{};U frames{},assigned{},remainder{},observed_remainder{};
+ ANOVO::Stats tile[capacity]{};};
+constexpr Status mosaic(const ZCLINE::Frame& f,PiPiPi::Layout l,Mosaic& out) noexcept {
+ if(!ZCLINE::valid(f)||!PiPiPi::valid(l)||f.width!=l.outer||f.height!=l.outer)return Status::REJECTED;
+ Mosaic w{};w.layout=l;w.frames=PiPiPi::anna(l);
+ for(U k=0;k<w.frames;++k){
+  U n=0;I s=0,q=0;
+  for(U y=0;y<l.inner;++y)for(U x=0;x<l.inner;++x){
+   PiPiPi::XY p{};
+   if(PiPiPi::fold(l,{k,x,y},p)!=Status::PASS)return Status::REJECTED;
+   ++w.assigned;const auto c=f.cell[p.y*f.width+p.x];
+   if(c.evidence==ZCLINE::Evidence::OBSERVED){const I v=c.intensity;++n;s+=v;q+=v*v;}
+  }
+  w.tile[k]=ANOVO::finish(n,l.inner*l.inner,s,q);
+ }
+ for(U y=0;y<f.height;++y)for(U x=0;x<f.width;++x){
+  PiPiPi::Address p{};
+  const auto r=PiPiPi::unfold(l,{x,y},p);
+  if(r==Status::REJECTED)return r;
+  if(r==Status::HOLD){++w.remainder;if(f.cell[y*f.width+x].evidence==ZCLINE::Evidence::OBSERVED)++w.observed_remainder;}
+ }
+ if(w.assigned+w.remainder!=f.width*f.height)return Status::REJECTED;
+ out=w;return Status::PASS;
+}
+struct Folded {XYFold motion{};Mosaic tiles{};};
+constexpr Status xy_fold(const ZCLINE::Frame& a,const ZCLINE::Frame& b,
+ PiPiPi::Layout l,Folded& out) noexcept {
+ Folded w{};
+ if(hypernova(a,b,w.motion)!=Status::PASS||mosaic(b,l,w.tiles)!=Status::PASS)return Status::REJECTED;
+ out=w;return Status::PASS;
+}
+constexpr bool mosaic_fixture() noexcept {
+ ZCLINE::Frame f{};f.key={1,2,3,4,5,1};f.width=f.height=10;
+ for(U i=0;i<100;++i)f.cell[i]={ZCLINE::Evidence::OBSERVED,static_cast<B>(i),0,1};
+ Mosaic w{};
+ if(mosaic(f,{10,3},w)!=Status::PASS||w.frames!=9||w.assigned!=81||
+    w.remainder!=19||w.observed_remainder!=19||w.tile[0].n!=9||w.tile[0].sum!=297)return false;
+ auto a=f;a.key.frame=4;a.key.tick=0;
+ Folded q{};
+ return xy_fold(a,f,{10,3},q)==Status::PASS&&q.motion.work.reuse==100&&q.tiles.assigned==81;
+}
+static_assert(mosaic_fixture());
 inline constexpr bool RELEASE_HOLD=true;
 } // namespace GLONASS::FLOMOTION_R01
