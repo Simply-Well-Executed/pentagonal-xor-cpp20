@@ -214,3 +214,10 @@ add_executable(goldilocks_preparation_test ../../tests/PRINTEXAS_GOLDILOCKS_PREP
 set_target_properties(goldilocks_preparation_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
 target_compile_options(goldilocks_preparation_test PRIVATE /W4 /permissive-)
 add_test(NAME GOLDILOCKS_preparation_order COMMAND goldilocks_preparation_test)
+
+# Supplemental acquisition custody fixture; historical test IDs unchanged.
+add_executable(fart_dispatch_guard_test ../../tests/PRINTEXAS_FART_DISPATCH_GUARD_test.cpp)
+set_target_properties(fart_dispatch_guard_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(fart_dispatch_guard_test PRIVATE /W4 /permissive- /EHsc)
+target_link_libraries(fart_dispatch_guard_test PRIVATE ole32 uuid bcrypt)
+add_test(NAME FART_RX_dispatch_guard COMMAND fart_dispatch_guard_test)
