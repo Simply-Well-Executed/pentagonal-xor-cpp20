@@ -169,3 +169,6 @@ R07 f30f5f363f9ea56ba0b3ebe5eeb20b1ef2d7b11b UTC 2026-12-26T22:00:42+00:00. R08 
 
 ## Supplemental VELULARI / ACCELERATION research (phase 07)
 R08 99c3cf917f3994860aca857a928c0a235bcd15f0 UTC 2026-12-26T22:12:31+00:00. User names VELULARI=VEVFA=VECTOR and ACCELERATION as distinct full mathematical models. R09 adds exact vector algebra and trajectory, signed derivative/force/impulse/power/work, all-tick independent reference and staged BIOFIZZ XX. See docs/BIOFIZZ/FLOMOTION_VECTOR_ACCELERATION_R09.md. Original five faces, 81 planning lots, six FLO lots and R30/LOT41 gates unchanged. RELEASE HOLD.
+
+## Supplemental TPS / adjacency transport R10 (phase 07)
+R09 0e28087e648fb2d7e893b055c9b9afe838869e11 UTC 2026-12-26T22:28:39+00:00. TPS boundary supersedes active rest continuation; XVA/XAT/VELULARI/VEVFA/VECTOR/ACCELERATION/TPS distinct proposed ZED projections; single logical token, REP-inspired offline alternate-edge/epoch routing. See docs/BIOFIZZ/TPS_TRANSPORT_R10.md and docs/BIOFIZZ/IBOIOT_2100_REVIEW_R10.md for full slide dispositions and RFC boundaries. Original lot denominators, prior APIs, frozen R30 and LOT41 gates unchanged. RELEASE HOLD.
