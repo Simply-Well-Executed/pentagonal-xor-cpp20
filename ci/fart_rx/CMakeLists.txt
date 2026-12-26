@@ -221,3 +221,10 @@ set_target_properties(fart_dispatch_guard_test PROPERTIES CXX_STANDARD 20 CXX_ST
 target_compile_options(fart_dispatch_guard_test PRIVATE /W4 /permissive- /EHsc)
 target_link_libraries(fart_dispatch_guard_test PRIVATE ole32 uuid bcrypt)
 add_test(NAME FART_RX_dispatch_guard COMMAND fart_dispatch_guard_test)
+
+# Supplemental terminal publication identity fixture; no scan or overwrite.
+add_executable(fart_terminal_identity_test ../../tests/PRINTEXAS_FART_TERMINAL_IDENTITY_test.cpp)
+set_target_properties(fart_terminal_identity_test PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+target_compile_options(fart_terminal_identity_test PRIVATE /W4 /permissive- /EHsc)
+target_link_libraries(fart_terminal_identity_test PRIVATE ole32 uuid bcrypt)
+add_test(NAME FART_RX_terminal_identity COMMAND fart_terminal_identity_test)
