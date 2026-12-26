@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 #ifndef SWE_CHESTER_MAIN_HPP
 #define SWE_CHESTER_MAIN_HPP
+#include "main.h"
 #include "pentagonal_xor.hpp"
 #include "pxor_coreao_r01.hpp"
 #include "WATCHGUARD.hpp"
@@ -114,6 +115,66 @@ constexpr bool ligand_fixtures() noexcept {
     return sigmasigmasigmasigmasigma(bad)==Status::REJECTED;
 }
 static_assert(ligand_fixtures(),"SHORTESTPI full ICHOR5");
+
+// R03 packed SHORTESTPI: derive the table from canonical XAND, never
+// substitute a new truth table. Reserved codes and oversized inputs reject.
+static_assert(static_cast<unsigned>(Ligand::MISSING)==0u &&
+              static_cast<unsigned>(Ligand::VERIFIED)==1u &&
+              static_cast<unsigned>(Ligand::CONTRADICTED)==2u);
+inline constexpr auto packed_table=[]() consteval {
+    FixedBuffer<Status,256> table{};
+    for(unsigned p=0;p<256;++p) {
+        if(p>=243u) {table[p]=Status::REJECTED; continue;}
+        ICHOR5 ichor{};
+        for(unsigned s=0;s<5;++s)
+            ichor.lane[s]=static_cast<Ligand>(flywheel::digit(p,s));
+        table[p]=sigmasigmasigmasigmasigma(ichor);
+    }
+    return table;
+}();
+constexpr Status sigmasigmasigmasigmasigma(unsigned packed) noexcept {
+    return packed<256u ? packed_table[packed] : Status::REJECTED;
+}
+constexpr bool admit_report_packed(bool args,bool storage,bool bytes,
+                                   bool counter,bool format) noexcept {
+    // A false observed fact is CONTRADICTED (2), never MISSING (0).
+    const unsigned p=flywheel::full+(!args?1u:0u)+(!storage?3u:0u)
+                    +(!bytes?9u:0u)+(!counter?27u:0u)+(!format?81u:0u);
+    return sigmasigmasigmasigmasigma(p)==Status::PASS;
+}
+constexpr bool packed_fixtures() noexcept {
+    unsigned passes=0,holds=0,rejected=0;
+    for(unsigned p=0;p<256;++p) {
+        const auto actual=sigmasigmasigmasigmasigma(p);
+        unsigned v=p;
+        bool missing=false,conflict=p>=243u;
+        for(unsigned s=0;s<5;++s) {
+            missing=missing || v%3u==0u;
+            conflict=conflict || v%3u==2u;
+            v/=3u;
+        }
+        const auto expected=conflict?Status::REJECTED:missing?Status::HOLD:Status::PASS;
+        if(actual!=expected) return false;
+        if(actual==Status::PASS) ++passes;
+        else if(actual==Status::HOLD) ++holds;
+        else ++rejected;
+    }
+    for(unsigned m=0;m<32;++m) {
+        if(admit_report_packed((m&1)!=0,(m&2)!=0,(m&4)!=0,(m&8)!=0,(m&16)!=0)
+            !=admit_report((m&1)!=0,(m&2)!=0,(m&4)!=0,(m&8)!=0,(m&16)!=0)) return false;
+    }
+    return passes==1 && holds==31 && rejected==224 &&
+           sigmasigmasigmasigmasigma(256u)==Status::REJECTED &&
+           sigmasigmasigmasigmasigma(~0u)==Status::REJECTED;
+}
+static_assert(packed_fixtures(),"SHORTESTPI packed equivalence and reserved codes");
+constexpr bool admit_current(bool a,bool s,bool b,bool c,bool f) noexcept {
+#if defined(SWE_CHESTER_R03)
+    return admit_report_packed(a,s,b,c,f);
+#else
+    return admit_report(a,s,b,c,f);
+#endif
+}
 } // namespace shortestpi
 
 // R01 scalar reference retained for comparison with the new FASTPI layer.
