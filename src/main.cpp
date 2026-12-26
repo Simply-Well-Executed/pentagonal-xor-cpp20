@@ -10,6 +10,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 // Standalone native bytewise XOR throughput CLI; NOT the parity CLI.
 // Zero C/C++ standard-library headers or calls. System APIs are explicit.
 #include "pentagonal_xor.hpp"
+#include "pxor_coreao_r01.hpp"
 
 namespace {
 constexpr pxor::usize default_payload = 16u * 1024u * 1024u;
@@ -21,21 +22,29 @@ static pxor::FixedBuffer<pxor::u8, default_payload> fixed_payload{};
 static int watchguard_operation(int argc, char** argv) {
     pxor::usize bytes = default_payload;
     bool strict_affinity = false;
+    bool coreao = false;
     if (argc >= 2) {
-        if (argc < 3 || argc > 4 ||
+        if (argc < 3 || argc > 5 ||
             !pxor::equals_cstr(argv[1], "--bytes")) {
             pxor::write_literal(
-                "Usage: pentagonal_xor_cli [--bytes 0..268435456 [--strict-affinity]]\n",
+                "Usage: pentagonal_xor_cli [--bytes 0..268435456 [--strict-affinity] [--coreao]]\n",
                 true);
             return 2;
         }
-        if (!pxor::parse_decimal_limit(argv[2], max_payload, bytes) ||
-            (argc == 4 &&
-             !pxor::equals_cstr(argv[3], "--strict-affinity"))) {
+        if (!pxor::parse_decimal_limit(argv[2], max_payload, bytes)) {
             pxor::write_literal("Invalid byte count or option\n", true);
             return 2;
         }
-        strict_affinity = argc == 4;
+        for (int i = 3; i < argc; ++i) {
+            if (!strict_affinity && pxor::equals_cstr(argv[i], "--strict-affinity"))
+                strict_affinity = true;
+            else if (!coreao && pxor::equals_cstr(argv[i], "--coreao"))
+                coreao = true;
+            else {
+                pxor::write_literal("Invalid or duplicate option\n", true);
+                return 2;
+            }
+        }
     }
 
     // Request before first explicit payload write. Neither is a guarantee.
@@ -71,8 +80,16 @@ static int watchguard_operation(int argc, char** argv) {
     for (pxor::usize i = 0; i < bytes; ++i) storage[i] = 0x5A;
 
     const auto first = SWE::WATCHGUARD_COUNTER();
-    pxor::fast_xor_buffer(pxor::ByteSlice{storage, bytes});
+    if (coreao) pxor::coreao_r01::transform(storage, bytes);
+    else pxor::fast_xor_buffer(pxor::ByteSlice{storage, bytes});
     const auto last = SWE::WATCHGUARD_COUNTER();
+
+    // Scalar expected-output check outside timed interval.
+    if (coreao && !pxor::coreao_r01::verify_filled(storage, bytes, 0x5A)) {
+        pxor::write_literal("COREAO byte verification failed\n", true);
+        pxor::release_pages(mapped, bytes);
+        return 5;
+    }
 
     // Read-only borrowed view, not OS-shared memory or thread synchronization.
     const pxor::ConstByteSlice observed{storage, bytes};
@@ -88,6 +105,7 @@ static int watchguard_operation(int argc, char** argv) {
     if (priority_raised) pxor::write_literal("moderately elevated");
     else pxor::write_literal("unchanged");
     pxor::write_literal("\nMode   : periodic 256-byte LUT (not exact seeded stream)\n");
+    if (coreao) pxor::write_literal("COREAO : R01 five-lane candidate; byte verification passed\n");
     pxor::write_literal("Bytes  : ");
     pxor::write_u64(static_cast<pxor::u64>(bytes));
     pxor::write_literal("\nStorage: ");
