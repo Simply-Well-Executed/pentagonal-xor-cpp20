@@ -58,29 +58,45 @@ constexpr Status step(const u8* expected,usize en,const u8* bus,usize n,
     for(usize i=0;i<n;++i) dst[i]=staged[i];
     return Status::PASS;
 }
-constexpr bool fixtures() noexcept {
-    const C::Region r{0x0123456789abcdefULL,7,5*T::O::BANK,T::O::BANK};
-    L::Gate g{}; L::Bus b{},out{};
-    if(!L::encode_gate({r,0},g)||!L::encode_bus({r,0},b)) return false;
+// WHY: Bound each constant evaluation separately; preserve all R06 cases.
+// R06 exhausted the compiler's constexpr evaluator, not a runtime loop.
+inline constexpr C::Region fixture_region{0x0123456789abcdefULL,7,5*T::O::BANK,T::O::BANK};
+constexpr bool budget_fixtures() noexcept {
+    L::Gate g{}; L::Bus b{};
+    if(!L::encode_gate({fixture_region,0},g)||!L::encode_bus({fixture_region,0},b)) return false;
     for(unsigned limit=0;limit<=33;++limit) {
         const auto p=prove(g.data(),32,b.data(),32,limit);
         const auto want=limit==0?State::HOLD:limit<32?State::TOPAZ:State::SAPPHIRE;
         if(p.state!=want||p.checked!=(limit<32?limit:32)) return false;
         if(admission(p)!=(limit<32?Status::HOLD:Status::PASS)) return false;
     }
-    // Every single-bit corruption of the 32-byte bus must fail the complete
-    // externally expected comparison, even if it decodes structurally.
-    for(unsigned i=0;i<32;++i) for(unsigned bit=0;bit<8;++bit) {
-        auto bad=b; bad[i]^=static_cast<u8>(1u<<bit);
+    return true;
+}
+template<unsigned I> constexpr bool corruption_fixture() noexcept {
+    L::Gate g{}; L::Bus b{};
+    if(!L::encode_gate({fixture_region,0},g)||!L::encode_bus({fixture_region,0},b)) return false;
+    for(unsigned bit=0;bit<8;++bit) {
+        auto bad=b; bad[I]^=static_cast<u8>(1u<<bit);
         if(prove(g.data(),32,bad.data(),32,32).state!=State::REJECTED) return false;
     }
+    return true;
+}
+template<unsigned I> struct Corruption : Corruption<I-1> {
+    static_assert(corruption_fixture<I>());
+};
+template<> struct Corruption<0> { static_assert(corruption_fixture<0>()); };
+static_assert(sizeof(Corruption<31>)>0);
+constexpr bool transition_fixtures() noexcept {
+    L::Gate g{}; L::Bus b{},out{};
+    if(!L::encode_gate({fixture_region,0},g)||!L::encode_bus({fixture_region,0},b)) return false;
     const auto before=out;
     if(step(g.data(),32,b.data(),32,0,out.data(),32)!=Status::HOLD||
        !C::equal(before,out)||step(g.data(),32,b.data(),32,1,out.data(),32)!=Status::PASS)
         return false;
-    L::Gate next{};if(!L::encode_gate({r,1},next)) return false;
+    L::Gate next{};if(!L::encode_gate({fixture_region,1},next)) return false;
     return prove(next.data(),32,out.data(),32,32).state==State::SAPPHIRE &&
            prove(g.data(),32,out.data(),32,32).state==State::REJECTED;
 }
-static_assert(fixtures(),"SAPPHIRE complete unique orientation witness");
+static_assert(budget_fixtures(),"SAPPHIRE comparison budgets");
+static_assert(transition_fixtures(),"SAPPHIRE transition closure");
 } // namespace pxor::nutmeg::talon_sapphire
