@@ -157,3 +157,6 @@ R03 committed 256538f877e3be2b8efc470ebe7e864242205ece, actual UTC 2026-12-26T10
 
 ## Supplemental exchange-symmetry research (phase 07)
 R04 f5808dc3b56562dbfb86cb2f3a430e91932b8205 verified 2026-12-26T10:41:37+00:00. R05 integer permutation, parity, permanent/determinant and magnitude witness; additive read-only BIOFIZZ XX, separate native regression candidate. See docs/BIOFIZZ/FLOMOTION_EXCHANGE_R05.md. No new lot, acceptance, operational priority or frozen R30 change. RELEASE HOLD.
+
+## Supplemental INERTIA fifth-face research (phase 07)
+R05 1857b1fc17e3c0619a47c4a228aea2860f47439a verified 2026-12-26T21:23:47+00:00. R06 adds classical coast/impulse model, reverse and energy witnesses, exact magnitude and read-only five-face BIOFIZZ preview. User's conceptual infinity remains symbolic; bounded implementation, three user spellings provisionally mapped, no physical or acceptance inference. See docs/BIOFIZZ/FLOMOTION_INERTIA_R06.md. No new lot or frozen R30 change. RELEASE HOLD.
