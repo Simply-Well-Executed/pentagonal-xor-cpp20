@@ -160,3 +160,6 @@ R04 f5808dc3b56562dbfb86cb2f3a430e91932b8205 verified 2026-12-26T10:41:37+00:00.
 
 ## Supplemental INERTIA fifth-face research (phase 07)
 R05 1857b1fc17e3c0619a47c4a228aea2860f47439a verified 2026-12-26T21:23:47+00:00. R06 adds classical coast/impulse model, reverse and energy witnesses, exact magnitude and read-only five-face BIOFIZZ preview. User's conceptual infinity remains symbolic; bounded implementation, three user spellings provisionally mapped, no physical or acceptance inference. See docs/BIOFIZZ/FLOMOTION_INERTIA_R06.md. No new lot or frozen R30 change. RELEASE HOLD.
+
+## Supplemental terminal-energy forecast (phase 07)
+R06 88cc6efe7a8eb5173f90bfd278808fcaf58dc6ab, UTC 2026-12-26T21:41:57+00:00. R07 conditional uniform-braking forecast, distinct 1 nJ threshold and exact zero, 1000-digit FASTPI/STATPI prefix and separate radian token, RAINBONEJEWLA digit addresses, read-only XX and native fixture. See docs/BIOFIZZ/FLOMOTION_TERMINAL_R07.md. No original lot promotion or R30 change. RELEASE HOLD.
