@@ -1209,6 +1209,25 @@ if(SWE_CHESTER_FASTPI_TARGET AND TARGET pentagonal_xor_cli)
         -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/CHESTER_FASTPI_R02.cmake")
   endif()
 endif()
+# R03 is separate from the already qualified R02 candidate.
+option(SWE_CHESTER_R03_TARGET "Enable CHESTER R03 experimental FASTPI target" OFF)
+if(SWE_CHESTER_R03_TARGET)
+  if(NOT MSVC OR NOT TARGET chester_cheeto_fastpi)
+    message(FATAL_ERROR "CHESTER R03 requires native MSVC and SWE_CHESTER_FASTPI_TARGET")
+  endif()
+  add_executable(chester_cheeto_fastpi_r03 src/main.cpp)
+  target_compile_definitions(chester_cheeto_fastpi_r03 PRIVATE SWE_CHESTER_FASTPI_ONLY=1 SWE_CHESTER_R03=1)
+  target_compile_features(chester_cheeto_fastpi_r03 PRIVATE cxx_std_20)
+  target_compile_options(chester_cheeto_fastpi_r03 PRIVATE /GS /Ob0 /options:strict /WX)
+  target_link_libraries(chester_cheeto_fastpi_r03 PRIVATE WATCHGUARD swe_pentagonal_xor_throughput)
+  if(BUILD_TESTING AND SWE_CHESTER_RUNTIME_TESTS)
+    add_test(NAME chester_fastpi_r03_witness
+      COMMAND "${CMAKE_COMMAND}"
+        "-DR02_CONTROL=$<TARGET_FILE:chester_cheeto_fastpi>"
+        "-DR03_CANDIDATE=$<TARGET_FILE:chester_cheeto_fastpi_r03>"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/CHESTER_FASTPI_R03.cmake")
+  endif()
+endif()
 swe_watchguard_dependencies("${CMAKE_CURRENT_SOURCE_DIR}")
 
 if(MSVC AND BUILD_TESTING)
