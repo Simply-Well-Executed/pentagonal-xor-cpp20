@@ -154,3 +154,6 @@ Previous V03.03 commit 87a5548a96bf2bd6611672dcc53bdf1bb5dc9933, actual UTC 2026
 
 ## Supplemental FLOMOTION research continuation (phase 07; no acceptance progression)
 R03 committed 256538f877e3be2b8efc470ebe7e864242205ece, actual UTC 2026-12-26T10:27:24+00:00, +1/-0 from V03.04 and seven changed blob identities reconciled. R04 adds bounded progressive precision trace and diagnostic HOLD, exact THERMITE model boundary, discrete moving-prism inverse, standalone XY and read-only XX, isolated native CTest candidate. See docs/BIOFIZZ/FLOMOTION_PROGRESSIVE_PRECISION_R04.md. Existing six FLO lots remain 0/6 accepted; no new MEGALOT, no operational LOT41 or LOT42 gate changes. R30 frozen qualification lock and collector unchanged; native and independent acceptance evidence still missing. RELEASE HOLD.
+
+## Supplemental exchange-symmetry research (phase 07)
+R04 f5808dc3b56562dbfb86cb2f3a430e91932b8205 verified 2026-12-26T10:41:37+00:00. R05 integer permutation, parity, permanent/determinant and magnitude witness; additive read-only BIOFIZZ XX, separate native regression candidate. See docs/BIOFIZZ/FLOMOTION_EXCHANGE_R05.md. No new lot, acceptance, operational priority or frozen R30 change. RELEASE HOLD.
