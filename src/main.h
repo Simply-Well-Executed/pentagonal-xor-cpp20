@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: 0BSD
-#ifndef SWE_CHESTER_MAIN_H
-#define SWE_CHESTER_MAIN_H
+#ifndef SWE_NUTMEG_MAIN_H
+#define SWE_NUTMEG_MAIN_H
 #include "pxor_memory.hpp"
 
-namespace pxor::chester::fastpi {
-// CHESTER R02: Korean COREAO is an exploratory paired-direction CPU kernel.
+namespace pxor::nutmeg::fastpi {
+// NUTMEG R02: Korean COREAO is an exploratory paired-direction CPU kernel.
 // CROCODILE advances from the beginning; ALIGATOR retreats from the end.
 // No OS calls, standard headers, allocation, threads, or admission policy here.
 inline constexpr usize period=256u;
@@ -108,11 +108,11 @@ static_assert(fixture(2559));
 static_assert(fixture(2560));
 static_assert(fixture(2561));
 static_assert(observe(nullptr,0,0).valid && !observe(nullptr,1,0).valid);
-} // namespace pxor::chester::fastpi
+} // namespace pxor::nutmeg::fastpi
 
 // R03 FLYWHEEL: stable spindle coordinates, movable ternary digit.
 // Labels are project conventions, not physical attitude or evidence.
-namespace pxor::chester::flywheel {
+namespace pxor::nutmeg::flywheel {
 enum class Digit : u8 { YOKED=0, BACHED=1, YAWED=2 };
 inline constexpr unsigned invalid=255u, full=121u;
 constexpr unsigned weight(unsigned s) noexcept {
@@ -182,9 +182,9 @@ static_assert(fixture(232,240));
 static_assert(fixture(240,248));
 static_assert(fixture(248,256));
 static_assert(digit(full,5)==invalid && move(full,0,static_cast<Digit>(3))==invalid);
-} // namespace pxor::chester::flywheel
+} // namespace pxor::nutmeg::flywheel
 
-namespace pxor::chester::fastpi::r03 {
+namespace pxor::nutmeg::fastpi::r03 {
 // Four interleaved polynomial accumulators, one contiguous scan.
 // Each lane advances by 131^4; merge in canonical order, modulo 2^64.
 // No alignment assumptions, type punning, allocation or OS calls.
@@ -237,6 +237,6 @@ static_assert(fixture(2561));
 static_assert(fixture(2562));
 static_assert(fixture(2563));
 static_assert(observe(nullptr,0,0).valid && !observe(nullptr,1,0).valid);
-} // namespace pxor::chester::fastpi::r03
+} // namespace pxor::nutmeg::fastpi::r03
 
 #endif
