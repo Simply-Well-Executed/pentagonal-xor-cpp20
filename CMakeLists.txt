@@ -1186,6 +1186,48 @@ if(TARGET pentagonal_xor_cli)
         -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/WATCHGUARD_UNTRUSTED.cmake")
   endif()
 endif()
+# NUTMEG: separate, opt-in FASTPI-only object/CLI comparison.
+# Existing default CLI and WATCHGUARD gates remain available.
+option(SWE_NUTMEG_FASTPI_TARGET "Enable NUTMEG FASTPI-only native candidate" OFF)
+option(SWE_NUTMEG_RUNTIME_TESTS "Opt in to NUTMEG runtime tests only after external admission" OFF)
+if(SWE_NUTMEG_FASTPI_TARGET AND TARGET pentagonal_xor_cli)
+  add_executable(nutmeg_fastpi src/main.cpp)
+  target_compile_definitions(nutmeg_fastpi PRIVATE SWE_NUTMEG_FASTPI_ONLY=1)
+  target_compile_features(nutmeg_fastpi PRIVATE cxx_std_20)
+  target_compile_options(nutmeg_fastpi PRIVATE /GS /Ob0 /options:strict /WX)
+  target_link_libraries(nutmeg_fastpi PRIVATE WATCHGUARD swe_pentagonal_xor_throughput)
+  add_executable(nutmeg_fastpi_r01_control src/main.cpp)
+  target_compile_definitions(nutmeg_fastpi_r01_control PRIVATE SWE_NUTMEG_FASTPI_ONLY=1 SWE_NUTMEG_FASTPI_R01_CONTROL=1)
+  target_compile_features(nutmeg_fastpi_r01_control PRIVATE cxx_std_20)
+  target_compile_options(nutmeg_fastpi_r01_control PRIVATE /GS /Ob0 /options:strict /WX)
+  target_link_libraries(nutmeg_fastpi_r01_control PRIVATE WATCHGUARD swe_pentagonal_xor_throughput)
+  if(BUILD_TESTING AND SWE_NUTMEG_RUNTIME_TESTS)
+    add_test(NAME nutmeg_fastpi_r02_witness
+      COMMAND "${CMAKE_COMMAND}" "-DBASELINE=$<TARGET_FILE:pentagonal_xor_cli>"
+        "-DFAST_ONLY=$<TARGET_FILE:nutmeg_fastpi>"
+        "-DR01_CONTROL=$<TARGET_FILE:nutmeg_fastpi_r01_control>"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/NUTMEG_FASTPI_R02.cmake")
+  endif()
+endif()
+# R03 is separate from the already qualified R02 candidate.
+option(SWE_NUTMEG_R03_TARGET "Enable NUTMEG R03 experimental FASTPI target" OFF)
+if(SWE_NUTMEG_R03_TARGET)
+  if(NOT MSVC OR NOT TARGET nutmeg_fastpi)
+    message(FATAL_ERROR "NUTMEG R03 requires native MSVC and SWE_NUTMEG_FASTPI_TARGET")
+  endif()
+  add_executable(nutmeg_fastpi_r03 src/main.cpp)
+  target_compile_definitions(nutmeg_fastpi_r03 PRIVATE SWE_NUTMEG_FASTPI_ONLY=1 SWE_NUTMEG_R03=1)
+  target_compile_features(nutmeg_fastpi_r03 PRIVATE cxx_std_20)
+  target_compile_options(nutmeg_fastpi_r03 PRIVATE /GS /Ob0 /options:strict /WX)
+  target_link_libraries(nutmeg_fastpi_r03 PRIVATE WATCHGUARD swe_pentagonal_xor_throughput)
+  if(BUILD_TESTING AND SWE_NUTMEG_RUNTIME_TESTS)
+    add_test(NAME nutmeg_fastpi_r03_witness
+      COMMAND "${CMAKE_COMMAND}"
+        "-DR02_CONTROL=$<TARGET_FILE:nutmeg_fastpi>"
+        "-DR03_CANDIDATE=$<TARGET_FILE:nutmeg_fastpi_r03>"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/NUTMEG_FASTPI_R03.cmake")
+  endif()
+endif()
 swe_watchguard_dependencies("${CMAKE_CURRENT_SOURCE_DIR}")
 
 if(MSVC AND BUILD_TESTING)

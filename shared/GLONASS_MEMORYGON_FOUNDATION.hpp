@@ -47,7 +47,8 @@ public:
   for(unsigned i=0;i<N;++i)if(slots_[i].state==STATE::FREE){
    TOKEN t{authority_,serial_+1,owner,i};
    slots_[i]={t,c,d,STATE::RESERVED};++serial_;r_+=d;out=t;return true;
-  }return false;
+  }
+  return false;
  }
  constexpr bool commit(TOKEN t) noexcept {
   if(!match(t,STATE::RESERVED))return false;
