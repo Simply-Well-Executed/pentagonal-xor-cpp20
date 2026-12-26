@@ -10,9 +10,16 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 // Standalone native bytewise XOR throughput CLI; NOT the parity CLI.
 // Zero C/C++ standard-library headers or calls. System APIs are explicit.
 #include "main.h"
+#include "main.hpp"
 
 namespace {
 using namespace pxor::chester;
+// New FASTPI key must match every canonical periodic XOR key byte.
+static_assert([]() constexpr {
+    for(pxor::usize i=0;i<fastpi::period;++i)
+        if(fastpi::key[i]!=pxor::PENTAGONAL_LUT[i]) return false;
+    return true;
+}(),"FASTPI periodic key compatibility");
 static pxor::FixedBuffer<pxor::u8, default_payload> fixed_payload{};
 
 template<bool Fast>
@@ -55,8 +62,14 @@ int watchguard_run(const Options& options) {
     for(pxor::usize i=0;i<bytes;++i) storage[i]=0x5A;
 
     const auto first=SWE::WATCHGUARD_COUNTER();
-    if(coreao) pxor::coreao_r01::transform(storage,bytes);
-    else pxor::fast_xor_buffer(pxor::ByteSlice{storage,bytes});
+    if(coreao) {
+#if defined(SWE_CHESTER_FASTPI_R01_CONTROL)
+        pxor::coreao_r01::transform(storage,bytes);
+#else
+        if constexpr (Fast) fastpi::transform(storage,bytes);
+        else pxor::coreao_r01::transform(storage,bytes);
+#endif
+    } else pxor::fast_xor_buffer(pxor::ByteSlice{storage,bytes});
     const auto last=SWE::WATCHGUARD_COUNTER();
     const bool counter_valid=SWE::WATCHGUARD::VALID(first,last);
 
@@ -64,7 +77,11 @@ int watchguard_run(const Options& options) {
     pxor::u64 witness=0;
     bool bytes_valid=true;
     if constexpr (Fast) {
+#if defined(SWE_CHESTER_FASTPI_R01_CONTROL)
         const auto observation=observe(storage,bytes,0x5A);
+#else
+        const auto observation=fastpi::observe(storage,bytes,0x5A);
+#endif
         witness=observation.witness;
         bytes_valid=observation.valid;
     } else {
@@ -89,7 +106,14 @@ int watchguard_run(const Options& options) {
     else if(priority_raised) report.literal("moderately elevated");
     else report.literal("unchanged");
     report.literal("\nMode   : periodic 256-byte LUT (not exact seeded stream)\n");
-    if(coreao) report.literal("COREAO : R01 five-lane candidate; byte verification passed\n");
+    if(coreao) {
+#if defined(SWE_CHESTER_FASTPI_R01_CONTROL)
+        report.literal("COREAO : R01 five-lane candidate; byte verification passed\n");
+#else
+        if constexpr (Fast) report.literal("COREAO : R02 paired-direction candidate; byte verification passed\n");
+        else report.literal("COREAO : R01 five-lane candidate; byte verification passed\n");
+#endif
+    }
     if constexpr (Fast) report.literal("Policy : FASTPI\n");
     report.literal("Bytes  : ");
     report.number(static_cast<pxor::u64>(bytes));
@@ -103,8 +127,8 @@ int watchguard_run(const Options& options) {
     report.number(witness);
     report.literal("\n");
 
-    // XAND admission is local and all-or-nothing, not a release or memory gate.
-    const bool admit=!Fast || admit_report(true,storage!=nullptr && bytes<=max_payload,
+    // SHORTESTPI admission is defined only in the companion main.hpp.
+    const bool admit=!Fast || shortestpi::admit_report(true,storage!=nullptr && bytes<=max_payload,
                                             bytes_valid,counter_valid,report.good());
     pxor::release_pages(mapped,bytes);
     if(!admit) {
