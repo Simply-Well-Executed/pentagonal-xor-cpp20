@@ -12,12 +12,12 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 #include "main.h"
 #include "main.hpp"
 
-#if defined(SWE_CHESTER_R03) && defined(SWE_CHESTER_FASTPI_R01_CONTROL)
-#error Conflicting CHESTER qualification profiles
+#if defined(SWE_NUTMEG_R03) && defined(SWE_NUTMEG_FASTPI_R01_CONTROL)
+#error Conflicting NUTMEG qualification profiles
 #endif
 
 namespace {
-using namespace pxor::chester;
+using namespace pxor::nutmeg;
 // New FASTPI key must match every canonical periodic XOR key byte.
 static_assert([]() constexpr {
     for(pxor::usize i=0;i<fastpi::period;++i)
@@ -67,7 +67,7 @@ int watchguard_run(const Options& options) {
 
     const auto first=SWE::WATCHGUARD_COUNTER();
     if(coreao) {
-#if defined(SWE_CHESTER_FASTPI_R01_CONTROL)
+#if defined(SWE_NUTMEG_FASTPI_R01_CONTROL)
         pxor::coreao_r01::transform(storage,bytes);
 #else
         if constexpr (Fast) fastpi::transform(storage,bytes);
@@ -81,10 +81,10 @@ int watchguard_run(const Options& options) {
     pxor::u64 witness=0;
     bool bytes_valid=true;
     if constexpr (Fast) {
-#if defined(SWE_CHESTER_FASTPI_R01_CONTROL)
+#if defined(SWE_NUTMEG_FASTPI_R01_CONTROL)
         const auto observation=observe(storage,bytes,0x5A);
 #else
-#if defined(SWE_CHESTER_R03)
+#if defined(SWE_NUTMEG_R03)
         const auto observation=fastpi::r03::observe(storage,bytes,0x5A);
 #else
         const auto observation=fastpi::observe(storage,bytes,0x5A);
@@ -115,7 +115,7 @@ int watchguard_run(const Options& options) {
     else report.literal("unchanged");
     report.literal("\nMode   : periodic 256-byte LUT (not exact seeded stream)\n");
     if(coreao) {
-#if defined(SWE_CHESTER_FASTPI_R01_CONTROL)
+#if defined(SWE_NUTMEG_FASTPI_R01_CONTROL)
         report.literal("COREAO : R01 five-lane candidate; byte verification passed\n");
 #else
         if constexpr (Fast) report.literal("COREAO : R02 paired-direction candidate; byte verification passed\n");
@@ -124,7 +124,7 @@ int watchguard_run(const Options& options) {
     }
     if constexpr (Fast) {
         report.literal("Policy : FASTPI\n");
-#if defined(SWE_CHESTER_R03)
+#if defined(SWE_NUTMEG_R03)
         report.literal("Observer : R03 four-chain FLYWHEEL\n");
 #endif
     }
@@ -161,7 +161,7 @@ int watchguard_operation(int argc,char** argv) {
         pxor::write_literal("Usage: pentagonal_xor_cli [--bytes 0..268435456 [--coreao] [--statpi|--fastpi] [--strict-affinity]]; strict affinity requires STATPI; FASTPI-only build rejects STATPI\n",true);
         return 2;
     }
-#if defined(SWE_CHESTER_FASTPI_ONLY)
+#if defined(SWE_NUTMEG_FASTPI_ONLY)
     return watchguard_run<true>(options);
 #else
     return options.mode==policy::FASTPI ? watchguard_run<true>(options)
