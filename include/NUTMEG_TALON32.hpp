@@ -42,7 +42,7 @@ constexpr bool decode(const u8* p,usize n,A::head::State& out) noexcept {
 constexpr bool decode_extended(const u8* p,usize n,A::head::State& h,C::Common& c) noexcept {
     if(!p||n!=extended_bytes) return false;
     A::head::State x{};C::Common y{};
-    if(!decode(p,base_bytes,x)) return false;
+    if(!::pxor::nutmeg::talon32::decode(p,base_bytes,x)) return false;
     y.region=x.region;
     for(unsigned i=0;i<4;++i)
         if(C::pair(y.region,wsxs::load_lr32(p+base_bytes+4*i),y.pairs[i])!=C::Status::PASS)
@@ -64,9 +64,9 @@ constexpr bool encode_extended(A::head::State h,const C::Common& c,Extended& out
 constexpr Status convert(Route route,const u8* trusted,usize tn,const u8* src,
                          usize n,unsigned permit,u8* dst,usize cap) noexcept {
     A::head::State expected{},h{}; C::Common c{};
-    if(!dst||!decode(trusted,tn,expected)) return Status::REJECTED;
+    if(!dst||!::pxor::nutmeg::talon32::decode(trusted,tn,expected)) return Status::REJECTED;
     if(route==Route::BASE_TICK) {
-        if(cap!=base_bytes||!decode(src,n,h)||!T::same_head(h,expected)||permit>1)
+        if(cap!=base_bytes||!::pxor::nutmeg::talon32::decode(src,n,h)||!T::same_head(h,expected)||permit>1)
             return Status::REJECTED;
         if(!permit||h.tick==~0ULL) return Status::HOLD;
         // Base-only cursor advancement: no application/FOOTBALL witness claimed.
@@ -103,7 +103,7 @@ constexpr Status convert(Route route,const u8* trusted,usize tn,const u8* src,
 // J3W5LA fixed envelope and MEMORYGON I-frame remain unchanged.
 constexpr bool record(const u8* p,usize n,u64 stream,J::RECORD& out) noexcept {
     A::head::State h{};
-    if(!stream||!decode(p,n,h)) return false;
+    if(!stream||!::pxor::nutmeg::talon32::decode(p,n,h)) return false;
     J::RECORD r{};r.string.length=32;
     for(unsigned i=0;i<32;++i) r.string.bytes[i]=p[i];
     r.custody={stream,h.tick,protocol};out=r;return true;
@@ -129,7 +129,7 @@ constexpr bool geometry_fixtures() noexcept {
     for(unsigned bank=0;bank<8;++bank) for(u64 extent:extents) {
         const A::head::State h{{1,~0ULL,bank*O::BANK,extent},~0ULL};
         Base f{};A::head::State back{};
-        if(!encode(h,f)||!decode(f.data(),32,back)||!T::same_head(h,back)) return false;
+        if(!encode(h,f)||!::pxor::nutmeg::talon32::decode(f.data(),32,back)||!T::same_head(h,back)) return false;
     }
     Base keep{};keep[0]=99;
     return !encode({{1,1,1,1},0},keep)&&keep[0]==99;
