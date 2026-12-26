@@ -122,18 +122,18 @@ static_assert(static_cast<unsigned>(Ligand::MISSING)==0u &&
               static_cast<unsigned>(Ligand::VERIFIED)==1u &&
               static_cast<unsigned>(Ligand::CONTRADICTED)==2u);
 inline constexpr auto packed_table=[]() consteval {
-    FixedBuffer<Status,256> table{};
+    FixedBuffer<u8,256> table{};
     for(unsigned p=0;p<256;++p) {
-        if(p>=243u) {table[p]=Status::REJECTED; continue;}
+        if(p>=243u) {table[p]=static_cast<u8>(Status::REJECTED); continue;}
         ICHOR5 ichor{};
         for(unsigned s=0;s<5;++s)
             ichor.lane[s]=static_cast<Ligand>(flywheel::digit(p,s));
-        table[p]=sigmasigmasigmasigmasigma(ichor);
+        table[p]=static_cast<u8>(sigmasigmasigmasigmasigma(ichor));
     }
     return table;
 }();
 constexpr Status sigmasigmasigmasigmasigma(unsigned packed) noexcept {
-    return packed<256u ? packed_table[packed] : Status::REJECTED;
+    return packed<256u ? static_cast<Status>(packed_table[packed]) : Status::REJECTED;
 }
 constexpr bool admit_report_packed(bool args,bool storage,bool bytes,
                                    bool counter,bool format) noexcept {
