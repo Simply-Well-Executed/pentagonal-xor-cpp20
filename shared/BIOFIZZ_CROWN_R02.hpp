@@ -67,7 +67,11 @@ constexpr RESULT recover(const FRAME& f,U present,BASE& out) noexcept {
         const Z n=off==0?8:4;
         U d[3]{},p=0,q=0;
         for(U k=0;k<3;++k)if(present&(1ULL<<k)){
-            d[k]=load(f.byte+k*limb+off,n);p^=d[k];q^=mul(d[k],coef[k]);
+            d[k]=load(f.byte+k*limb+off,n);
+            if(m){
+                if(present&8)p^=d[k];
+                if(m==2||!(present&8))q^=mul(d[k],coef[k]);
+            }
         }
         if(m==1){
             const U i=missing[0];
