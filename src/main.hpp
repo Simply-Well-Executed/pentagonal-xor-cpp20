@@ -2,12 +2,16 @@
 #ifndef SWE_CHESTER_MAIN_HPP
 #define SWE_CHESTER_MAIN_HPP
 #include "main.h"
+#include "GLONASS_J3W5LA.hpp"
+// ELF research consumers may include the pure gate without Win32/Unix CLI authority.
+#if !defined(SWE_CHESTER_ELF_CORE)
 #include "pentagonal_xor.hpp"
 #include "pxor_coreao_r01.hpp"
 #include "WATCHGUARD.hpp"
-#include "GLONASS_J3W5LA.hpp"
+#endif
 
 namespace pxor::chester {
+#if !defined(SWE_CHESTER_ELF_CORE)
 // CLI-local policy names, not replacements for mathematical PI definitions.
 // STATPI retains scheduling requests; FASTPI avoids optional scheduler calls.
 inline constexpr usize default_payload = 16u * 1024u * 1024u;
@@ -79,6 +83,8 @@ public:
     constexpr usize size() const noexcept { return length_; }
     constexpr const char* data() const noexcept { return data_; }
 };
+
+#endif // CLI policy and formatting
 
 // SHORTESTPI = sigmasigmasigmasigmasigma. CLI-local full ICHOR5 only.
 // The canonical shared XAND remains unchanged. Missing evidence is HOLD.
@@ -177,6 +183,7 @@ constexpr bool admit_current(bool a,bool s,bool b,bool c,bool f) noexcept {
 }
 } // namespace shortestpi
 
+#if !defined(SWE_CHESTER_ELF_CORE)
 // R01 scalar reference retained for comparison with the new FASTPI layer.
 // Independent scalar pentagonal key computation, not a lookup of output data.
 struct Observation { u64 witness; bool valid; };
@@ -259,5 +266,6 @@ constexpr bool fixtures() noexcept {
     return !observe(data,257,0x5A).valid && observe(nullptr,0,0x5A).valid;
 }
 static_assert(fixtures(),"CHESTER R01 reference and SHORTESTPI local invariants");
+#endif // CLI reporting and reference fixtures
 } // namespace pxor::chester
 #endif
