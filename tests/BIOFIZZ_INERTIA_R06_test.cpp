@@ -87,5 +87,16 @@ int main(){
  auto invalid=fixture();invalid.mass_g=0;
  if(B::preview(invalid,matrix,request,a,b,{2,1},0,0,before,after,out)!=S::REJECTED||
  out.inertia.gross_impulse_l1!=28)return 4;
+ auto held=fixture();held.segment[1].impulse.x[0]=-5;
+ if(B::preview(held,matrix,request,a,b,{2,1},0,0,before,after,out)!=S::HOLD||
+ out.inertia.gross_impulse_l1!=28||out.prior.exchange.determinant!=1)return 5;
+ N::Input full{1,2,4,1,{},{{1,0,0}},16,3,{}};
+ for(unsigned i=0;i<N::max_steps;++i)full.segment[i].duration_ms=62500;
+ N::Report limit{};
+ if(N::evaluate(full,limit)!=S::PASS||limit.count!=16||
+ limit.final.elapsed_ms!=1000000||limit.final.position_um.x[0]!=1000000||
+ limit.zero_impulse_boundaries!=16||!N::reverse_check(limit))return 6;
+ ++full.segment[15].duration_ms;
+ if(N::evaluate(full,limit)!=S::REJECTED||limit.final.elapsed_ms!=1000000)return 7;
  return 0;
 }
