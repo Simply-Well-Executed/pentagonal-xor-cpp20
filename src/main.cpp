@@ -9,118 +9,129 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 // Copyright (c) 2026 Paul Allen Cheek
 // Standalone native bytewise XOR throughput CLI; NOT the parity CLI.
 // Zero C/C++ standard-library headers or calls. System APIs are explicit.
-#include "pentagonal_xor.hpp"
-#include "pxor_coreao_r01.hpp"
+#include "main.h"
 
 namespace {
-constexpr pxor::usize default_payload = 16u * 1024u * 1024u;
-constexpr pxor::usize max_payload = 256u * 1024u * 1024u;
+using namespace pxor::chester;
 static pxor::FixedBuffer<pxor::u8, default_payload> fixed_payload{};
-}
 
-#include "WATCHGUARD.hpp"
-static int watchguard_operation(int argc, char** argv) {
-    pxor::usize bytes = default_payload;
-    bool strict_affinity = false;
-    bool coreao = false;
-    if (argc >= 2) {
-        if (argc < 3 || argc > 5 ||
-            !pxor::equals_cstr(argv[1], "--bytes")) {
-            pxor::write_literal(
-                "Usage: pentagonal_xor_cli [--bytes 0..268435456 [--strict-affinity] [--coreao]]\n",
-                true);
-            return 2;
-        }
-        if (!pxor::parse_decimal_limit(argv[2], max_payload, bytes)) {
-            pxor::write_literal("Invalid byte count or option\n", true);
-            return 2;
-        }
-        for (int i = 3; i < argc; ++i) {
-            if (!strict_affinity && pxor::equals_cstr(argv[i], "--strict-affinity"))
-                strict_affinity = true;
-            else if (!coreao && pxor::equals_cstr(argv[i], "--coreao"))
-                coreao = true;
-            else {
-                pxor::write_literal("Invalid or duplicate option\n", true);
-                return 2;
-            }
+template<bool Fast>
+int watchguard_run(const Options& options) {
+    const pxor::usize bytes=options.bytes;
+    const bool coreao=options.coreao;
+    bool priority_raised=false;
+    pxor::CorePinResult core{};
+    if constexpr (!Fast) {
+        priority_raised=pxor::request_moderate_priority();
+        core=pxor::pin_to_active_core();
+        if(options.strict_affinity && !core.pinned) {
+            pxor::write_literal("Affinity pin rejected or unsupported\n",true);
+            return 3;
         }
     }
 
-    // Request before first explicit payload write. Neither is a guarantee.
-    const bool priority_raised = pxor::request_moderate_priority();
-    const pxor::CorePinResult core = pxor::pin_to_active_core();
-    if (strict_affinity && !core.pinned) {
-        pxor::write_literal("Affinity pin rejected or unsupported\n", true);
-        return 3;
-    }
-
-    constexpr pxor::ObfuscatedData label("IDKFA - PENTAGONAL XOR ENGINE", 42);
-    constexpr pxor::u8 tag = pxor::EngineAuditor::first_cipher_byte(label);
+    Reporter<Fast> report{};
+    constexpr pxor::ObfuscatedData label("IDKFA - PENTAGONAL XOR ENGINE",42);
+    constexpr pxor::u8 tag=pxor::EngineAuditor::first_cipher_byte(label);
     label.with_decrypted([&](pxor::StringSlice text) {
-        pxor::write_literal("Header : ");
-        pxor::write_raw(text.data(), text.size());
-        pxor::write_literal(" [Tag: 0x");
-        pxor::write_hex_byte(tag);
-        pxor::write_literal("]\n");
+        report.literal("Header : ");
+        report.raw(text.data(),text.size());
+        report.literal(" [Tag: 0x");
+        report.hex(tag);
+        report.literal("]\n");
     });
 
-    // Fixed static storage at 16 MiB or less. Larger requests use native
-    // OS pages rather than C++ new, malloc or the standard-library allocator.
-    pxor::u8* mapped = nullptr;
-    pxor::u8* storage = fixed_payload.data();
-    if (bytes > fixed_payload.size()) {
-        mapped = pxor::allocate_pages(bytes);
-        if (!mapped) {
-            pxor::write_literal("Native page allocation failed\n", true);
+    // OS page ownership remains authoritative; FASTPI does not fake allocation.
+    pxor::u8* mapped=nullptr;
+    pxor::u8* storage=fixed_payload.data();
+    if(bytes>fixed_payload.size()) {
+        mapped=pxor::allocate_pages(bytes);
+        if(!mapped) {
+            pxor::write_literal("Native page allocation failed\n",true);
             return 4;
         }
-        storage = mapped;
+        storage=mapped;
     }
-    for (pxor::usize i = 0; i < bytes; ++i) storage[i] = 0x5A;
+    for(pxor::usize i=0;i<bytes;++i) storage[i]=0x5A;
 
-    const auto first = SWE::WATCHGUARD_COUNTER();
-    if (coreao) pxor::coreao_r01::transform(storage, bytes);
-    else pxor::fast_xor_buffer(pxor::ByteSlice{storage, bytes});
-    const auto last = SWE::WATCHGUARD_COUNTER();
+    const auto first=SWE::WATCHGUARD_COUNTER();
+    if(coreao) pxor::coreao_r01::transform(storage,bytes);
+    else pxor::fast_xor_buffer(pxor::ByteSlice{storage,bytes});
+    const auto last=SWE::WATCHGUARD_COUNTER();
+    const bool counter_valid=SWE::WATCHGUARD::VALID(first,last);
 
-    // Scalar expected-output check outside timed interval.
-    if (coreao && !pxor::coreao_r01::verify_filled(storage, bytes, 0x5A)) {
-        pxor::write_literal("COREAO byte verification failed\n", true);
-        pxor::release_pages(mapped, bytes);
+    // Same witness and transform timing boundary in both policies.
+    pxor::u64 witness=0;
+    bool bytes_valid=true;
+    if constexpr (Fast) {
+        const auto observation=observe(storage,bytes,0x5A);
+        witness=observation.witness;
+        bytes_valid=observation.valid;
+    } else {
+        if(coreao) bytes_valid=pxor::coreao_r01::verify_filled(storage,bytes,0x5A);
+        const pxor::ConstByteSlice observed{storage,bytes};
+        if(bytes_valid)
+            for(pxor::usize i=0;i<observed.size();++i)
+                witness=witness*131u+observed[i];
+    }
+    if(!bytes_valid) {
+        pxor::write_literal("COREAO byte verification failed\n",true);
+        pxor::release_pages(mapped,bytes);
         return 5;
     }
 
-    // Read-only borrowed view, not OS-shared memory or thread synchronization.
-    const pxor::ConstByteSlice observed{storage, bytes};
-    pxor::u64 witness = 0;
-    for (pxor::usize i = 0; i < observed.size(); ++i) {
-        witness = witness * 131u + observed[i];
+    report.literal("Core   : ");
+    if constexpr (Fast) report.literal("not requested (FASTPI)");
+    else if(core.pinned) report.number(core.core_id);
+    else report.literal("unpinned");
+    report.literal("\nPriority : ");
+    if constexpr (Fast) report.literal("not requested (FASTPI)");
+    else if(priority_raised) report.literal("moderately elevated");
+    else report.literal("unchanged");
+    report.literal("\nMode   : periodic 256-byte LUT (not exact seeded stream)\n");
+    if(coreao) report.literal("COREAO : R01 five-lane candidate; byte verification passed\n");
+    if constexpr (Fast) report.literal("Policy : FASTPI\n");
+    report.literal("Bytes  : ");
+    report.number(static_cast<pxor::u64>(bytes));
+    report.literal("\nStorage: ");
+    if(mapped) report.literal("native OS pages");
+    else report.literal("fixed static buffer");
+    report.literal("\nCPU cycles: ");
+    if(counter_valid) report.number(last.cycles-first.cycles);
+    else report.literal("unavailable");
+    report.literal("\nWitness: ");
+    report.number(witness);
+    report.literal("\n");
+
+    // XAND admission is local and all-or-nothing, not a release or memory gate.
+    const bool admit=!Fast || admit_report(true,storage!=nullptr && bytes<=max_payload,
+                                            bytes_valid,counter_valid,report.good());
+    pxor::release_pages(mapped,bytes);
+    if(!admit) {
+        pxor::write_literal("FASTPI report admission failed\n",true);
+        return counter_valid?6:125;
     }
-
-    pxor::write_literal("Core   : ");
-    if (core.pinned) pxor::write_u64(core.core_id);
-    else pxor::write_literal("unpinned");
-    pxor::write_literal("\nPriority : ");
-    if (priority_raised) pxor::write_literal("moderately elevated");
-    else pxor::write_literal("unchanged");
-    pxor::write_literal("\nMode   : periodic 256-byte LUT (not exact seeded stream)\n");
-    if (coreao) pxor::write_literal("COREAO : R01 five-lane candidate; byte verification passed\n");
-    pxor::write_literal("Bytes  : ");
-    pxor::write_u64(static_cast<pxor::u64>(bytes));
-    pxor::write_literal("\nStorage: ");
-    if (mapped) pxor::write_literal("native OS pages");
-    else pxor::write_literal("fixed static buffer");
-    pxor::write_literal("\nCPU cycles: ");
-    if (SWE::WATCHGUARD::VALID(first,last)) pxor::write_u64(last.cycles-first.cycles);
-    else pxor::write_literal("unavailable");
-    pxor::write_literal("\nWitness: ");
-    pxor::write_u64(witness);
-    pxor::write_literal("\n");
-
-    pxor::release_pages(mapped, bytes);
-    return SWE::WATCHGUARD::VALID(first,last) ? 0 : 125;
+    if(!report.finish()) {
+        pxor::write_literal("FASTPI output failed\n",true);
+        return 6;
+    }
+    return counter_valid?0:125;
 }
+
+int watchguard_operation(int argc,char** argv) {
+    Options options{};
+    if(!parse(argc,argv,options)) {
+        pxor::write_literal("Usage: pentagonal_xor_cli [--bytes 0..268435456 [--coreao] [--statpi|--fastpi] [--strict-affinity]]; strict affinity requires STATPI; FASTPI-only build rejects STATPI\n",true);
+        return 2;
+    }
+#if defined(SWE_CHESTER_FASTPI_ONLY)
+    return watchguard_run<true>(options);
+#else
+    return options.mode==policy::FASTPI ? watchguard_run<true>(options)
+                                        : watchguard_run<false>(options);
+#endif
+}
+} // namespace
 
 int main(int argc, char** argv) {
 #if defined(SWE_UNTRUSTED_TRIAL)
