@@ -166,3 +166,6 @@ R06 88cc6efe7a8eb5173f90bfd278808fcaf58dc6ab, UTC 2026-12-26T21:41:57+00:00. R07
 
 ## Supplemental 412 ms terminal reconciliation (phase 07)
 R07 f30f5f363f9ea56ba0b3ebe5eeb20b1ef2d7b11b UTC 2026-12-26T22:00:42+00:00. R08 user-declared relative 412 ms stopping horizon, independent SUPINE direct and ALPINE recurrence, original pi profile mismatch retained; 411 nonzero, 412 exact rest for moving scenario. See docs/BIOFIZZ/FLOMOTION_TERMINAL_R08.md. No original lot promotion or frozen R30 change. RELEASE HOLD.
+
+## Supplemental VELULARI / ACCELERATION research (phase 07)
+R08 99c3cf917f3994860aca857a928c0a235bcd15f0 UTC 2026-12-26T22:12:31+00:00. User names VELULARI=VEVFA=VECTOR and ACCELERATION as distinct full mathematical models. R09 adds exact vector algebra and trajectory, signed derivative/force/impulse/power/work, all-tick independent reference and staged BIOFIZZ XX. See docs/BIOFIZZ/FLOMOTION_VECTOR_ACCELERATION_R09.md. Original five faces, 81 planning lots, six FLO lots and R30/LOT41 gates unchanged. RELEASE HOLD.
