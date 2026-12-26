@@ -30,7 +30,7 @@
     }
     $expected=[ordered]@{
         'src/main.h'='befe8583aac16b0d17072e10c639f79cba6bda15'
-        'src/main.hpp'='d8f08c8e54d1f3abe05f7a5ec196676dc332ce63'
+        'src/main.hpp'='0bd66efbb512f0d933fe54e1b90ed60a5d678129'
         'src/main.cpp'='70405586f3d3ad9a2bb73c4e4628f6520af975ef'
         'src/main.c'='0c7bff8234273be8aae6bb29f4ad45cf32c0c758'
         'shared/GLONASS_J3W5LA.hpp'='7d5aaddfce7c36ef5d9226e969a04793241aba9d'
