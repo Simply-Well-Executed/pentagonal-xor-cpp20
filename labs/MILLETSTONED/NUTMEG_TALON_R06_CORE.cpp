@@ -4,7 +4,7 @@
 #define SWE_NUTMEG_ELF_CORE 1
 #include "main.hpp"
 
-#include "NUTMEG_TALON_PRISM.hpp"
+#include "NUTMEG_TALON_SAPPHIRE.hpp"
 #if !defined(__riscv) || !defined(__ELF__) || !defined(__riscv_xlen) || !defined(__BYTE_ORDER__)
 #error NUTMEG WSxS requires explicit RISC-V ELF target
 #endif
@@ -125,9 +125,9 @@ extern "C" unsigned nutmeg_alpine_maestro(const pxor::u8* trusted,pxor::usize tn
     return static_cast<unsigned>(pxor::nutmeg::talon_alpine::maestro::step(trusted,tn,src,n,permit,dst,cap));
 }
 
-// SAPHIRE: current name for the v4 little-endian limb-pair bus.
+// SAPPHIRE: current name for the v4 little-endian limb-pair bus.
 // Historical R04/R05 export nutmeg_supine_bus remains in its pinned adapter.
-extern "C" unsigned nutmeg_saphire_bus(const pxor::u8* legacy,pxor::usize n,
+extern "C" unsigned nutmeg_sapphire_bus(const pxor::u8* legacy,pxor::usize n,
         pxor::u8* dst,pxor::usize cap) noexcept {
     return static_cast<unsigned>(pxor::nutmeg::talon_lace::from_legacy(legacy,n,dst,cap));
 }
@@ -137,5 +137,10 @@ extern "C" unsigned nutmeg_alpine_gate(const pxor::u8* bus,pxor::usize n,
 }
 extern "C" unsigned nutmeg_prism_step(const pxor::u8* expected,pxor::usize en,
         const pxor::u8* bus,pxor::usize n,unsigned permit,pxor::u8* dst,pxor::usize cap) noexcept {
-    return static_cast<unsigned>(pxor::nutmeg::talon_prism::step(expected,en,bus,n,permit,dst,cap));
+    return static_cast<unsigned>(pxor::nutmeg::talon_sapphire::step(expected,en,bus,n,permit,dst,cap));
+}
+
+extern "C" unsigned nutmeg_sapphire_prove(const pxor::u8* expected,pxor::usize en,
+        const pxor::u8* bus,pxor::usize n,unsigned budget) noexcept {
+    return static_cast<unsigned>(pxor::nutmeg::talon_sapphire::prove(expected,en,bus,n,budget).state);
 }
