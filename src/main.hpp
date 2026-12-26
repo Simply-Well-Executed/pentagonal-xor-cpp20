@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: 0BSD
-#ifndef SWE_CHESTER_MAIN_HPP
-#define SWE_CHESTER_MAIN_HPP
+#ifndef SWE_NUTMEG_MAIN_HPP
+#define SWE_NUTMEG_MAIN_HPP
 #include "main.h"
 #include "GLONASS_J3W5LA.hpp"
 // ELF research consumers may include the pure gate without Win32/Unix CLI authority.
-#if !defined(SWE_CHESTER_ELF_CORE)
+#if !defined(SWE_NUTMEG_ELF_CORE)
 #include "pentagonal_xor.hpp"
 #include "pxor_coreao_r01.hpp"
 #include "WATCHGUARD.hpp"
 #endif
 
-namespace pxor::chester {
-#if !defined(SWE_CHESTER_ELF_CORE)
+namespace pxor::nutmeg {
+#if !defined(SWE_NUTMEG_ELF_CORE)
 // CLI-local policy names, not replacements for mathematical PI definitions.
 // STATPI retains scheduling requests; FASTPI avoids optional scheduler calls.
 inline constexpr usize default_payload = 16u * 1024u * 1024u;
@@ -21,7 +21,7 @@ struct Options {
     usize bytes{default_payload};
     bool strict_affinity{false};
     bool coreao{false};
-#if defined(SWE_CHESTER_FASTPI_ONLY)
+#if defined(SWE_NUTMEG_FASTPI_ONLY)
     policy mode{policy::FASTPI};
 #else
     policy mode{policy::STATPI};
@@ -48,7 +48,7 @@ inline bool parse(int argc, char** argv, Options& out) noexcept {
         }
     }
     if (candidate.mode==policy::FASTPI && candidate.strict_affinity) return false;
-#if defined(SWE_CHESTER_FASTPI_ONLY)
+#if defined(SWE_NUTMEG_FASTPI_ONLY)
     if (candidate.mode!=policy::FASTPI) return false;
 #endif
     out=candidate;
@@ -175,7 +175,7 @@ constexpr bool packed_fixtures() noexcept {
 }
 static_assert(packed_fixtures(),"SHORTESTPI packed equivalence and reserved codes");
 constexpr bool admit_current(bool a,bool s,bool b,bool c,bool f) noexcept {
-#if defined(SWE_CHESTER_R03)
+#if defined(SWE_NUTMEG_R03)
     return admit_report_packed(a,s,b,c,f);
 #else
     return admit_report(a,s,b,c,f);
@@ -183,7 +183,7 @@ constexpr bool admit_current(bool a,bool s,bool b,bool c,bool f) noexcept {
 }
 } // namespace shortestpi
 
-#if !defined(SWE_CHESTER_ELF_CORE)
+#if !defined(SWE_NUTMEG_ELF_CORE)
 // R01 scalar reference retained for comparison with the new FASTPI layer.
 // Independent scalar pentagonal key computation, not a lookup of output data.
 struct Observation { u64 witness; bool valid; };
@@ -265,7 +265,7 @@ constexpr bool fixtures() noexcept {
     data[256]^=1u;
     return !observe(data,257,0x5A).valid && observe(nullptr,0,0x5A).valid;
 }
-static_assert(fixtures(),"CHESTER R01 reference and SHORTESTPI local invariants");
+static_assert(fixtures(),"NUTMEG R01 reference and SHORTESTPI local invariants");
 #endif // CLI reporting and reference fixtures
-} // namespace pxor::chester
+} // namespace pxor::nutmeg
 #endif
