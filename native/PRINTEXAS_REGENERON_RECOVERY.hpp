@@ -33,6 +33,38 @@ inline bool distinct_directories(const wchar_t* a,const wchar_t* b) noexcept {
  return directory_identity(a,x)&&directory_identity(b,y)&&
  (x.dwVolumeSerialNumber!=y.dwVolumeSerialNumber||x.nFileIndexHigh!=y.nFileIndexHigh||x.nFileIndexLow!=y.nFileIndexLow);
 }
+// Bounded disk-only reconciliation after external callbacks. No trust,
+// approval or terminal callback in this function; do not expose a newly
+// ready queue or repair receipt based on a pre-callback inventory.
+inline bool reconcile_chain(const wchar_t* journal,const wchar_t* authority,U queue,
+ const A::KEY& key,const TRUST& trust,U budget,bool missing) noexcept {
+ const U n=trust.current.sequence;
+ if(!valid(trust)||!queue||!F::local_path(journal)||!F::local_path(authority)||
+    n>budget||(missing&&!n))return false;
+ const U anchors=missing?n-1:n;
+ auto counts=[&]() noexcept {
+  if(!A::inventory(authority,queue,n,budget)||!inventory_counts(journal,queue,n,anchors,budget))return false;
+  if(missing){
+   wchar_t path[F::ID_CAP]{};
+   if(!checkpoint_path(journal,queue,n,path)||GetFileAttributesW(path)!=INVALID_FILE_ATTRIBUTES||
+      GetLastError()!=ERROR_FILE_NOT_FOUND)return false;
+  }
+  return true;
+ };
+ if(!counts())return false;
+ ANCHOR prior{};
+ for(U i=1;i&&i<=n;++i){
+  wchar_t name[F::ID_CAP]{};D::WIRE wire{};D::EVENT e{};ANCHOR remote{};
+  if(!D::name(journal,queue,i,name)||!D::read(name,wire)||!D::decode(wire,e)||
+   e.queue!=queue||e.sequence!=i||!F::equal_digest(e.previous,prior.seal)||
+   !A::read(authority,queue,i,key,remote)||!same_anchor(remote,{i,D::seal(wire)}))return false;
+  if((!missing||i<n)&&!observe(journal,queue,remote))return false;
+  if(i==trust.floor.sequence&&!same_anchor(remote,trust.floor))return false;
+  prior=remote;
+ }
+
+ return same_anchor(prior,trust.current)&&counts();
+}
 // Replay scratch is externally admitted; never allocate a second full
 // FIFO on the stack. No repair of a torn existing file or ahead event.
 inline STATE inspect(const wchar_t* journal,const wchar_t* authority,U queue,
@@ -56,25 +88,15 @@ inline STATE inspect(const wchar_t* journal,const wchar_t* authority,U queue,
      GetLastError()!=ERROR_FILE_NOT_FOUND)return STATE::HOLD;
   missing=true;
  }
- ANCHOR prior{};
- for(U i=1;i&&i<=n;++i){
-  wchar_t name[F::ID_CAP]{};D::WIRE wire{};D::EVENT e{};ANCHOR remote{};
-  if(!D::name(journal,queue,i,name)||!D::read(name,wire)||!D::decode(wire,e)||
-   e.queue!=queue||e.sequence!=i||!F::equal_digest(e.previous,prior.seal)||
-   !A::read(authority,queue,i,key,remote)||!same_anchor(remote,{i,D::seal(wire)}))return STATE::HOLD;
-  if((!missing||i<n)&&!observe(journal,queue,remote))return STATE::HOLD;
-  if(i==trust.floor.sequence&&!same_anchor(remote,trust.floor))return STATE::HOLD;
-  prior=remote;
- }
- if(!same_anchor(prior,trust.current)||!replay.recover_verified(journal,queue,trust.current,budget,terminal,context))return STATE::HOLD;
+ if(!reconcile_chain(journal,authority,queue,key,trust,budget,missing)||
+    !replay.recover_verified(journal,queue,trust.current,budget,terminal,context))return STATE::HOLD;
  // A replay or terminal witness check may have taken time. Revalidate
  // external trust and then recheck both bounded inventories and the
  // current authority record. This is not an atomic cross-store snapshot;
  // the caller must serialize all store access.
  if(!verify(queue,trust,context)||
     !store.verify_current(queue,trust.current)||
-    !inventory_counts(journal,queue,n,missing?n-1:n,budget)||
-    (!missing&&n&&!observe(journal,queue,trust.current))){
+    !reconcile_chain(journal,authority,queue,key,trust,budget,missing)){
   replay.quarantine();return STATE::HOLD;
  }
  // A missing checkpoint is a repair classification, never a ready
@@ -113,7 +135,12 @@ inline STATE repair_missing(const wchar_t* journal,const wchar_t* authority,U qu
  replay=nullptr;try{replay=new D::JOURNAL;}catch(...){return STATE::HOLD;}
  state=inspect(journal,authority,queue,key,trust,budget,*replay,verify,terminal,context);
  delete replay;
- return state==STATE::CONSISTENT&&verify(queue,trust,context)?STATE::REPAIRED:STATE::HOLD;
+ if(state!=STATE::CONSISTENT||!verify(queue,trust,context))return STATE::HOLD;
+ // The final live authority callback is itself a check/use boundary.
+ // Reconcile both complete chains and inventories after it, with no
+ // further external callback before reporting REPAIRED.
+ return reconcile_chain(journal,authority,queue,key,trust,budget,false)?
+  STATE::REPAIRED:STATE::HOLD;
 }
 inline constexpr bool RELEASE_HOLD=true;
 }
