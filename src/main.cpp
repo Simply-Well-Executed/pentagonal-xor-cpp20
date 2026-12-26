@@ -19,8 +19,8 @@ template<bool Fast>
 int watchguard_run(const Options& options) {
     const pxor::usize bytes=options.bytes;
     const bool coreao=options.coreao;
-    bool priority_raised=false;
-    pxor::CorePinResult core{};
+    [[maybe_unused]] bool priority_raised=false;
+    [[maybe_unused]] pxor::CorePinResult core{};
     if constexpr (!Fast) {
         priority_raised=pxor::request_moderate_priority();
         core=pxor::pin_to_active_core();
