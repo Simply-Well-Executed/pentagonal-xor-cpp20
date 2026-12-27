@@ -78,46 +78,14 @@ try {
  if ($tests.Count -ne $bins.Count -or $tests.Count -eq 0) { throw 'HOLD: unexpected CTest inventory.' }
  $seen = @{}
  foreach ($test in $tests) {
-  if ($test.name -notmatch '^[A-Za-z0-9_]+
- Record 'command_collection|COMPLETED'
- Record 'binary_dependency_review|PENDING'
- Record 'independent_oracle_review|PENDING'
- Record 'case_level_counts|NOT_ESTABLISHED_BY_CTEST'
- Record 'execution_binding|SELECTED_PATH_AND_BEFORE_AFTER_HASH_ONLY'
- Record 'actual_image_authentication|PENDING'
-} catch {
- Record ('command_collection|HOLD|' + $_.Exception.Message)
- throw
-} finally {
- Record ('end_utc|' + (Stamp))
- Record 'release|HOLD'
- Get-ChildItem -LiteralPath $evidence -File | Sort-Object Name | ForEach-Object {
-  (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash + [char]9 + $_.Name
- } | Set-Content -LiteralPath (Join-Path $evidence 'evidence-sha256.tsv') -Encoding utf8
-}
- -or @($test.command).Count -ne 1) { throw 'HOLD: unsupported test command.' }
+  if ($test.name -notmatch '^[A-Za-z0-9_]+$' -or @($test.command).Count -ne 1) { throw 'HOLD: unsupported test command.' }
   $actual = (Resolve-Path -LiteralPath $test.command[0]).Path
   $matching = @($bins | Where-Object { $_.FullName -ceq $actual })
   if ($matching.Count -ne 1 -or $seen.ContainsKey($actual)) { throw 'HOLD: duplicate or unexpected executable.' }
   $seen[$actual] = $true
   $before = (Get-FileHash -LiteralPath $actual -Algorithm SHA256).Hash
   Record ('ctest_selected|' + $test.name + '|' + $actual + '|' + $before)
-  $regex = '^' + [regex]::Escape($test.name) + '
- Record 'command_collection|COMPLETED'
- Record 'binary_dependency_review|PENDING'
- Record 'independent_oracle_review|PENDING'
- Record 'case_level_counts|NOT_ESTABLISHED_BY_CTEST'
-} catch {
- Record ('command_collection|HOLD|' + $_.Exception.Message)
- throw
-} finally {
- Record ('end_utc|' + (Stamp))
- Record 'release|HOLD'
- Get-ChildItem -LiteralPath $evidence -File | Sort-Object Name | ForEach-Object {
-  (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash + [char]9 + $_.Name
- } | Set-Content -LiteralPath (Join-Path $evidence 'evidence-sha256.tsv') -Encoding utf8
-}
-
+  $regex = '^' + [regex]::Escape($test.name) + '$'
   $xml = Join-Path $evidence ($test.name + '.xml')
   try {
    Invoke-Logged $ctest @('--test-dir',$build,'-C','Release','-R',$regex,'-V','--no-tests=error','--output-junit',$xml) ($test.name + '-ctest')
@@ -140,6 +108,8 @@ try {
  Record 'binary_dependency_review|PENDING'
  Record 'independent_oracle_review|PENDING'
  Record 'case_level_counts|NOT_ESTABLISHED_BY_CTEST'
+ Record 'execution_binding|SELECTED_PATH_AND_BEFORE_AFTER_HASH_ONLY'
+ Record 'actual_image_authentication|PENDING'
 } catch {
  Record ('command_collection|HOLD|' + $_.Exception.Message)
  throw

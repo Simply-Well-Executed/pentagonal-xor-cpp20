@@ -115,7 +115,7 @@ function Assert-Stage{
 function Run-Step([string]$label,[string]$role,[string[]]$argv){
  $log=Join-Path $out ($label+'.log')
  if(Test-Path -LiteralPath $log){throw 'HOLD: duplicate log'}
- Record ($label+' BEGIN '+(ConvertTo-Json -InputObject (@($tools[$role].Path)+$argv) -Compress))
+ Record ($label+' BEGIN '+(ConvertTo-Json -InputObject (@($tools[$role].Path)+$argv) -Depth 9 -WarningAction Stop -Compress))
  & $tools[$role].Path @argv *> $log
  $code=$LASTEXITCODE
  Record ($label+' EXIT='+$code)
@@ -210,7 +210,7 @@ try{
 finally{
  $results | Export-Csv -LiteralPath (Join-Path $out 'test-results.csv') -NoTypeInformation
  [ordered]@{Protocol='TRENDING-TR02-V01';SourceCommit=$sourceCommit;SourceTree=$sourceTree;State=$status;Observed=$results.Count;Failure=$failure;Release='HOLD';NativeAccepted=$false;AggregateAdmissionVerified=$false;IndependentPENCE=$false;Utc=[DateTimeOffset]::UtcNow.ToString('o')} |
-  ConvertTo-Json | Set-Content -LiteralPath (Join-Path $out 'receipt.json') -Encoding utf8
+  ConvertTo-Json -Depth 9 -WarningAction Stop | Set-Content -LiteralPath (Join-Path $out 'receipt.json') -Encoding utf8
  $artifacts=@(Get-ChildItem -LiteralPath $out -File -Force -Recurse)
  $artifacts | ForEach-Object {[pscustomobject]@{Path=[IO.Path]::GetRelativePath($out,$_.FullName);Bytes=$_.Length;SHA256=(Hash $_.FullName)}} |
   Export-Csv -LiteralPath (Join-Path $out 'evidence-manifest.csv') -NoTypeInformation
