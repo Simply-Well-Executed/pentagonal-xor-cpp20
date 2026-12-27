@@ -74,18 +74,22 @@ bool quarantined(D::JOURNAL& j) noexcept {
   !j.append(input,anchor)&&anchor.sequence==99;
 }
 struct LATE_RECORD {
- C::TRUST expected{};const wchar_t* path{};unsigned calls{};bool created{};
+ C::TRUST expected{};const wchar_t* path{};unsigned calls{};bool created{};unsigned trigger{2};
 };
 bool late_record(G::U q,const C::TRUST& t,void* p) noexcept {
  auto& x=*static_cast<LATE_RECORD*>(p);
  if(q!=23||!R::same_anchor(t.current,x.expected.current)||!R::same_anchor(t.floor,x.expected.floor))return false;
- if(++x.calls==2){
+ if(++x.calls==x.trigger){
   HANDLE h=CreateFileW(x.path,GENERIC_WRITE,0,nullptr,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,nullptr);
   if(h==INVALID_HANDLE_VALUE)return false;
   x.created=CloseHandle(h)!=0;
   if(!x.created)return false;
  }
  return true;
+}
+bool approve_late(G::U q,const C::TRUST& t,void* p) noexcept {
+ const auto& x=*static_cast<LATE_RECORD*>(p);
+ return q==23&&R::same_anchor(t.current,x.expected.current)&&R::same_anchor(t.floor,x.expected.floor);
 }
 int main(){
  if(!signed_floor())return 20;
@@ -193,6 +197,24 @@ int main(){
   if(!R::checkpoint_path(j,23,1,file))return 23;
   if(i<2){if(GetFileAttributesW(file)!=INVALID_FILE_ATTRIBUTES||GetLastError()!=ERROR_FILE_NOT_FOUND)return 24;}
   else if(!R::observe(j,23,f.expected.current))return 25;
+ }
+ // Last trust callback returns true but leaves a newly arrived future
+ // record. A successful callback is not evidence of unchanged stores.
+ // Use separate fresh roots for journal and authority cases; preserve files.
+ for(unsigned i=0;i<2;++i){
+  wchar_t j[F::ID_CAP]{},a[F::ID_CAP]{},late_path[F::ID_CAP]{};
+  const wchar_t* jl=i?L"\\late-final-j1":L"\\late-final-j0";
+  const wchar_t* al=i?L"\\late-final-a1":L"\\late-final-a0";
+  if(!child(dir,jl,j)||!child(dir,al,a)||!CreateDirectoryW(j,nullptr)||!CreateDirectoryW(a,nullptr)||
+     !D::name(j,23,1,file)||!D::publish(file,w)||!A::publish(a,23,f.expected.current,key))return 38;
+  if(i?!A::path(a,23,3,late_path):!D::name(j,23,3,late_path))return 39;
+  LATE_RECORD late{f.expected,late_path,0,false,9};
+  if(C::repair_missing(j,a,23,key,f.expected,8,memory,late_record,terminal,approve_late,&late)!=C::STATE::HOLD||
+     late.calls!=9||!late.created||memory.used()||!R::observe(j,23,f.expected.current))return 40;
+  HANDLE future=CreateFileW(late_path,GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,FILE_FLAG_OPEN_REPARSE_POINT,nullptr);
+  if(future==INVALID_HANDLE_VALUE)return 41;
+  LARGE_INTEGER future_size{};const bool intact=GetFileSizeEx(future,&future_size)&&future_size.QuadPart==0;
+  if(!CloseHandle(future)||!intact)return 42;
  }
  return 0;
 }

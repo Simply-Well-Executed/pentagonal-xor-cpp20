@@ -59,6 +59,49 @@ inline bool terminal_decode(const INTENT_WIRE& intent,const TERMINAL_WIRE& wire,
  TERMINAL_WIRE canonical{};if(!terminal_encode(intent,t,canonical)||!terminal_equal(canonical,wire))return false;
  out=t;return true;
 }
+// Exact readback and live file identity for the terminal publication itself.
+// No wire change; no claim of continuous write exclusion across writer close.
+inline bool terminal_read_exact(HANDLE h,const TERMINAL_WIRE& expected) noexcept {
+ if(h==INVALID_HANDLE_VALUE||!intent_plain(h))return false;
+ LARGE_INTEGER zero{},size{};DWORD n=0;TERMINAL_WIRE actual{};
+ return GetFileSizeEx(h,&size)&&size.QuadPart==TERMINAL_SIZE&&
+  SetFilePointerEx(h,zero,nullptr,FILE_BEGIN)&&
+  ReadFile(h,actual.bytes,TERMINAL_SIZE,&n,nullptr)&&n==TERMINAL_SIZE&&
+  GetFileSizeEx(h,&size)&&size.QuadPart==TERMINAL_SIZE&&terminal_equal(actual,expected);
+}
+inline bool terminal_same_identity(HANDLE a,HANDLE b) noexcept {
+ BY_HANDLE_FILE_INFORMATION x{},y{};
+ return a!=INVALID_HANDLE_VALUE&&b!=INVALID_HANDLE_VALUE&&intent_plain(a)&&intent_plain(b)&&
+  GetFileInformationByHandle(a,&x)&&GetFileInformationByHandle(b,&y)&&
+  (x.nFileIndexHigh||x.nFileIndexLow)&&(y.nFileIndexHigh||y.nFileIndexLow)&&
+  x.dwVolumeSerialNumber==y.dwVolumeSerialNumber&&x.nFileIndexHigh==y.nFileIndexHigh&&
+  x.nFileIndexLow==y.nFileIndexLow;
+}
+class TERMINAL_RECORD_GUARD {
+ HANDLE h_=INVALID_HANDLE_VALUE;
+ bool hold(const wchar_t* path,DWORD share,HANDLE predecessor,const TERMINAL_WIRE& expected) noexcept {
+  if(h_!=INVALID_HANDLE_VALUE||!local_path(path)||predecessor==INVALID_HANDLE_VALUE)return false;
+  HANDLE h=CreateFileW(path,GENERIC_READ,share,nullptr,OPEN_EXISTING,FILE_FLAG_OPEN_REPARSE_POINT,nullptr);
+  if(h==INVALID_HANDLE_VALUE)return false;
+  if(!terminal_same_identity(h,predecessor)||!terminal_read_exact(h,expected)){CloseHandle(h);return false;}
+  h_=h;return true;
+ }
+public:
+ TERMINAL_RECORD_GUARD()=default;
+ TERMINAL_RECORD_GUARD(const TERMINAL_RECORD_GUARD&)=delete;
+ TERMINAL_RECORD_GUARD& operator=(const TERMINAL_RECORD_GUARD&)=delete;
+ ~TERMINAL_RECORD_GUARD(){if(h_!=INVALID_HANDLE_VALUE)CloseHandle(h_);}
+ // The bridge admits existing writer access, but excludes ordinary deletion.
+ bool hold_bridge(const wchar_t* path,HANDLE writer,const TERMINAL_WIRE& expected) noexcept {
+  return hold(path,FILE_SHARE_READ|FILE_SHARE_WRITE,writer,expected);
+ }
+ // A new read-sharing handle excludes ordinary writers and deleters.
+ bool hold_final(const wchar_t* path,const TERMINAL_RECORD_GUARD& bridge,const TERMINAL_WIRE& expected) noexcept {
+  return hold(path,FILE_SHARE_READ,bridge.h_,expected);
+ }
+ bool check(const TERMINAL_WIRE& expected) const noexcept{return terminal_read_exact(h_,expected);}
+ bool matches(HANDLE h) const noexcept{return terminal_same_identity(h_,h);}
+};
 // Keep the observed original open with read-only sharing across terminal
 // publication and its separate readback. This prevents ordinary competing
 // Win32 writers/deleters during the critical section, not permanent
@@ -78,6 +121,10 @@ public:
   if(!capture_witness(h,cap,observed)||!same_file_witness(expected,observed)){CloseHandle(h);return false;}
   h_=h;return true;
  }
+ bool check(U64 cap,const FILE_WITNESS& expected) const noexcept {
+  FILE_WITNESS observed{};
+  return h_!=INVALID_HANDLE_VALUE&&capture_witness(h_,cap,observed)&&same_file_witness(expected,observed);
+ }
 };
 inline INTENT_STATUS recover_terminal(const wchar_t* dir,const INVENTORY& v,const REQUEST& r,const wchar_t* item,const wchar_t* output,U64 cap,TERMINAL& out,CAPTURE_MODE mode=CAPTURE_MODE::BMP) noexcept {
  INTENT_WIRE intent{};wchar_t name[ID_CAP]{};
@@ -95,12 +142,11 @@ inline INTENT_STATUS recover_terminal(const wchar_t* dir,const INVENTORY& v,cons
  TERMINAL t{};if(!terminal_decode(intent,wire,t))return INTENT_STATUS::conflict;
  TERMINAL_ORIGINAL_GUARD original_guard;
  if(t.receipt.state==TRANSFER::COMPLETE&&!original_guard.hold(output,cap,t.original))return INTENT_STATUS::conflict;
- // Re-read both records while their read-sharing handles are retained.
- TERMINAL_WIRE again{};LARGE_INTEGER zero{};
- if(intent_guard.check(intent)!=INTENT_STATUS::observed||
-    !GetFileSizeEx(h,&size)||size.QuadPart!=TERMINAL_SIZE||
-    !SetFilePointerEx(h,zero,nullptr,FILE_BEGIN)||!ReadFile(h,again.bytes,TERMINAL_SIZE,&n,nullptr)||
-    n!=TERMINAL_SIZE||!terminal_equal(wire,again))return INTENT_STATUS::uncertain;
+ // Re-read intent, original (when COMPLETE) and terminal while all
+ // three ordinary read-sharing handles remain in scope.
+ if((t.receipt.state==TRANSFER::COMPLETE&&!original_guard.check(cap,t.original))||
+    intent_guard.check(intent)!=INTENT_STATUS::observed||
+    !terminal_read_exact(h,wire))return INTENT_STATUS::uncertain;
  record_handle.h=INVALID_HANDLE_VALUE;
  if(!CloseHandle(h))return INTENT_STATUS::uncertain;
  out=t;return INTENT_STATUS::observed;
@@ -114,14 +160,24 @@ inline INTENT_STATUS publish_terminal(const wchar_t* dir,const INVENTORY& v,cons
     intent_guard.hold(intent_path,intent)!=INTENT_STATUS::observed)return INTENT_STATUS::uncertain;
  TERMINAL_ORIGINAL_GUARD original_guard;
  if(t.receipt.state==TRANSFER::COMPLETE&&!original_guard.hold(output,cap,t.original))return INTENT_STATUS::conflict;
- HANDLE h=CreateFileW(name,GENERIC_WRITE,0,nullptr,CREATE_NEW,FILE_ATTRIBUTE_NORMAL|FILE_FLAG_WRITE_THROUGH|FILE_FLAG_OPEN_REPARSE_POINT,nullptr);
+ HANDLE h=CreateFileW(name,GENERIC_READ|GENERIC_WRITE,FILE_SHARE_READ,nullptr,CREATE_NEW,FILE_ATTRIBUTE_NORMAL|FILE_FLAG_WRITE_THROUGH|FILE_FLAG_OPEN_REPARSE_POINT,nullptr);
  if(h==INVALID_HANDLE_VALUE){DWORD e=GetLastError();return e==ERROR_FILE_EXISTS||e==ERROR_ALREADY_EXISTS?INTENT_STATUS::conflict:INTENT_STATUS::uncertain;}
  DWORD n=0;bool ok=intent_plain(h)&&WriteFile(h,w.bytes,TERMINAL_BODY,&n,nullptr)&&n==TERMINAL_BODY&&FlushFileBuffers(h);
  if(ok)ok=WriteFile(h,w.bytes+TERMINAL_BODY,32,&n,nullptr)&&n==32&&FlushFileBuffers(h);
+ TERMINAL_RECORD_GUARD bridge;
+ if(ok)ok=terminal_read_exact(h,w)&&bridge.hold_bridge(name,h,w);
  if(!CloseHandle(h))ok=false;
+ // No ordinary pathname deletion is allowed while the bridge is held.
+ // A competing writer during the writer-close/final-open interval can
+ // prevent observation; preserve uncertain output rather than retry.
+ TERMINAL_RECORD_GUARD final_guard;
+ if(!ok||!final_guard.hold_final(name,bridge,w))return INTENT_STATUS::uncertain;
  TERMINAL back{};TERMINAL_WIRE observed{};
- if(!ok||recover_terminal(dir,v,r,item,output,cap,back,mode)!=INTENT_STATUS::observed||!terminal_encode(intent,back,observed)||!terminal_equal(w,observed)||
-    intent_guard.check(intent)!=INTENT_STATUS::observed)return INTENT_STATUS::uncertain;
+ if(recover_terminal(dir,v,r,item,output,cap,back,mode)!=INTENT_STATUS::observed||
+    !terminal_encode(intent,back,observed)||!terminal_equal(w,observed)||
+    (t.receipt.state==TRANSFER::COMPLETE&&!original_guard.check(cap,t.original))||
+    intent_guard.check(intent)!=INTENT_STATUS::observed||
+    !final_guard.check(w))return INTENT_STATUS::uncertain;
  return INTENT_STATUS::observed;
 }
 }

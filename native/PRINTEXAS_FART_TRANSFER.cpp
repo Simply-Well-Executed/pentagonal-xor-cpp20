@@ -10,6 +10,7 @@
 #include <propidl.h>
 #include "PRINTEXAS_FART_TRANSFER.hpp"
 #include "PRINTEXAS_FART_TRANSFER_AUTHORIZED.hpp"
+#include "PRINTEXAS_FART_DISPATCH_GUARD.hpp"
 namespace PRINTEXAS::FART_RX {
 namespace {
 struct SESSION {
@@ -146,17 +147,29 @@ TERMINAL acquire_authorized(ATTEMPT& attempt,const INVENTORY& inventory,const RE
  !cap||cap>STREAM_LIMIT||!cancel_event||CompareStringOrdinal(end,-1,output,-1,TRUE)==CSTR_EQUAL)return t;
  // No device access unless this invocation creates and observes a fresh intent.
  if(WaitForSingleObject(cancel_event,0)!=WAIT_TIMEOUT)return t;
- if(!attempt.claim(inventory,request))return t;
- if(publish_intent(directory,inventory,request,item,output,cap,mode)!=INTENT_STATUS::observed){t.receipt.native_error=E_ACCESSDENIED;return t;}
+ DISPATCH_GUARD dispatch;
+ const auto admission=dispatch.begin(attempt,inventory,request,item,directory,output,cap,mode);
+ if(admission!=INTENT_STATUS::observed){
+  t.receipt.native_error=E_ACCESSDENIED;
+  // A failed readback may follow durable creation. Never advertise a safe retry.
+  if(admission==INTENT_STATUS::uncertain)t.receipt.state=TRANSFER::UNCERTAIN;
+  return t;
+ }
+ auto intent_current=[&]() noexcept {
+  return dispatch.check(inventory,request,item,output,cap,mode)==INTENT_STATUS::observed;
+ };
  auto finish=[&](TRANSFER state,HRESULT hr) noexcept {
   t.receipt.state=state;t.receipt.native_error=hr;
   if(state!=TRANSFER::COMPLETE){t.original={};t.receipt.bytes=0;}
-  if(publish_terminal(directory,inventory,request,item,output,cap,t,mode)!=INTENT_STATUS::observed){
+  if(!intent_current()||
+     publish_terminal(directory,inventory,request,item,output,cap,t,mode)!=INTENT_STATUS::observed||
+     !intent_current()){
    t.original={};t.receipt={request.acquisition,0,TRANSFER::UNCERTAIN,E_FAIL};
   }
   return t;
  };
  if(WaitForSingleObject(cancel_event,0)!=WAIT_TIMEOUT)return finish(TRANSFER::CANCELLED,E_ABORT);
+ if(!intent_current())return finish(TRANSFER::UNCERTAIN,E_ACCESSDENIED);
  SESSION session;HRESULT hr=session.open(request.device.id,item);
  if(hr!=S_OK)return finish(TRANSFER::FAILED,hr);
  LONG flags=0;hr=session.item->GetItemType(&flags);
@@ -177,6 +190,12 @@ TERMINAL acquire_authorized(ATTEMPT& attempt,const INVENTORY& inventory,const RE
  if(!callback){stream->abandon();stream->Release();transfer->Release();return finish(TRANSFER::FAILED,E_OUTOFMEMORY);}
  if(WaitForSingleObject(cancel_event,0)!=WAIT_TIMEOUT){
   stream->abandon();callback->Release();stream->Release();transfer->Release();return finish(TRANSFER::CANCELLED,E_ABORT);
+ }
+ // The exact intent stays open across provider calls and terminal publication.
+ // If custody is lost, revoke the stream and do not enter Download.
+ if(!intent_current()||WaitForSingleObject(cancel_event,0)!=WAIT_TIMEOUT){
+  stream->abandon();callback->Release();stream->Release();transfer->Release();
+  return finish(TRANSFER::UNCERTAIN,E_ABORT);
  }
  // This call is reachable only from explicit host invocation; never invoked by fixtures.
  hr=transfer->Download(0,callback);

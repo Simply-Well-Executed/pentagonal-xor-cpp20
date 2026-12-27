@@ -1,3 +1,8 @@
+# Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824
+# 
+# Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
+# 
+# THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 # SPDX-License-Identifier: 0BSD
 # PR-PARITY/1: one identical fail-closed qualification contract for every PR.
 # Source and Git history determine truth; a ledger hash is only a witness.
@@ -163,6 +168,15 @@ Audit 'DOVIA_NATIVE_CTEST' {
  if($LASTEXITCODE -ne 0){throw 'DOVIA_native_build_failed'}
  & ctest --test-dir $build -C Release --output-on-failure
  if($LASTEXITCODE -ne 0){throw 'DOVIA_ctest_failed'}
+}
+# PIKINGSTAR R08 opt-in WORK stage; existing common gates stay intact.
+if([IO.File]::Exists((Join-Path $root 'ci/biofizz_pikingstar_octane_r08/CMakeLists.txt'))){
+ Audit 'PIKINGSTAR_OCTANE_WORK' {
+  $script=Join-Path $root 'ci/Invoke-PikingstarOctane.ps1'
+  if(-not [IO.File]::Exists($script)){throw 'OCTANE_collector_missing'}
+  & pwsh -NoLogo -NoProfile -NonInteractive -File $script -RepositoryRoot $root -EvidenceDirectory (Join-Path $out 'pikingstar-octane')
+  if($LASTEXITCODE -ne 0){throw 'OCTANE_work_held'}
+ }
 }
 Audit 'NO_SOURCE_MUTATION' {
  $after=@(Get-ChildItem -LiteralPath $root -Recurse -Force -File | Sort-Object FullName)

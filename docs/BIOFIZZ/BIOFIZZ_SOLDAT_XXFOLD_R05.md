@@ -1,0 +1,17 @@
+<!--
+Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+-->
+# SOLDAT XX-FOLD R05 | nine-variable nine-dimensional LAB
+RELEASE HOLD. Parent 4acf60fa4367b0b97fb7fecdd097710fd9b64dfb; active successor PR #458 (historical #454 merged). User explicitly reserves I for imaginary notation. Active alphabet A B C D E F G H J; J as replacement is an authoring choice. Address digits 0..8 are labels for these nine symbols, not a restriction on the number system. Preserve R04 and all frozen qualification protocols.
+
+Ordered formal expansion of S^9, S=A+B+C+D+E+F+G+H+J, contains 9^9=387420489 words; 9^8=43046721 per first-symbol prefix. For the specific right-factor witness S^9 / S^8, subtract each of nine disjoint prefix blocks, quotient S and residual zero; scalar evaluation requires nonzero S. The sparse representation is lossless for the uniform formal expansion, not arbitrary coefficient payloads. No general polynomial division claimed. Commutative monomials number C(17,9)=24310. Binary sign cells 512, coordinate planes 36; neither equals the word count. User 1/1 for 1D is separate normalization; d>=2 uses 1/2^d as equal sign-cell weight, not a universal rotation increment.
+
+Address range 0..387420488. Nine rounds of decimal long division by nine, retaining all 81 decimal-column remainders and quotient digits, then reverse the terminal remainder order; Horner reconstruction checks the address. Sample 123456789 -> 277266780 (base 9) -> CHHCGGHJA. No dense word enumeration or allocation. Prefix counts are exact.
+
+Experimental rotation schedule inherited from chat: AB BC CD DE EF FG GH HJ JA, quarter-turn (a,b)->(-b,a). Preserve 145 ordered signed frames, squared norm 285, determinant +1, reverse each quarter turn to recover every intermediate frame. First strictly positive after start at step 16, repeated every 16 steps; first canonical return at step 144, 16 nine-plane sweeps. 36 quarter-turn-count equivalents are not 36 physical revolutions in one plane. This is a proposed adjacent-plane schedule, distinct from historical SOLDAT 48-fold and R04 signed permutation enumeration; no mutation to their evidence or claim of a universal return period. Signed permutations in 9D total 9!*512=185794560; half proper. No exhaustive state enumeration.
+
+Executed authoring checks: 9216 sampled address round trips compared to independent radix conversion; 144 forward norm checks and 144 inverse frame comparisons; positive and restoration events checked. These are authoring arithmetic, not native C++ execution or independent PENCE. Isolated CMake 3.30.0 AMD64 MSVC test authored with static and sampled runtime fixtures. Native compile/link/CTest NOT_TESTED; actual aggregate 4 GiB admission, bridge integration, OCTANE and PENCE outstanding. No new workflow, no external dependencies, no new lot denominator, no release promotion.

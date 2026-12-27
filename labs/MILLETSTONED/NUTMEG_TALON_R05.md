@@ -1,0 +1,14 @@
+# TALON-R05 | R04 compiler repair and frozen failure receipt
+SPDX-License-Identifier: 0BSD
+
+RELEASE HOLD. R04 tested snapshot a1f15946d28046fbc2dabe6e2ce284bf3499449b; operator checkpoint 2026-12-26T06:21:32.6089817+00:00. Source archive SHA256 D003830C409F1AE76ED9F5DEB1391CE3A8139D4246E51E1E33CDD57398BA84FD reported by operator, not independently examined. Authorization was R04 only.
+
+## Independent evidence inspection
+Actual supplied NUTMEG-TALON-R04-EVIDENCE.zip opened and hashed: 2B6807E050D5F8150A066A7D75D109AAE00D8E04B30D308B8DF517FAFB26B7FF. CRC clean, 36 unique files including manifest, exact manifest inventory with 35/35 size and SHA256 matches. Manifest SHA256 933733B9E3FE6AFB0909497F5E0904F6A1FFD14D46A5927CF727BD2EDA784168. No .o file in archive. All three preprocessing exit receipts zero; LR32 and LRTRL4326 compile exits both 1; RTL64 not attempted after preflight. Source ledger lists 21 selected pins, not whole-tree attestation. Both LE macro reports match requested width/order. RTL64 reports __riscv_xlen 64 and __BYTE_ORDER__ __ORDER_LITTLE_ENDIAN__, inconsistent with requested BE. No object generation, fixture passage, linking or target execution established.
+
+Both LE stderr logs contain the same 13 diagnostics: 2 -Werror/-Wmisleading-indentation in FOUNDATION:50 and BIND:57; 5 ambiguous unqualified decode calls in TALON32:45,67,69,106,132 due to argument-dependent lookup of anena::head::decode alongside talon32::decode; 6 nonconstant static_assert diagnostics (TALON32 three, ALPINE, LACE, PRISM). The latter may be cascading; fresh compile required. This is a source-level qualification failure, not an established failure of the numerical prism design.
+
+## Repair
+Three current source files changed: FOUNDATION and BIND loop exits placed on separate lines (whitespace only), five TALON32 calls explicitly qualified ::pxor::nutmeg::talon32::decode. No fixture removed or warning suppressed, no changes to wire version 4, SUPINE bus, ALPINE gates, 32-byte state, application layout, FASTPI, LACE, PRISM, source adapter or endian guards. Historical R04 snapshot and collector unchanged; run only at original pinned sources. R05 is a new protocol, not a rerun within the frozen R04 comparison. The two shared MEMORYGON source edits require downstream native regression before acceptance.
+
+NUTMEG_TALON_R05_QUAL.ps1 reuses NUTMEG_TALON_R04_CORE.cpp with updated three source blob IDs, 21 selected pins, same compiler flags and independent target attempts, fresh R05 evidence paths and explicit new approval. No compiler invocation performed by reviewer. True RTL64 remains a separate outstanding requirement; no forced endian macro, replacement or relabeling. Retain all stack protection, 0BSD, aggregate 4 GiB, native MSVC production policy, link/runtime and LOT41/BUILD-01 gates. Further compiler diagnostics must be preserved, not hidden. RELEASE HOLD.
