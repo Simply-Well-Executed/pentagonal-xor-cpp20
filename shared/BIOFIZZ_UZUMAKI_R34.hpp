@@ -1,5 +1,5 @@
 /*
-Copr.© 2026 by PAUL ALLEN CHEEK mail@pcheek.com C5824
+Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824
 
 Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
 
@@ -22,6 +22,11 @@ struct Constants {
  inline static constexpr unsigned forward[3]={0,1,2},reverse[3]={2,1,0};
  inline static constexpr unsigned max_den=1024,max_tick=1000000;
 };
+// ALONZ WIDE64: exact computation first, bounded representation second.
+static_assert(~0u==0xffffffffu && ~0ULL==0xffffffffffffffffULL);
+static_assert(3ULL*Constants::max_den<=0xffffffffULL);
+static_assert(static_cast<U>(Constants::max_den)*Constants::max_tick+
+ static_cast<U>(Constants::max_den)-1ULL<=0xffffffffULL);
 struct Clock {unsigned phase{},advance{},denominator{},end{};};
 constexpr bool valid(Clock c) noexcept {
  return c.denominator&&c.denominator<=Constants::max_den&&c.phase<c.denominator&&
@@ -31,11 +36,16 @@ struct Phase {Role role{};unsigned numerator{},denominator{},profile_mask{},sour
 constexpr bool at(Clock c,Role role,unsigned step,bool reverse,Phase& out) noexcept {
  const unsigned k=static_cast<unsigned>(role);
  if(!valid(c)||k>=3||step>c.end)return false;
- const unsigned tick=reverse?c.end-step:step;
- const U base=(static_cast<U>(c.phase)+static_cast<U>(c.advance)*tick)%c.denominator;
- const unsigned den=3*c.denominator;
- const unsigned num=static_cast<unsigned>((3*base+Constants::role[k].thirds*c.denominator)%den);
- out={role,num,den,Constants::role[k].profile_mask,tick,reverse?-1:1};return true;
+ const U tick64=reverse?static_cast<U>(c.end)-static_cast<U>(step):static_cast<U>(step);
+ const U d=static_cast<U>(c.denominator);
+ const U base=(static_cast<U>(c.phase)+static_cast<U>(c.advance)*tick64)%d;
+ const U den64=3ULL*d;
+ const U offset=static_cast<U>(Constants::role[k].thirds)*d;
+ const U num64=(3ULL*base+offset)%den64;
+ // valid() proves nonzero denominator and bounded tick. Check narrowing explicitly.
+ if(tick64>0xffffffffULL||den64>0xffffffffULL||num64>0xffffffffULL)return false;
+ out={role,static_cast<unsigned>(num64),static_cast<unsigned>(den64),
+  Constants::role[k].profile_mask,static_cast<unsigned>(tick64),reverse?-1:1};return true;
 }
 struct Triad {Phase lane[3]{};unsigned count{};bool reverse{};};
 constexpr bool triad(Clock c,unsigned step,bool reverse,Triad& out) noexcept {

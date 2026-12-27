@@ -1,5 +1,5 @@
 /*
-Copr.© 2026 by PAUL ALLEN CHEEK mail@pcheek.com C5824
+Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824
 
 Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
 
@@ -34,8 +34,46 @@ constexpr bool fixed() noexcept {
  return true;
 }
 static_assert(fixed());
+// Max-domain and invalid-input checks are separate from the frozen R34 witness.
+constexpr bool wide64_boundary() noexcept {
+ const Z::Clock c{1023,1024,1024,1000000};
+ Z::Phase f{},r{};
+ if(!Z::at(c,Z::Role::GRAND,1000000,false,f)||
+    !Z::at(c,Z::Role::GRAND,0,true,r))return false;
+ if(f.numerator!=2045u||f.denominator!=3072u||f.source_tick!=1000000u||
+    f.profile_mask!=3u||f.direction!=1||r.numerator!=f.numerator||
+    r.denominator!=f.denominator||r.source_tick!=f.source_tick||r.direction!=-1)return false;
+ const auto previous=f;
+ const Z::Clock invalid[]={{0,1,0,0},{0,1,1025,0},{1024,1,1024,0},
+  {0,0,1024,0},{0,1025,1024,0},{0,1,1024,1000001}};
+ for(const auto& q:invalid)if(Z::at(q,Z::Role::GRAND,0,false,f))return false;
+ if(Z::at(c,static_cast<Z::Role>(3u),0,false,f)||Z::at(c,Z::Role::GRAND,1000001,false,f)||
+    Z::at(c,Z::Role::GRAND,1000001,true,f))return false;
+ return f.role==previous.role&&f.numerator==previous.numerator&&f.denominator==previous.denominator&&
+  f.profile_mask==previous.profile_mask&&f.source_tick==previous.source_tick&&f.direction==previous.direction;
+}
+static_assert(wide64_boundary());
+// Every possible reduced phase and role for all admitted denominators.
+// Advance=d at max tick gives base=phase; independent piecewise wrap oracle.
+bool wide64_domain() noexcept {
+ for(unsigned d=1;d<=1024;++d)for(unsigned phase=0;phase<d;++phase)for(unsigned k=0;k<3;++k){
+  const Z::Clock c{phase,d,d,1000000};
+  const auto den=3ULL*static_cast<Z::U>(d);
+  const auto sum=3ULL*static_cast<Z::U>(phase)+static_cast<Z::U>(k)*d;
+  const auto want=sum>=den?sum-den:sum;
+  Z::Phase f{},r{};
+  if(!Z::at(c,static_cast<Z::Role>(k),1000000,false,f)||
+     !Z::at(c,static_cast<Z::Role>(k),0,true,r))return false;
+  if(f.numerator!=want||f.denominator!=den||r.numerator!=want||r.denominator!=den||
+     f.source_tick!=1000000u||r.source_tick!=1000000u||f.direction!=1||r.direction!=-1||
+     f.role!=static_cast<Z::Role>(k)||r.role!=f.role||
+     f.profile_mask!=(k==0?2u:k==1?1u:3u)||r.profile_mask!=f.profile_mask)return false;
+ }
+ return true;
+}
 int main(){
  if(!fixed())return 1;
+ if(!wide64_boundary()||!wide64_domain())return 11;
  for(unsigned i=0;i<2519;++i){
   C::Ratio a{},b{};if(S::fraction(64,i,a)!=Status::PASS||C::fraction(64,i,b)!=Status::PASS||!C::same(a,b))return 2;
  }
