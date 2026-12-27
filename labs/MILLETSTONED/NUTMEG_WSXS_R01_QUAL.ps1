@@ -129,7 +129,7 @@ try{
             $raw=[IO.File]::ReadAllBytes($obj)
             $header=Inspect-Elf $raw $c.Class $c.Data
             $code=$header.CodeBytes; $size=$raw.Length; $digest=Hash $obj
-            $header | ConvertTo-Json | Set-Content "$id.header.json"
+            $header | ConvertTo-Json -Depth 9 -WarningAction Stop | Set-Content "$id.header.json"
             & $inspect --file-headers --sections --symbols --relocations $obj 1> "$id.readobj.txt" 2> "$id.readobj.stderr"
             $exit=$LASTEXITCODE
             "$exit" | Set-Content "$id.inspect.exit.txt"
