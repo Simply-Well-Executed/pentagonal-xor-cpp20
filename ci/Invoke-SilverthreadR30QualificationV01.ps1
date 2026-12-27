@@ -157,7 +157,7 @@ function Run-Step([string]$label,[string]$exe,[string[]]$argv){
  $log=Join-Path $out ($label+'.log')
  if(Test-Path -LiteralPath $log){throw 'HOLD: duplicate step'}
  $start=[DateTimeOffset]::UtcNow
- Record ($label+' begin '+(ConvertTo-Json -InputObject (@($exe)+$argv) -Compress))
+ Record ($label+' begin '+(ConvertTo-Json -InputObject (@($exe)+$argv) -Depth 9 -WarningAction Stop -Compress))
  & $exe @argv *> $log
  $exit=$LASTEXITCODE
  $end=[DateTimeOffset]::UtcNow
@@ -243,7 +243,7 @@ try{
  if($ci.Count -ne 1 -or (Get-Content -LiteralPath $ci[0].FullName -Raw) -notmatch 'set\(CMAKE_CXX_COMPILER_ID "MSVC"\)'){throw 'HOLD: compiler identity'}
  $toolchain=[ordered]@{Commit=$sourceCommit;Tools=@(foreach($r in $roles){$tools[$r]});CompilerRecord=(Get-Content -LiteralPath $ci[0].FullName -Raw);
   SDKManifestSHA256=$SdkManifestSHA256;INCLUDE=$env:INCLUDE;LIB=$env:LIB;LIBPATH=$env:LIBPATH;PATH=$env:PATH;HostArchitecture=$env:VSCMD_ARG_HOST_ARCH;TargetArchitecture=$env:VSCMD_ARG_TGT_ARCH}
- ConvertTo-Json -InputObject $toolchain -Depth 6 | Set-Content -LiteralPath (Join-Path $out 'toolchain.json') -Encoding utf8
+ ConvertTo-Json -InputObject $toolchain -Depth 9 -WarningAction Stop | Set-Content -LiteralPath (Join-Path $out 'toolchain.json') -Encoding utf8
  Assert-Inputs
  $bo=Run-Step 'build-original' $tools['cmake'].Path (@('--build',$build,'--parallel','1','--target')+$original)
  $steps.Add($bo);if($bo.Exit -ne 0){throw 'HOLD: original build failed'}
