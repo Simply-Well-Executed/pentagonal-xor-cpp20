@@ -1,0 +1,13 @@
+<!--
+Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+-->
+# SOLDAT XXX R09 | CROWN 03 and SEXY diagnostic
+RELEASE HOLD. Parent 5e051ce3791a73359344cc0c5dbe40c03b945b17; PR #458. User requests a third crown and XXX / SEXY, plus the TRENDY witness from CROWN 01. Provisional authoring definition of XXX: D non-HOT, J non-HOT, all thirteen slots nonnegative. Zero remains admissible. SEXY is a subset of R08 TRENDY, not a claim about people, sex, economic desirability, or actual statistical trends. HOT and TRENDY-only and SEXY counts are disjoint. Preserve R05–R08 without modification.
+
+CROWN 03 source: uploaded USAFacts The American Dream at 250, p.26, income mobility by income group, NBER credit. Select the upper-left 3x3 submatrix by fixed row/column order (parent Q1–Q3, adult child Q1–Q3), not by search for a passing frame. Values in exact tenths of percentage points: [337,284,183,247,252,216,182,202,225]. This is a subset of a 5x5 table; rows do not sum to 100%. No data about sex in these cells. Local rank frame [9,8,2,6,7,4,1,3,5], sorted dictionary [182,183,202,216,225,247,252,284,337]. Separate units from R07 USD; no pooled ranking.
+
+Executed separate authoring arithmetic (435 frame occurrences including repeated endpoints): CROWN 01 R08 TRENDY at 93, frame [1,4,8,5,-2,-3,-6,7,9] plus [4,0,9,0]; D rank 5 = housing bottom quintile $14563, J rank 9 = housing top quintile $44033. Three negative symbolic ranks E/F/G prevent SEXY. CROWN 02 no match. CROWN 03 R08 TRENDY at 80,116,125,143. Only step 80 meets all thirteen nonnegative: [8,2,6,7,4,1,3,5,9,2,0,11,2]. D rank 7 = Q2 parent/Q2 adult 25.2%, J rank 9 = Q1 parent/Q1 adult 33.7%. No changes to source observation signs or identities. R08 rule remains biased toward J=9, D>=5; stricter subset does not validate a trend. All three original frames return at 144; no data removed. Native fixtures authored, MSVC compile/link/CTest NOT_TESTED. No release promotion, new lots, workflows, physical or statistical qualification, aggregate admission or independent PENCE. 
