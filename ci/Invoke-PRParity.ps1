@@ -136,7 +136,7 @@ Audit 'ROOT_MSVC_CXX20_RELEASE_BUILD' {
  if($LASTEXITCODE -ne 0){throw 'root_CTest_failed'}
  $listing=(& ctest --test-dir $build -C Release --show-only=json-v1 | Out-String)
  if($LASTEXITCODE -ne 0){throw 'CTest_list_failed'}
- $tests=ConvertFrom-Json -InputObject $listing -Depth 8
+ $tests=ConvertFrom-Json -InputObject $listing -Depth 9
  if(@($tests.tests).Count -lt 1){throw 'zero_native_tests'}
 }
 Audit 'TRIFORCE_HEAD_TAIL_NATIVE' {
