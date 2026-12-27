@@ -14,3 +14,5 @@ EXPANDED: all canonical nodes, including out-of-window ones, retained at full de
 
 ## WORKOUTS / qualification
 Executed independent authoring arithmetic: 169 signed input pairs x 9 cells = 1521 exact common-offset checks; 256 patterns of outside membership in eight depth-three subtrees, 16128 source-owner comparisons between staged composition and direct projection. All agreed. Native fixtures authored for negative SNR, zero and positive cases, full tree, all outside, sparse append order, duplicate alias, all 256 patterns; MSVC compile/link/CTest NOT_TESTED. No actual RF calibration, weighting law, overall reliability, renderer, performance measurement, aggregate 4 GiB admission or independent PENCE. Original lot denominator and LOT41 gates unchanged. RELEASE HOLD.
+
+R25 source-review follow-up: avoid class-scope D lane shadowing the D namespace in the A sample declaration; isolate compact stage as an internal helper with explicit source shape, stage and count preconditions, and add invalid-stage regression. This is source hardening, not a new experiment or executed native test.

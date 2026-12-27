@@ -43,6 +43,7 @@ int main(){
  for(unsigned i=2;i<=31;++i)if(B::children(m,i,1,-1)!=S::PASS)return 6;
  D::Snapshot s{};s.horizon={7,1,2,3,10,20};s.setup=4;
  J::Report r{};
+ if(J::detail::compact(m,r.deduplex,r.compact)!=S::REJECTED)return 13;
  for(unsigned mask=0;mask<256;++mask){
   s.count=0;
   for(unsigned i=1;i<64;++i){

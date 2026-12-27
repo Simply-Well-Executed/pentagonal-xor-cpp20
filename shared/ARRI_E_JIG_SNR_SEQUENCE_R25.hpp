@@ -24,8 +24,9 @@ struct Qualification {bool unit_consistent{},jig_calibrated{};};
 // ABCDEQ is local to this worksheet. B is noise-referenced dB,
 // C is absolute dBm, D is absolute dBW; each contains three E rows.
 // A retains the original sample, Q separates consistency/calibration.
+using OriginalSample=D::Sample;
 struct Log {
- D::Sample A{};Cell B[3]{},C[3]{},D[3]{};Profile E[3]{};
+ OriginalSample A{};Cell B[3]{},C[3]{},D[3]{};Profile E[3]{};
  Qualification Q{};I snr_mdb{};
 };
 constexpr Cell cell(Jig j,Unit u,I s,I n,I g) noexcept {
@@ -76,7 +77,12 @@ constexpr unsigned ancestor(const B::Map& m,unsigned i) noexcept {
  return i;
 }
 // COMPACT is derived from DEDUPLEX buckets, not a fresh primary view.
+// Internal stage: called only after successful R24 projection.
+namespace detail {
 constexpr Result compact(const B::Map& m,const Z::Report& from,Z::Report& out) noexcept {
+ if(!B::valid(m)||from.projection.identities!=m.count-1||
+ from.projection.depth!=3||from.projection.ranked>63||from.count>63)
+  return Result::REJECTED;
  Z::Report z{};z.projection=from.projection;
  auto& p=z.projection;p.depth=2;p.visible=p.hidden=0;
  for(unsigned i=0;i<64;++i)p.stub[i]={};
@@ -107,6 +113,7 @@ constexpr Result compact(const B::Map& m,const Z::Report& from,Z::Report& out) n
  for(unsigned i=0;i<p.ranked;++i)if(check.rank[i]!=p.rank[i])return Result::HOLD;
  out=z;return Result::PASS;
 }
+} // namespace detail
 constexpr Result run(const B::Map& m,const D::Snapshot& s,Report& out) noexcept {
  if(!B::valid(m))return Result::REJECTED;
  Report z{};
@@ -134,7 +141,7 @@ constexpr Result run(const B::Map& m,const D::Snapshot& s,Report& out) noexcept 
   z.log_known[i]=true;
  }
  z.order[3]=Stage::COMPACT;
- const auto c=compact(m,z.deduplex,z.compact);
+ const auto c=detail::compact(m,z.deduplex,z.compact);
  if(c!=Result::PASS)return c;
  out=z;return Result::PASS;
 }
