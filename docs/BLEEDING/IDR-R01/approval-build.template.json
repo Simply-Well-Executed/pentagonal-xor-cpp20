@@ -1,0 +1,68 @@
+{
+  "_template": {
+    "status": "DRAFT_NOT_AUTHORIZED",
+    "instruction": "Retain this blank template unchanged. Derive a new file; remove _template only after independent review and completion. Not a native receipt, signature or approval.",
+    "license_notice": "Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824\n\nPermission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.\nSPDX-License-Identifier: 0BSD"
+  },
+  "schema": "IDR-COLLECTOR-R01",
+  "source_revision": "d36b1ccbb35234cb0f4e5362d32ab02ffd749c98",
+  "architecture": null,
+  "optimization": null,
+  "phase": "Build",
+  "run_id": null,
+  "admission_id": null,
+  "reviewer": null,
+  "timeout_seconds": null,
+  "collector_sha256": null,
+  "pwsh_sha256": null,
+  "broker": {
+    "path": null,
+    "sha256": null
+  },
+  "tools": {
+    "cl": {
+      "path": null,
+      "sha256": null
+    },
+    "link": {
+      "path": null,
+      "sha256": null
+    },
+    "dumpbin": {
+      "path": null,
+      "sha256": null
+    }
+  },
+  "inventory": [
+    {
+      "path": null,
+      "sha256": null
+    }
+  ],
+  "environment": {
+    "PATH": null,
+    "INCLUDE": null,
+    "LIB": null,
+    "LIBPATH": null,
+    "VCToolsInstallDir": null,
+    "WindowsSdkDir": null,
+    "WindowsSDKVersion": null,
+    "VSCMD_ARG_TGT_ARCH": null,
+    "TEMP": null,
+    "TMP": null
+  },
+  "sources": {
+    "shared/BIOFIZZ_UNBLOCKEDNCHANGE_IRREGULAR_DIPLO_ROOT_R01.hpp": null,
+    "tests/BIOFIZZ_UNBLOCKEDNCHANGE_IRREGULAR_DIPLO_ROOT_R01_test.cpp": null,
+    "tests/BIOFIZZ_UNBLOCKEDNCHANGE_IDR_NATIVE_QUALIFICATION_R01_test.cpp": null
+  },
+  "budget": {
+    "original": null,
+    "replacement": null,
+    "workers": null,
+    "runtime": null,
+    "io": null,
+    "grounding": null,
+    "unassigned": null
+  }
+}

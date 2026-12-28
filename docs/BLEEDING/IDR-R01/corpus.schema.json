@@ -1,0 +1,57 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$comment": "Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824\n\nPermission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.\nSPDX-License-Identifier: 0BSD",
+  "title": "IDR R01 post-build corpus wire shape (semantic review required)",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "IDR-CASES-R01"
+    },
+    "cohort": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+      "maxLength": 64
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 512,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 48,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "argv": {
+            "type": "array",
+            "maxItems": 8,
+            "items": {
+              "type": "string",
+              "maxLength": 8194,
+              "pattern": "^[A-Za-z0-9_-]*$"
+            }
+          },
+          "expected_exit": {
+            "type": "string",
+            "pattern": "^(0|2|6[4-9]|[78][0-9]|9[0-5])$"
+          }
+        },
+        "required": [
+          "id",
+          "argv",
+          "expected_exit"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "cohort",
+    "cases"
+  ],
+  "additionalProperties": false
+}
