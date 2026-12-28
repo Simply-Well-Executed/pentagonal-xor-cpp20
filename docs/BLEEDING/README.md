@@ -9,6 +9,8 @@ SPDX-License-Identifier: 0BSD
 
 # BLEEDING R01 — Universal Bleed program plan
 
+**Scheduling superseded by [BLEEDING R02 active rebatch](REBATCH-R02/PLAN.md).** R01 lot IDs below are retained as historical information; their requirements and original evidence remain binding through the [R02 gate crosswalk](REBATCH-R02/GATES.tsv). R01 text below is retained as its original planning baseline, not current scheduling or acceptance. Release HOLD.
+
 **Draft for design review. Release HOLD.** Three projects share an exact identity check. Each has a separate implementation station and validation station. Six batches contain 36 planned lots. No lot has received independent acceptance.
 
 The question for a consumer is simple. Did the caller request the 32-bit build, the 64-bit build, or an account of both builds without choosing one? A request for the pair must survive a round trip without quietly becoming a preference for either member.
