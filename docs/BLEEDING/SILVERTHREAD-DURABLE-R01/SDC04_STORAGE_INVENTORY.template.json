@@ -1,0 +1,70 @@
+{
+  "_template": {
+    "status": "DRAFT_NOT_AUTHORIZED",
+    "license_notice": "Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824\n\nPermission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.\nSPDX-License-Identifier: 0BSD",
+    "instruction": "All unknown facts remain null. Retain this template; derive a new reviewed record. No execution authorization."
+  },
+  "schema": "SDC04-STORAGE-INVENTORY-R01",
+  "run_id": null,
+  "source_revision": "813fcb03d8921abb9b04f8de57087b2beba7cfc2",
+  "reviewer": null,
+  "approval_ref": null,
+  "fixture_scope": null,
+  "host": {
+    "os_build": null,
+    "architecture": null,
+    "filesystem": null,
+    "filesystem_features": null,
+    "filter_driver_inventory_ref": null,
+    "toolchain_approval_ref": null
+  },
+  "volume": {
+    "volume_identity": null,
+    "file_id": null,
+    "root_custody_ref": null,
+    "local_fixed_verified": null,
+    "exclusive_lease_ref": null,
+    "logical_sector_bytes": null,
+    "physical_atomicity_bytes": null,
+    "physical_performance_bytes": null,
+    "filesystem_atomicity_bytes": null,
+    "sector_alignment_offset": null,
+    "partition_alignment_offset": null,
+    "alignment_flags": null,
+    "free_space_bytes": null,
+    "quota_bytes": null,
+    "maximum_file_bytes": null
+  },
+  "device": {
+    "model": null,
+    "firmware": null,
+    "controller": null,
+    "driver": null,
+    "bus": null,
+    "topology_ref": null,
+    "write_cache_property_raw_ref": null,
+    "flush_support": null,
+    "write_through_support": null,
+    "power_protection_evidence_ref": null,
+    "manufacturer_evidence_ref": null
+  },
+  "profile": {
+    "buffering": null,
+    "open_flags": null,
+    "metadata_bootstrap_receipt": null,
+    "barrier_qualification_ref": null,
+    "independent_checkpoint_ref": null,
+    "aggregate_admission_ref": null,
+    "timeout_supervisor_ref": null
+  },
+  "fault_lab": {
+    "disposable_fixture_identity": null,
+    "isolated_nonproduction_attestation_ref": null,
+    "owner_authorization_ref": null,
+    "safety_review_ref": null,
+    "external_trace_ref": null,
+    "pretest_backup_ref": null,
+    "posttest_recovery_ref": null
+  },
+  "disposition": "HOLD"
+}

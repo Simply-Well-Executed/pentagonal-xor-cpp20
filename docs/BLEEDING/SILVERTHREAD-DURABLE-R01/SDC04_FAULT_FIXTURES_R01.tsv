@@ -1,0 +1,18 @@
+id	level	challenge	population	expected	status
+F01	SYNTHETIC	data prefix cuts k=0..4096	4097	classify absent/torn/exact; prior bytes identical	MODEL_ONLY
+F02	SYNTHETIC	seal prefix cuts k=0..4096	4097	same classification; exact seal alone not commit	MODEL_ONLY
+F03	SYNTHETIC	data flip low bit of each byte separately	4096	wrong; prior bytes identical	MODEL_ONLY
+F04	SYNTHETIC	seal flip low bit of each byte separately	4096	wrong; prior bytes identical	MODEL_ONLY
+F05	SYNTHETIC	signed extent boundary Cartesian pairs	81	guard matches exact arithmetic	MODEL_ONLY
+F06	ADAPTER	WriteFile FALSE or short success or zero success or impossible count	4 minimum	STOP after attempted write; preserve raw status and count; no retry	NOT_TESTED
+F07	ADAPTER	seek mismatch, EOF mismatch, negative size, unexpected file ID	4 minimum	no write dispatch; preserve identity and error	NOT_TESTED
+F08	ADAPTER	sharing violation, reparse ancestor, alternate stream, unapproved volume	4 minimum	deny before writable admission	NOT_TESTED
+F09	ADAPTER	disk full or quota, device removed, timeout, lost completion	4 minimum	uncertain once dispatched; no anchor or ack	NOT_TESTED
+F10	ADAPTER	barrier A fails, barrier B fails, barrier return absent	3 minimum	no next mutating phase or ack	NOT_TESTED
+F11	ADAPTER	wrong byte after successful write/readback, short read, EOF drift	3 minimum	retain mismatch; no anchor or ack	NOT_TESTED
+F12	RECOVERY	process interruption before and after each of nine plan phases	18 minimum	recover exact independent prefix or SHORT; no invented completion	NOT_TESTED
+F13	RECOVERY	checkpoint CAS conflict, response lost, anchor ahead of missing seal	3 minimum	no blind retry; reconcile actual independent state	NOT_TESTED
+F14	RECOVERY	stale index, interrupted rebuild, extra complete tail, torn tail	4 minimum	retain original bytes; derived index cannot authorize publish	NOT_TESTED
+F15	RESOURCE	cap exact, cap+1, stale lease, competing reservation, outstanding I/O	5 minimum	no over-admission or release before quiescence	NOT_TESTED
+F16	DISPOSABLE_NATIVE	approved isolated process interruption test	separate protocol	preserve external trace; no physical power-loss inference	NOT_TESTED
+F17	DISPOSABLE_PHYSICAL	authorized independent power-loss lab qualification	separate protocol	recover prefix, record actual media state and independent checkpoint; never test original evidence	NOT_TESTED
