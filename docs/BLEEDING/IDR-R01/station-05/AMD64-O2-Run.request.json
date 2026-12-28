@@ -1,0 +1,102 @@
+{
+  "_template": {
+    "status": "DRAFT_NOT_AUTHORIZED",
+    "instruction": "Retain this blank template unchanged. Derive a new file; remove _template only after independent review and completion. Not a native receipt, signature or approval.",
+    "license_notice": "Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824\n\nPermission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.\nSPDX-License-Identifier: 0BSD",
+    "review": {
+      "request_id": "IDR-S05-R01-AMD64-O2-Run",
+      "entry_head": "f284303dd80ddacb03ac0a305e9291da041839ca",
+      "use": "OPTIMIZED",
+      "expected_machine": "8664",
+      "expected_magic": "020B",
+      "decision": "PENDING",
+      "authority_evidence_ref": null,
+      "reviewed_utc": null,
+      "source_and_inventory_review_ref": null,
+      "supervisor_and_broker_review_ref": null,
+      "lease_and_peak_review_ref": null,
+      "findings_and_dissent_ref": null,
+      "build_request_id": "IDR-S05-R01-AMD64-O2-Build",
+      "actual_build_run_id": null,
+      "reviewed_build_receipt_ref": null,
+      "postbuild_freeze_ref": null,
+      "independent_oracle_ref": null
+    }
+  },
+  "schema": "IDR-COLLECTOR-R01",
+  "source_revision": "d36b1ccbb35234cb0f4e5362d32ab02ffd749c98",
+  "architecture": "AMD64",
+  "optimization": "O2",
+  "phase": "Run",
+  "run_id": "IDR-S05-R01-AMD64-O2-Run-01",
+  "admission_id": null,
+  "reviewer": null,
+  "timeout_seconds": null,
+  "collector_sha256": null,
+  "pwsh_sha256": null,
+  "broker": {
+    "path": null,
+    "sha256": null
+  },
+  "tools": {
+    "cl": {
+      "path": null,
+      "sha256": null
+    },
+    "link": {
+      "path": null,
+      "sha256": null
+    },
+    "dumpbin": {
+      "path": null,
+      "sha256": null
+    }
+  },
+  "inventory": [
+    {
+      "path": null,
+      "sha256": null
+    }
+  ],
+  "environment": {
+    "PATH": null,
+    "INCLUDE": null,
+    "LIB": null,
+    "LIBPATH": null,
+    "VCToolsInstallDir": null,
+    "WindowsSdkDir": null,
+    "WindowsSDKVersion": null,
+    "VSCMD_ARG_TGT_ARCH": "x64",
+    "TEMP": null,
+    "TMP": null
+  },
+  "sources": {
+    "shared/BIOFIZZ_UNBLOCKEDNCHANGE_IRREGULAR_DIPLO_ROOT_R01.hpp": null,
+    "tests/BIOFIZZ_UNBLOCKEDNCHANGE_IRREGULAR_DIPLO_ROOT_R01_test.cpp": null,
+    "tests/BIOFIZZ_UNBLOCKEDNCHANGE_IDR_NATIVE_QUALIFICATION_R01_test.cpp": null
+  },
+  "budget": {
+    "original": null,
+    "replacement": null,
+    "workers": null,
+    "runtime": null,
+    "io": null,
+    "grounding": null,
+    "unassigned": null
+  },
+  "binaries": {
+    "original": {
+      "path": null,
+      "sha256": null
+    },
+    "runtime": {
+      "path": null,
+      "sha256": null
+    }
+  },
+  "corpus": {
+    "path": null,
+    "sha256": null,
+    "cohort": null
+  }
+}
