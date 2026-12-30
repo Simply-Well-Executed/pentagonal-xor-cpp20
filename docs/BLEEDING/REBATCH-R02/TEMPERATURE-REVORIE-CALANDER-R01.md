@@ -1,0 +1,29 @@
+<!--
+Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+SPDX-License-Identifier: 0BSD
+-->
+# BIOFIZZ TEMPERATURE / REVORIE / CALANDER R01
+
+EXPLORATORY LAB / RELEASE HOLD. Entry PR703 1d5d117148e02ea01c6f8e17c7d85092e9d92d95. User request: replace or enhance the ARC perimeter dial with REVORIE; integrate into BIOFIZZ. This additive revision preserves previous OMEGA/THETA and BM02 evidence, not a final GLASSCANON or hardware certification. The previous screenshot is a diagram reference, not numerical evidence; no image bytes redistributed.
+
+## Topology and exact roles
+
+TEMPERATURE perimeter: KELVIN -> FAHRENHEIT -> CELSIUS -> REVORIE -> KELVIN. Each forward role is ALIGATOR holding the successor's CROCODILE; reverse predecessor is explicit. These are relational labels only; existing AND/NOP definitions unchanged. CALANDER is the fifth, central identity, not a perimeter edge. ARC remains a separate energy-transfer function/source witness; DELTA is a signed change retained inside REVORIE, not erased. TIME is retained inside CALANDER. TEMPERANCE numerical order remains K -> C -> F, independent of perimeter order.
+
+The new [header](../../../shared/BIOFIZZ_TEMPERATURE_REVORIE_CALANDER_R01.hpp) uses the existing complete [CALANDER facade](../../../shared/CALANDER.hpp) blob 71422eb24f9236d5e364d9f22bbb2e1eedfd74d5 (CONCERTO x ISLAND x CIESTA x YEARICLE x YURGUL) and Gregorian epoch mapping, not a duplicate date system. Existing Chinese schedule interfaces are available through that facade but no external table or schedule is inferred. Canonical temporal source [CONCERTO_TEMPORAL](../../../shared/CONCERTO_TEMPORAL.hpp) blob 1570827ad8827ecac79b3f3c53861363f9caed23. Explicit logical elapsed origin, clock source, protocol, observation identity and epoch mapping required. Civil view uses nominal Gregorian days only, not UTC/DST/leap seconds or measured clock precision.
+
+Opening and closing temperatures supplied independently as integer millikelvin 0..10,000,000 inclusive (0..10,000 K, arbitrary LAB cap not appliance limits). Exact K=mk/1000; C=(mk-273150)/1000; F=(9*(mk-273150)+160000)/5000. No rounding or conversion of differences with offsets. DELTA=closing-opening in mK, signed. REVORIE carries closing mK as candidate next opening and from/to cycle identity; terminal cycle cannot carry. ARC stores explicitly supplied signed energy in microjoules with source ID, or absent; no inference of temperature from energy, no physical feedback. An optional adapter evaluates the existing [OMEGA/THETA R02](OMEGA-THETA-ALONZ-CYCLE-R02.md) current candidate and binds it to the same cycle pair; temperature and current remain distinct. No inferred measured current or hardware actuation.
+
+## CALANDER notes / custody
+
+Fixed capacity 8 records, 128 opaque note bytes per record (length and zero tail checked; no UTF-8 validation or text normalization). Single caller owns storage; append-only API does not edit prior entries. Struct storage is caller-owned and not tamper-proof. Each subsequent entry must match the previous closing identity, logical time, configuration, epoch and temperature, with adjacent cycle IDs and strictly positive elapsed interval; reject reuse of prior closing/opening identities for a new closing observation. No silent eviction at capacity. Invalid input leaves journal unchanged. Source IDs are not authentication; no clock acquisition, filesystem, external network, OS calls in new source. The full CALANDER dependency graph and binary imports still require separate audit. SILVERTHREAD transport and UNBLOCKEDNCHANGE durable persistence remain separate, governed by existing SDC obligations. No durable write, concurrent writer, seal, replay or recovery claim.
+
+Example synthetic record 2026-12-30 logical second 86399 to 86400: opening 293150 mK = 20 C = 68 F, closing 294150 mK = 21 C = 69.8 F, delta +1000 mK; projected nominal Gregorian date 2026-12-31 00:00:00. Next opening candidate 294150 mK. Note bytes OK. Example electrical candidate 255/3 (dimensionless R02), not measured mA.
+
+## ALONZ and evidence
+
+All new numerical arithmetic uses WIDE64. Temperature delta within +/-10,000,000; Fahrenheit numerator between -2,298,350 and 87,701,650; fixture scaled comparisons fit signed 64 bits. Cycle bound 1e9, note/control indices <=128, bounded journal. No rounding. Source uses existing dependencies; native compiler helpers, CRT/CRE, std/POSIX transitive dependencies, ISA and 4GiB aggregate 4096-byte-page admission NOT_TESTED. Author-side exact BigInt arithmetic compared 10001 millikelvin grid values using expanded Fahrenheit expression; not a native or independent test. [Fixture](../../../tests/BIOFIZZ_TEMPERATURE_REVORIE_CALANDER_R01_test.cpp) authored MSVC x86/AMD64-only, includes topology and reverse, exact conversion, day rollover, note bytes, signed delta, missing/invalid ARC, config/basis/time mismatch, terminal and capacity controls, explicit R02 carry binding. Native execution NOT_TESTED; independent PENCE, assistive review, physical calibration, authenticated durable journal and release HOLD. No build registration or workflow change. This is a new isolated supplement, no change to existing 18 core/4 math lots or SDC schedule. No EPHESCIENT execution claim, and no numerical equivalence of BiDi/PiPi assumed. Failure never becomes policy.
