@@ -1,0 +1,53 @@
+<!--
+Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+SPDX-License-Identifier: 0BSD
+-->
+# QUASTAR circular Y and y=m*x*c / ITEM26 author challenge R01
+
+Entry PR #703 branch bleeding/universal-bleed-r01 HEAD 317ff6108cd1b9181a9eceb9f48c06298390a424, tree 12cb47680b7303108ef22a01dec354f8f8f76b7f, parent 0bd0f39d8935f2ec74632504f67d1c67c7b7a881. Explicit user authorization: additive BT02-04 LAB ITEM26 only. Preserve ITEM01-25, frozen production, inventory and 63 inherited attribution discrepancies. No new acceptance or release.
+
+## Authority and scope
+
+[Inventory R03 ITEM26](QUASTAR-ADDITIVE-INVENTORY-R03.md) 5a5833fedc15ee160ac01b381c5e913505b9b4be supplies circular Y and y=m*x*c, line-circle intersection not full parametrization, m undefined. [ITEM21](QUASTAR-AIRGRAP-ROMBUS-ITEM21-R01.md) c7887b2cc637b953b3949815447bf74bc35c5b8c and [ITEM22](QUASTAR-ROMBUS-QUADRATIC-ITEM22-R01.md) afe62c59ed24b09d0391c46aa9477168b6d83f31 preserve ROMBUS geometry separately. [ITEM24](QUASTAR-BIPOLAR-TORSION-ITEM24-R01.md) aa7e3de3fbd9d0b5647f2cd29e7a46753e2f6c9f and [ITEM25](QUASTAR-PHOTON-METAPHOR-ITEM25-R01.md) 741e2e34d1de8602a38138cea7d04e184e4186ae remain separate geometric and optical-metaphor models. Frozen [PROMIBARB R02](../../../shared/BIOFIZZ_QUASTAR_TONAR_PROMIBARB_R02.hpp) a8d34c4234be04263aaa2a5c8219dd4891ff8c03. AGENTS 9f2cc02ef594bbf1444fa2dfc773631bb6d61d11, STANDARD/1 42019a6458ec9447b12ffa64d68f415eb2d06f6a, LICENSE cb3bd41a4da3c784be3c3367db3272f4b6a7e693. No applicable nested AGENTS; no external code copied.
+
+Neither m nor c assigned an adopted value, dimension, physical mechanism or meaning. In particular c is not identified as vacuum light speed. The equation c=0.25*H is reserved for ITEM27, not used to generate any ITEM26 parameter. AIRGRAP, AIRGAP, UZUMAKI, PEACH, 901, Z-PLANE 12:8:4, Pentagonal-NORP 3Pi, profile labels, X/Y and Upper/Lower-Qubyte remain independent. No physical timing, throughput, modulation, receiver or new operator semantics.
+
+## Conditional mathematics and domain
+
+Select a separate origin-centered circle x^2+y^2=r^2 with r>=0 in a Cartesian plane, same abstract length unit on x,y,r. This is an author model, not a source-defined radius or circle center. If finite real m,c are known and dimensions compatible, let k=m*c. Dimensional consistency requires [m][c]=[y]/[x], dimensionless in this selected plane; individual dimensions need not be dimensionless. If units are unknown or incompatible, do not assert numerical line membership. Compatibility is a declared premise, not evidence of a physical quantity. y=k*x is a through-origin line. Substitution gives (1+k^2)x^2=r^2. For real finite k, 1+k^2>=1, so positive r gives exactly two antipodal intersections:
+x= +/- r/sqrt(1+k^2), y=k*x with matched signs.
+At r=0 the circle degenerates to the origin, a single intersection for any defined finite k. Negative r is malformed. At k=0 the line is y=0, with points (+/-r,0); this differs from an unavailable parameter. At nonzero r the line does not parametrize the circle. A vertical line x=0 is not represented by any finite k; no division by x or invented infinite slope. Circle membership implies abs(x),abs(y)<=r. A signed solution for x fixes the associated sign of y through k, not an independent choice of square-root sign. If k=3/4 and r=5, the two points are (4,3) and (-4,-3); if k=-3/4 they are (4,-3),(-4,3). For k=1,r=1 the roots are +/-1/sqrt(2) (irrational), and y=x. A rational point validator cannot enumerate or exactly serialize those irrational coordinates as rational pairs; retain symbolic roots analytically, no rounding or claim of absence. No new numerical root solver supplied.
+
+## Exact rational point-witness contract
+
+[ITEM26 fixture](../../../tests/BIOFIZZ_QUASTAR_CIRCULAR_Y_ITEM26_R01_test.cpp) blob 5771112088cf846199086f65d9a245ff8a64b21a. Anonymous namespace project26() is test-local only. Represent x=X/D,y=Y/D,r=R/D with D positive, R nonnegative, m=M/A and c=C/E each independently rational. Raw parameter (0,0) is explicit unavailable, not a numeric zero; (0,positive) is known zero. Any nonzero numerator with zero denominator or negative denominator is malformed. No normalization: all original numerators, denominators and source fields retained. Author-selected arithmetic cap B=1000000 on signed numerator magnitudes, nonnegative R and positive denominators. Independent unit tags unknown/compatible/incompatible. Only both defined parameters and compatible units make the line available, even when one known parameter is zero; this is conservative evidence bookkeeping, not a claim that zero times a known finite value fails algebra. Circle remains evaluable independently. False line-member/intersection flags with unavailable line mean no assertion, not proof of nonmembership; distinguish from available false and exact residual zero. For an unknown slope and zero radius the origin is a universal conditional solution for finite compatible k, but candidate deliberately withholds joint membership until inputs are available.
+
+Circle residual numerator P=X^2+Y^2-R^2 with denominator D^2. Slope numerator MC and denominator AE. Line residual numerator L=YAE-XMC with denominator DAE. Intersection iff P=L=0 and line available; no square root needed for point membership, no attempt to enumerate continuous roots. Independent oracle uses (X-R)(X+R)+Y^2 and differently grouped signed cross-products. Cycle/protocol and three distinct nonzero circle/line/point IDs required, context aliases allowed; no authentication, independence or replay claim. Malformed false retains all represented prior fields, even stale true flags; valid unknown replaces prior evidence with availability false. Original input unchanged; no padding comparison. Numerical zero, unavailable, invalid, and prospective NORP NULL remain separate.
+
+WIDE64 proof: after validation each coordinate/parameter numerator magnitude and each denominator <=B; circle numerator bound 3B^2, factored oracle product bound 4B^2 plus B^2 conservative; slope products <=B^2; line numerator <=2B^3=2000000000000000000, line denominator <=B^3=1000000000000000000, all within signed W64MAX 9223372036854775807. Guard uses division-form constant assertion, no unsafe negation of LO or arithmetic on invalid raw values. No runtime divide, floating point, rounding, sqrt, or narrowing in evaluator. Physical-unit conversion not attempted.
+
+## Frozen finite corpus
+
+Lattice X,Y=-5..5, R in {0,1,5,7}, D=1,2, sixteen literal parameter pairs (including missing, zero, positive/negative slopes, equal slopes with distinct factors and arithmetic extrema), three unit tags, three provenance patterns (baseline, upper-bound distinct, context aliases), three prior seeds (empty, valid, stale malformed). 11^2*4*2*16*3*3*3=418176 calls, all expected structural true. Independent BigInt enumeration of 46464 raw combinations before provenance/seed replication gives after replication: 14688 circle-member, 104544 line-available, 5040 available line-member, 504 joint-member. Counts overlap; unavailable is not known nonmembership. Raw representations repeated, not unique physical points or performance evidence.
+
+Nineteen literal cases x3x3=171 true: signed 3:4:5 roots, equivalent rational representations, circle-only and line-only controls, known zero slope, zero radius, missing parameter and dimensional evidence, unit-incompatible input, rational candidates for irrational-root case, and maximum arithmetic bounds. All 19 literal dispositions checked independently with BigInt. Numeric mutation eight fields x nine values LO,-B-1,-B,-1,0,1,B,B+1,HI; five missing IDs, three source collisions, two invalid unit tags; x3x3=738 calls, 261 true and 477 false. Nine provenance/seed sequences: joint member -> malformed denominator -> unknown m -> circle-only -> restored joint member; 45 calls,36 true,9 false. Finite selected lattice, not every possible rational input or simultaneous corruption; no native execution.
+
+| Test-local project26() | Calls | Expected true | Expected false |
+|---|---:|---:|---:|
+| Rational lattice |418176|418176|0|
+| Literal cases |171|171|0|
+| Numeric/provenance mutations |738|261|477|
+| Retention transitions |45|36|9|
+| Total |419130|418644|486|
+
+Compile-time anchors excluded from runtime accounting. Native executions 0. Direct production API occurrences added 0; cumulative 2613948 unchanged. 26/37 inventory items authored; ITEM19-26 test-local occurrences 1094732+419130=1513862 separate from production denominator. Author-side exact arithmetic checked; no native receipts, physical probabilities, or observed propagation.
+
+## Attribution and qualification
+
+Entry registry 7e7a5a142edd740ae4d23dc80c769f81c31e479e; 2371 latest-per-path entries checked, 53 ITEM01-25 rows match. Inherited 63 discrepancies (62 differing tracked blobs, one absent path) unchanged since ITEM24 tree, outside scoped source/policy/gates. Self-hash exclusion remains; sidecar matches root LICENSE. Preserve historical prefix, append actual new identities only. Full canonical notice on both new files; independent PENCE HOLD.
+
+Native Windows MSVC Win32/AMD64 C++20 /Od and /O2 intended. No new std headers, heap, CRT math, POSIX, runtime network, build registration or manual dispatch. Exit 0 expected; 1 entry flags; 2 lattice; 3 literals; 4 malformed; 5 transitions; 6 final flags. Text formulas and labels independent of color; native accessibility pending. Native NOT_TESTED; CRE/STD/CRT/POSIX closure, PE/COFF/defaultlib/imports/startup/ISA and aggregate 4GiB/4096-page admission unproven. Entry QUADDI NI and DIAERY success, EXCITE failure, Checks in progress, PR-PARITY pending; no reviews and combined status empty. Core 18 lots/36 gates HOLD NOT_TESTED/57 edges; independent BR02-01/I and BR02-02/I HOLD; four math, 15 SDC and six supplements unchanged. No production edits, force push, merge or release. Next ITEM27 c=0.25*H exact quarter relationship, no speed measurement. Failure never becomes policy. RELEASE HOLD.
