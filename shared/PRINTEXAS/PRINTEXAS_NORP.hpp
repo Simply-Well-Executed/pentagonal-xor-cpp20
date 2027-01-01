@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "PRINTEXAS_BANJO.hpp"
-#include "BIOFIZZ_TRICENTENNIAL_FICTION.hpp"
+#include "../BIOFIZZ/BIOFIZZ_TRICENTENNIAL_FICTION.hpp"
 namespace PRINTEXAS::NORP {
 namespace J=PRINTEXAS::BANJO;
 namespace B=GLONASS::BIOFIZZ::TRICENTENNIAL;
