@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "PRINTEXAS_PFX_IPB.hpp"
-#include "../include/SUPERMATHALONGA.hpp"
+#include "../../include/SUPERMATHALONGA.hpp"
 namespace PRINTEXAS::PFX::YOR_FOLD {
 namespace F=IPB;
 namespace C=::BOOLEANSTAR::CALCI;

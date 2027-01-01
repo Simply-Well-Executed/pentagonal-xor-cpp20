@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
-#include "QEASER.hpp"
+#include "../QEASER.hpp"
 #include "PRINTEXAS_PDF_ROUTING.hpp"
-#include "../DIRVE_PRIME.hpp"
-#include "../include/JSTAR_Independent_SHA256.hpp"
+#include "../../DIRVE_PRIME.hpp"
+#include "../../include/JSTAR_Independent_SHA256.hpp"
 namespace PRINTEXAS::QEASER_DRIVER {
 namespace D=::DIRVE_PRIME;
 namespace P=PDF_ROUTING;
