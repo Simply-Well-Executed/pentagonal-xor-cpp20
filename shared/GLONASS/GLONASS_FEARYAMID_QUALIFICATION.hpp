@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
-#include "ALLISEE.hpp"
-#include "sigma_form_area_q62.hpp"
-#include "right_triangle_f123_original.hpp"
-#include "sigma_f_redaxualchoice.hpp"
-#include "four_pyramid_reduxualchoice.hpp"
-#include "u_circle_fit.hpp"
-#include "xdr_rdx_fold_tork.hpp"
-#include "minza_direct_ping_bidi.hpp"
-#include "minza_direct_ping_tridi.hpp"
+#include "../ALLISEE.hpp"
+#include "../sigma_form_area_q62.hpp"
+#include "../right_triangle_f123_original.hpp"
+#include "../sigma_f_redaxualchoice.hpp"
+#include "../four_pyramid_reduxualchoice.hpp"
+#include "../u_circle_fit.hpp"
+#include "../xdr_rdx_fold_tork.hpp"
+#include "../minza_direct_ping_bidi.hpp"
+#include "../minza_direct_ping_tridi.hpp"
 namespace GLONASS::FEARYAMID_QUALIFICATION {
 namespace A=ALLISEE;
 namespace S=A::S;

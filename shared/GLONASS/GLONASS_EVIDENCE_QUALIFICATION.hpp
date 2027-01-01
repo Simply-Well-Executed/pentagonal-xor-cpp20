@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "GLONASS_UNICORN_DECASTAR.hpp"
-#include "BOOLEANSTAR.hpp"
+#include "../BOOLEANSTAR.hpp"
 namespace GLONASS::EVIDENCE_QUALIFICATION {
 namespace D=UNICORN::DECASTAR;
 namespace N=UNICORN::NOVETRAINBONED;

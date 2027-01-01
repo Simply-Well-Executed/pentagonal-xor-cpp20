@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
-#include "CHRISTINEDLONGA.hpp"
+#include "../CHRISTINEDLONGA.hpp"
 // GRIDMAPPING: L = Longatude (longitude), H = latitude PLUS elevation
 // as a typed pair, NOT a sum of incompatible physical units.
 // G is a reversible grid address, NOT gravitational acceleration.
