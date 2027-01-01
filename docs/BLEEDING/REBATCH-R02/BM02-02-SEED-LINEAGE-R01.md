@@ -1,0 +1,24 @@
+<!--
+Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+SPDX-License-Identifier: 0BSD
+-->
+
+# BM02-02 MINESWEEPER step 2: seed and dependent-equation lineage R01
+
+Entry HEAD 86b6f48a51ccaf4fba99fe2b1b0ce59cfe327688, tree 6e060ddd43532e2e7ed9b8b48cffa18335f462c8. User specifies each disturbed equation as a child of the corrupted seed; role words are analogies, not ownership or personhood. Adopt neutral SEED / DEPENDENT EQUATION (CHILD) identifiers for mathematical records only. [Step 1](BM02-02-SOURCE-DESCENT-R01.md) remains frozen, source blob 6f8aba19f9ae4bcd132350584072cbf342570032. Separate [overlay](../../../shared/BIOFIZZ_BM02_02_SEED_LINEAGE_R01.hpp) and [fixture](../../../tests/BIOFIZZ_BM02_02_SEED_LINEAGE_R01_test.cpp); same BM02-02 LAB lot, no new acceptance gate.
+
+## Exact lineage
+
+Require externally retained SOURCE and a clean baseline passing Step 1. Scope is matrix-cell interventions with unchanged summary/source fields; changed summary or out-of-domain input returns a distinct stop status. Caller declares the 16-bit seed set; independently compare all observed cells with baseline and reject mismatch (including upper bits). This is an intervention experiment, not a diagnosis of actual physical causality. Baseline may be co-corrupted with source; external custody remains required. Do not overwrite either input. No automatic correction or retry.
+
+Equation IDs are stable within this protocol: 0 determinant, 1 separability, 2 XX, 3 XY; 4+4i+j Hermitian; 20+4i+j pivot minor; 36+i anchor; 40 trace. Metadata identity is separately guarded, not a matrix descendant. Each of 41 equations retains its own identity, disturbed flag, structural seed mask and isolated seed mask. Structural incidence is the set of changed cells appearing in the equation (cell-level overapproximation; a component or algebraic cancellation may make it insensitive). Isolated incidence records the exact counterfactual: from the clean baseline, substitute only that observed seed cell in a fresh scratch witness and run Step 1. If its equation fails, retain that seed edge. A single known intervention with a failed equation therefore establishes a child edge in this experiment. Many children can share one seed; one child can have several seed edges. Neither an equation count nor a shared edge is a count of independent faults.
+
+For multiple seeds, retain observed joint failure F, union I of isolated effects, masked=I minus F, joint_only=F minus I. Masked equations passed jointly despite isolated failure; joint-only equations failed jointly despite all isolated controls passing. Structural candidates are not unique causes. No claim of minimal causal sets or superposition. Every child retains its own coordinate/equation, no duplicate witness inflation. All comparisons are exact, no fractional evaluation; index division by four is coordinate decoding, not division of mathematical amplitudes. Bit positions bounded 0..40, cells 0..15, scratch arithmetic guarded by original Step 1. At most 16 separate replay calls, fixed 41 child records, no allocation or I/O. Actual process memory, ISA and native timing not measured.
+
+## Author evidence and authored native fixture
+
+Exact BigInt scalar real subdomain: baseline z=(1,1,1,-1), D=4, fixed first nonzero pivot 0, one sign flip at each of 16 cells, every pair of distinct cells (120 pairs). 47 pairs masked at least one isolated failure; 4 pairs had at least one joint-only failure; 6 pairs had a jointly failed equation disturbed by both isolated seeds. Overlapping categories, not additive. These are same-author model observations, not native executions. Native fixture authored all 16 single and 120 pair interventions with literal single-effect masks, parent mask reconciliation, structural membership, aggregate counts and immutable-input controls. Four rejection controls cover metadata, extreme cell, invalid baseline and false seed declaration; additionally per-seed wrong-mask tests. No assertion of independent oracle. No source changes, dependency changes, production adoption, new target/workflow, physical claim or performance claim. Existing 0BSD grant, ALONZ WIDE64, 4GiB aggregate and 4096-byte pages, offline MSVC x86/AMD64 pins, accessibility and independent PENCE remain binding. Native NOT_TESTED; independent acceptance HOLD; release HOLD.

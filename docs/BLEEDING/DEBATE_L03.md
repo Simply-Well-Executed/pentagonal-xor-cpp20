@@ -1,0 +1,57 @@
+<!--
+Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+SPDX-License-Identifier: 0BSD
+-->
+
+# BLEEDING B01 / L03 P1-I: BIOFIZZ DEBATE A01 right-role witness
+
+Author packet, submitted for independent review; independent acceptance HOLD. Entry revision 0f18d6a1bd0bdd3482b01ba50fdd846541f10115. L03 is a root per [LOTS.tsv](LOTS.tsv), not dependent on L01 acceptance. Reuse the exact existing grammar as an authored reference, not as independently qualified code. [PE32+ station](PE32_PLUS.md), [contract](CONTRACT.md), [literal vectors](VECTORS.tsv), [L01](DEBATE_L01.md), [L02](DEBATE_L02.md), [crosswalk](DEBATE_INDEX_R01.md). Neither P0, PN nor TARGETTING changes.
+
+## X1 ASSERT: named example O01 / RIGHT-ONE
+
+A present, exact one-byte ASCII token `1` is ONE; it expresses numeric one, not generic truthiness, a host pointer size, a Boolean, a default option, or permission to launch. The only requested role is RIGHT, labeled PE32+ (retain the literal plus sign). LEFT must be absent; RIGHT must contain both decoded image fields and separately resolved source and scope evidence. The frozen [O01](VECTORS.tsv) has Machine 0x8664 (AMD64) and Magic 0x020B (PE32+), with synthetic OK binding. The contract predicts MATCH_1 / OK / 8664020B / RIGHT for this fixture; the authored L03 test does not implement or execute that selector. No automatic choice from NULL or missing. A request is not an observation, a successful comparison is not authority, and PE32+ is not synonymous with AMD64 across every image. [Microsoft PE format](https://learn.microsoft.com/en-us/windows/win32/debug/pe-format) is the external field reference; the original contract controls this limited project profile.
+
+The exact L01 decoder already recognizes ONE, ZERO, explicit NULL, missing and invalid without a Boolean conversion. Its input is a caller-owned bounded Token and its output is a typed Kind; numeric extraction writes only for ZERO and ONE. L03 reuses that definition without a second parser, duplicated production constants, added runtime dependency or new public selector. The standalone fixture checks the requested numeric kind; selecting a record still requires the later gates. A token cannot prove file kind, source identity, provenance, trust, or platform support.
+
+## X2 CHALLENGE: literal negative controls and precedence
+
+| Frozen examples | Expected disposition / reason |
+| --- | --- |
+| G01, G02-G06 | HOLD / NO_REQUEST; REJECT / BAD_REQUEST, respectively |
+| O02 | HOLD / NEED_MEMBER |
+| O03 | REJECT / EXTRA_SLOT |
+| O04-O09 | REJECT / PROFILE (wrong Magic, crossed P0, byte-swapped Machine, ARM64, difference word, zero field) |
+| O10-O11 | REJECT / BAD_FIELD |
+| O12-O14 | REJECT / RANGE before narrowing (high-bit contamination, excess Magic, negative Magic) |
+| O15-O18 | HOLD / NEED_PROOF; HOLD / STALE; REJECT / CONFLICT; REJECT / BAD_BINDING |
+| Z01, N01, N04, N20 | MATCH_0 / LEFT; PAIR_ONLY / NONE; HOLD / NEED_MEMBER; REJECT / BAD_BINDING |
+
+Reject invalid or conflicting request information before any role selection; then shape, field syntax, range, role and binding according to the canonical ordered procedure. A known conflict or unrecognized binding outranks missing required member. HOLD and REJECT must preserve a prior caller-owned record without returning its stale selection as a new result. The full record/sentinel exercise belongs to later implementation and independent L04 preparation; no such comparator exists in this packet. A positive synthetic binding is not a real independently resolved binding.
+
+The arithmetic counterexample is deliberately strong: 0xFFFF8664 has the same low sixteen bits as the correct Machine, but is outside the domain. Likewise 0xAA64 / 0x020B has the correct Magic but wrong role. A byte swap gives 0x6486. XOR alone cannot admit endpoints; the frozen N08 false pair retains its diagnostic purpose. Neither a 64-bit host nor a nonzero Machine is a substitute for exact identity. A bare COFF object cannot acquire image Magic from its Machine.
+
+## X3 RECONCILE: separately expressed mathematical witnesses
+
+For the named fixture, Machine M=34404 and Magic H=523. Their logical key, not a contiguous image read, is K=M*65536+H=2254701067=0x8664020B. Euclidean division yields quotient 34404 and remainder 523, with 0<=H<65536. The shift/OR form agrees with this independently expressed arithmetic identity on the named example. The key has bit 31 set, yet the calculation and inverse remain unsigned; do not interpret it as signed 32-bit. For bounded fields, K<=4294967295, so unsigned 64-bit multiplication/addition and shift by 16 are exact. All operands are widened before arithmetic. No rounding applies to the integer identity. This example does not advance the B02 representation or B03 matching lots.
+
+The existing A01 dimensionless orbit witness supplies a second distinct challenge: reflect the derivative coordinate V to -V at fixed U (time-reversal of the sample coordinate, not a new physical orbit inference). The frozen L01 grid has residual R=(U-2)^2+V^2-1 on U=1,2,3 and V=-1,0,1. Squaring V preserves R under reflection, including the negative residual at (2,0). Exact grid census: 4 zero, 4 positive one, 1 negative one; 9/9 reflection equalities. The independent literal grid in the L03 fixture is derived from the L01 mathematical expression, and both directions invoke the original author reference. Domain guards precede negation; these finite inputs are bounded by one in magnitude, and intermediate squares are at most one. Missing or invalid samples leave the residual sentinel unchanged. A reflected coordinate is not a reversed PE role, and the algebra must never synthesize a missing record. The census is not empirical probability, nor does zero residual prove a trajectory. No R12/R13 scoring redefinition, no tolerance adoption.
+
+Research scope is the A01 T1 L03/L04 mapping. [L01](DEBATE_L01.md) retains the two checked journal/abstract references and their full-text access limitation; no additional journal was qualified here. [Statista methodology](https://www.statista.com/outlook/methodology/) is an applied reference for sourced/processed data, modeled forecasts and quality checks. Preserve observed, missing, estimated and forecast records with source, population, units, geography, observation date and forecast vintage as separate fields. A one-bit request is not an observed count; 4/9 is only a constructed-grid census. No market data, original photographs or article text imported. No claim Statista uses these articles. Remaining 28 references still candidates.
+
+## Author-side evidence and observed gate state
+
+A separately written author-side ordered-contract transcription compared 28 original rows (G01-G06, O01-O18, Z01, N01, N04, N20) to expected disposition, reason, key and selected role: 28/28 matched; 5 HOLD, 20 REJECT, one each MATCH_0, MATCH_1 and PAIR_ONLY. The arithmetic decimal/hex division witness and nine A01 reflection equalities were also evaluated in author-side orchestration; zero discrepancies. These are not compiled C++20 or independent review. The standalone MSVC-only fixture source is authored, not executed; it contains 12 token fixtures, the named packing identity and negative arithmetic examples, 9 grid cells with their reflections and 3 missing/invalid sample controls. No new CMake target or production code. Independently freeze the L04 expected table before examining candidate behavior; these author suggestions are not independent evidence.
+
+At entry, PR 703 was open, draft, unmerged, with no submitted REST reviews, no discussion comments and no inline review threads. The dedicated review-list call failed; the REST review list returned empty. The exact-head workflow inventory showed successful DIAERY and QUADDI NI PR runs and NULL OPTIMIZER, BRITISHISH FAIR and COREAO STANDARDIZER push runs; EXCITE, HEXADI and LADDERDI failed; PR-PARITY and Checks were still in progress/pending at that read. A later check-run snapshot showed failures in TOOLONG/triforce, source_guard and license_custody; INCEPTION succeeded. HEXADI stopped at stable PowerShell archive verification, and an inspected LADDERDI HeptaDi job failed migration/custody/attestation despite a successful separate compile step. Retain all failures. See [entry checks](https://github.com/Simply-Well-Executed/pentagonal-xor-cpp20/commit/0f18d6a1bd0bdd3482b01ba50fdd846541f10115/checks), [EXCITE](https://github.com/Simply-Well-Executed/pentagonal-xor-cpp20/actions/runs/52188784677), [HEXADI](https://github.com/Simply-Well-Executed/pentagonal-xor-cpp20/actions/runs/52188778902), [LADDERDI](https://github.com/Simply-Well-Executed/pentagonal-xor-cpp20/actions/runs/52188778838), [Checks](https://github.com/Simply-Well-Executed/pentagonal-xor-cpp20/actions/runs/52188784695). Step-level evidence does not establish full root cause or L03 execution. The INTRIGUE label search returned exactly PR 702, zero issues; no label change. IP1/IP2 numbers remain historical snapshot, not refreshed inventory.
+
+At entry the complete Git tree and attribution ledger comparison (excluding the self-excluded ledger) found 3961 tracked blob paths, 1810 without a path row and 62 additional paths with no matching current blob identity. Retain this inherited HOLD; new first-party files carry the complete root grant and receive exact blob rows. Independent PENCE pending. No claim of repository-wide rights clearance.
+
+## Exit and withdrawal
+
+L03 author delivery IN_REVIEW proposed, not accepted. L04 formal evaluation requires accepted L03; L02 formal evaluation requires accepted L01; L05 requires both independent root acceptances; no further lot advanced. 0/36 independent acceptance. Original 3 projects, 6 stations, 6 batches, 36 lots, 57 edges, 64 BLEEDING vectors, 24 separate NOP-CX vectors and historical LADDERDI lanes/overlay remain untouched. NOP-CX is not authorized by ONE (Q05); no query, retry, forwarding, network or helper response is introduced.
+
+Native Windows MSVC C++20 x86 and AMD64 compile/link/CTest NOT_TESTED for L03. Preserve offline product execution, no outside libraries/STD/POSIX, CMake/CTest 3.30.0, PowerShell 7.7.0, exact arithmetic, signed residual, 4 GiB aggregate including restart overlap and 4096-byte page accounting. No native memory, hardware, instruction set, SIMD-free, i486/i586 support or performance measurement claimed. No change to prior experiment or build surfaces. No optimization proposed: CLEAN_FOLD/NEAT_FOLD not applicable as optimization acceptance; exact unchanged grammar source is retained. Accessibility: text, explicit reason names, readable tables and PE32+ literal; actual assistive review pending. Required independent rights, source, numerical, native and approval evidence remains HOLD. Preserve this revision if a new review requires corrections; new protocol or run gets its own identity. Release HOLD.

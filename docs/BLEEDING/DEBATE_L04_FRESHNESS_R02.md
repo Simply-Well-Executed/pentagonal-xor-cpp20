@@ -1,0 +1,43 @@
+<!--
+Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+SPDX-License-Identifier: 0BSD
+-->
+
+# B01 / L04 P1-V freshness correction R02 (PREPARATION)
+
+Same-author supplemental fixture and correction proposal, not independent oracle freeze, acceptance or production selector. Entry HEAD a2fc0bd028cbc6d3be105a54c6988bd31a8231ea, tree 28860960283573d175181f19fb286e0459d0a4e1. Preserve [R01 fixture](../../tests/BIOFIZZ_DEBATE_L04_test.cpp) blob 4c8f779d24df7ba1dbd19af6ecd4e284bdf2eb81, [R01 packet](DEBATE_L04.md), [preflight](DEBATE_B01_REVIEW_PREFLIGHT_R01.md) and the original 171 authored challenges. New [standalone R02 fixture](../../tests/BIOFIZZ_DEBATE_L04_FRESHNESS_R02_test.cpp) is a separate prospective supplement; it does not replace the R01 grammar or expected table, nor amend [CONTRACT](CONTRACT.md), [LOTS](LOTS.tsv) or [VECTORS](VECTORS.tsv). L03 is not accepted; formal L04 evaluation remains HOLD. No new lot, gate, workflow or production API.
+
+## X1 ASSERT: distinguish value, identity and proof
+
+Prior synthetic record: RIGHT key 0x8664020B; run 71, sequence 8, generation 17, cohort 41, absent left reference, right reference 201. The proposed expected witness is supplied separately from the observation in a test fixture. Compare disposition, reason, unchanged full prior, expected and actual fresh presence, key, role, and the full synthetic witness: run, sequence, generation, cohort, left and right source reference. Within this one fixture's namespace, (run,sequence) identifies a result occurrence; zero run, sequence or cohort is malformed, and zero source reference denotes absence. Required reference shape is left only for MATCH_0, right only for MATCH_1, both for PAIR_ONLY. For positive results require an explicit expected witness, a distinct identity from the prior, and exact agreement. For HOLD/REJECT require neither expected nor observed fresh record; inactive storage does not count as a result. The observed prior must remain identical in every case. No arithmetic on generation or identity, no wrap, no monotonic counter assumption, no narrowing, allocation or I/O.
+
+A synthetic label is not a verified external identity. The proposed checker cannot determine whether expected input is true, whether source bytes were actually preserved, whether any alias/replay occurred outside the prior sentinel, or whether two records are independently sourced. A production adapter must bind the expected occurrence independently to the authorized invocation, frozen tree/protocol, source hashes, scope, observation interval, cohort and original input; verify freshness, replay history and reference resolution separately. No caller Boolean or merely matching labels grants authority. Same-key re-observation with a distinct occurrence is legitimate; a different generation alone proves nothing. Same-generation re-observation is deliberately allowed when occurrence identity differs. No real issuance, resolver, persistence, clock, authorization, network or NOP-CX helper implemented. These fields are test-local identifiers, not a wire format or new generation policy.
+
+## X2 CHALLENGE: six good observations and 100 deliberate corruptions
+
+Five existing case IDs selected from the 28-row R01 subset: Z01, O01, N01, O02, O17. Six scenarios repeat O01 with the same run/generation/key/role/cohort/reference as the prior but a distinct sequence. Literal decisions/reasons/keys/roles derive from the original TSV blob 1129bfa4adcf73ff2b506472280fbd6ce37da49f. No new formal vectors. Good observations: four positive (including the repeated O01) and two nonpositive. All good observations are constructed, not actual selector results.
+
+| Scenario | Fresh run/sequence/generation | Expected | Corruption attempts |
+| --- | --- | --- | ---: |
+| Z01 | 72/1/18 | MATCH_0 / OK | 21 |
+| O01 | 72/2/18 | MATCH_1 / OK | 21 |
+| N01 | 72/3/18 | PAIR_ONLY / OK | 21 |
+| O02 | absent | HOLD / NEED_MEMBER | 8 |
+| O17 | absent | REJECT / CONFLICT | 8 |
+| O01 repeated | 71/9/17 | MATCH_1 / OK | 21 |
+
+Seven common mutations per scenario: changed disposition, reason, presence, prior key, prior role, prior generation and prior sequence. Fourteen additional per positive: fresh key, role, two wrong generations (17/19 for original positives, 18/19 for repeated O01), run, sequence, cohort, left ref, right ref, full prior replay, absent expected witness, matching but reused prior identity, matching but missing cohort, matching but missing required source ref. One additional per nonpositive: full prior supplied as fresh. Counts are challenge attempts, not necessarily distinct corrupt states, and overlap the earlier preflight and R01 fixture populations. A malformed expected source shape or cohort cannot be rescued by matching observed values. No claim of exhaustive mutation space or verified independent resolution.
+
+## X3 RECONCILE: evidence status
+
+A separately expressed same-author orchestration model read the original literal rows and exercised this proposed check over all six constructed good observations and 100 corrupted observations: 6/6 accepted and 100/100 rejected as expected, zero model discrepancies. Per-case counts are 21,21,21,8,8,21. This includes the six previously missed generation-only mutations in the original three positive cases and the O01 prior replay; the repeated O01 proves the model is not simply comparing generation or key inequality. No C++ compiler, linker, CTest, native runtime or independent review used. The source contains compile-time and main entry checks, both NOT_TESTED. The new standalone fixture does not reproduce all 28 R01 rows or 171 R01 challenges: it supplements the narrower freshness weakness. An independent reviewer must verify the source, design, expectations, fault model and revision-bound run separately before deciding whether to freeze it. Preserve any discrepancy; new protocol means new run identity. No optimization proposed; CLEAN_FOLD/NEAT_FOLD is not an optimization claim.
+
+Entry exact-head workflow inventory: five successes (DIAERY, QUADDI NI, BRITISHISH FAIR, NULL OPTIMIZER, COREAO STANDARDIZER), three failures ([EXCITE](https://github.com/Simply-Well-Executed/pentagonal-xor-cpp20/actions/runs/52192802881), [HEXADI](https://github.com/Simply-Well-Executed/pentagonal-xor-cpp20/actions/runs/52192797977), [LADDERDI](https://github.com/Simply-Well-Executed/pentagonal-xor-cpp20/actions/runs/52192798057)), three pending (two PR-PARITY runs and Checks). Run summaries, not fresh job-level diagnoses. Reviews, inline threads and discussion empty; no independent reviewer approval. Prior failures remain historical evidence. INTRIGUE exclusive donor at prior search snapshot, no label modification or fresh search in this increment. Inherited 1810 missing attribution paths and 62 unmatched current identities not refreshed. First-party root grant only; independent PENCE HOLD.
+
+Preserve 3 projects, 6 stations, 6 batches, 36 lots, 57 edges, 64 BLEEDING vectors, 24 separate NOP-CX vectors, 15 attachments, 30 research candidates/references and 45 CROWN obligations. No additional literature verified; 28 candidates remain. IP1/IP2 historical 333/366 unchanged as historical facts. Statista methodology only; observed/missing/estimated/forecast, source, population, units and vintage remain separate. No proprietary data imported. Native Windows MSVC C++20 x86/AMD64 separate receipts, offline, no outside library or STD/POSIX core, ALONZ/WIDE64, exact arithmetic and ties-to-odd where applicable, CMake/CTest 3.30.0, PowerShell 7.7.0, aggregate 4 GiB including restart overlap and 4096-byte pages. No CPU baseline, performance, SIMD, memory or hardware claims. TARGETTING R12 and PRECISE R13 untouched. Plain text and named statuses; assistive review pending. Required evidence HOLD under STANDARD/1.
+
+Exit: L04 same-author R02 preparation delivered for review, not independently frozen or qualified. L01 and L03 independent root decisions outstanding; L02 and L04 formal evaluation HOLD; L05 blocked by both roots. No independent acceptance, 0/36. Release HOLD.

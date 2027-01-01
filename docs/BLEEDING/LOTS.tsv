@@ -1,0 +1,37 @@
+lot	batch	project	station	requires	work	state	evidence_required
+L01	B01	P0	P0-I	-	Define the zero request	PLANNED	P0 operand specification and annotated example
+L02	B01	P0	P0-V	L01	Challenge zero and absence	PLANNED	Independent request truth table and review notes
+L03	B01	P1	P1-I	-	Define the one request	PLANNED	P1 request specification and named example
+L04	B01	P1	P1-V	L03	Challenge the right-hand role	PLANNED	Independent one-case decision table and preserved sentinels
+L05	B01	PN	PN-I	L01,L03	Specify the null operand	PLANNED	PN proposal, alternatives and explicit decision request
+L06	B01	PN	PN-V	L02,L04,L05	Review null semantics independently	PLANNED	Null-state truth table, decision and dissent record
+L07	B02	P0	P0-I	L02	Represent the Win32 source	PLANNED	P0 record definition and checked conversion specification
+L08	B02	P0	P0-V	L07	Reconstruct Win32 independently	PLANNED	Field trace, inverse results and negative controls
+L09	B02	P1	P1-I	L04	Represent AMD64 without implicit widening	PLANNED	P1 layout rationale and inverse examples
+L10	B02	P1	P1-V	L09	Audit high-bit handling	PLANNED	High-bit challenge trace and output deltas
+L11	B02	PN	PN-I	L06,L07,L09	Encode the ordered observation	PLANNED	PN projection definition, inverse and sidecar schema
+L12	B02	PN	PN-V	L08,L10,L11	Recover and challenge both roles	PLANNED	Round-trip trace, order mutations and provenance controls
+L13	B03	P0	P0-I	L08	Implement exact P0 matching	PLANNED	P0 candidate diff and reviewable branch table
+L14	B03	P0	P0-V	L13	Enumerate the P0 boundary	PLANNED	P0 enumeration receipts and first differing input
+L15	B03	P1	P1-I	L10	Implement exact P1 matching	PLANNED	P1 comparator and named exclusion list
+L16	B03	P1	P1-V	L15	Enumerate the P1 boundary	PLANNED	AMD64 enumerations and exclusion receipts
+L17	B03	PN	PN-I	L12,L13,L15	Compose the reversible witness	PLANNED	Pair comparator design and rollback witness
+L18	B03	PN	PN-V	L14,L16,L17	Measure wildcard overreach	PLANNED	Wildcard census, false-pair example and corruption trace
+L19	B04	P0	P0-I	L14	Bind the x86 build to TARGETTING	PLANNED	Win32 manifest, field mapping and rollback procedure
+L20	B04	P0	P0-V	L19	Check x86 numerical invariants	PLANNED	Per-case Win32 comparison and ledger snapshots
+L21	B04	P1	P1-I	L16	Bind AMD64 to its controls	PLANNED	AMD64 source map and control-to-candidate comparison
+L22	B04	P1	P1-V	L21	Check AMD64 numerical invariants	PLANNED	AMD64 field trace and reconciliation report
+L23	B04	PN	PN-I	L18,L19,L21	Reconcile the two TARGETTING traces	PLANNED	PN comparison report specification and discrepancy example
+L24	B04	PN	PN-V	L20,L22,L23	Validate cohort isolation	PLANNED	Negative cohort fixture report and ordered difference list
+L25	B05	P0	P0-I	L20	Stage the 32-bit build	PLANNED	Win32 build recipe and revision-bound output inventory
+L26	B05	P0	P0-V	L25	Qualify Win32 execution	PLANNED	Raw x86 configure, link, CTest and process evidence
+L27	B05	P1	P1-I	L22	Stage the 64-bit build	PLANNED	AMD64 build recipe, artifact inventory and instruction log
+L28	B05	P1	P1-V	L27	Qualify AMD64 execution	PLANNED	Native AMD64 logs, control receipts and memory evidence
+L29	B05	PN	PN-I	L24,L25,L27	Prepare the paired evidence set	PLANNED	Evidence manifest, bounded staging plan and interruption schedule
+L30	B05	PN	PN-V	L26,L28,L29	Exercise recovery and limits	PLANNED	PN failure-injection, accounting and recovery receipts
+L31	B06	P0	P0-I	L26	Assemble the P0 handoff	PLANNED	P0 handoff manifest and withdrawal record
+L32	B06	P0	P0-V	L31	Decide P0 readiness	PLANNED	P0 disposition, reviewer identity, dissent and residual risks
+L33	B06	P1	P1-I	L28	Assemble the P1 handoff	PLANNED	P1 handoff manifest and invalidation exercise
+L34	B06	P1	P1-V	L33	Decide P1 readiness	PLANNED	P1 decision with reviewer scope, evidence and exceptions
+L35	B06	PN	PN-I	L30,L32,L34	Assemble the program review	PLANNED	Program dossier, dependency closure and proposed disposition
+L36	B06	PN	PN-V	L32,L34,L35	Decide the three-project scope	PLANNED	Signed or otherwise attributable decision and retained exceptions

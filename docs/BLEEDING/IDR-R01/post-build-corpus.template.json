@@ -1,0 +1,457 @@
+{
+  "_template": {
+    "status": "DRAFT_NOT_AUTHORIZED",
+    "instruction": "BASE/NEG/RECOVERY cases are author-side expectations, not independent review. Complete POSTBUILD-A/B with two distinct new same-length raw inputs and independent expectations after build; expand as needed. Keep template immutable.",
+    "license_notice": "Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824\n\nPermission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.\nSPDX-License-Identifier: 0BSD"
+  },
+  "schema": "IDR-CASES-R01",
+  "cohort": null,
+  "cases": [
+    {
+      "id": "BASE-EMPTY",
+      "argv": [
+        "raw",
+        "0",
+        "-",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "expected_exit": "0"
+    },
+    {
+      "id": "BASE-ABC",
+      "argv": [
+        "raw",
+        "3",
+        "616263",
+        "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+      ],
+      "expected_exit": "0"
+    },
+    {
+      "id": "BASE-MULTI56",
+      "argv": [
+        "raw",
+        "56",
+        "6162636462636465636465666465666765666768666768696768696a68696a6b696a6b6c6a6b6c6d6b6c6d6e6c6d6e6f6d6e6f706e6f7071",
+        "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1"
+      ],
+      "expected_exit": "0"
+    },
+    {
+      "id": "BASE-P1-S7",
+      "argv": [
+        "pattern",
+        "1",
+        "7",
+        "ca358758f6d27e6cf45272937977a748fd88391db679ceda7dc7bf1f005ee879"
+      ],
+      "expected_exit": "0"
+    },
+    {
+      "id": "BASE-P55-S7",
+      "argv": [
+        "pattern",
+        "55",
+        "7",
+        "90049a7259f123e69f1cea2403d496ffa7b647cd45ea9f4487dd778f9578b246"
+      ],
+      "expected_exit": "0"
+    },
+    {
+      "id": "BASE-P56-S7",
+      "argv": [
+        "pattern",
+        "56",
+        "7",
+        "40f60a3a579d89962bdffdbc476f9bd0d9a28231f4b65711c902127841d298e2"
+      ],
+      "expected_exit": "0"
+    },
+    {
+      "id": "BASE-P57-S7",
+      "argv": [
+        "pattern",
+        "57",
+        "7",
+        "5f41070dcb2cf3aab44bb0eeef1e9c183d05ab9c5e64d73a2f6dbf3e5181f4e8"
+      ],
+      "expected_exit": "0"
+    },
+    {
+      "id": "BASE-P63-S7",
+      "argv": [
+        "pattern",
+        "63",
+        "7",
+        "bfb702913b0eabf76eb88475599bd4932114c08fce4e205593d6b7a34eb85a2e"
+      ],
+      "expected_exit": "0"
+    },
+    {
+      "id": "BASE-P64-S7",
+      "argv": [
+        "pattern",
+        "64",
+        "7",
+        "e7a402f6bfefa6ff48bc1fe1bb5b77e5c9c24ca9185937a8cf07a8fdaf2424f0"
+      ],
+      "expected_exit": "0"
+    },
+    {
+      "id": "BASE-P65-S7",
+      "argv": [
+        "pattern",
+        "65",
+        "7",
+        "d1c3eeb9bcf3d1593eaddd2664f0adb6f4a9c0dc048012780e4b098d4c0aaca8"
+      ],
+      "expected_exit": "0"
+    },
+    {
+      "id": "BASE-P119-S7",
+      "argv": [
+        "pattern",
+        "119",
+        "7",
+        "9dda2ff19b1a365f5a1aea438180f213ebd3b9471e96cb6eea744c0155a59a7e"
+      ],
+      "expected_exit": "0"
+    },
+    {
+      "id": "BASE-P120-S7",
+      "argv": [
+        "pattern",
+        "120",
+        "7",
+        "0efebb7ad03dacd34c32e6fe6590e1536696faaad47d0bbe68c4c5898716d8dd"
+      ],
+      "expected_exit": "0"
+    },
+    {
+      "id": "BASE-P127-S7",
+      "argv": [
+        "pattern",
+        "127",
+        "7",
+        "4c3c60813a50827cc68057ec8ae17d9806f6620a6c98d9be77d26b95b6972ffa"
+      ],
+      "expected_exit": "0"
+    },
+    {
+      "id": "BASE-P128-S7",
+      "argv": [
+        "pattern",
+        "128",
+        "7",
+        "a1e19a9775b673aaeb645655cad464ac5cfed26e721f9eb068194c70af4119e9"
+      ],
+      "expected_exit": "0"
+    },
+    {
+      "id": "BASE-P129-S7",
+      "argv": [
+        "pattern",
+        "129",
+        "7",
+        "5068a447ab2b324e59491e55149a9f597ca71fb2ead28bbb533d9549d388e35d"
+      ],
+      "expected_exit": "0"
+    },
+    {
+      "id": "BASE-P4095-S7",
+      "argv": [
+        "pattern",
+        "4095",
+        "7",
+        "8f18aa83f8a9b09a658ffdfc205282098397e1ee8f82d64685a70692dd7645e8"
+      ],
+      "expected_exit": "0"
+    },
+    {
+      "id": "BASE-P4096-S7",
+      "argv": [
+        "pattern",
+        "4096",
+        "7",
+        "4bdb590eaadb6efc9fc001b29f09b2af9edf289898cd204289fcf5557d97cb87"
+      ],
+      "expected_exit": "0"
+    },
+    {
+      "id": "BASE-P4097-S7",
+      "argv": [
+        "pattern",
+        "4097",
+        "7",
+        "1c33f7415ff963382f8b53da1b7c03352ab29641f939b0e47acdc99c1274e1f3"
+      ],
+      "expected_exit": "0"
+    },
+    {
+      "id": "BASE-P55-S128",
+      "argv": [
+        "pattern",
+        "55",
+        "128",
+        "fca982680eb5bed9cd4f9e77e47e7bc9796c4b745af8749c1878d52d2de16c44"
+      ],
+      "expected_exit": "0"
+    },
+    {
+      "id": "BASE-P56-S128",
+      "argv": [
+        "pattern",
+        "56",
+        "128",
+        "a0c2827444857aa38f73b4a5184380bdae2345d723dad5a05001da082d6d44b8"
+      ],
+      "expected_exit": "0"
+    },
+    {
+      "id": "BASE-P64-S128",
+      "argv": [
+        "pattern",
+        "64",
+        "128",
+        "4bf02f8dbc6e7af110901bb6bd2902637fa83477c596b029ff589f11d9adeaee"
+      ],
+      "expected_exit": "0"
+    },
+    {
+      "id": "BASE-P4097-S128",
+      "argv": [
+        "pattern",
+        "4097",
+        "128",
+        "1a24da701989d88c39cef0f2f2e954d72d0cf8ac414e379f753f6fcbc7f6cb1c"
+      ],
+      "expected_exit": "0"
+    },
+    {
+      "id": "BASE-P55-S255",
+      "argv": [
+        "pattern",
+        "55",
+        "255",
+        "db7203af303501f6c0b192028eedf76e51716f2753a63ff5bb76eb5c763cabde"
+      ],
+      "expected_exit": "0"
+    },
+    {
+      "id": "BASE-P56-S255",
+      "argv": [
+        "pattern",
+        "56",
+        "255",
+        "d34abd11ecb556679bafb88fdecf8ca53a2bcaf8dd0f4007c4ebd9d92e1d2321"
+      ],
+      "expected_exit": "0"
+    },
+    {
+      "id": "BASE-P64-S255",
+      "argv": [
+        "pattern",
+        "64",
+        "255",
+        "e09d2ef5c3b21b32bf13ab84f0dee6c4db62b11b5e0d6df42bced7e75d5de0b9"
+      ],
+      "expected_exit": "0"
+    },
+    {
+      "id": "BASE-P4097-S255",
+      "argv": [
+        "pattern",
+        "4097",
+        "255",
+        "70a16a6816b3b0cd2f622b4ee157650d184e9b7431710d62b495a0c723f9f1c9"
+      ],
+      "expected_exit": "0"
+    },
+    {
+      "id": "BASE-TREE-S7",
+      "argv": [
+        "tree",
+        "7",
+        "6c46e05e85e8aa480ae511af3636f6436bb86063c5ceafab029e35e8cac709d4",
+        "8b5076cf062d6d80f411a9c2a70a3e72231b67bc4193d3410f8545ac8b8226b9",
+        "3efe50f0207e6e798278eef3aec02e7613ece0a592cf0f0c0ff4cb0c73282670"
+      ],
+      "expected_exit": "0"
+    },
+    {
+      "id": "BASE-TREE-S128",
+      "argv": [
+        "tree",
+        "128",
+        "7000e0cf39a22784b5a8995ad669fa239714dd178091167d7dceb74c8f752729",
+        "a9ae59532fcc65cb7cea5c652780041ba10d815ec5383e8c065f36e7ad530dc9",
+        "bfead063fc774961a218aade545d86cd2e0b5d8fa52ddda6ba21dbd3d02e33fc"
+      ],
+      "expected_exit": "0"
+    },
+    {
+      "id": "BASE-TREE-S255",
+      "argv": [
+        "tree",
+        "255",
+        "05b008d0959e51095f93ed0a46c5e2987b2eb863b51c0e22d84202a1172fbd5c",
+        "ab6114efda519fc0f631bfaecc9d307a8510151778d4ea45bcd024a806d395b7",
+        "ba4a3ea15093df6e9a145197e9cf1a783886e411eaa268fef1cea8ba1c2f0279"
+      ],
+      "expected_exit": "0"
+    },
+    {
+      "id": "BASE-DEEP-S7",
+      "argv": [
+        "deep",
+        "7",
+        "f1a5e14478579f24999a7e475668531331035d9ba57448a1563e4ddd79334fd7",
+        "80cccb208fa40566c4b17d4b89cf8e1c6002143037984ecbf3b0a19e54f3e41a",
+        "0c2bac1c2726f3c65d38f30067ef29e280bdbc3f6f9845ba471977f1fc58dc46"
+      ],
+      "expected_exit": "0"
+    },
+    {
+      "id": "BASE-DEEP-S255",
+      "argv": [
+        "deep",
+        "255",
+        "bf4de72ee0daaf988d9d3c964e6e3fab6d9ba9f7f3391f02568f2b47e1ab8d19",
+        "c23b6b82bea3d9b0b6fbdcb5ea4481efdd69cf577020830f5a5f3bf81abc3941",
+        "4eb45cf7d319cc976aaa00b6508ac8459b3c5ced0b9b592eb839f3181c4ea691"
+      ],
+      "expected_exit": "0"
+    },
+    {
+      "id": "BASE-RAW4097",
+      "argv": [
+        "raw",
+        "4097",
+        "0724415e7b98b5d2ef0c294663809dbad7f4112e4b6885a2bfdcf91633506d8aa7c4e1fe1b3855728facc9e603203d5a7794b1ceeb0825425f7c99b6d3f00d2a4764819ebbd8f5122f4c6986a3c0ddfa1734516e8ba8c5e2ff1c39567390adcae704213e5b7895b2cfec092643607d9ab7d4f10e2b4865829fbcd9f613304d6a87a4c1defb1835526f8ca9c6e3001d3a577491aecbe805223f5c7996b3d0ed0a2744617e9bb8d5f20f2c496683a0bddaf714314e6b88a5c2dffc193653708daac7e4011e3b587592afcce90623405d7a97b4d1ee0b2845627f9cb9d6f3102d4a6784a1bedbf815324f6c89a6c3e0fd1a3754718eabc8e5021f3c597693b0cdea0724415e7b98b5d2ef0c294663809dbad7f4112e4b6885a2bfdcf91633506d8aa7c4e1fe1b3855728facc9e603203d5a7794b1ceeb0825425f7c99b6d3f00d2a4764819ebbd8f5122f4c6986a3c0ddfa1734516e8ba8c5e2ff1c39567390adcae704213e5b7895b2cfec092643607d9ab7d4f10e2b4865829fbcd9f613304d6a87a4c1defb1835526f8ca9c6e3001d3a577491aecbe805223f5c7996b3d0ed0a2744617e9bb8d5f20f2c496683a0bddaf714314e6b88a5c2dffc193653708daac7e4011e3b587592afcce90623405d7a97b4d1ee0b2845627f9cb9d6f3102d4a6784a1bedbf815324f6c89a6c3e0fd1a3754718eabc8e5021f3c597693b0cdea0724415e7b98b5d2ef0c294663809dbad7f4112e4b6885a2bfdcf91633506d8aa7c4e1fe1b3855728facc9e603203d5a7794b1ceeb0825425f7c99b6d3f00d2a4764819ebbd8f5122f4c6986a3c0ddfa1734516e8ba8c5e2ff1c39567390adcae704213e5b7895b2cfec092643607d9ab7d4f10e2b4865829fbcd9f613304d6a87a4c1defb1835526f8ca9c6e3001d3a577491aecbe805223f5c7996b3d0ed0a2744617e9bb8d5f20f2c496683a0bddaf714314e6b88a5c2dffc193653708daac7e4011e3b587592afcce90623405d7a97b4d1ee0b2845627f9cb9d6f3102d4a6784a1bedbf815324f6c89a6c3e0fd1a3754718eabc8e5021f3c597693b0cdea0724415e7b98b5d2ef0c294663809dbad7f4112e4b6885a2bfdcf91633506d8aa7c4e1fe1b3855728facc9e603203d5a7794b1ceeb0825425f7c99b6d3f00d2a4764819ebbd8f5122f4c6986a3c0ddfa1734516e8ba8c5e2ff1c39567390adcae704213e5b7895b2cfec092643607d9ab7d4f10e2b4865829fbcd9f613304d6a87a4c1defb1835526f8ca9c6e3001d3a577491aecbe805223f5c7996b3d0ed0a2744617e9bb8d5f20f2c496683a0bddaf714314e6b88a5c2dffc193653708daac7e4011e3b587592afcce90623405d7a97b4d1ee0b2845627f9cb9d6f3102d4a6784a1bedbf815324f6c89a6c3e0fd1a3754718eabc8e5021f3c597693b0cdea0724415e7b98b5d2ef0c294663809dbad7f4112e4b6885a2bfdcf91633506d8aa7c4e1fe1b3855728facc9e603203d5a7794b1ceeb0825425f7c99b6d3f00d2a4764819ebbd8f5122f4c6986a3c0ddfa1734516e8ba8c5e2ff1c39567390adcae704213e5b7895b2cfec092643607d9ab7d4f10e2b4865829fbcd9f613304d6a87a4c1defb1835526f8ca9c6e3001d3a577491aecbe805223f5c7996b3d0ed0a2744617e9bb8d5f20f2c496683a0bddaf714314e6b88a5c2dffc193653708daac7e4011e3b587592afcce90623405d7a97b4d1ee0b2845627f9cb9d6f3102d4a6784a1bedbf815324f6c89a6c3e0fd1a3754718eabc8e5021f3c597693b0cdea0724415e7b98b5d2ef0c294663809dbad7f4112e4b6885a2bfdcf91633506d8aa7c4e1fe1b3855728facc9e603203d5a7794b1ceeb0825425f7c99b6d3f00d2a4764819ebbd8f5122f4c6986a3c0ddfa1734516e8ba8c5e2ff1c39567390adcae704213e5b7895b2cfec092643607d9ab7d4f10e2b4865829fbcd9f613304d6a87a4c1defb1835526f8ca9c6e3001d3a577491aecbe805223f5c7996b3d0ed0a2744617e9bb8d5f20f2c496683a0bddaf714314e6b88a5c2dffc193653708daac7e4011e3b587592afcce90623405d7a97b4d1ee0b2845627f9cb9d6f3102d4a6784a1bedbf815324f6c89a6c3e0fd1a3754718eabc8e5021f3c597693b0cdea0724415e7b98b5d2ef0c294663809dbad7f4112e4b6885a2bfdcf91633506d8aa7c4e1fe1b3855728facc9e603203d5a7794b1ceeb0825425f7c99b6d3f00d2a4764819ebbd8f5122f4c6986a3c0ddfa1734516e8ba8c5e2ff1c39567390adcae704213e5b7895b2cfec092643607d9ab7d4f10e2b4865829fbcd9f613304d6a87a4c1defb1835526f8ca9c6e3001d3a577491aecbe805223f5c7996b3d0ed0a2744617e9bb8d5f20f2c496683a0bddaf714314e6b88a5c2dffc193653708daac7e4011e3b587592afcce90623405d7a97b4d1ee0b2845627f9cb9d6f3102d4a6784a1bedbf815324f6c89a6c3e0fd1a3754718eabc8e5021f3c597693b0cdea0724415e7b98b5d2ef0c294663809dbad7f4112e4b6885a2bfdcf91633506d8aa7c4e1fe1b3855728facc9e603203d5a7794b1ceeb0825425f7c99b6d3f00d2a4764819ebbd8f5122f4c6986a3c0ddfa1734516e8ba8c5e2ff1c39567390adcae704213e5b7895b2cfec092643607d9ab7d4f10e2b4865829fbcd9f613304d6a87a4c1defb1835526f8ca9c6e3001d3a577491aecbe805223f5c7996b3d0ed0a2744617e9bb8d5f20f2c496683a0bddaf714314e6b88a5c2dffc193653708daac7e4011e3b587592afcce90623405d7a97b4d1ee0b2845627f9cb9d6f3102d4a6784a1bedbf815324f6c89a6c3e0fd1a3754718eabc8e5021f3c597693b0cdea0724415e7b98b5d2ef0c294663809dbad7f4112e4b6885a2bfdcf91633506d8aa7c4e1fe1b3855728facc9e603203d5a7794b1ceeb0825425f7c99b6d3f00d2a4764819ebbd8f5122f4c6986a3c0ddfa1734516e8ba8c5e2ff1c39567390adcae704213e5b7895b2cfec092643607d9ab7d4f10e2b4865829fbcd9f613304d6a87a4c1defb1835526f8ca9c6e3001d3a577491aecbe805223f5c7996b3d0ed0a2744617e9bb8d5f20f2c496683a0bddaf714314e6b88a5c2dffc193653708daac7e4011e3b587592afcce90623405d7a97b4d1ee0b2845627f9cb9d6f3102d4a6784a1bedbf815324f6c89a6c3e0fd1a3754718eabc8e5021f3c597693b0cdea0724415e7b98b5d2ef0c294663809dbad7f4112e4b6885a2bfdcf91633506d8aa7c4e1fe1b3855728facc9e603203d5a7794b1ceeb0825425f7c99b6d3f00d2a4764819ebbd8f5122f4c6986a3c0ddfa1734516e8ba8c5e2ff1c39567390adcae704213e5b7895b2cfec092643607d9ab7d4f10e2b4865829fbcd9f613304d6a87a4c1defb1835526f8ca9c6e3001d3a577491aecbe805223f5c7996b3d0ed0a2744617e9bb8d5f20f2c496683a0bddaf714314e6b88a5c2dffc193653708daac7e4011e3b587592afcce90623405d7a97b4d1ee0b2845627f9cb9d6f3102d4a6784a1bedbf815324f6c89a6c3e0fd1a3754718eabc8e5021f3c597693b0cdea0724415e7b98b5d2ef0c294663809dbad7f4112e4b6885a2bfdcf91633506d8aa7c4e1fe1b3855728facc9e603203d5a7794b1ceeb0825425f7c99b6d3f00d2a4764819ebbd8f5122f4c6986a3c0ddfa1734516e8ba8c5e2ff1c39567390adcae704213e5b7895b2cfec092643607d9ab7d4f10e2b4865829fbcd9f613304d6a87a4c1defb1835526f8ca9c6e3001d3a577491aecbe805223f5c7996b3d0ed0a2744617e9bb8d5f20f2c496683a0bddaf714314e6b88a5c2dffc193653708daac7e4011e3b587592afcce90623405d7a97b4d1ee0b2845627f9cb9d6f3102d4a6784a1bedbf815324f6c89a6c3e0fd1a3754718eabc8e5021f3c597693b0cdea0724415e7b98b5d2ef0c294663809dbad7f4112e4b6885a2bfdcf91633506d8aa7c4e1fe1b3855728facc9e603203d5a7794b1ceeb0825425f7c99b6d3f00d2a4764819ebbd8f5122f4c6986a3c0ddfa1734516e8ba8c5e2ff1c39567390adcae704213e5b7895b2cfec092643607d9ab7d4f10e2b4865829fbcd9f613304d6a87a4c1defb1835526f8ca9c6e3001d3a577491aecbe805223f5c7996b3d0ed0a2744617e9bb8d5f20f2c496683a0bddaf714314e6b88a5c2dffc193653708daac7e4011e3b587592afcce90623405d7a97b4d1ee0b2845627f9cb9d6f3102d4a6784a1bedbf815324f6c89a6c3e0fd1a3754718eabc8e5021f3c597693b0cdea0724415e7b98b5d2ef0c294663809dbad7f4112e4b6885a2bfdcf91633506d8aa7c4e1fe1b3855728facc9e603203d5a7794b1ceeb0825425f7c99b6d3f00d2a4764819ebbd8f5122f4c6986a3c0ddfa1734516e8ba8c5e2ff1c39567390adcae704213e5b7895b2cfec092643607d9ab7d4f10e2b4865829fbcd9f613304d6a87a4c1defb1835526f8ca9c6e3001d3a577491aecbe805223f5c7996b3d0ed0a2744617e9bb8d5f20f2c496683a0bddaf714314e6b88a5c2dffc193653708daac7e4011e3b587592afcce90623405d7a97b4d1ee0b2845627f9cb9d6f3102d4a6784a1bedbf815324f6c89a6c3e0fd1a3754718eabc8e5021f3c597693b0cdea0724415e7b98b5d2ef0c294663809dbad7f4112e4b6885a2bfdcf91633506d8aa7c4e1fe1b3855728facc9e603203d5a7794b1ceeb0825425f7c99b6d3f00d2a4764819ebbd8f5122f4c6986a3c0ddfa1734516e8ba8c5e2ff1c39567390adcae704213e5b7895b2cfec092643607d9ab7d4f10e2b4865829fbcd9f613304d6a87a4c1defb1835526f8ca9c6e3001d3a577491aecbe805223f5c7996b3d0ed0a2744617e9bb8d5f20f2c496683a0bddaf714314e6b88a5c2dffc193653708daac7e4011e3b587592afcce90623405d7a97b4d1ee0b2845627f9cb9d6f3102d4a6784a1bedbf815324f6c89a6c3e0fd1a3754718eabc8e5021f3c597693b0cdea0724415e7b98b5d2ef0c294663809dbad7f4112e4b6885a2bfdcf91633506d8aa7c4e1fe1b3855728facc9e603203d5a7794b1ceeb0825425f7c99b6d3f00d2a4764819ebbd8f5122f4c6986a3c0ddfa1734516e8ba8c5e2ff1c39567390adcae704213e5b7895b2cfec092643607d9ab7d4f10e2b4865829fbcd9f613304d6a87a4c1defb1835526f8ca9c6e3001d3a577491aecbe805223f5c7996b3d0ed0a2744617e9bb8d5f20f2c496683a0bddaf714314e6b88a5c2dffc193653708daac7e4011e3b587592afcce90623405d7a97b4d1ee0b2845627f9cb9d6f3102d4a6784a1bedbf815324f6c89a6c3e0fd1a3754718eabc8e5021f3c597693b0cdea0724415e7b98b5d2ef0c294663809dbad7f4112e4b6885a2bfdcf91633506d8aa7c4e1fe1b3855728facc9e603203d5a7794b1ceeb0825425f7c99b6d3f00d2a4764819ebbd8f5122f4c6986a3c0ddfa1734516e8ba8c5e2ff1c39567390adcae704213e5b7895b2cfec092643607d9ab7d4f10e2b4865829fbcd9f613304d6a87a4c1defb1835526f8ca9c6e3001d3a577491aecbe805223f5c7996b3d0ed0a2744617e9bb8d5f20f2c496683a0bddaf714314e6b88a5c2dffc193653708daac7e4011e3b587592afcce90623405d7a97b4d1ee0b2845627f9cb9d6f3102d4a6784a1bedbf815324f6c89a6c3e0fd1a3754718eabc8e5021f3c597693b0cdea07",
+        "1c33f7415ff963382f8b53da1b7c03352ab29641f939b0e47acdc99c1274e1f3"
+      ],
+      "expected_exit": "0"
+    },
+    {
+      "id": "NEG-WRONG-DIGEST",
+      "argv": [
+        "raw",
+        "3",
+        "616263",
+        "bb7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+      ],
+      "expected_exit": "64"
+    },
+    {
+      "id": "NEG-UPPER-DIGEST",
+      "argv": [
+        "raw",
+        "3",
+        "616263",
+        "BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD"
+      ],
+      "expected_exit": "2"
+    },
+    {
+      "id": "NEG-TRUNCATED",
+      "argv": [
+        "raw",
+        "3",
+        "6162",
+        "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+      ],
+      "expected_exit": "2"
+    },
+    {
+      "id": "NEG-EXTRA-HEX",
+      "argv": [
+        "raw",
+        "3",
+        "61626300",
+        "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+      ],
+      "expected_exit": "2"
+    },
+    {
+      "id": "NEG-EMPTY-ARG",
+      "argv": [
+        "raw",
+        "3",
+        "",
+        "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+      ],
+      "expected_exit": "2"
+    },
+    {
+      "id": "NEG-SEED256",
+      "argv": [
+        "pattern",
+        "55",
+        "256",
+        "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+      ],
+      "expected_exit": "2"
+    },
+    {
+      "id": "NEG-LENGTH4098",
+      "argv": [
+        "pattern",
+        "4098",
+        "7",
+        "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+      ],
+      "expected_exit": "2"
+    },
+    {
+      "id": "NEG-EXTRA-ARGV",
+      "argv": [
+        "raw",
+        "3",
+        "616263",
+        "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+        "extra"
+      ],
+      "expected_exit": "2"
+    },
+    {
+      "id": "NEG-NONHEX",
+      "argv": [
+        "raw",
+        "3",
+        "6162GG",
+        "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+      ],
+      "expected_exit": "2"
+    },
+    {
+      "id": "POSTBUILD-A",
+      "argv": [
+        "raw",
+        null,
+        null,
+        null
+      ],
+      "expected_exit": null
+    },
+    {
+      "id": "POSTBUILD-B",
+      "argv": [
+        "raw",
+        null,
+        null,
+        null
+      ],
+      "expected_exit": null
+    },
+    {
+      "id": "RECOVERY-ABC",
+      "argv": [
+        "raw",
+        "3",
+        "616263",
+        "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+      ],
+      "expected_exit": "0"
+    }
+  ]
+}

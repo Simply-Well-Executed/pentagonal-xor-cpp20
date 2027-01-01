@@ -1,0 +1,37 @@
+gate	lot	batch	project	station	requires_gate	retired_r01_id	work	evidence_required	work_state	native	acceptance
+BR02-01/I	BR02-01	R02-A-ADMISSION	P0	P0-I	-	L01	Define the zero request	P0 operand specification and annotated example	IN_REVIEW_PROPOSED	NOT_TESTED	HOLD
+BR02-01/V	BR02-01	R02-A-ADMISSION	P0	P0-V	BR02-01/I	L02	Challenge zero and absence	Independent request truth table and review notes	PREPARATION_DELIVERED_BLOCKED	NOT_TESTED	HOLD
+BR02-02/I	BR02-02	R02-A-ADMISSION	P1	P1-I	-	L03	Define the one request	P1 request specification and named example	IN_REVIEW_PROPOSED	NOT_TESTED	HOLD
+BR02-02/V	BR02-02	R02-A-ADMISSION	P1	P1-V	BR02-02/I	L04	Challenge the right-hand role	Independent one-case decision table and preserved sentinels	PREPARATION_DELIVERED_BLOCKED	NOT_TESTED	HOLD
+BR02-03/I	BR02-03	R02-A-ADMISSION	PN	PN-I	BR02-01/I,BR02-02/I	L05	Specify the null operand	PN proposal, alternatives and explicit decision request	PLANNED_BLOCKED	NOT_TESTED	HOLD
+BR02-03/V	BR02-03	R02-A-ADMISSION	PN	PN-V	BR02-01/V,BR02-02/V,BR02-03/I	L06	Review null semantics independently	Null-state truth table, decision and dissent record	PLANNED_BLOCKED	NOT_TESTED	HOLD
+BR02-04/I	BR02-04	R02-B-IDENTITY	P0	P0-I	BR02-01/V	L07	Represent the Win32 source	P0 record definition and checked conversion specification	PLANNED_BLOCKED	NOT_TESTED	HOLD
+BR02-04/V	BR02-04	R02-B-IDENTITY	P0	P0-V	BR02-04/I	L08	Reconstruct Win32 independently	Field trace, inverse results and negative controls	PLANNED_BLOCKED	NOT_TESTED	HOLD
+BR02-05/I	BR02-05	R02-B-IDENTITY	P1	P1-I	BR02-02/V	L09	Represent AMD64 without implicit widening	P1 layout rationale and inverse examples	PLANNED_BLOCKED	NOT_TESTED	HOLD
+BR02-05/V	BR02-05	R02-B-IDENTITY	P1	P1-V	BR02-05/I	L10	Audit high-bit handling	High-bit challenge trace and output deltas	PLANNED_BLOCKED	NOT_TESTED	HOLD
+BR02-06/I	BR02-06	R02-B-IDENTITY	PN	PN-I	BR02-03/V,BR02-04/I,BR02-05/I	L11	Encode the ordered observation	PN projection definition, inverse and sidecar schema	PLANNED_BLOCKED	NOT_TESTED	HOLD
+BR02-06/V	BR02-06	R02-B-IDENTITY	PN	PN-V	BR02-04/V,BR02-05/V,BR02-06/I	L12	Recover and challenge both roles	Round-trip trace, order mutations and provenance controls	PLANNED_BLOCKED	NOT_TESTED	HOLD
+BR02-07/I	BR02-07	R02-B-IDENTITY	P0	P0-I	BR02-04/V	L13	Implement exact P0 matching	P0 candidate diff and reviewable branch table	PLANNED_BLOCKED	NOT_TESTED	HOLD
+BR02-07/V	BR02-07	R02-B-IDENTITY	P0	P0-V	BR02-07/I	L14	Enumerate the P0 boundary	P0 enumeration receipts and first differing input	PLANNED_BLOCKED	NOT_TESTED	HOLD
+BR02-08/I	BR02-08	R02-B-IDENTITY	P1	P1-I	BR02-05/V	L15	Implement exact P1 matching	P1 comparator and named exclusion list	PLANNED_BLOCKED	NOT_TESTED	HOLD
+BR02-08/V	BR02-08	R02-B-IDENTITY	P1	P1-V	BR02-08/I	L16	Enumerate the P1 boundary	AMD64 enumerations and exclusion receipts	PLANNED_BLOCKED	NOT_TESTED	HOLD
+BR02-09/I	BR02-09	R02-B-IDENTITY	PN	PN-I	BR02-06/V,BR02-07/I,BR02-08/I	L17	Compose the reversible witness	Pair comparator design and rollback witness	PLANNED_BLOCKED	NOT_TESTED	HOLD
+BR02-09/V	BR02-09	R02-B-IDENTITY	PN	PN-V	BR02-07/V,BR02-08/V,BR02-09/I	L18	Measure wildcard overreach	Wildcard census, false-pair example and corruption trace	PLANNED_BLOCKED	NOT_TESTED	HOLD
+BR02-10/I	BR02-10	R02-C-INTEGRATION	P0	P0-I	BR02-07/V	L19	Bind the x86 build to TARGETTING	Win32 manifest, field mapping and rollback procedure	PLANNED_BLOCKED	NOT_TESTED	HOLD
+BR02-10/V	BR02-10	R02-C-INTEGRATION	P0	P0-V	BR02-10/I	L20	Check x86 numerical invariants	Per-case Win32 comparison and ledger snapshots	PLANNED_BLOCKED	NOT_TESTED	HOLD
+BR02-11/I	BR02-11	R02-C-INTEGRATION	P1	P1-I	BR02-08/V	L21	Bind AMD64 to its controls	AMD64 source map and control-to-candidate comparison	PLANNED_BLOCKED	NOT_TESTED	HOLD
+BR02-11/V	BR02-11	R02-C-INTEGRATION	P1	P1-V	BR02-11/I	L22	Check AMD64 numerical invariants	AMD64 field trace and reconciliation report	PLANNED_BLOCKED	NOT_TESTED	HOLD
+BR02-12/I	BR02-12	R02-C-INTEGRATION	PN	PN-I	BR02-09/V,BR02-10/I,BR02-11/I	L23	Reconcile the two TARGETTING traces	PN comparison report specification and discrepancy example	PLANNED_BLOCKED	NOT_TESTED	HOLD
+BR02-12/V	BR02-12	R02-C-INTEGRATION	PN	PN-V	BR02-10/V,BR02-11/V,BR02-12/I	L24	Validate cohort isolation	Negative cohort fixture report and ordered difference list	PLANNED_BLOCKED	NOT_TESTED	HOLD
+BR02-13/I	BR02-13	R02-D-NATIVE	P0	P0-I	BR02-10/V	L25	Stage the 32-bit build	Win32 build recipe and revision-bound output inventory	PLANNED_BLOCKED	NOT_TESTED	HOLD
+BR02-13/V	BR02-13	R02-D-NATIVE	P0	P0-V	BR02-13/I	L26	Qualify Win32 execution	Raw x86 configure, link, CTest and process evidence	PLANNED_BLOCKED	NOT_TESTED	HOLD
+BR02-14/I	BR02-14	R02-D-NATIVE	P1	P1-I	BR02-11/V	L27	Stage the 64-bit build	AMD64 build recipe, artifact inventory and instruction log	PLANNED_BLOCKED	NOT_TESTED	HOLD
+BR02-14/V	BR02-14	R02-D-NATIVE	P1	P1-V	BR02-14/I	L28	Qualify AMD64 execution	Native AMD64 logs, control receipts and memory evidence	PLANNED_BLOCKED	NOT_TESTED	HOLD
+BR02-15/I	BR02-15	R02-D-NATIVE	PN	PN-I	BR02-12/V,BR02-13/I,BR02-14/I	L29	Prepare the paired evidence set	Evidence manifest, bounded staging plan and interruption schedule	PLANNED_BLOCKED	NOT_TESTED	HOLD
+BR02-15/V	BR02-15	R02-D-NATIVE	PN	PN-V	BR02-13/V,BR02-14/V,BR02-15/I	L30	Exercise recovery and limits	PN failure-injection, accounting and recovery receipts	PLANNED_BLOCKED	NOT_TESTED	HOLD
+BR02-16/I	BR02-16	R02-E-DISPOSITION	P0	P0-I	BR02-13/V	L31	Assemble the P0 handoff	P0 handoff manifest and withdrawal record	PLANNED_BLOCKED	NOT_TESTED	HOLD
+BR02-16/V	BR02-16	R02-E-DISPOSITION	P0	P0-V	BR02-16/I	L32	Decide P0 readiness	P0 disposition, reviewer identity, dissent and residual risks	PLANNED_BLOCKED	NOT_TESTED	HOLD
+BR02-17/I	BR02-17	R02-E-DISPOSITION	P1	P1-I	BR02-14/V	L33	Assemble the P1 handoff	P1 handoff manifest and invalidation exercise	PLANNED_BLOCKED	NOT_TESTED	HOLD
+BR02-17/V	BR02-17	R02-E-DISPOSITION	P1	P1-V	BR02-17/I	L34	Decide P1 readiness	P1 decision with reviewer scope, evidence and exceptions	PLANNED_BLOCKED	NOT_TESTED	HOLD
+BR02-18/I	BR02-18	R02-E-DISPOSITION	PN	PN-I	BR02-15/V,BR02-16/V,BR02-17/V	L35	Assemble the program review	Program dossier, dependency closure and proposed disposition	PLANNED_BLOCKED	NOT_TESTED	HOLD
+BR02-18/V	BR02-18	R02-E-DISPOSITION	PN	PN-V	BR02-16/V,BR02-17/V,BR02-18/I	L36	Decide the three-project scope	Signed or otherwise attributable decision and retained exceptions	PLANNED_BLOCKED	NOT_TESTED	HOLD

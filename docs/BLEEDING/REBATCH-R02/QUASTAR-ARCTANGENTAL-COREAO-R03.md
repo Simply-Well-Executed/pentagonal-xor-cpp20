@@ -1,0 +1,31 @@
+<!--
+Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+SPDX-License-Identifier: 0BSD
+-->
+# QUASTAR ARCTANGENTAL COREAO R03
+
+Entry PR703 990028327de1c6b9fb8c8ffde23aa7e2959cec6c. User approved preparation of native C++20 implementation of new ARCTANGENTAL sweetspot, BRONZE/SILVER/GOLD targets, pitch and MINIMOLAR proposal. Additive BT02-04 LAB supplement; no new lot denominator, no gate acceptance, no workflow or top-level build changes. Prior TRI TRANSPHASE R02 source 461d5e372bc8c70ccd571c565f232b48f9e71378 and LYNCH/LAGARD R01 fc7ac5651220ea07b457f4c8167c2a65eabea4f8 preserved. Prior CRYSTAL JACKET 755e71f646f3fafe23baf4b3d0f39adafe1d37fe unchanged. R02 temperature integration lot register baf10152aa5344136808bdc39f28cb9b6ec59939 remains authoritative.
+
+## Exact constants and domains
+
+Historical 13.37 = 1337/100 retained. New proposed sweetspot 44.44 = 1111/25, not a measured optimum. Pitch := percentage points / 44.44 as inferred from supplied BRONZE decimal and explicitly confirmed in conversation. BRONZE 95/100, QUARTZE, pitch 2375/1111; SILVER 96/100, RUBY, pitch 2400/1111; GOLD 97/100, platinum-mineral, pitch 2425/1111. GOLD restricted to MACRO. BRONZE/SILVER admitted in both declared scales as a provisional design policy; MICRO maximum is SILVER 96/100. Unknown enum rejected. These are project grade targets, not physical material efficiencies. Arc2ndTangent remains an undefined operator label; YIN-YANG ALIGATOR-CROCODILE COREAO remains dual-diode conceptual label, not a circuit, executable truth table or physical amplifier transfer function. No inference from waveform height to efficiency.
+
+Exact BRONZE ratio 2375/1111 = 2.overline(1377); source display 2.1377137713771377137713771377138 has 31 fractional digits and matches nearest decimal rounding (no tie). Retain source token and rational separately; finite token is not exact equality to the repeating ratio. No floating-point or numerical arctan/log implementation. No SSE3 dependency in new source (emitted ISA untested). MINIMOLAR_AMOUNT_MOL = 1/4 mol is a project-local amount, not molarity or density. Gold flake share 1/100 is an uncalibrated composition proposal with unspecified basis, not an additional efficiency point or fabrication recipe. No gold mass inferred from grain size or amount. No pharmaceutical dopant or actual discharge/circuit experiment.
+
+## Energy ledger and integration
+
+For supplied positive incident integer microjoules <=1e12, target transferred := E*p/100 and remaining := E*(100-p)/100. Retain exact numerators and denominator (not rounded integers); products <=1e14 fit signed WIDE64. This is a target split, not measured heat or material behavior. Actual transfer fraction from R01 passive object input is E_transferred/E_incident, not necessarily useful amplifier power; target margin = (100*actual_transferred - p*incident)/100 uJ. All bounds established before arithmetic. Negative margin and signed unaccounted residual retained separately, no automatic grade promotion. 1000 J BRONZE target 950 J/50 J; prior 800 J transferred synthetic example misses target by 150 J even with balanced ledger. Remaining energy is not automatically ESD, heat or ground loss. No physical efficiency or safety clearance from any result. Bind retains TRI, TRANSPHASE, prior STOP/HOLD, symbolic logarithm operands and actual energy report through existing T::bind. GROUND/ESD separate candidate not implemented in this revision. No mutation on invalid input. No heap or runtime I/O in new source; transitive helper/stack/import qualification pending.
+
+## Native handoff and evidence
+
+[Source](../../../shared/BIOFIZZ_QUASTAR_ARCTANGENTAL_COREAO_R03.hpp), [fixture](../../../tests/BIOFIZZ_QUASTAR_ARCTANGENTAL_COREAO_R03_test.cpp). Author-side BigInt identities: 5000 admitted ideal energy splits and 1000 rejected grade/scale combinations enumerated over incident 1..1000 uJ, exact decimal long-division check. These are not compiled C++ results. Fixture includes compile-time exact constants, fractional microjoules, max domain, invalid enum/range, MICRO GOLD rejection, margin and imbalance controls, and a runtime grid with 6000 cases. Full integrated bind fixture authored for same-cycle wattage, symbolic logarithms (inherited through prior bind), TRI/TRANSPHASE, preserved WHIPPING ARC HOLD, balanced energy with unmet transfer target, MICRO GOLD and wrong-cycle rejection with unchanged output. Native Windows MSVC x86/AMD64, O2/Od, CRE/STD/CRT/POSIX binary and source audit, 4 GiB aggregate/4096-byte pages, independent PENCE and accessibility: NOT_TESTED. No approved MSVC execution host or binary receipt available in this connector session. Existing ROOT-NATIVE-HANDOFF-R02 requirements apply to the new fixture separately; no bypass. No acceptance from static_assert until compiled, no actual physical efficiency qualification.
+
+For an approved offline MSVC developer command prompt (illustrative object compilation only, not execution; use fresh output directories and independently approved compiler pins):
+```powershell
+cl.exe /nologo /std:c++20 /permissive- /Zc:__cplusplus /utf-8 /W4 /WX /O2 /GS /Zl /c tests/BIOFIZZ_QUASTAR_ARCTANGENTAL_COREAO_R03_test.cpp /Fo:out\coreao-r03.obj
+```
+Use the matching Win32 or AMD64 environment, separate /Od build, inspect object machine/undefined symbols/ISA and obtain independently approved CRT-free link/startup and runtime verification before any native pass. /Zl does not prove CRT-free code generation. Do not invoke a different compiler or claim the example was run. Existing user approval covers source preparation, not independent release. RELEASE HOLD.

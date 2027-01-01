@@ -1,0 +1,521 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$comment": "Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824\n\nPermission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.\nSPDX-License-Identifier: 0BSD",
+  "title": "IDR R01 final approval wire shape (review required; no authority granted)",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "IDR-COLLECTOR-R01"
+    },
+    "source_revision": {
+      "const": "d36b1ccbb35234cb0f4e5362d32ab02ffd749c98"
+    },
+    "architecture": {
+      "enum": [
+        "x86",
+        "AMD64"
+      ]
+    },
+    "optimization": {
+      "enum": [
+        "O2",
+        "Od"
+      ]
+    },
+    "phase": {
+      "enum": [
+        "Build",
+        "Run"
+      ]
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+      "maxLength": 64
+    },
+    "admission_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "reviewer": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "\\S"
+    },
+    "timeout_seconds": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,4}$",
+      "maxLength": 5
+    },
+    "collector_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "pwsh_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "broker": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 4096,
+          "pattern": "^[A-Za-z]:[\\\\/][^:\\r\\n]+$"
+        },
+        "sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "tools": {
+      "type": "object",
+      "properties": {
+        "cl": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 4,
+              "maxLength": 4096,
+              "pattern": "^[A-Za-z]:[\\\\/][^:\\r\\n]+$"
+            },
+            "sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "additionalProperties": false
+        },
+        "link": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 4,
+              "maxLength": 4096,
+              "pattern": "^[A-Za-z]:[\\\\/][^:\\r\\n]+$"
+            },
+            "sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "additionalProperties": false
+        },
+        "dumpbin": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 4,
+              "maxLength": 4096,
+              "pattern": "^[A-Za-z]:[\\\\/][^:\\r\\n]+$"
+            },
+            "sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "cl",
+        "link",
+        "dumpbin"
+      ],
+      "additionalProperties": false
+    },
+    "inventory": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4096,
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 4096,
+            "pattern": "^[A-Za-z]:[\\\\/][^:\\r\\n]+$"
+          },
+          "sha256": {
+            "type": "string",
+            "minLength": 64,
+            "maxLength": 64,
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "path",
+          "sha256"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "environment": {
+      "type": "object",
+      "properties": {
+        "PATH": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "INCLUDE": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "LIB": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "LIBPATH": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "VCToolsInstallDir": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "WindowsSdkDir": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "WindowsSDKVersion": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "VSCMD_ARG_TGT_ARCH": {
+          "enum": [
+            "x86",
+            "x64"
+          ]
+        },
+        "TEMP": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "TMP": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "PATH",
+        "INCLUDE",
+        "LIB",
+        "LIBPATH",
+        "VCToolsInstallDir",
+        "WindowsSdkDir",
+        "WindowsSDKVersion",
+        "VSCMD_ARG_TGT_ARCH",
+        "TEMP",
+        "TMP"
+      ],
+      "additionalProperties": false
+    },
+    "sources": {
+      "type": "object",
+      "properties": {
+        "shared/BIOFIZZ_UNBLOCKEDNCHANGE_IRREGULAR_DIPLO_ROOT_R01.hpp": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "tests/BIOFIZZ_UNBLOCKEDNCHANGE_IRREGULAR_DIPLO_ROOT_R01_test.cpp": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "tests/BIOFIZZ_UNBLOCKEDNCHANGE_IDR_NATIVE_QUALIFICATION_R01_test.cpp": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "shared/BIOFIZZ_UNBLOCKEDNCHANGE_IRREGULAR_DIPLO_ROOT_R01.hpp",
+        "tests/BIOFIZZ_UNBLOCKEDNCHANGE_IRREGULAR_DIPLO_ROOT_R01_test.cpp",
+        "tests/BIOFIZZ_UNBLOCKEDNCHANGE_IDR_NATIVE_QUALIFICATION_R01_test.cpp"
+      ],
+      "additionalProperties": false
+    },
+    "budget": {
+      "type": "object",
+      "properties": {
+        "original": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "maxLength": 20
+        },
+        "replacement": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "maxLength": 20
+        },
+        "workers": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "maxLength": 20
+        },
+        "runtime": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "maxLength": 20
+        },
+        "io": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "maxLength": 20
+        },
+        "grounding": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "maxLength": 20
+        },
+        "unassigned": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "maxLength": 20
+        }
+      },
+      "required": [
+        "original",
+        "replacement",
+        "workers",
+        "runtime",
+        "io",
+        "grounding",
+        "unassigned"
+      ],
+      "additionalProperties": false
+    },
+    "binaries": {
+      "type": "object",
+      "properties": {
+        "original": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 4,
+              "maxLength": 4096,
+              "pattern": "^[A-Za-z]:[\\\\/][^:\\r\\n]+$"
+            },
+            "sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "additionalProperties": false
+        },
+        "runtime": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 4,
+              "maxLength": 4096,
+              "pattern": "^[A-Za-z]:[\\\\/][^:\\r\\n]+$"
+            },
+            "sha256": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "original",
+        "runtime"
+      ],
+      "additionalProperties": false
+    },
+    "corpus": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 4096,
+          "pattern": "^[A-Za-z]:[\\\\/][^:\\r\\n]+$"
+        },
+        "sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "cohort": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "cohort"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema",
+    "source_revision",
+    "architecture",
+    "optimization",
+    "phase",
+    "run_id",
+    "admission_id",
+    "reviewer",
+    "timeout_seconds",
+    "collector_sha256",
+    "pwsh_sha256",
+    "broker",
+    "tools",
+    "inventory",
+    "environment",
+    "sources",
+    "budget"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "phase": {
+            "const": "Run"
+          }
+        },
+        "required": [
+          "phase"
+        ]
+      },
+      "then": {
+        "required": [
+          "binaries",
+          "corpus"
+        ]
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "binaries"
+              ]
+            },
+            {
+              "required": [
+                "corpus"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "architecture": {
+            "const": "x86"
+          }
+        },
+        "required": [
+          "architecture"
+        ]
+      },
+      "then": {
+        "properties": {
+          "environment": {
+            "properties": {
+              "VSCMD_ARG_TGT_ARCH": {
+                "const": "x86"
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "environment": {
+            "properties": {
+              "VSCMD_ARG_TGT_ARCH": {
+                "const": "x64"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

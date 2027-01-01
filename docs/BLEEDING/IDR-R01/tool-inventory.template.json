@@ -1,0 +1,192 @@
+{
+  "_template": {
+    "status": "DRAFT_NOT_AUTHORIZED",
+    "instruction": "Retain this blank template unchanged. Derive a new file; remove _template only after independent review and completion. Not a native receipt, signature or approval.",
+    "license_notice": "Copr.© 2026 by PAUL ALLEN CHEEK mailto:mail@pcheek.com C5824\n\nPermission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.\nSPDX-License-Identifier: 0BSD"
+  },
+  "schema": "IDR-INVENTORY-WORKSHEET-R01",
+  "architecture": null,
+  "optimization": null,
+  "preparer": null,
+  "reviewer": null,
+  "approval_evidence_ref": null,
+  "observed_closure_ref": null,
+  "items": [
+    {
+      "id": "INV01",
+      "role": "PowerShell host executable",
+      "path": null,
+      "sha256": null,
+      "version": null,
+      "provenance_ref": null,
+      "rights_review_ref": null,
+      "observed_use_ref": null,
+      "review_disposition": "PENDING"
+    },
+    {
+      "id": "INV02",
+      "role": "PowerShell loaded runtime and modules",
+      "path": null,
+      "sha256": null,
+      "version": null,
+      "provenance_ref": null,
+      "rights_review_ref": null,
+      "observed_use_ref": null,
+      "review_disposition": "PENDING"
+    },
+    {
+      "id": "INV03",
+      "role": "outer supervisor executable and closure",
+      "path": null,
+      "sha256": null,
+      "version": null,
+      "provenance_ref": null,
+      "rights_review_ref": null,
+      "observed_use_ref": null,
+      "review_disposition": "PENDING"
+    },
+    {
+      "id": "INV04",
+      "role": "native broker executable and closure",
+      "path": null,
+      "sha256": null,
+      "version": null,
+      "provenance_ref": null,
+      "rights_review_ref": null,
+      "observed_use_ref": null,
+      "review_disposition": "PENDING"
+    },
+    {
+      "id": "INV05",
+      "role": "cl.exe",
+      "path": null,
+      "sha256": null,
+      "version": null,
+      "provenance_ref": null,
+      "rights_review_ref": null,
+      "observed_use_ref": null,
+      "review_disposition": "PENDING"
+    },
+    {
+      "id": "INV06",
+      "role": "compiler frontend/backend and helper executables",
+      "path": null,
+      "sha256": null,
+      "version": null,
+      "provenance_ref": null,
+      "rights_review_ref": null,
+      "observed_use_ref": null,
+      "review_disposition": "PENDING"
+    },
+    {
+      "id": "INV07",
+      "role": "link.exe and linker helper closure",
+      "path": null,
+      "sha256": null,
+      "version": null,
+      "provenance_ref": null,
+      "rights_review_ref": null,
+      "observed_use_ref": null,
+      "review_disposition": "PENDING"
+    },
+    {
+      "id": "INV08",
+      "role": "dumpbin.exe",
+      "path": null,
+      "sha256": null,
+      "version": null,
+      "provenance_ref": null,
+      "rights_review_ref": null,
+      "observed_use_ref": null,
+      "review_disposition": "PENDING"
+    },
+    {
+      "id": "INV09",
+      "role": "MSVC include headers",
+      "path": null,
+      "sha256": null,
+      "version": null,
+      "provenance_ref": null,
+      "rights_review_ref": null,
+      "observed_use_ref": null,
+      "review_disposition": "PENDING"
+    },
+    {
+      "id": "INV10",
+      "role": "MSVC CRT and libraries",
+      "path": null,
+      "sha256": null,
+      "version": null,
+      "provenance_ref": null,
+      "rights_review_ref": null,
+      "observed_use_ref": null,
+      "review_disposition": "PENDING"
+    },
+    {
+      "id": "INV11",
+      "role": "Windows SDK headers",
+      "path": null,
+      "sha256": null,
+      "version": null,
+      "provenance_ref": null,
+      "rights_review_ref": null,
+      "observed_use_ref": null,
+      "review_disposition": "PENDING"
+    },
+    {
+      "id": "INV12",
+      "role": "Windows SDK libraries",
+      "path": null,
+      "sha256": null,
+      "version": null,
+      "provenance_ref": null,
+      "rights_review_ref": null,
+      "observed_use_ref": null,
+      "review_disposition": "PENDING"
+    },
+    {
+      "id": "INV13",
+      "role": "OS/loader/runtime DLLs",
+      "path": null,
+      "sha256": null,
+      "version": null,
+      "provenance_ref": null,
+      "rights_review_ref": null,
+      "observed_use_ref": null,
+      "review_disposition": "PENDING"
+    },
+    {
+      "id": "INV14",
+      "role": "native tracing/stack instrumentation",
+      "path": null,
+      "sha256": null,
+      "version": null,
+      "provenance_ref": null,
+      "rights_review_ref": null,
+      "observed_use_ref": null,
+      "review_disposition": "PENDING"
+    },
+    {
+      "id": "INV15",
+      "role": "approved oracle executable and closure",
+      "path": null,
+      "sha256": null,
+      "version": null,
+      "provenance_ref": null,
+      "rights_review_ref": null,
+      "observed_use_ref": null,
+      "review_disposition": "PENDING"
+    },
+    {
+      "id": "INV16",
+      "role": "other observed dependency (expand per file)",
+      "path": null,
+      "sha256": null,
+      "version": null,
+      "provenance_ref": null,
+      "rights_review_ref": null,
+      "observed_use_ref": null,
+      "review_disposition": "PENDING"
+    }
+  ]
+}
