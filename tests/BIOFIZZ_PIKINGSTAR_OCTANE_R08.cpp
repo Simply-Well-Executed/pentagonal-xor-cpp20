@@ -11,7 +11,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 #endif
 #define NOMINMAX
 #include <windows.h>
-#include "../shared/BIOFIZZ_TYEAR_R39.hpp"
+#include "../shared/BIOFIZZ/BIOFIZZ_TYEAR_R39.hpp"
 namespace D=GLONASS::BIOFIZZ::TYEAR_R39;
 using U=D::U;using I=D::I;using O=D::Op;using S=D::Status;
 constexpr unsigned cases=64, iterations=256, repeats=5;
