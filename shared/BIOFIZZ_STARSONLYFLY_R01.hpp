@@ -20,7 +20,7 @@ struct Request {
 };
 struct Witness {
  U cycle{},linked_voice{};
- S::Tone tone{};A::Witness sample{};S::Output frame{};C::Witness crypto{};
+ S::Tone tone{};A::Witness sample{};S::Frame frame_source{};S::Output frame{};C::Witness crypto{};
  M::Constellation stars{};
  bool sample_link{},voice_link{},candidate_ready{},authorized{},physical_audio{};
 };
@@ -29,7 +29,7 @@ struct Witness {
 // Cross-domain bridge is a local consistency check, not a signed audio frame.
 constexpr bool evaluate(const Request& in,Witness& out) noexcept {
  if(!in.cycle||!in.linked_voice)return false;
- Witness w{};w.cycle=in.cycle;w.linked_voice=in.linked_voice;
+ Witness w{};w.cycle=in.cycle;w.linked_voice=in.linked_voice;w.frame_source=in.frame;
  if(!S::generate(in.sound,w.tone)||!A::evaluate(in.sample,w.sample)||
  !S::mix(in.frame,w.frame)||!C::evaluate(in.crypto,w.crypto))return false;
  const auto& o=w.tone.oscillator.oscillator;
