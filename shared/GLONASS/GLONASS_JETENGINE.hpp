@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
-#include "FLYINGWITHBOTHEYESOPEN.hpp"
+#include "../FLYINGWITHBOTHEYESOPEN.hpp"
 // Abstract game resource accounting only; no propulsion or materials recipe.
 namespace GLONASS::JETENGINE {
 namespace A=AVIATOR;

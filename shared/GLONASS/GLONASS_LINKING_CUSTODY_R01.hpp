@@ -2,7 +2,7 @@
 #pragma once
 #include "GLONASS_DISCIPLINE_DISPLAY_WIRE_R02.hpp"
 #include "GLONASS_MEMORYGON_CORE_DDR.hpp"
-#include "THAIZARKEEPERS.hpp"
+#include "../THAIZARKEEPERS.hpp"
 // Reversible byte custody, not native durable storage.
 namespace GLONASS::LINKING_CUSTODY {
 namespace W=::GLONASS::DISCIPLINE_DISPLAY_WIRE;
