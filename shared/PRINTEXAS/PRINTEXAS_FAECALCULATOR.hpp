@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
-#include "SCANNINGSTAR.hpp"
+#include "../SCANNINGSTAR.hpp"
 #include "PRINTEXAS_HYPERNION.hpp"
 namespace PRINTEXAS::FAECALCULATOR {
 using U=unsigned long long;

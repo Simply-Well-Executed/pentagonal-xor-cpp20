@@ -7,7 +7,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 */
 // SPDX-License-Identifier: 0BSD
 #pragma once
-#include "OCEANSTREAM_DREAM_RESUMABLE.hpp"
+#include "../OCEANSTREAM_DREAM_RESUMABLE.hpp"
 namespace PRINTEXAS::DREAM_PERSISTENT {
 namespace C=::OCEANSTREAM::STREAM_COUNTER;using U64=unsigned long long;
 struct DIGEST{unsigned char bytes[32]{};};
