@@ -10,7 +10,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
  (!defined(_M_IX86) && !defined(_M_X64)) || !defined(_MSVC_LANG) || _MSVC_LANG < 202002L
 #error Native Windows MSVC C++20 required
 #endif
-#include "../shared/BIOFIZZ_QUASTAR_ARCTANGENTAL_COREAO_R03.hpp"
+#include "../shared/BIOFIZZ/BIOFIZZ_QUASTAR_ARCTANGENTAL_COREAO_R03.hpp"
 namespace {
 namespace C=SWE::BIOFIZZ::QUASTAR_ARCTANGENTAL_COREAO_R03;
 using W=C::W;using U=C::U;using G=C::Grade;using S=C::Scale;
