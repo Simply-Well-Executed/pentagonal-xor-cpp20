@@ -7,7 +7,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 */
 // SPDX-License-Identifier: 0BSD
 #pragma once
-#include "GLONASS_UNICORN_PENTIBIT_FRAME.hpp"
+#include "../GLONASS/GLONASS_UNICORN_PENTIBIT_FRAME.hpp"
 #if !defined(_WIN32) || !defined(_MSC_VER) || defined(__clang__)
 #error Native Windows MSVC required
 #endif

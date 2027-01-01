@@ -9,7 +9,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 #pragma once
 #include "BIOFIZZ_FLEC_R09_SOUNDSTAR.hpp"
 #include "BIOFIZZ_BM02_02_BIVOXUM_R01.hpp"
-#include "PRINTEXAS_HYPERNION.hpp"
+#include "../PRINTEXAS/PRINTEXAS_HYPERNION.hpp"
 // CRYSTAR: synthetic bounded RSA arithmetic and diagnostic bridge, NEVER cryptographic key generation.
 namespace SWE::BIOFIZZ::CRYSTAR_R01 {
 namespace S=GLONASS::BIOFIZZ::FLEC_R09::SOUNDSTAR;
