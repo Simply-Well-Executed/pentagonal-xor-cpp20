@@ -17,7 +17,7 @@ struct Entity {U source{};Kind kind{};M::Point position{};};
 struct Request {Entity entity{};M::Point sun{},listener{};M::Input photo{};U index{},note{},gain{};};
 struct Witness {
  Request source{};M::Perspective solar{},audience{};M::Witness photo{};
- F::Witness oscillator{};S::Voice voice{};W reference_residual{},shadow_residual{};bool photo_available{};
+ F::Witness oscillator{};S::Voice voice{};W reference_residual{},shadow_residual{},gain_residual{};M::Fraction exact_gain{};U effective_gain{};bool photo_available{};
 };
 // Sonification is an explicit creative mapping, never an acoustic observation.
 // Each entity retains its own source, position, light/listener perspectives.
@@ -26,13 +26,15 @@ constexpr bool evaluate(const Request& in,Witness& out) noexcept {
  Witness w{};w.source=in;
  if(!M::perspective(in.entity.position,in.sun,w.solar)||
  !M::perspective(in.entity.position,in.listener,w.audience))return false;
- U gain=in.gain;
+ w.exact_gain={in.gain,1000ULL};
  if(in.entity.kind==Kind::plant){
   const auto a=in.entity.position,b=in.photo.plant,c=in.sun,d=in.photo.sun;
   if(a.x!=b.x||a.y!=b.y||a.z!=b.z||c.x!=d.x||c.y!=d.y||c.z!=d.z||
    !M::evaluate(in.photo,w.photo))return false;
-  w.photo_available=true;gain=gain*w.photo.light_permille/1000ULL;
+  w.photo_available=true;
+  w.exact_gain={in.gain*w.photo.available_light.n,1000ULL*w.photo.available_light.d};
  }
+ const U gain=M::round_permille(w.exact_gain,w.gain_residual);w.effective_gain=gain;
  constexpr W tones[4]={110LL,220LL,440LL,880LL};
  const W hz=tones[in.note];
  const U phase=((in.index%F::RATE)*8ULL*U(hz))%F::TURN;
