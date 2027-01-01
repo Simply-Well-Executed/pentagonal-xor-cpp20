@@ -117,7 +117,18 @@ constexpr bool coordination() noexcept {
  in=example();in.listen_close_ns=1000001LL;
  return !C::loopback(in,w)&&w.source.cast.range==44LL;
 }
-static_assert(angles()&&geometry()&&cones()&&reflections()&&coordination());
+// Keep the larger exhaustive corpora in the runtime entry, not one large
+// constexpr evaluation that might exceed the compiler's default step budget.
+static_assert(geometry());
+static_assert(coordination());
+constexpr bool sample() noexcept {
+ M::HalfAngle h{};M::Harmonics a{};M::Cone c{};M::Reflection r{};
+ return M::half_angle(1LL,h)&&h.tangent.form==M::Form::root2_minus_one&&
+ M::harmonics(1LL,a)&&a.cosine.root2_half==1LL&&
+ M::cone({3LL,4LL,5LL},{1LL,1LL},5LL,c)&&c.quadratic==0LL&&
+ M::reflect(12LL,9LL,{1LL,3LL},r)&&r.jacket==0LL&&r.spatial_catch;
+}
+static_assert(sample());
 static_assert(!C::PHYSICAL_CAST&&!C::PHYSICAL_CATCH&&!C::PAYLOAD_AUTHORIZED&&C::RELEASE_HOLD);
 }
 int main() {
