@@ -7,7 +7,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 */
 // SPDX-License-Identifier: 0BSD
 #pragma once
-#include "ARRI_TPS_R29.hpp"
+#include "../ARRI_TPS_R29.hpp"
 #include "BIOFIZZ_ARRI_XX_R28.hpp"
 namespace GLONASS::BIOFIZZ::ARRI_XX_R29 {
 namespace T=::SWE::ARRI_TPS_R29;namespace H=::SWE::ARRI_HEDGEHOG_R28;

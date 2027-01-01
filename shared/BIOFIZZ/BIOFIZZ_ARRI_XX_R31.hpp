@@ -7,7 +7,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 */
 // SPDX-License-Identifier: 0BSD
 #pragma once
-#include "ARRI_REASONABLE_R31.hpp"
+#include "../ARRI_REASONABLE_R31.hpp"
 namespace GLONASS::BIOFIZZ::ARRI_XX_R31 {
 namespace M=::SWE::ARRI_REASONABLE_R31;namespace R=M::R;
 using Result=M::Result;
