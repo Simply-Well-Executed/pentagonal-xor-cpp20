@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
-#include "RULER.hpp"
-#include "SCANNINGSTAR.hpp"
+#include "../RULER.hpp"
+#include "../SCANNINGSTAR.hpp"
 #include "PRINTEXAS_HYPERNION.hpp"
 namespace PRINTEXAS::anena {
 namespace R=SWE::physical_sciences::RULER;

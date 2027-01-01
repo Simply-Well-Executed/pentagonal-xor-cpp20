@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
-#include "BOND.hpp"
-#include "ISOLATED_PIPI.hpp"
+#include "../BOND.hpp"
+#include "../ISOLATED_PIPI.hpp"
 #include "PRINTEXAS_QEASER_DRIVER.hpp"
 namespace PRINTEXAS::BIPIDI_PIPI {
 enum class STATUS { HOLD, CONTRADICTED, PASS };
