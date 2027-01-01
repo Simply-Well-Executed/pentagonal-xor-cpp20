@@ -7,9 +7,9 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 */
 // SPDX-License-Identifier: 0BSD
 #pragma once
-#include "THAILONGA.hpp"
-#include "GLONASS_GRIDMAPPING.hpp"
-#include "TOOTIFRUITIRUBIJEWELA.hpp"
+#include "../THAILONGA.hpp"
+#include "../GLONASS/GLONASS_GRIDMAPPING.hpp"
+#include "../TOOTIFRUITIRUBIJEWELA.hpp"
 #include "BIOFIZZ_FLEC_R06_MATH.hpp"
 // Candidate logical occupancy and nested analytical grid. No physical optical writer.
 namespace GLONASS::BIOFIZZ::FLEC_R09::QUBIC_TENURE_V02 {
