@@ -7,7 +7,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 */
 // SPDX-License-Identifier: 0BSD
 #pragma once
-#include "BOOLEANSTAR_ABC_R33.hpp"
+#include "../BOOLEANSTAR_ABC_R33.hpp"
 #include "BIOFIZZ_ARRI_XX_R32.hpp"
 namespace GLONASS::BIOFIZZ::ARRI_XX_R33 {
 namespace C=::SWE::BOOLEANSTAR_ABC_R33;namespace X=ARRI_XX_R32;namespace P=X::P;namespace M=X::M;namespace R=X::R;

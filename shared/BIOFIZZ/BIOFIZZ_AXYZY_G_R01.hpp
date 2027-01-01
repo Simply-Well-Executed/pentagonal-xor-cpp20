@@ -7,7 +7,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 */
 // SPDX-License-Identifier: 0BSD
 #pragma once
-#include "precision_rounding_policy_001.hpp"
+#include "../precision_rounding_policy_001.hpp"
 // BIOFIZZ educational mathematics, separate from CROWN electrical and FICTION.
 // A X Y Z Y G is record order, not the X -> Z -> Y execution order.
 // No Vec9a ABI alias, biological inference, hardware, network or scheduling claim.
