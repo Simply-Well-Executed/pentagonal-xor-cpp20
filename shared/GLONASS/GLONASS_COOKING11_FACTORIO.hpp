@@ -7,7 +7,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 */
 // SPDX-License-Identifier: 0BSD
 #pragma once
-#include "FACTORIO.hpp"
+#include "../FACTORIO.hpp"
 #include "GLONASS_COOKING11_KITCHEN.hpp"
 namespace GLONASS::COOKING11::PRODUCTION {
 namespace F=::SWE::FACTORIO;
