@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/BIOFIZZ_PIKINGSTAR_ALI_R03.hpp"
+#include "../shared/BIOFIZZ/BIOFIZZ_PIKINGSTAR_ALI_R03.hpp"
 #if !defined(_MSC_VER) || !defined(_M_X64) || defined(__clang__)
 #error Native AMD64 MSVC required
 #endif
