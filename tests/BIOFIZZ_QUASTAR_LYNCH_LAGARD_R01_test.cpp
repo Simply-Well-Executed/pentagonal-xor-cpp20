@@ -10,7 +10,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
  (!defined(_M_IX86) && !defined(_M_X64)) || !defined(_MSVC_LANG) || _MSVC_LANG < 202002L
 #error Native Windows MSVC C++20 required
 #endif
-#include "../shared/BIOFIZZ_QUASTAR_LYNCH_LAGARD_R01.hpp"
+#include "../shared/BIOFIZZ/BIOFIZZ_QUASTAR_LYNCH_LAGARD_R01.hpp"
 namespace {
 namespace R=SWE::BIOFIZZ::QUASTAR_LYNCH_LAGARD_R01;
 using W=R::W;using U=R::U;
