@@ -33,7 +33,7 @@ constexpr bool generate(const Control& in,Tone& out) noexcept {
  out=w;return true;
 }
 struct Voice {
- U source{},frame{};W reference{},shadow{},h{},l{};U blend{};
+ U source{},frame{},rate{};W reference{},shadow{},h{},l{};U blend{};
 };
 struct Frame {
  U index{},rate{},count{},lanes{},enabled[2]{};
@@ -52,7 +52,7 @@ constexpr bool voice(const Tone& tone,U source,W h,W l,Voice& out) noexcept {
  if(!source||!tone.oscillator.codec_available||!M::spatial(h,l,v))return false;
  // Validate the retained source before exporting its sample.
  Tone check{};if(!generate(tone.source,check)||!check.oscillator.codec_available)return false;
- out={source,check.oscillator.oscillator.before.index,check.oscillator.reference.restored,
+ out={source,check.oscillator.oscillator.before.index,M::F::RATE,check.oscillator.reference.restored,
  check.oscillator.shadow.restored,h,l,check.source.blend};return true;
 }
 constexpr bool round_pcm(W n,W d,W& q,W& residual) noexcept {
@@ -76,7 +76,7 @@ constexpr bool mix(const Frame& in,Output& out) noexcept {
  U active=0ULL;
  for(U i=0ULL;i<in.count;++i){
   const auto& v=in.voices[i];auto& c=w.contributions[i];
-  if(!v.source||v.frame!=in.index||v.reference< -32768LL||v.reference>32767LL||
+  if(!v.source||v.frame!=in.index||v.rate!=in.rate||v.reference< -32768LL||v.reference>32767LL||
   v.shadow< -32768LL||v.shadow>32767LL||v.blend>1000ULL||
   !M::spatial(v.h,v.l,c.vector))return false;
   for(U j=0ULL;j<i;++j)if(v.source==in.voices[j].source)return false;
