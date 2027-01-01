@@ -10,7 +10,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
  (!defined(_M_IX86) && !defined(_M_X64)) || !defined(_MSVC_LANG) || _MSVC_LANG < 202002L
 #error Native Windows MSVC C++20 required
 #endif
-#include "../shared/BIOFIZZ_DEBATE_L01.hpp"
+#include "../shared/BIOFIZZ/BIOFIZZ_DEBATE_L01.hpp"
 namespace {
 namespace D=GLONASS::BIOFIZZ::DEBATE_L01;
 using U=D::U;using K=D::Kind;
