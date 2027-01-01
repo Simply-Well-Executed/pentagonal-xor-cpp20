@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/BIOFIZZ_TRICENTENNIAL_FICTION.hpp"
+#include "../shared/BIOFIZZ/BIOFIZZ_TRICENTENNIAL_FICTION.hpp"
 #include "../shared/BIOFIZZ_C7.h"
 namespace B=GLONASS::BIOFIZZ::TRICENTENNIAL;
 int main(){
