@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
-#include "HUALAO_ACCESSIBILITY.hpp"
-#include "../diaery/pentapi.hpp"
+#include "../HUALAO_ACCESSIBILITY.hpp"
+#include "../../diaery/pentapi.hpp"
 namespace GLONASS::MAX_ACCESSABILITY {
 namespace H=::HUALAO_ACCESSIBILITY;
 namespace S=::swe::diaery::seals;

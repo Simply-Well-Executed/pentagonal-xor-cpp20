@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "GLONASS_MEASUREMENT_TOPOLOGY_R01.hpp"
-#include "../include/BOOLEANSTAR_CALCI_THEORYMID.hpp"
+#include "../../include/BOOLEANSTAR_CALCI_THEORYMID.hpp"
 // Isolated exploratory candidate; no native execution or release admission.
 namespace GLONASS::MEASUREMENT_FOLD {
 namespace M=::GLONASS::MEASUREMENT_TOPOLOGY;

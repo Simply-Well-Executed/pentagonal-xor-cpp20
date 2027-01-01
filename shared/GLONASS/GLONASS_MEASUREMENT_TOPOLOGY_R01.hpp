@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
-#include "SILVERTHREAD_07.hpp"
+#include "../SILVERTHREAD_07.hpp"
 #include "GLONASS_MODEL_SET_SCENE.hpp"
-#include "../include/BOOLEANSTAR_CALCI_FIVEFOLD.hpp"
+#include "../../include/BOOLEANSTAR_CALCI_FIVEFOLD.hpp"
 // Exploratory isolated candidate; not registered in build or release.
 // JEMERALD / PERFECT_PRIME_MARADIEAN working designations; naming HOLD.
 namespace GLONASS::MEASUREMENT_TOPOLOGY {
