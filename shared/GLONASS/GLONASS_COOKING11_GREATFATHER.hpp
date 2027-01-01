@@ -8,9 +8,9 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "GLONASS_COOKING11_KITCHEN.hpp"
-#include "THREAD_TOPOLOGY.hpp"
-#include "dektana_custody.hpp"
-#include "THAIZARKEEPERS.hpp"
+#include "../THREAD_TOPOLOGY.hpp"
+#include "../dektana_custody.hpp"
+#include "../THAIZARKEEPERS.hpp"
 namespace GLONASS::COOKING11::GREATFATHER {
 namespace K=::GLONASS::COOKING11::KITCHEN;
 namespace T=::SWE::THREAD_TOPOLOGY;

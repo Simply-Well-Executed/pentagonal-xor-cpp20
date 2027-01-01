@@ -7,11 +7,11 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 */
 // SPDX-License-Identifier: 0BSD
 #pragma once
-#include "../docs/PHYSICS_LAB/COREAO.hpp"
-#include "../docs/PHYSICS_LAB/COOKBOOK_QUALIFIED_ROUTES.hpp"
-#include "../docs/FEDRESERVEWIFIHOTSPOT/ECONOMIC_INPUT.hpp"
-#include "../docs/DEATHNEVERDIES/KINGCHARLES/KINGCHARLES.hpp"
-#include "../docs/DEATHNEVERDIES/KINGCHARLES/REMBAI/REMBAI.hpp"
+#include "../../docs/PHYSICS_LAB/COREAO.hpp"
+#include "../../docs/PHYSICS_LAB/COOKBOOK_QUALIFIED_ROUTES.hpp"
+#include "../../docs/FEDRESERVEWIFIHOTSPOT/ECONOMIC_INPUT.hpp"
+#include "../../docs/DEATHNEVERDIES/KINGCHARLES/KINGCHARLES.hpp"
+#include "../../docs/DEATHNEVERDIES/KINGCHARLES/REMBAI/REMBAI.hpp"
 #include "GLONASS_MEMORYGON_SPARSE.hpp"
 // Computational recipe experiment only. No physical apparatus or live market.
 namespace GLONASS::COOKING11::KITCHEN {
