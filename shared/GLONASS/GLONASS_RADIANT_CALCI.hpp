@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
-#include "BIOMIZZ_JEWELS_LONGAS_TINGZ.hpp"
+#include "../BIOMIZZ_JEWELS_LONGAS_TINGZ.hpp"
 namespace GLONASS::RADIANT::CALCI {
 namespace J=::GLONASS::BIOMIZZ_JEWELS_LONGAS_TINGZ;
 namespace R=J::R;
