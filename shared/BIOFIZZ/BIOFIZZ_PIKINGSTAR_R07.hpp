@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "BIOFIZZ_PIKINGSTAR_R06.hpp"
-#include "../include/BOOLEANSTAR_SHA256.hpp"
+#include "../../include/BOOLEANSTAR_SHA256.hpp"
 namespace GLONASS::BIOFIZZ::PIKINGSTAR_R07 {
 namespace P=PIKINGSTAR_R04;namespace A=P::A;namespace D=P::D;namespace H=::BOOLEANSTAR::SHA256;
 using D::U;using D::Status;using H::Digest;using H::Byte;
