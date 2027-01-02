@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/GLONASS_LITERACY_CONCISE_UNICODE.hpp"
+#include "../shared/GLONASS/GLONASS_LITERACY_CONCISE_UNICODE.hpp"
 namespace L=GLONASS::LITERACY;
 namespace C=L::CONCISE::UNICODE;
 using L::STATUS;

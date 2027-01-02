@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/GLONASS_LITERACY_TEXTILE.hpp"
+#include "../shared/GLONASS/GLONASS_LITERACY_TEXTILE.hpp"
 namespace L=GLONASS::LITERACY;
 namespace T=L::TEXTILE;
 using L::STATUS;

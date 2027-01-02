@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/GLONASS_MANGO_KEEPERS.hpp"
+#include "../shared/GLONASS/GLONASS_MANGO_KEEPERS.hpp"
 namespace M=GLONASS::MANGO;
 namespace K=M::KEEPERS;
 namespace O=M::O;

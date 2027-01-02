@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/GLONASS_MANGO_HIERARCHY.hpp"
+#include "../shared/GLONASS/GLONASS_MANGO_HIERARCHY.hpp"
 namespace M=GLONASS::MANGO;
 namespace H=M::HIERARCHY;
 namespace K=M::KEEPERS;
