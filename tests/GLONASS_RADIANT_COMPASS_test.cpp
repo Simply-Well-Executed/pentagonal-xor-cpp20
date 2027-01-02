@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/GLONASS_RADIANT_COMPASS.hpp"
+#include "../shared/GLONASS/GLONASS_RADIANT_COMPASS.hpp"
 namespace C=GLONASS::RADIANT::COMPASS;
 // Independent matrix oracle, rather than production switch expressions.
 constexpr int matrices[4][4]={{1,0,0,1},{0,-1,1,0},{-1,0,0,-1},{0,1,-1,0}};

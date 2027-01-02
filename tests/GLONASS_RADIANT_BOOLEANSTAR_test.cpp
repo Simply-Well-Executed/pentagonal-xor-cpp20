@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/GLONASS_RADIANT_BOOLEANSTAR.hpp"
+#include "../shared/GLONASS/GLONASS_RADIANT_BOOLEANSTAR.hpp"
 namespace B=GLONASS::RADIANT::BOOLEANSTAR;
 namespace T=GLONASS::RADIANT::SOLIDSTAR;
 namespace C=GLONASS::RADIANT::CROWN;
