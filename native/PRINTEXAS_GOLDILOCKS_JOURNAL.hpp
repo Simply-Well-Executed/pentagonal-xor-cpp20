@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
-#include "../shared/PRINTEXAS_GOLDILOCKS_VEC9A.hpp"
+#include "../shared/PRINTEXAS/PRINTEXAS_GOLDILOCKS_VEC9A.hpp"
 #include "PRINTEXAS_FART_INTENT.hpp"
 namespace PRINTEXAS::GOLDILOCKS::DURABLE {
 namespace F=PRINTEXAS::FART_RX;

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
-#include "../shared/PRINTEXAS_FART_CUSTODY.hpp"
+#include "../shared/PRINTEXAS/PRINTEXAS_FART_CUSTODY.hpp"
 namespace PRINTEXAS::FART_RX {
 // All paths must be caller-selected absolute paths in a trusted private directory.
 // No overwrite, no default device, no automatic retry or publication.

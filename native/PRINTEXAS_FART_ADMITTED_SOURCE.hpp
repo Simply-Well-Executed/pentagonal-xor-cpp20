@@ -2,7 +2,7 @@
 #pragma once
 #include "PRINTEXAS_MEMORY_ADMISSION.hpp"
 #include "PRINTEXAS_FART_TERMINAL.hpp"
-#include "../shared/PRINTEXAS_FART_RX_DREAM.hpp"
+#include "../shared/PRINTEXAS/PRINTEXAS_FART_RX_DREAM.hpp"
 namespace PRINTEXAS::FART_ADMITTED_SOURCE {
 namespace F=FART_RX;namespace P=FART_PIXELS;namespace R=FART_RX_DREAM;namespace M=MEMORY_ADMISSION;
 // Authority authenticates the external terminal and its association with the
