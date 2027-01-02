@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/PRINTEXAS_GOLDILOCKS_SIX_DIRECTION.hpp"
+#include "../shared/PRINTEXAS/PRINTEXAS_GOLDILOCKS_SIX_DIRECTION.hpp"
 namespace G=PRINTEXAS::GOLDILOCKS;namespace S=G::SIX_DIRECTION;
 // Independent odometer: count coordinates without production division.
 bool verify(G::LEVEL level,unsigned floors,unsigned wings){

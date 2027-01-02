@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/PRINTEXAS_GOLDILOCKS_VEC9A.hpp"
+#include "../shared/PRINTEXAS/PRINTEXAS_GOLDILOCKS_VEC9A.hpp"
 namespace G=PRINTEXAS::GOLDILOCKS;
 constexpr bool coordinates(){
  G::Vec9a v{};unsigned n=99;

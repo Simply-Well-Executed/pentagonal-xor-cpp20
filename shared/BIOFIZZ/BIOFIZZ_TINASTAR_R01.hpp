@@ -8,7 +8,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "BIOFIZZ_AXYZY_G_R01.hpp"
-#include "CISTIRN_BIDI_PIPI_PING_R01.hpp"
+#include "../CISTIRN_BIDI_PIPI_PING_R01.hpp"
 // Local educational TINASTAR contract. A true inverse needs injectivity;
 // symmetry can create collisions, but an involution itself is invertible.
 // TIN stores a symbolic principal tangent argument and winding, not an

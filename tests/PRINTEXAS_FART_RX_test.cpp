@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/PRINTEXAS_FART_RX.hpp"
+#include "../shared/PRINTEXAS/PRINTEXAS_FART_RX.hpp"
 namespace F=PRINTEXAS::FART_RX;
 constexpr bool fixture() {
  F::DEVICE devices[2]={{L"scanner-a",L"Brother"},{L"scanner-b",L"Brother"}};

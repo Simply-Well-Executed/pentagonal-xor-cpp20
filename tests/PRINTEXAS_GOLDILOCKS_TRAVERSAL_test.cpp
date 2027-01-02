@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/PRINTEXAS_GOLDILOCKS_TRAVERSAL.hpp"
-#include "../shared/PRINTEXAS_ERROR_MARK.hpp"
-#include "../shared/PRINTEXAS_GOLDILOCKS_HOPSCOTCH.hpp"
+#include "../shared/PRINTEXAS/PRINTEXAS_GOLDILOCKS_TRAVERSAL.hpp"
+#include "../shared/PRINTEXAS/PRINTEXAS_ERROR_MARK.hpp"
+#include "../shared/PRINTEXAS/PRINTEXAS_GOLDILOCKS_HOPSCOTCH.hpp"
 namespace G=PRINTEXAS::GOLDILOCKS;namespace T=G::TRAVERSAL;
 static_assert(G::ROOMS==128);
 static_assert(G::capacity(G::LEVEL::FLAT)==128);

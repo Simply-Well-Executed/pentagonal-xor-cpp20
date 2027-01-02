@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "BIOFIZZ_TYEAR_R36.hpp"
-#include "BIOMIZZ_JEWELS_LONGAS_TINGZ.hpp"
-#include "GLONASS_JEWELAJEWLA.hpp"
-#include "../labs/MILLETSTONED/ZED.hpp"
+#include "../BIOMIZZ_JEWELS_LONGAS_TINGZ.hpp"
+#include "../GLONASS/GLONASS_JEWELAJEWLA.hpp"
+#include "../../labs/MILLETSTONED/ZED.hpp"
 namespace GLONASS::BIOFIZZ::TYEAR_R37 {
 namespace T=TYEAR;namespace J=::GLONASS::BIOMIZZ_JEWELS_LONGAS_TINGZ;
 namespace R=J::R;namespace B=J::B;namespace G=::GLONASS::QUARTZE::JEWELAJEWLA;
