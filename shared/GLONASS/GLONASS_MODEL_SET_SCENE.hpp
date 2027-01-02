@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
-#include "NEVERSTARGON.hpp"
+#include "../NEVERSTARGON.hpp"
 #include "GLONASS_DRAVENSONGRIDGE.hpp"
 // Experimental assistive spatial calculator. Not qualified for device actuation.
 namespace GLONASS::MODEL_SET_SCENE {

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
-#include "PLANTEDBIGPANGBANG.hpp"
+#include "../PLANTEDBIGPANGBANG.hpp"
 namespace SWE::PHYSICS_LAB::GEOMTRY::LIGAR::GLONASS_MOSS {
 namespace P=PLANTEDBIGPANGBANG;
 inline constexpr R::COLOR DARK{6500,22000,8000},LIGHT{18000,43000,13000};
