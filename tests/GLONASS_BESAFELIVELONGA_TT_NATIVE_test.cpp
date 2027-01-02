@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/GLONASS_BESAFELIVELONGA_TT_NATIVE.hpp"
+#include "../shared/GLONASS/GLONASS_BESAFELIVELONGA_TT_NATIVE.hpp"
 namespace B=GLONASS::QUARTZE::BESAFELIVELONGA;
 namespace T=B::TT_NATIVE;
 namespace S=GLONASS::STORMING::RECOVERY;

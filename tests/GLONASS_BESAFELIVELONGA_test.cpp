@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/GLONASS_JEWELAJEWLA.hpp"
+#include "../shared/GLONASS/GLONASS_JEWELAJEWLA.hpp"
 namespace B=GLONASS::QUARTZE::BESAFELIVELONGA;
 namespace J=GLONASS::QUARTZE::JEWELAJEWLA;
 int main(){
