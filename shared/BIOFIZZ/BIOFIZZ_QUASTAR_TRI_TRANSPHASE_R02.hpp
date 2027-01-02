@@ -8,7 +8,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "BIOFIZZ_QUASTAR_LYNCH_LAGARD_R01.hpp"
-#include "somewhatjiggywithitlonga.hpp"
+#include "../somewhatjiggywithitlonga.hpp"
 namespace SWE::BIOFIZZ::QUASTAR_TRI_TRANSPHASE_R02 {
 namespace R=QUASTAR_LYNCH_LAGARD_R01;
 namespace P=R::P;namespace JIG=R::J;namespace A=R::A;
