@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/PRINTEXAS_VEC9A_TYPED.hpp"
+#include "../shared/PRINTEXAS/PRINTEXAS_VEC9A_TYPED.hpp"
 namespace G=PRINTEXAS::GOLDILOCKS;namespace T=G::TYPED;
 // Synthetic mapping authority checks every field, not just string length.
 bool verify(const T::RECORD& r,const T::BINDING& b,void*) noexcept {
