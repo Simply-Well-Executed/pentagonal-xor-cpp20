@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/GLONASS_DYNASTIC_ORB9D.hpp"
+#include "../shared/GLONASS/GLONASS_DYNASTIC_ORB9D.hpp"
 namespace D=GLONASS::DYNASTIC_ORB;
 constexpr bool witness() {
     for(unsigned i=1;i<=10;++i) {
