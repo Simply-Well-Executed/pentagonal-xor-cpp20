@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/GLONASS_PIPELINE_THAILONGA.hpp"
+#include "../shared/GLONASS/GLONASS_PIPELINE_THAILONGA.hpp"
 namespace T=GLONASS::PIPELINE::THAILONGA;
 namespace C=GLONASS::CENTRAL_AXIOM;
 constexpr T::QUALIFICATION evidence(T::FOOTBALL f){
