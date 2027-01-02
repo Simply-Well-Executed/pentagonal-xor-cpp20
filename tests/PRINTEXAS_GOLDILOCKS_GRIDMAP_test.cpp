@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/PRINTEXAS_GOLDILOCKS_GRIDMAP.hpp"
+#include "../shared/PRINTEXAS/PRINTEXAS_GOLDILOCKS_GRIDMAP.hpp"
 namespace G=PRINTEXAS::GOLDILOCKS;namespace M=G::GRIDMAP;
 static_assert(G::capacity(G::LEVEL::HOUSE)==128*128);
 static_assert(G::capacity(G::LEVEL::MANSION)==128*128*128);

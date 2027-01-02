@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/GLONASS_RADIANT_CALCI.hpp"
+#include "../shared/GLONASS/GLONASS_RADIANT_CALCI.hpp"
 namespace C=GLONASS::RADIANT::CALCI;
 namespace R=C::R;
 using U=C::U;

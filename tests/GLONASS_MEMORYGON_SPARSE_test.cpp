@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/GLONASS_MEMORYGON_SPARSE.hpp"
+#include "../shared/GLONASS/GLONASS_MEMORYGON_SPARSE.hpp"
 namespace M=GLONASS::MEMORYGON;
 namespace S=M::SPARSE;
 namespace J=GLONASS::J3W5LA;

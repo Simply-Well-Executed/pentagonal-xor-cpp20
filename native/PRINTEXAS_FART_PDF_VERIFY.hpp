@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "PRINTEXAS_FART_STREAM.hpp"
-#include "../shared/PRINTEXAS_RX_DREAM.hpp"
+#include "../shared/PRINTEXAS/PRINTEXAS_RX_DREAM.hpp"
 namespace PRINTEXAS::FART_PDF_VERIFY {
 namespace F=FART_RX;using U=F::U64;using B=unsigned char;
 // Restricted PDF 1.4 grammar, independently traversed from actual bytes.

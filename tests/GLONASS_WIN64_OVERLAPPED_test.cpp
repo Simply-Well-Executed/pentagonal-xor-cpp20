@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/GLONASS_WIN64_OVERLAPPED.hpp"
+#include "../shared/GLONASS/GLONASS_WIN64_OVERLAPPED.hpp"
 #include <winioctl.h>
 namespace W=GLONASS::WIN64;
 int main(){

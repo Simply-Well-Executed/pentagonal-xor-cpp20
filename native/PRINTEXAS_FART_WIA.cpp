@@ -9,7 +9,7 @@
 #include <oleauto.h>
 #include <propidl.h>
 #include <sti.h>
-#include "../shared/PRINTEXAS_FART_RX.hpp"
+#include "../shared/PRINTEXAS/PRINTEXAS_FART_RX.hpp"
 namespace PRINTEXAS::FART_RX {
 namespace {
 bool copy_bstr(wchar_t (&dst)[ID_CAP],BSTR src) noexcept {

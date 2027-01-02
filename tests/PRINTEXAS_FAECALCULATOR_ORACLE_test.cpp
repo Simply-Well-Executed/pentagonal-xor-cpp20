@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/PRINTEXAS_FAECALCULATOR.hpp"
+#include "../shared/PRINTEXAS/PRINTEXAS_FAECALCULATOR.hpp"
 namespace F=PRINTEXAS::FAECALCULATOR;
 // Independent bounded-domain oracle: trial divisors, cross-products,
 // repeated subtraction and explicit magnetic-state enumeration.

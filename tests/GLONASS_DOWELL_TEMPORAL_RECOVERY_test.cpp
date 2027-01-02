@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/GLONASS_DOWELL_TEMPORAL_RECOVERY.hpp"
+#include "../shared/GLONASS/GLONASS_DOWELL_TEMPORAL_RECOVERY.hpp"
 namespace L=GLONASS::LITERACY;
 namespace X=L::TEXTILE;
 namespace D=X::DOWELL;

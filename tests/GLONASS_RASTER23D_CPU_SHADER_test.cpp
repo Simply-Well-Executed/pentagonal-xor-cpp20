@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/GLONASS_RASTER23D_CPU_SHADER.hpp"
+#include "../shared/GLONASS/GLONASS_RASTER23D_CPU_SHADER.hpp"
 namespace R=GLONASS::VERTEX23D::RASTER23D;
 namespace Y=R::Y;
 namespace T=R::T;

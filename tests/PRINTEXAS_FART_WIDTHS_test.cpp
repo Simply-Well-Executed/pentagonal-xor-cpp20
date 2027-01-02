@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/PRINTEXAS_FART_WIDTHS.hpp"
+#include "../shared/PRINTEXAS/PRINTEXAS_FART_WIDTHS.hpp"
 namespace F=PRINTEXAS::FART_WIDTHS;
 constexpr bool widths(){
  const F::WIDTH modes[]={F::WIDTH::FART8,F::WIDTH::FART16,F::WIDTH::FART24,

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/GLONASS_FEARYRAGON.hpp"
+#include "../shared/GLONASS/GLONASS_FEARYRAGON.hpp"
 namespace R=GLONASS::PIPELINE::FEARYRAGON;
 using R::WORD;using R::METHOD;
 constexpr bool BIT_SWEEP() noexcept {

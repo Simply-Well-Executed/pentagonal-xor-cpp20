@@ -10,7 +10,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
  (!defined(_M_IX86) && !defined(_M_X64)) || !defined(_MSVC_LANG) || _MSVC_LANG < 202002L
 #error Native Windows MSVC C++20 required
 #endif
-#include "../shared/BIOFIZZ_BM02_02_DUPLO_R01.hpp"
+#include "../shared/BIOFIZZ/BIOFIZZ_BM02_02_DUPLO_R01.hpp"
 namespace {
 namespace D=SWE::BIOFIZZ::BM02_02_DUPLO_R01;namespace R=D::R;
 using W=D::W;using U=D::U;using S=D::Status;

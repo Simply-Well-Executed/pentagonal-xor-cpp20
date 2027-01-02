@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/GLONASS_VERTEX23D_YAGI.hpp"
+#include "../shared/GLONASS/GLONASS_VERTEX23D_YAGI.hpp"
 namespace Y=GLONASS::VERTEX23D::YAGI;
 constexpr bool CARDINALS() noexcept {
  constexpr Y::POINT targets[4]={{0,10,0},{10,0,0},{0,-10,0},{-10,0,0}};

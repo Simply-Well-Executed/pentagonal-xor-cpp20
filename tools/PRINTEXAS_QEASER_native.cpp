@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/PRINTEXAS_QEASER_DRIVER.hpp"
-#include "../shared/PRINTEXAS_SIGMA.hpp"
+#include "../shared/PRINTEXAS/PRINTEXAS_QEASER_DRIVER.hpp"
+#include "../shared/PRINTEXAS/PRINTEXAS_SIGMA.hpp"
 #if !defined(_WIN32) || !defined(_MSC_VER) || defined(__clang__)
 #error Native Windows MSVC required
 #endif

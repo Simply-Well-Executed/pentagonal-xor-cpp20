@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/GLONASS_MAX_ACCESSABILITY.hpp"
+#include "../shared/GLONASS/GLONASS_MAX_ACCESSABILITY.hpp"
 namespace A=GLONASS::MAX_ACCESSABILITY;
 namespace H=HUALAO_ACCESSIBILITY;
 int main() {

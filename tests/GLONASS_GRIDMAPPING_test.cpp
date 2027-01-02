@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/GLONASS_GRIDMAPPING.hpp"
+#include "../shared/GLONASS/GLONASS_GRIDMAPPING.hpp"
 namespace G=GLONASS::GRIDMAPPING;
 constexpr bool witness() {
     const auto east=G::rollerpin(false,117,30,0,180);

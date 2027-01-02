@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/PRINTEXAS_STANDARDS_GEOMETRIC_PI.hpp"
+#include "../shared/PRINTEXAS/PRINTEXAS_STANDARDS_GEOMETRIC_PI.hpp"
 namespace T=PRINTEXAS::STANDARDS;
 // Independent pi identity: pi/4=atan(1/2)+atan(1/3).
 // Even partial sums are lower bounds; next positive term bounds error.

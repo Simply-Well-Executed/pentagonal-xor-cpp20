@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/GLONASS_PIPELINE_LOT16.hpp"
+#include "../shared/GLONASS/GLONASS_PIPELINE_LOT16.hpp"
 namespace L=GLONASS::PIPELINE::LOT16;
 constexpr bool independent_expected() noexcept {
  L::RECORD original{{11,12,13,14,15,16},{-100,200,-300}};

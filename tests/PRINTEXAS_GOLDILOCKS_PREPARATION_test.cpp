@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/PRINTEXAS_GOLDILOCKS_PREPARATION.hpp"
+#include "../shared/PRINTEXAS/PRINTEXAS_GOLDILOCKS_PREPARATION.hpp"
 namespace G=PRINTEXAS::GOLDILOCKS;namespace H=G::HOPSCOTCH;namespace P=G::PREPARATION;
 constexpr bool same(const P::TICKET& a,const P::TICKET& b) noexcept {
  return a.key.queue==b.key.queue&&a.key.first_serial==b.key.first_serial&&a.serial==b.serial&&

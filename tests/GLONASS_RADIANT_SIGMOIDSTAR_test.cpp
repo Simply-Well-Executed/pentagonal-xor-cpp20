@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/GLONASS_RADIANT_SIGMOIDSTAR.hpp"
+#include "../shared/GLONASS/GLONASS_RADIANT_SIGMOIDSTAR.hpp"
 namespace S=GLONASS::RADIANT::SIGMOIDSTAR;
 namespace M=GLONASS::RADIANT::CALCI;
 namespace T=GLONASS::RADIANT::SOLIDSTAR;

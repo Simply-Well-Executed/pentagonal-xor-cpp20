@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/GLONASS_PIPELINE_FORMULARI.hpp"
+#include "../shared/GLONASS/GLONASS_PIPELINE_FORMULARI.hpp"
 namespace F=GLONASS::PIPELINE::FORMULARI;
 // Independent multiplicative recurrence; bounded at n<=16.
 constexpr bool oracle(){

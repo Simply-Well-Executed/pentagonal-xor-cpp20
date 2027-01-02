@@ -8,8 +8,8 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 // SPDX-License-Identifier: 0BSD
 #include "../shared/longa_vectoring_r11.hpp"
 #include "../shared/BIOMIZZ_VECTORLONGA_R11.hpp"
-#include "../shared/GLONASS_VECTORSTAR_VECTORLONGA_R11.hpp"
-#include "../shared/BIOFIZZ_VECTORLONGA_XX_R11.hpp"
+#include "../shared/GLONASS/GLONASS_VECTORSTAR_VECTORLONGA_R11.hpp"
+#include "../shared/BIOFIZZ/BIOFIZZ_VECTORLONGA_XX_R11.hpp"
 #if !defined(_MSC_VER) || !defined(_M_X64) || defined(__clang__)
 #error Native AMD64 MSVC required
 #endif

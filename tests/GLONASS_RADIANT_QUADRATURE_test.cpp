@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/GLONASS_RADIANT_QUADRATURE.hpp"
+#include "../shared/GLONASS/GLONASS_RADIANT_QUADRATURE.hpp"
 namespace Q=GLONASS::RADIANT::QUADRATURE;
 namespace C=GLONASS::RADIANT::CALCI;
 constexpr C::Exact rat(int n,unsigned d=1) noexcept {

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/GLONASS_PIPELINE_ZIPPER23D.hpp"
+#include "../shared/GLONASS/GLONASS_PIPELINE_ZIPPER23D.hpp"
 namespace Z=GLONASS::PIPELINE::ZIPPER23D;
 constexpr bool fixture(){
  for(unsigned m=1;m<=3;++m)for(unsigned q=0;q<4;++q){

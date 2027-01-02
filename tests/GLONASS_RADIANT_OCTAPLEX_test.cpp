@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/GLONASS_RADIANT_OCTAPLEX.hpp"
-#include "../shared/GLONASS_UNICORN_OCTAPLEX_GUARDED.hpp"
+#include "../shared/GLONASS/GLONASS_RADIANT_OCTAPLEX.hpp"
+#include "../shared/GLONASS/GLONASS_UNICORN_OCTAPLEX_GUARDED.hpp"
 namespace O=GLONASS::RADIANT::OCTAPLEX;
 namespace F=O::F;
 using U=O::U;

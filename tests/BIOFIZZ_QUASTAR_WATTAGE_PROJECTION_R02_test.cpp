@@ -10,7 +10,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
  (!defined(_M_IX86) && !defined(_M_X64)) || !defined(_MSVC_LANG) || _MSVC_LANG < 202002L
 #error Native Windows MSVC C++20 required
 #endif
-#include "../shared/BIOFIZZ_QUASTAR_WATTAGE_PROJECTION_R02.hpp"
+#include "../shared/BIOFIZZ/BIOFIZZ_QUASTAR_WATTAGE_PROJECTION_R02.hpp"
 namespace {
 namespace R=SWE::BIOFIZZ::QUASTAR_WATTAGE_PROJECTION_R02;
 namespace J=R::J;namespace B=R::B;namespace A=B::A;namespace T=A::B;namespace X=A::X;

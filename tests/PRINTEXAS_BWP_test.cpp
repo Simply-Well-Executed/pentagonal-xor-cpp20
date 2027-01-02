@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/PRINTEXAS_BWP.hpp"
+#include "../shared/PRINTEXAS/PRINTEXAS_BWP.hpp"
 namespace B=PRINTEXAS::BWP;
 constexpr bool fixture(){
  B::OCTANE m{B::PROFILE::M_PULSE,100,20,10,{1,100},{1,20},5,1},n{B::PROFILE::N_PULSE,30,10,10,{1,10},{1,100},5,1};

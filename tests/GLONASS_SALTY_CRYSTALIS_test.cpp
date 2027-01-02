@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/GLONASS_SALTY_CRYSTALIS.hpp"
+#include "../shared/GLONASS/GLONASS_SALTY_CRYSTALIS.hpp"
 namespace L=GLONASS::LITERACY;
 namespace X=L::TEXTILE;
 namespace D=X::DOWELL;

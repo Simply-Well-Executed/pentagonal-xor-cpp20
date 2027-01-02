@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/GLONASS_PIPELINE_LOT17.hpp"
+#include "../shared/GLONASS/GLONASS_PIPELINE_LOT17.hpp"
 namespace S=GLONASS::PIPELINE::LOT17;
 namespace L=GLONASS::PIPELINE::LOT16;
 constexpr bool ORACLE() noexcept {

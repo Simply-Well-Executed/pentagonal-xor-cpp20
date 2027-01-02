@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/GLONASS_MEMORYGON_CORE_DDR.hpp"
+#include "../shared/GLONASS/GLONASS_MEMORYGON_CORE_DDR.hpp"
 namespace M=GLONASS::MEMORYGON;
 namespace J=GLONASS::J3W5LA;
 // Independent coordinate oracle: source index -> destination index.

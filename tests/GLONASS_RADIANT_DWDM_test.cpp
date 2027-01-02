@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/GLONASS_RADIANT_DWDM.hpp"
+#include "../shared/GLONASS/GLONASS_RADIANT_DWDM.hpp"
 namespace D=GLONASS::RADIANT::DWDM;
 namespace C=GLONASS::RADIANT::CALCI;
 constexpr bool grid_oracle() noexcept {
