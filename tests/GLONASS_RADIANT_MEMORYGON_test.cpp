@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/GLONASS_RADIANT_MEMORYGON.hpp"
+#include "../shared/GLONASS/GLONASS_RADIANT_MEMORYGON.hpp"
 namespace M=GLONASS::RADIANT::MEMORYGON;
 namespace F=M::F;
 namespace O=M::O;

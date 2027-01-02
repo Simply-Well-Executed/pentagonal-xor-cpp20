@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/GLONASS_RADIANT_MULTIPLEX.hpp"
+#include "../shared/GLONASS/GLONASS_RADIANT_MULTIPLEX.hpp"
 namespace M=GLONASS::RADIANT::MULTIPLEX;
 namespace C=GLONASS::RADIANT::CALCI;
 constexpr C::Exact rat(int n,unsigned d=1) noexcept {

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/GLONASS_RADIANT_PENTIBIT.hpp"
-#include "../shared/GLONASS_UNICORN_PENTIBIT_AUTH.hpp"
+#include "../shared/GLONASS/GLONASS_RADIANT_PENTIBIT.hpp"
+#include "../shared/GLONASS/GLONASS_UNICORN_PENTIBIT_AUTH.hpp"
 namespace P=GLONASS::RADIANT::PENTIBIT;
 namespace M=P::M;
 namespace F=P::F;

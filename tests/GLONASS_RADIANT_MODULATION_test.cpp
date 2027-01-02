@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/GLONASS_RADIANT_MODULATION.hpp"
+#include "../shared/GLONASS/GLONASS_RADIANT_MODULATION.hpp"
 namespace M=GLONASS::RADIANT::MODULATION;
 namespace C=GLONASS::RADIANT::CALCI;
 namespace Q=GLONASS::RADIANT::QUADRATURE;
