@@ -8,7 +8,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "BIOFIZZ_FLEC_R04.hpp"
-#include "SCANNINGSTAR.hpp"
+#include "../SCANNINGSTAR.hpp"
 // SOUNDSTAR: five typed faces, no erasure codec, no P/Q branches.
 // Digital model only; the resistor is a profile witness, not an ADC or a gain law.
 namespace GLONASS::BIOFIZZ::FLEC_R09::SOUNDSTAR {
