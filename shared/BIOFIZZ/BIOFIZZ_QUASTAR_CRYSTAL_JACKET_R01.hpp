@@ -8,8 +8,8 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "BIOFIZZ_QUASTAR_JACKET_ZCLINE_R01.hpp"
-#include "../include/NUTMEG_TALON_SAPPHIRE.hpp"
-#include "GLONASS_JEWELAJEWLA.hpp"
+#include "../../include/NUTMEG_TALON_SAPPHIRE.hpp"
+#include "../GLONASS/GLONASS_JEWELAJEWLA.hpp"
 namespace SWE::BIOFIZZ::QUASTAR_CRYSTAL_JACKET_R01 {
 namespace J=QUASTAR_JACKET_ZCLINE_R01;
 namespace S=::pxor::nutmeg::talon_sapphire;
