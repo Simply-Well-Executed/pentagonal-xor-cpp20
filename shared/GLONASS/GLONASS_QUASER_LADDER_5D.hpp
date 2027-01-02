@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
-#include "PHASINGSTAR.hpp"
+#include "../PHASINGSTAR.hpp"
 #include "GLONASS_LINKING_TWIST.hpp"
-#include "RULER.hpp"
-#include "../include/BOOLEANSTAR_CALCI_THEORYMID.hpp"
+#include "../RULER.hpp"
+#include "../../include/BOOLEANSTAR_CALCI_THEORYMID.hpp"
 namespace GLONASS::QUASER_LADDER {
 namespace P=::swe::geometry::phasingstar;
 namespace C=::BOOLEANSTAR::CALCI;
