@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
-#include "GLONASS_COOKING11_KITCHEN.hpp"
-#include "GLONASS_COOKING11_LONGAS.hpp"
-#include "GLONASS_COOKING11_MEMORY.hpp"
-#include "GLONASS_COOKING11_LASAGNA.hpp"
+#include "../GLONASS/GLONASS_COOKING11_KITCHEN.hpp"
+#include "../GLONASS/GLONASS_COOKING11_LONGAS.hpp"
+#include "../GLONASS/GLONASS_COOKING11_MEMORY.hpp"
+#include "../GLONASS/GLONASS_COOKING11_LASAGNA.hpp"
 #include "BIOFIZZ_CROWN_R02.hpp"
 // BIOFIZZ OSI R03: computational kitchen and logical Layer 1 boundary.
 // No apparatus, wet laboratory, physical signal or network access.

@@ -7,7 +7,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 */
 // SPDX-License-Identifier: 0BSD
 #pragma once
-#include "FLOMOTION_R02.hpp"
+#include "../FLOMOTION_R02.hpp"
 #include "BIOFIZZ_ENGINE2D3D_R01.hpp"
 // No world-to-screen identity, units or publication authority inferred.
 namespace GLONASS::BIOFIZZ::FLOMOTION_XX_R02 {
