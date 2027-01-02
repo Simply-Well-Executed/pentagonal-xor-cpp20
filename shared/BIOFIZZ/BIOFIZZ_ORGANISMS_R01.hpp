@@ -8,7 +8,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "BIOFIZZ_TINASTAR_R01.hpp"
-#include "CISTIRN_COREAO_ENVELOPE_R03.hpp"
+#include "../CISTIRN_COREAO_ENVELOPE_R03.hpp"
 // ORGANISMS: local, non-biological grouping and reversible consolidation.
 // Reuse only the existing positional integer representation, not its protocol.
 // Fixed capacity, no workbook I/O, macros, network, allocation or execution claims.
