@@ -10,7 +10,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
  (!defined(_M_IX86) && !defined(_M_X64)) || !defined(_MSVC_LANG) || _MSVC_LANG < 202002L
 #error Native Windows MSVC C++20 required
 #endif
-#include "../shared/BIOFIZZ_TEMPERATURE_ARC_INTEGRATION_R02.hpp"
+#include "../shared/BIOFIZZ/BIOFIZZ_TEMPERATURE_ARC_INTEGRATION_R02.hpp"
 namespace {
 namespace R=SWE::BIOFIZZ::TEMPERATURE_ARC_INTEGRATION_R02;
 namespace B=R::B;namespace X=R::X;using W=R::W;using U=R::U;
