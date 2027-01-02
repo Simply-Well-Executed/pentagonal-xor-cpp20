@@ -7,7 +7,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 */
 // SPDX-License-Identifier: 0BSD
 #pragma once
-#include "FLOMOTION_ACCELERATION_R09.hpp"
+#include "../FLOMOTION_ACCELERATION_R09.hpp"
 #include "BIOFIZZ_TERMINAL_XX_R08.hpp"
 namespace GLONASS::BIOFIZZ::VECTOR_ACCELERATION_XX_R09 {
 // User-defined aliases within this version; not historical type replacement.

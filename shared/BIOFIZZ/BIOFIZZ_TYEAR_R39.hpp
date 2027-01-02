@@ -2,7 +2,7 @@
 #pragma once
 #include "BIOFIZZ_TYEAR_R37.hpp"
 #include "BIOFIZZ_CROWN_R03.hpp"
-#include "VECTORLONGA_R11.hpp"
+#include "../VECTORLONGA_R11.hpp"
 namespace GLONASS::BIOFIZZ::TYEAR_R39 {
 namespace A=TYEAR_R37;namespace T=TYEAR;namespace R=A::R;namespace J=A::J;
 namespace B=A::B;namespace G=A::G;namespace C=CROWN_R03;namespace V=::SWE::VECTORLONGA_R11;

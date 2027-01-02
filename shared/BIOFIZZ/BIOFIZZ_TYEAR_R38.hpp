@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "BIOFIZZ_TYEAR_R37.hpp"
-#include "ARRI_RATIONAL_D_R30.hpp"
-#include "../include/NUTMEG_TALON_SAPPHIRE.hpp"
+#include "../ARRI_RATIONAL_D_R30.hpp"
+#include "../../include/NUTMEG_TALON_SAPPHIRE.hpp"
 namespace GLONASS::BIOFIZZ::TYEAR_R38 {
 namespace T=TYEAR;namespace R=::SWE::ARRI_RATIONAL_D_R30;
 namespace S=::pxor::nutmeg::talon_sapphire;

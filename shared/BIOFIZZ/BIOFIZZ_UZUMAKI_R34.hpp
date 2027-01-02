@@ -8,7 +8,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "BIOFIZZ_PROFILE_R32.hpp"
-#include "BOOLEANSTAR_STATIC_R34.hpp"
+#include "../BOOLEANSTAR_STATIC_R34.hpp"
 // Three role views plus finite reverse traversal. No source or mode conflation.
 namespace GLONASS::BIOFIZZ::UZUMAKI_R34 {
 namespace P=PROFILE_R32;namespace S=::SWE::BOOLEANSTAR_STATIC_R34;

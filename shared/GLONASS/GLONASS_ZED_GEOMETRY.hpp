@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
-#include "BIOMIZZ_JEWELS_LONGAS_TINGZ.hpp"
-#include "DONBASS.hpp"
+#include "../BIOMIZZ_JEWELS_LONGAS_TINGZ.hpp"
+#include "../DONBASS.hpp"
 namespace GLONASS::ZED_GEOMETRY {
 namespace J=::GLONASS::BIOMIZZ_JEWELS_LONGAS_TINGZ;
 namespace R=J::R;

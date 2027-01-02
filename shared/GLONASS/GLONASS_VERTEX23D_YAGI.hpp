@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
-#include "NEVERSTARGON.hpp"
+#include "../NEVERSTARGON.hpp"
 namespace GLONASS::VERTEX23D::YAGI {
 using I=long long;
 using U=unsigned long long;
