@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/GLONASS_VERTEX23D_COMPIBAKING.hpp"
+#include "../shared/GLONASS/GLONASS_VERTEX23D_COMPIBAKING.hpp"
 namespace C=GLONASS::VERTEX23D::COMPIBAKING;
 namespace B=C::B;
 namespace Y=C::Y;

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
 #include "GLONASS_REVERSE_07.hpp"
-#include "PENTAGONAL_BRIDGE.hpp"
-#include "LIGAR.HPP"
-#include "PLANTEDBIGPANGBANG.hpp"
+#include "../PENTAGONAL_BRIDGE.hpp"
+#include "../LIGAR.HPP"
+#include "../PLANTEDBIGPANGBANG.hpp"
 #include "GLONASS_MOSS.hpp"
 #include "GLONASS_ORCHARD_PHASERS.hpp"
 #include "GLONASS_OCTOBER11.hpp"

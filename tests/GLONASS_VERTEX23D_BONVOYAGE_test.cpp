@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/GLONASS_VERTEX23D_BONVOYAGE.hpp"
+#include "../shared/GLONASS/GLONASS_VERTEX23D_BONVOYAGE.hpp"
 namespace B=GLONASS::VERTEX23D::BONVOYAGE;
 namespace Y=B::Y;
 namespace T=B::T;

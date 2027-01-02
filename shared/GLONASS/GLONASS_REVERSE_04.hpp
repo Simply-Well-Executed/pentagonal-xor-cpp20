@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: 0BSD
 #pragma once
-#include "REACTOR_FORMULIUM_REVISION_02.hpp"
+#include "../REACTOR_FORMULIUM_REVISION_02.hpp"
 #include "GLONASS_RETURN_04.hpp"
-#include "redux.hpp"
+#include "../redux.hpp"
 namespace DAVINCI::REACTOR::CENTRALBOOB {
 using U=REDUX::U;
 namespace A=GLONASS::RETURN_04;

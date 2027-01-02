@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/GLONASS_STORMING_RECOVERY.hpp"
+#include "../shared/GLONASS/GLONASS_STORMING_RECOVERY.hpp"
 namespace S=GLONASS::STORMING::RECOVERY;
 namespace L=GLONASS::LITERACY;
 namespace X=L::TEXTILE;
