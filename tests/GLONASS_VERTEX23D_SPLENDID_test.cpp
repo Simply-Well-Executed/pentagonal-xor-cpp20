@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/GLONASS_VERTEX23D_SPLENDID.hpp"
+#include "../shared/GLONASS/GLONASS_VERTEX23D_SPLENDID.hpp"
 namespace S=GLONASS::VERTEX23D::SPLENDID;
 int main(){
  S::PROFILE p{};

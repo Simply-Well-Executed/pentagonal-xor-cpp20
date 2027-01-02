@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/GLONASS_VERTEX23D_FREE_AXIS.hpp"
+#include "../shared/GLONASS/GLONASS_VERTEX23D_FREE_AXIS.hpp"
 namespace Y=GLONASS::VERTEX23D::YAGI;
 namespace T=Y::TOURING;
 constexpr bool CANCEL() noexcept {
