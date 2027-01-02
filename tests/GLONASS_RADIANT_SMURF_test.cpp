@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/GLONASS_RADIANT_SMURF.hpp"
-#include "../shared/GLONASS_UNICORN_SMURF.hpp"
+#include "../shared/GLONASS/GLONASS_RADIANT_SMURF.hpp"
+#include "../shared/GLONASS/GLONASS_UNICORN_SMURF.hpp"
 namespace S=GLONASS::RADIANT::SMURF;
 namespace SC=S::SC;
 using U=S::U;

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: 0BSD
-#include "../shared/GLONASS_RADIANT_SIDECHANNEL.hpp"
+#include "../shared/GLONASS/GLONASS_RADIANT_SIDECHANNEL.hpp"
 namespace A=GLONASS::RADIANT::SIDECHANNEL;
 namespace SC=A::SC;
 namespace C=GLONASS::RADIANT::CALCI;
